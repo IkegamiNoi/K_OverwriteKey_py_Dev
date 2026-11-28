@@ -1,4 +1,5 @@
 from keyseq.presentation import message_box as messagebox
+from keyseq.presentation import modal
 from keyseq.shared.i18n import tr
 
 from keyseq.application.config_service import contracts
@@ -27,6 +28,8 @@ class OrphanSweepIo:
             self._app, scan_dirs=scan_dirs, initial_dir=self._app.config_root,
         )
         dialog.wait_window()
+        if not modal.window_alive(self._app):
+            return
         normalized = self._app.config_service.normalize_scan_dirs(
             dialog.scan_dirs, config_root=self._app.config_root,
         )

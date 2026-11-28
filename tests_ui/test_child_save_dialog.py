@@ -259,8 +259,13 @@ class _FakeSaveDialog:
     def grab_set(self):
         pass
 
-    def protocol(self, name, command):
+    def protocol(self, name, command=None):
+        if command is None:
+            return self.protocols.get(name)
         self.protocols[name] = command
+
+    def winfo_exists(self):
+        return not self.destroyed
 
     def bind(self, sequence, callback, add=None):
         # grab_modal は既存ハンドラを潰さないよう add="+" で結線する。
@@ -479,7 +484,8 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
     def test_child_save_escape_uses_window_close_handler(self):
         def close(dialog, _variables):
             self.assertIn("<Escape>", dialog.bindings)
-            close_handler = dialog.protocols["WM_DELETE_WINDOW"]
+            # grab_modal が包む前の元の閉じ方（暫定 65 §3.3）と Escape が同じであること。
+            close_handler = modal_module._original_close_commands[dialog]
             self.assertEqual(close_handler, dialog.destroy)
             with patch.object(dialog, "destroy", wraps=close_handler) as destroy:
                 dialog.bindings["<Escape>"](None)

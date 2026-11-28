@@ -3,6 +3,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from keyseq.presentation import modal
 from keyseq.presentation.tk_platform import screen_distance
 
 from keyseq.domain.screen_grid import GRID_OPS, OP_LABELS
@@ -32,7 +33,7 @@ class GridEditorPanel(tk.Toplevel):
         self.transient(editor)
         self.attributes("-topmost", True)
         self.resizable(False, False)
-        self.protocol("WM_DELETE_WINDOW", editor.destroy)
+        modal.protect_close(self, editor.destroy, owner=editor)
         frame = ttk.Frame(self, padding=10)
         frame.pack(fill="both", expand=True)
         self.scroll_frame = ttk.Frame(frame)

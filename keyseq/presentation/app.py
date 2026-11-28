@@ -834,6 +834,8 @@ class App(tk.Tk):
     def open_preset_manager(self):
         before = copy.deepcopy(self.data.get("hotkey_presets", []))
         PresetManagerDialog(self, title=tr("app.preset.title")).wait_window()
+        if not modal.window_alive(self):
+            return
         after = self.data.get("hotkey_presets", [])
         if before != after:
             self._set_flash_message(tr("app.preset.updated"))

@@ -87,6 +87,7 @@ class _FakeDialog:
         self._buttons = buttons
         self._protocols = {}
         self._bindings = {}
+        self.destroyed = False
         self.title_value = None
         self.focus_set_calls = []
 
@@ -112,11 +113,16 @@ class _FakeDialog:
         # grab_modal は既存ハンドラを潰さないよう add="+" で結線する。
         self._bindings[sequence] = callback
 
-    def protocol(self, name, command):
+    def protocol(self, name, command=None):
+        if command is None:
+            return self._protocols.get(name)
         self._protocols[name] = command
 
+    def winfo_exists(self):
+        return not self.destroyed
+
     def destroy(self):
-        pass
+        self.destroyed = True
 
     def wait_window(self):
         if self._mode == "ok":
@@ -531,7 +537,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
         def close(dialog):
             self.assertIn("<Escape>", dialog._bindings)
             handler = dialog._bindings["<Escape>"]
-            on_cancel = dialog._protocols["WM_DELETE_WINDOW"]
+            # grab_modal が包む前の元の閉じ方（暫定 65 §3.3）と Escape が同じであること。
+            on_cancel = modal_module._original_close_commands[dialog]
             self.assertIs(getclosurevars(handler).nonlocals["on_cancel"], on_cancel)
             result = getclosurevars(dialog._buttons["OK"]).nonlocals["result"]
             with patch.object(dialog, "destroy") as destroy:

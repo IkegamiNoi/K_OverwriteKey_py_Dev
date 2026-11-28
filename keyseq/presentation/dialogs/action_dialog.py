@@ -15,6 +15,7 @@ from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFiel
 from keyseq.presentation.dialogs.action_mouse_scroll_fields import ActionMouseScrollFields
 from keyseq.presentation.dialogs.preset_manager import PresetManagerDialog
 from keyseq.presentation.modal import grab_modal
+from keyseq.presentation import modal
 from keyseq.presentation.help.help_button import add_help_button
 from keyseq.presentation.help.help_targets import SEQUENCE
 from keyseq.presentation.key_capture_ime import begin_key_capture, end_key_capture
@@ -667,4 +668,6 @@ class ActionDialog(tk.Toplevel):
         """プリセット編集ダイアログを開き、戻ったらボタンを再生成"""
         self._stop_recording()
         PresetManagerDialog(self.parent, title=tr("app.preset.title"), transient_parent=self).wait_window()
+        if not modal.window_alive(self):
+            return
         self._rebuild_preset_buttons()

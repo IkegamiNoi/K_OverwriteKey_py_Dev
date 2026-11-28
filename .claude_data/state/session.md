@@ -4,36 +4,35 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-28T21:00:00
-phase: なし（phase 83 = ダイアログを開いている間にヘルプを操作できるようにする は 2026-11-28 完了・`decisions_archive/83_help_input_during_modal.md`）。次採番 = phase 85 / 暫定 65 / decisions 85 / 提案書 31 / idea 74 ※ 別端末で「phase 82」として完了済だったレイアウトごとのキー名の記号の上書きは、2026-11-28 のマージで phase 84（暫定 64・decisions 84・idea_72 / 73）へ振り直し済（`decisions_archive/84_layout_key_symbols.md`）。
-直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・2026-11-26 完了・番号は 11-28 の振り直し）/ その前 = phase 83（11-28 完了）
-last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。作業 worktree = `claude/resolve-push-conflict-eaa607`（同じコミット）
+last_updated: 2026-11-29T00:30:00
+phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
+直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
+last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **アクティブなフェーズなし（phase 84・83 とも完了）。push し忘れのマージと tests_ui の台帳漏れの修正まで完了・push 済。次フェーズはユーザー判断で `/phase_start`。**
-mode: completed
+focus: **phase 85 実施中。task_01（閉じる操作の包み・待ちの後の保護）完了・コミット済。次は task_02（選ばずに消えたダイアログの結果）。ユーザーは task の連続実行を許可（task_04 の目視の前で止まる）。**
+mode: implementing
 
 ## last_action
-ts: 2026-11-28T21:00:00
+ts: 2026-11-29T00:30:00
 who: main
 summary: |
-  実施: origin/Operation_check（phase 82 = スクロールの向き / phase 83 = ダイアログ中のヘルプ）を取り込み、push し忘れていたローカルの「phase 82 = レイアウトごとのキー名の記号の上書き」と採番が重複 → ローカル側を phase 84 / 暫定 64 / decisions 84 / idea_72・73 へ振り直し（提案書 30 は重複なし・23f09fb6）。current.md は origin の分割後の形を採用。
-  続けて tests_ui の 48 件の失敗を修正（テストのみ・8a8fb1bf）: tests_ui/test_config_io_characterization.py の `_FakeDialog` と test_child_save_dialog.py の `_FakeSaveDialog` が本物の grab_modal を通り modal._active_modals に残る（phase 17 以降）→ phase 83 の front_modal() の winfo_exists で後続のヘルプ系が AttributeError。両 setUp で _active_modals / _modal_help_follow / _modal_last_inputs をテストごとに空へ差し替え。reviewer 採用。
-  ユーザー判断: マージ結果を Operation_check へ反映して push（2026-11-28）。
+  実施: task_01 を codex-delegating-implementer で実装（modal.py の grab_modal での WM_DELETE_WINDOW の包み・_close_allowed / _present_innermost / protect_close / window_alive・破棄時の _custody_window と _detached_transients の掃除・grid_editor_panel・§4 の 4 か所）。既存テスト 2 件の比較相手をメインが `_original_close_commands` へ修正。
+  verifier（macOS）: compileall OK / tests_ui 18 モジュール全 OK / tests 2284 OK / smoke OK。reviewer 採用（任意 2 点は保留）。
+  ユーザー判断: task の連続実行を許可（2026-11-28）。
 result_files:
-  - tests_ui/test_config_io_characterization.py・tests_ui/test_child_save_dialog.py（台帳の差し替え）
-  - instructions/backlog/deferred_tasks.md（テスト負債 2 行）・instructions/phase/current.md・decisions.md 索引・backlog INDEX / INDEX_done（マージ）
+  - keyseq/presentation/modal.py・screen_grid/grid_editor_panel.py・dialogs/action_dialog.py・dialogs/keymap_edit_dialog.py・app.py・controllers/config_io/orphan_sweep_io.py
+  - tests_ui/test_modal_close_guard.py（新規）・tests_ui/test_modal_wait_guard.py（新規）・tests_ui/test_child_save_dialog.py・tests_ui/test_config_io_characterization.py
 verified:
-  compile: clean（Windows・マージ後）
-  tests: pass 2350（skip 9）
-  tests_ui: 1397 件・失敗 2（test_help_follow の geometry の 1 件〔2026-11-28 にテスト側で解消・<Configure> の後着を待たずに付け替えていた〕・test_minimize_grab_custody の既知の不安定）・エラー 0
+  compile: clean
+  tests: pass 2284（skip 35・macOS）
+  tests_ui: 18 モジュール pass（macOS・モジュール指定）
   smoke: pass
 
 ## next_action
-- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
-- Operation_check は push 済。ほかのブランチ（`claude/idea-60-be6a81`〔phase 83〕・`claude/idea-58-be6d8d`〔phase 82〕等）の push / merge はユーザー。
-- 台帳の置き場: 別タスク化候補 = `instructions/backlog/deferred_tasks.md` / 提案書 = `instructions/modified_proposal/INDEX.md` / 暫定仕様 = `instructions/history/README.md`。
+- `/task_new` で `instructions/phase/85_close_only_innermost_modal/tasks/task_02_abort_result_when_closed_unchosen.md` を起票（暫定 65 §3.4。task_01 で足した `modal._original_close_commands` の隣に窓ごとの「終了の流れが閉じる」印の口を置く）→ 実装委任 → verifier → reviewer → `/task_commit`。
+- task_03（終了の流れ）まで連続で進め、task_04（目視）の前で止まってユーザーへ報告。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

@@ -17,6 +17,7 @@ _modal_presence_listener: Callable[[], None] | None = None
 _modal_front_listener: Callable[[], None] | None = None
 _modal_help_follow: dict[tk.Toplevel, bool] = {}
 _modal_last_inputs: dict[tk.Misc, tk.Misc] = {}
+_original_close_commands: dict[tk.Toplevel, str | Callable[[], None] | None] = {}
 _message_boxes: int = 0
 _detached_transients: dict[tk.Toplevel, str] = {}
 _reattach_transients_id: str | None = None
@@ -58,6 +59,76 @@ def last_input(window: tk.Misc) -> tk.Misc | None:
         return target if target is not None and target.winfo_exists() else None
     except tk.TclError:
         return None
+
+
+def window_alive(window: tk.Misc | None) -> bool:
+    """破棄中の Tk も含め、窓の存在を安全に確認する。"""
+    try:
+        return window is not None and bool(window.winfo_exists())
+    except Exception:
+        return False
+
+
+def _innermost_modal() -> tk.Toplevel | None:
+    for window in reversed(_active_modals):
+        try:
+            if window.winfo_exists():
+                return window
+        except tk.TclError:
+            continue
+    return None
+
+
+def _close_allowed(window: tk.Misc) -> bool:
+    if _message_boxes > 0:
+        return False
+    innermost = _innermost_modal()
+    return innermost is None or innermost is window
+
+
+def _present_innermost() -> None:
+    if _message_boxes > 0:
+        return
+    window = _innermost_modal()
+    try:
+        if window is not None and window.winfo_viewable():
+            window.lift()
+            target = last_input(window)
+            (window if target is None else target).focus_force()
+    except tk.TclError:
+        pass
+
+
+def protect_close(window: tk.Toplevel, handler: Callable[[], None], *, owner: tk.Misc) -> None:
+    """台帳の外の窓の閉じる操作を、持ち主の閉じられる条件で保護する。"""
+    def close() -> None:
+        if _close_allowed(owner):
+            handler()
+        else:
+            _present_innermost()
+
+    window.protocol("WM_DELETE_WINDOW", close)
+
+
+def _protect_modal_close(window: tk.Toplevel) -> None:
+    command = window.protocol("WM_DELETE_WINDOW")
+    _original_close_commands[window] = command
+
+    def close() -> None:
+        if not _close_allowed(window):
+            _present_innermost()
+            return
+        try:
+            if not command:
+                window.destroy()
+            elif isinstance(command, str):
+                window.tk.call(command)
+            else:
+                command()
+        except tk.TclError:
+            pass
+
+    window.protocol("WM_DELETE_WINDOW", close)
 
 
 def _remember_modal_input(
@@ -405,6 +476,7 @@ def grab_modal(
 
     初期化の最後に呼び、grab 取得後に初期化処理を残さないこと。
     初期フォーカスもここで設定する（省略時は窓自身）。
+    grab_modal の後で WM_DELETE_WINDOW を登録し直さない（保護が外れる）。
     本関数の呼び出しより前で例外が出た場合、子はまだ grab を取得しておらず、
     親が grab を保持したまま残る。
     """
@@ -421,6 +493,7 @@ def grab_modal(
     if previous is window or _custody_window is window:
         # 二重呼び出しでは最初の保持者と破棄ハンドラを維持する（預かり中の窓も同じ扱い）。
         return
+    _protect_modal_close(window)
     if previous is None and _custody_window is not None:
         previous = _custody_window
         _custody_window = None
@@ -445,6 +518,14 @@ def grab_modal(
         if event.widget is not window or restored:
             return
         restored = True
+        _original_close_commands.pop(window, None)
+        _detached_transients.pop(window, None)
+        held_in_custody = _custody_window is window
+        if held_in_custody:
+            try:
+                _custody_window = previous if previous is not None and previous.winfo_exists() else None
+            except tk.TclError:
+                _custody_window = None
         for index, opened in enumerate(_opened_while_minimized):
             if opened is window:
                 del _opened_while_minimized[index]
@@ -476,7 +557,7 @@ def grab_modal(
                 # アプリ終了中や確認後の破棄・非表示化では復元できないため終了を妨げない。
                 pass
 
-            if _app_minimized and _custody_window is None:
+            if _app_minimized and _custody_window is None and not held_in_custody:
                 _custody_window = previous
         finally:
             _notify_modal_front_changed()
