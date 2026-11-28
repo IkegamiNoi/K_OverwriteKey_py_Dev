@@ -7,8 +7,8 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 84 は 2026-11-26 完了・phase 83 は 2026-11-28 完了）。次フェーズはユーザー判断で `/phase_start`（候補は `../backlog/INDEX.md`）。
-  **次採番 = phase 85 / 暫定 65 / decisions 85 / 提案書 31 / idea 74**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 85](85_close_only_innermost_modal/phase.md)**（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票）。起票元 [idea_59](../backlog/idea_59_close_app_during_wait_window.md)・主入力 [暫定 65](../history/65_close_only_innermost_modal.md)（v0.6・ユーザー確定済）・判断は `.claude_data/state/decisions.md` の phase 85 節。番号対応: phase 85 / 暫定 65 / decisions 85。確定 = 途中のダイアログの ✕ は効かせない・App の終了はダイアログを内側から全部閉じてから未保存の確認・選ばずに消えたダイアログは「中止」を返す・macOS のメニューの「終了」は待たせない・`wait_window()` の後の保護（詳細は暫定 65 §2）。
+  **次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74**（暫定 47 は idea_53 で保留中の番号）。
   **phase 84 は別の端末で「phase 82」として進め push し忘れていたもの**。2026-11-28 のマージで採番の重複を避けるため phase 82 → 84・暫定 62 → 64・decisions 82 → 84・idea_70 / 71 → idea_72 / 73 へ振り直した（提案書 30 は重複なし。コミットメッセージの番号は旧番号のまま）。
 - 直近の一連の作業の領域（phase 84）= キー名の記号の表示とレイアウトの JSON（`domain/key_symbols.display_key_name` の上書きの表・`keyboard_layouts._read_key_symbols` / `KeyboardLayout.key_symbols`・`TriggerPanelController._current_key_symbols`・`LayoutController._refresh_lists_after_layout_change`・`App.set_flash_underlay` / `App._show_flash_area`〔一時メッセージ欄の下敷き〕・見本 `config/user/keylayout/jis.json`・正本 `features.md` §4.5・§4.6）。残件 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)（配列の種類の項目・macOS の JIS 判別）・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)（軽い気づき 4 点・優先度 低）・残存リスク（macOS の目視なし・既存の利用者のフォルダに見本が入らない）は decisions_archive/84。
 - 直近の一連の作業の領域（phase 83）= ダイアログを開いている間のヘルプ（phase 83・`presentation/help/help_window_controller.py` の付け替え・`help/grab_handoff.py`〔macOS の grab の受け渡し〕・`modal.py` の `set_modal_front_listener` / `front_modal` / `last_input` / `resolve_grab_holder`・`WindowBackend.hands_grab_to_active_child_window`・正本 `features.md` §4.6「ヘルプの窓」の「ダイアログとの関係」・「モーダルダイアログの作法」）。残件 = 残存リスク（Tk 9.1〔macOS〕の deiconify の不具合への回避・開いた順と違う順で閉じると grab が戻らない〔既存〕ほか）は decisions_archive/83。
@@ -23,8 +23,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`85_<topic>`**・decisions も **85**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`65_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`86_<topic>`**・decisions も **86**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`66_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`31_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_74`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
