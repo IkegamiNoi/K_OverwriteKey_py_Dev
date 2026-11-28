@@ -4,35 +4,36 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T00:20:00
+last_updated: 2026-11-29T01:40:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。task_01・task_02 完了・コミット済。次は task_03（App の終了の流れ）。ユーザーは task の連続実行を許可（task_04 の目視の前で止まる）。**
+focus: **phase 85 実施中。task_01〜03 完了・コミット済（1f0833bf）。task_04 起票済・統合レビュー（deep-reviewer + codex-reviewer）実行中。目視と指摘の採否はユーザー待ち。**
 mode: implementing
 presence: away（戻る予定 未定）
 
 ## last_action
-ts: 2026-11-29T00:20:00
+ts: 2026-11-29T01:40:00
 who: main
 summary: |
-  実施: task_02 を codex-delegating-implementer で実装（modal.mark_closed_unchosen / closed_unchosen・ask_choice の abort・保存場所の選択の中止で書き込まない・依存の確認の中止で開き直さない）。メインが ask_choice の引数の完全一致の検査へ abort を追随・テストクラスを if __name__ の前へ移動。
-  verifier（macOS）: compileall OK / tests_ui 12 モジュール全 OK / tests 2284 OK / smoke OK。reviewer 採用。
+  実施: task_03（QuitFlowController・待ち行列の defer_quit / hold / resume / discard_quit・hook の hold_for_quit・App の ✕ を request_quit へ）を codex-delegating-implementer で実装 → reviewer 完了可・M1（流れの途中の「終了」がキャンセル後に走る・暫定 65 §3.2 の 1 に反する）ほかを codex-implementer で修正 → コミット 1f0833bf。task_04 の定義を起票し、統合レビュー 2 本を開始。
+  判定: test_minimize_grab_custody の 2 件の失敗は基準 eac6fd88 でも同じで、画面ロック中の環境要因（decisions phase 85 節）。
 result_files:
-  - keyseq/presentation/modal.py・controllers/config_io/choice_dialog.py・child_save_dialog.py・keymap_set_io.py
-  - tests_ui/test_choice_dialog.py・test_child_save_dialog.py・test_modal_close_guard.py・test_keymap_set_save_abort.py（新規）・test_config_io_characterization_keymap_set_startup.py
+  - keyseq/presentation/controllers/quit_flow_controller.py（新規）・modal.py・hook_controller.py・views/menu_command_queue.py・views/menu_bar.py・app.py
+  - tests_ui/test_quit_flow.py（新規）・tests/test_menu_command_queue.py・tests/test_menu_bar_deferral.py・tests_ui/test_hook_controller_teardown.py
+  - instructions/phase/85_close_only_innermost_modal/tasks/task_04_integration_and_visual.md（新規）
 verified:
   compile: clean
-  tests: pass 2284（skip 35・macOS）
-  tests_ui: 12 モジュール pass（macOS・モジュール指定）
+  tests: pass 2288（skip 35・macOS）
+  tests_ui: test_quit_flow 17 / hook_teardown 8 / modal_close_guard 17 / app_ui_flows 105 OK。test_minimize_grab_custody 2 fail（画面ロック・環境要因）
   smoke: pass
 
 ## next_action
-- `/task_new` で task_03（App の終了の流れ・暫定 65 §3.2）を起票 → 実装委任（codex-delegating-implementer）→ verifier → reviewer → `/task_commit`。新しい置き場所は `keyseq/presentation/controllers/quit_flow_controller.py` の見込み。期待値が変わる既存テスト候補: `tests/test_menu_bar_deferral.py`・`tests/test_menu_command_queue.py`（`queue.commands` の中身）・`tests/test_app_on_close.py`。
-- task_03 の後、task_04（目視）の前で止まってユーザーへ報告（不在モード中なら終了処理）。
+- 統合レビュー（deep-reviewer・codex-reviewer）の結果を受け取り、指摘をユーザーへ提示（採否はユーザー）。
+- 画面のロックを解いた状態で task_04 の統合の検証（verifier）→ ユーザーの実機目視（task_04 の「目視の手順」1〜9・11・Windows と macOS〔開発実行と `.app`〕）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
