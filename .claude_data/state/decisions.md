@@ -686,3 +686,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 洗い出し（codex-explorer + メインの直読み）: 要対処 = 保存場所の選択・依存の確認の 2 件のみ。**調査エージェントは保存場所の選択の ✕（`""`）を「中止」と誤判定**していた（実際は既定の場所に保存して続ける・`keymap_set_io.py:135-170`）→ 直読みで是正（裏取りルールの実例）。Welcome は初回起動中に App が未表示・メニュー未構築のため対象外。
 - 実装 = `codex-delegating-implementer`（サブエージェント使用あり・自己申告）。`ask_choice` の引数の完全一致の検査（`test_config_io_characterization_keymap_set_startup.py` の `_SPLIT_BASE_DIR_CHOICE_KWARGS`）に `abort` を足す追随をメインが 1 行で → **修正して採用**。
 - reviewer 採用。軽微 1（新しいテストクラスが `if __name__` の後ろ）はメインが移動。
+
+### 【task_03】App の終了の流れ（2026-11-29）
+- 実装 = `codex-delegating-implementer`（サブエージェント使用あり・自己申告）。新規 `controllers/quit_flow_controller.py`（130 行）。
+- reviewer 完了可。指摘 M1（流れの途中に並んだ「終了」がキャンセル後に走る）は**暫定 65 §3.2 の 1 の明文に反する**ため**修正して採用**（`_abort` で `resume` の前に `discard_quit`）。M2（`hold_for_quit` の印を一時停止の後に）・T1（`on_close` の例外のテスト）も採用。修正 = `codex-implementer`。既存の新規テスト 1 件の偽物の `on_close` を「確定」の場面に揃える追随はメイン。
+- `test_minimize_grab_custody` の 2 件（b1・deep_transient の最小化から戻した後の `focus_get` が `None`）が 3 回とも落ちた → task_02 の基準 eac6fd88 でも同じく落ち、画面がロック中（`CGSSessionScreenIsLocked = true`）だった → **環境要因と判定**（今回の変更ではない）。ロックを解いて task_04 で流し直す。

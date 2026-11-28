@@ -21,8 +21,13 @@ class MenuBarDeferralTests(unittest.TestCase):
             def add_cascade(self, **kwargs): self.entries.append(("cascade", kwargs))
 
         deferred = []
+        deferred_quits = []
         app = SimpleNamespace(
-            menu_commands=SimpleNamespace(defer=lambda callback: deferred.append(callback) or (lambda: None)),
+            menu_commands=SimpleNamespace(
+                defer=lambda callback: deferred.append(callback) or (lambda: None),
+                defer_quit=lambda callback: deferred_quits.append(callback) or (lambda: None),
+            ),
+            quit_flow=SimpleNamespace(request_quit=Mock()),
             keymap_set_io=SimpleNamespace(**{name: Mock() for name in ("new_config", "save_keymap_set", "save_as", "load_keymap_set_from", "import_config", "export_config", "set_startup_keymap_set", "restore_default")}),
             keymap_set_history_io=SimpleNamespace(open_history_dialog=Mock()),
             reference_cleanup_io=SimpleNamespace(run_cleanup=Mock()),
@@ -48,12 +53,13 @@ class MenuBarDeferralTests(unittest.TestCase):
         scroll_variables = (app.ui_vars.scroll_invert_vertical_var, app.ui_vars.scroll_invert_horizontal_var)
         scroll_checks = [options for kind, options in entries
                          if kind == "checkbutton" and any(options["variable"] is variable for variable in scroll_variables)]
-        self.assertEqual(len(deferred), len(commands) + len(language_radios) + len(scroll_checks))
+        self.assertEqual(len(deferred), len(commands) - 1 + len(language_radios) + len(scroll_checks))
+        self.assertEqual(deferred_quits, [app.quit_flow.request_quit])
         self.assertEqual(len(language_radios), len(available_languages()))
         self.assertEqual(len(font_radios), 7)
         self.assertEqual(len(physical_checks), 1)
         self.assertEqual(len(scroll_checks), 2)
-        self.assertEqual(len(deferred), 24 + len(available_languages()))
+        self.assertEqual(len(deferred), 23 + len(available_languages()))
 
     def test_physical_label_apply_is_immediate_and_save_skips_changed_path(self):
         scheduled = []

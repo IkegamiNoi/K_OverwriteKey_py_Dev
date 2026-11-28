@@ -21,7 +21,7 @@ def build_menu_bar(app):
     file_menu.add_command(label=tr("menu.file.set_startup_keymap_set"), command=app.menu_commands.defer(app.keymap_set_io.set_startup_keymap_set))
     file_menu.add_command(label=tr("menu.file.restore_sample"), command=app.menu_commands.defer(app.keymap_set_io.restore_default))
     file_menu.add_separator()
-    file_menu.add_command(label=tr("common.exit"), command=app.menu_commands.defer(app.on_close))
+    file_menu.add_command(label=tr("common.exit"), command=app.menu_commands.defer_quit(app.quit_flow.request_quit))
     menubar.add_cascade(label=tr("menu.file.title"), menu=file_menu)
 
     settings_menu = tk.Menu(menubar, tearoff=False)

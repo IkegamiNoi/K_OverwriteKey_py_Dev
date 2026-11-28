@@ -142,3 +142,45 @@ class HookControllerTeardownTest(unittest.TestCase):
             validate.assert_not_called()
         self.app.hook_coordinator.start.assert_not_called()
         self.assertFalse(self.hook.hook_active)
+
+    def test_quit_hold_refuses_start_and_releases_one_suspension(self):
+        with patch.object(self.hook, "suspend_hook_for_dialog") as suspend, patch.object(
+            self.hook, "resume_hook_after_dialog",
+        ) as resume, patch.object(self.hook, "validate_hook_configuration") as validate:
+            self.hook.hold_for_quit()
+            self.hook.hold_for_quit()
+            self.hook.start_hook()
+            validate.assert_not_called()
+            suspend.assert_called_once_with()
+
+            self.hook.release_for_quit()
+            self.hook.release_for_quit()
+            resume.assert_called_once_with()
+            self.hook.start_hook()
+            validate.assert_called_once_with()
+
+    def test_release_for_quit_without_hold_does_nothing(self):
+        with patch.object(
+            self.hook, "resume_hook_after_dialog", wraps=self.hook.resume_hook_after_dialog,
+        ) as resume:
+            self.hook.release_for_quit()
+            resume.assert_not_called()
+            self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+            self.hook.hold_for_quit()
+            self.hook.release_for_quit()
+            resume.assert_called_once_with()
+            self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+    def test_release_for_quit_removes_only_its_suspension(self):
+        self.hook.hold_for_quit()
+        self.hook.hold_for_quit()
+        self.hook.suspend_hook_for_dialog()
+        self.assertEqual(self.hook.get_hook_pause_count(), 2)
+
+        self.hook.release_for_quit()
+        self.hook.release_for_quit()
+        self.assertEqual(self.hook.get_hook_pause_count(), 1)
+
+        self.hook.resume_hook_after_dialog()
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)

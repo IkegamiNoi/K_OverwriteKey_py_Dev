@@ -44,6 +44,7 @@ class HookController:
         self.hook_was_active_before_dialog = False
         self.error_dialog_open = False
         self._shutting_down = False
+        self._hold_start_for_quit = False
         self._hook_button_pairs = []
         self._fixed_width_button_pairs = []
         self._status_before_shadowed_notice: str | None = None
@@ -96,6 +97,20 @@ class HookController:
             elif not self._shutting_down:
                 self._app.trigger_panel.refresh_triggers()
 
+    def hold_for_quit(self) -> None:
+        """Keep one hook suspension and refuse starts for the quit flow."""
+        if self._hold_start_for_quit:
+            return
+        self.suspend_hook_for_dialog()
+        self._hold_start_for_quit = True
+
+    def release_for_quit(self) -> None:
+        """Release only the suspension owned by the quit flow."""
+        if not self._hold_start_for_quit:
+            return
+        self._hold_start_for_quit = False
+        self.resume_hook_after_dialog()
+
     def get_hook_pause_count(self) -> int:
         return int(self.hook_suspend_count)
 
@@ -138,7 +153,7 @@ class HookController:
 
     def start_hook(self):
         self._overloaded.clear()
-        if self._shutting_down:
+        if self._shutting_down or self._hold_start_for_quit:
             return
         self._clear_keymap_switch_in_progress()
         desired_custom_input_state = bool(self.custom_input_enabled)

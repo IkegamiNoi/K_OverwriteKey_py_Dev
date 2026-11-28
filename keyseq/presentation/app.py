@@ -36,6 +36,7 @@ from keyseq.presentation.welcome import (
 from keyseq.presentation.list_clipboard import ListClipboard
 from keyseq.presentation.controllers.dirty_state import DirtyStateTracker
 from keyseq.presentation.controllers.hook_controller import HookController
+from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
 from keyseq.presentation.help.help_window_controller import HelpWindowController
 from keyseq.presentation.help.license_window import LicenseWindowController
 from keyseq.presentation.controllers.key_capture import SingleKeyCaptureController
@@ -388,7 +389,7 @@ class App(tk.Tk):
         self.ui_vars.stop_key_var.trace_add("write", self._refresh_key_overlap_views)
         self.ui_vars.toggle_key_var.trace_add("write", self._refresh_key_overlap_views)
 
-        self.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.protocol("WM_DELETE_WINDOW", self.quit_flow.request_quit)
         install_minimize_grab_custody(self)
         modal.set_modal_presence_listener(self._on_modal_presence_changed)
         modal.set_modal_front_listener(self.help.on_modal_front_changed)
@@ -510,6 +511,7 @@ class App(tk.Tk):
         self.full_view.pack(fill="both", expand=True)
         # compact_view は最初は非表示
         self.menu_commands = MenuCommandQueue(self)
+        self.quit_flow = QuitFlowController(self)
         build_menu_bar(self)
         bind_menu_shortcuts(self)
         build_status_area(self, self)

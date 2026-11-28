@@ -108,6 +108,70 @@ class MenuCommandQueueTests(unittest.TestCase):
             run_next()
         self.assertEqual(seen, ["start", "finish"])
 
+    def test_defer_quit_non_aqua_returns_original_command(self):
+        widget = Mock()
+        widget.tk.call.return_value = "win32"
+        queue = MenuCommandQueue(widget)
+        command = Mock()
+        self.assertIs(queue.defer_quit(command), command)
+
+    def test_defer_quit_aqua_modal_schedules_directly(self):
+        queue, widget, _callbacks, _run_next = self.make_queue()
+        command = Mock()
+        with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=True):
+            queue.defer_quit(command)()
+        widget.after.assert_called_once_with(0, command)
+        self.assertFalse(queue.commands)
+
+    def test_defer_quit_aqua_non_modal_marks_queued_command(self):
+        queue, _widget, _callbacks, run_next = self.make_queue()
+        command = Mock()
+        before = Mock()
+        after = Mock()
+        with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=False):
+            queue.defer(before)()
+            queue.defer_quit(command)()
+            queue.defer(after)()
+        self.assertEqual(len(queue.commands), 3)
+        self.assertTrue(queue.commands[1]._is_quit_command)
+        queue.discard_quit()
+        self.assertEqual(list(queue.commands), [before, after])
+        with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=False):
+            run_next()
+            run_next()
+        command.assert_not_called()
+        before.assert_called_once_with()
+        after.assert_called_once_with()
+
+        active_queue, _widget, _callbacks, active_run_next = self.make_queue()
+        with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=False):
+            active_queue.defer_quit(command)()
+            active_run_next()
+        command.assert_called_once_with()
+
+    def test_hold_pauses_queue_and_resume_runs_commands_in_order(self):
+        queue, _widget, _callbacks, run_next = self.make_queue()
+        seen = []
+
+        def first():
+            seen.append("first-start")
+            queue.hold()
+            queue.defer(lambda: seen.append("third"))()
+            seen.append("first-finish")
+
+        queue.defer(first)()
+        queue.defer(lambda: seen.append("second"))()
+        with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=False):
+            run_next()
+            self.assertEqual(seen, ["first-start", "first-finish"])
+            self.assertTrue(queue.held)
+            self.assertIsNone(run_next())
+            self.assertEqual(seen, ["first-start", "first-finish"])
+            queue.resume()
+            run_next()
+            run_next()
+        self.assertEqual(seen, ["first-start", "first-finish", "second", "third"])
+
 
 if __name__ == "__main__":
     unittest.main()

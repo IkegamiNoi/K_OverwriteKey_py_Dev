@@ -87,7 +87,7 @@ def closed_unchosen(window: tk.Misc) -> bool:
     return window in _closed_unchosen
 
 
-def _innermost_modal() -> tk.Toplevel | None:
+def innermost_modal() -> tk.Toplevel | None:
     for window in reversed(_active_modals):
         try:
             if window.winfo_exists():
@@ -100,14 +100,14 @@ def _innermost_modal() -> tk.Toplevel | None:
 def _close_allowed(window: tk.Misc) -> bool:
     if _message_boxes > 0:
         return False
-    innermost = _innermost_modal()
+    innermost = innermost_modal()
     return innermost is None or innermost is window
 
 
-def _present_innermost() -> None:
+def present_innermost() -> None:
     if _message_boxes > 0:
         return
-    window = _innermost_modal()
+    window = innermost_modal()
     try:
         if window is not None and window.winfo_viewable():
             window.lift()
@@ -123,7 +123,7 @@ def protect_close(window: tk.Toplevel, handler: Callable[[], None], *, owner: tk
         if _close_allowed(owner):
             handler()
         else:
-            _present_innermost()
+            present_innermost()
 
     window.protocol("WM_DELETE_WINDOW", close)
 
@@ -134,19 +134,25 @@ def _protect_modal_close(window: tk.Toplevel) -> None:
 
     def close() -> None:
         if not _close_allowed(window):
-            _present_innermost()
+            present_innermost()
             return
-        try:
-            if not command:
-                window.destroy()
-            elif isinstance(command, str):
-                window.tk.call(command)
-            else:
-                command()
-        except tk.TclError:
-            pass
+        close_with_original(window)
 
     window.protocol("WM_DELETE_WINDOW", close)
+
+
+def close_with_original(window: tk.Misc) -> None:
+    """閉じる操作の保護を通さず、記録した元の閉じ方を呼ぶ。"""
+    command = _original_close_commands.get(window)
+    try:
+        if not command:
+            window.destroy()
+        elif isinstance(command, str):
+            window.tk.call(command)
+        else:
+            command()
+    except tk.TclError:
+        pass
 
 
 def _remember_modal_input(
@@ -185,6 +191,10 @@ def resolve_grab_holder(holder: tk.Misc | None) -> tk.Misc | None:
 
 def is_modal_active() -> bool:
     return bool(_active_modals) or _message_boxes > 0
+
+
+def message_box_open() -> bool:
+    return _message_boxes > 0
 
 
 def enter_message_box() -> None:
