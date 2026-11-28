@@ -27,12 +27,11 @@ result_files:
 verified:
   compile: clean（Windows・マージ後）
   tests: pass 2350（skip 9）
-  tests_ui: 1397 件・失敗 2（test_help_follow の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕・test_minimize_grab_custody の既知の不安定）・エラー 0
+  tests_ui: 1397 件・失敗 2（test_help_follow の geometry の 1 件〔2026-11-28 にテスト側で解消・<Configure> の後着を待たずに付け替えていた〕・test_minimize_grab_custody の既知の不安定）・エラー 0
   smoke: pass
 
 ## next_action
 - 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
-- 任意: `test_help_follow` の `test_failed_content_result_is_reused_when_parent_changes`（Windows で geometry が反映前に読まれる疑い・未確認）の切り分け（`deferred_tasks.md` テスト負債）。
 - Operation_check は push 済。ほかのブランチ（`claude/idea-60-be6a81`〔phase 83〕・`claude/idea-58-be6d8d`〔phase 82〕等）の push / merge はユーザー。
 - 台帳の置き場: 別タスク化候補 = `instructions/backlog/deferred_tasks.md` / 提案書 = `instructions/modified_proposal/INDEX.md` / 暫定仕様 = `instructions/history/README.md`。
 

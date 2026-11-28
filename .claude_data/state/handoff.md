@@ -58,7 +58,6 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 
 ## 次アクション（session.md.next_action より）
 - アクティブなフェーズなし。次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
-- 任意: `test_help_follow` の `test_failed_content_result_is_reused_when_parent_changes`（Windows で geometry が反映前に読まれる疑い・未確認）の切り分け（`deferred_tasks.md` テスト負債）。
 - Operation_check は push 済。ほかのブランチ（`claude/idea-60-be6a81`〔phase 83〕・`claude/idea-58-be6d8d`〔phase 82〕等）の push / merge はユーザー。
 
 ## 運用インフラ

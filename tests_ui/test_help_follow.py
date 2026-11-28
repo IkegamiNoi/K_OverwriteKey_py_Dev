@@ -359,6 +359,8 @@ class HelpFollowTest(unittest.TestCase):
             old = self.app.help.window
             old.filter_var.set("検索語")
             old.geometry("590x430+40+50")
+            # 控えは <Configure> で取り直す。Windows ではその通知が後から届くため、付け替えの前に処理させる。
+            self.app.update()
             dialog = self._modal(self.app)
             self._drain()
             current = self.app.help.window
