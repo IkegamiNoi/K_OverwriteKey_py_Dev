@@ -4,36 +4,35 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T01:40:00
+last_updated: 2026-11-29T00:20:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。task_01〜03 完了・コミット済（1f0833bf）。task_04 起票済・統合レビュー（deep-reviewer + codex-reviewer）実行中。目視と指摘の採否はユーザー待ち。**
-mode: implementing
+focus: **phase 85 実施中。task_01〜03 完了・コミット済。task_04 の統合レビュー 2 本が完了し、指摘の採否がユーザー判断待ち（`instructions/phase/85_close_only_innermost_modal/task04_review_findings.md`）。**
+mode: blocked
 presence: away（戻る予定 未定）
 
 ## last_action
-ts: 2026-11-29T01:40:00
+ts: 2026-11-29T00:20:00
 who: main
 summary: |
-  実施: task_03（QuitFlowController・待ち行列の defer_quit / hold / resume / discard_quit・hook の hold_for_quit・App の ✕ を request_quit へ）を codex-delegating-implementer で実装 → reviewer 完了可・M1（流れの途中の「終了」がキャンセル後に走る・暫定 65 §3.2 の 1 に反する）ほかを codex-implementer で修正 → コミット 1f0833bf。task_04 の定義を起票し、統合レビュー 2 本を開始。
-  判定: test_minimize_grab_custody の 2 件の失敗は基準 eac6fd88 でも同じで、画面ロック中の環境要因（decisions phase 85 節）。
+  実施: task_04 の統合レビュー（deep-reviewer = 修正要・軽微 / codex-reviewer = P2 が 2 件）を実行し、事実の主張を `ファイル:行` で裏取りして、採否の確認事項を task04_review_findings.md にまとめた。不在モード（/away・戻る予定 未定）のため、ユーザー判断の手前で終了処理。
+  直前: task_03 完了（1f0833bf）・state のコミット（f958bf7a）。
 result_files:
-  - keyseq/presentation/controllers/quit_flow_controller.py（新規）・modal.py・hook_controller.py・views/menu_command_queue.py・views/menu_bar.py・app.py
-  - tests_ui/test_quit_flow.py（新規）・tests/test_menu_command_queue.py・tests/test_menu_bar_deferral.py・tests_ui/test_hook_controller_teardown.py
-  - instructions/phase/85_close_only_innermost_modal/tasks/task_04_integration_and_visual.md（新規）
+  - instructions/phase/85_close_only_innermost_modal/task04_review_findings.md（新規・確認事項）
 verified:
   compile: clean
   tests: pass 2288（skip 35・macOS）
-  tests_ui: test_quit_flow 17 / hook_teardown 8 / modal_close_guard 17 / app_ui_flows 105 OK。test_minimize_grab_custody 2 fail（画面ロック・環境要因）
+  tests_ui: task_01〜03 の関連モジュール OK。test_minimize_grab_custody 2 fail（画面ロック中の環境要因・基準 eac6fd88 でも同じ）
   smoke: pass
 
 ## next_action
-- 統合レビュー（deep-reviewer・codex-reviewer）の結果を受け取り、指摘をユーザーへ提示（採否はユーザー）。
-- 画面のロックを解いた状態で task_04 の統合の検証（verifier）→ ユーザーの実機目視（task_04 の「目視の手順」1〜9・11・Windows と macOS〔開発実行と `.app`〕）。
+- **【ユーザー判断】統合レビューの指摘の採否**: `instructions/phase/85_close_only_innermost_modal/task04_review_findings.md`。推奨 = C1・C2・M1・L1・L3 を修正して採用 + テスト M2 (a)(b) を足す（枝番 task_04a で 1 つに）/ M2 (c)(d)(e) は目視へ / L2・L4・L5 は保留 / L6・L7・L8 は除外。
+- 採否が決まったら task_04a を `/task_new` で起票 → `codex-implementer` → verifier → reviewer → `/task_commit`。
+- **画面のロックを解いた状態で** task_04 の統合の検証（verifier・`tests_ui.test_minimize_grab_custody` の流し直しを含む）→ ユーザーの実機目視（task_04 の「目視の手順」・Windows と macOS〔開発実行と `.app`〕）→ フェーズ完了判定前の `deep-reviewer` + Codex 敵対的レビュー → task_05。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
