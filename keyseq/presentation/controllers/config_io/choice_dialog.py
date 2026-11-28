@@ -18,14 +18,16 @@ def ask_choice(
     choices: list[tuple[str, str]],
     default: str,
     cancel: str,
+    abort: str | None = None,
 ) -> str:
     """押したボタンの id を返す。× / Esc は `cancel` の id を返す。
 
     `choices` は `(選択肢 id, ボタンの文字)` の並び（見た目の左 → 右）。
+    `abort` を指定すると、利用者が選ばずに閉じた場合はその id を返す。
     開いたときの入力先は `default` のボタン。開いている間はフックを止め、破棄で自動解除する。
     """
     parent = _grab_holder(app)
-    result = {"choice": cancel}
+    result = {"choice": cancel if abort is None else abort}
     dialog = tk.Toplevel(parent)
     dialog.title(title)
     dialog.resizable(False, False)
@@ -37,6 +39,11 @@ def ask_choice(
 
     def choose(choice: str) -> None:
         result["choice"] = choice
+        dialog.destroy()
+
+    def cancel_choice() -> None:
+        if not modal.closed_unchosen(dialog):
+            result["choice"] = cancel
         dialog.destroy()
 
     buttons: dict[str, ttk.Button] = {}
@@ -55,8 +62,8 @@ def ask_choice(
             focused.invoke()
 
     dialog.bind("<Return>", invoke_focused)
-    dialog.bind("<Escape>", lambda _event: choose(cancel))
-    dialog.protocol("WM_DELETE_WINDOW", lambda: choose(cancel))
+    dialog.bind("<Escape>", lambda _event: cancel_choice())
+    dialog.protocol("WM_DELETE_WINDOW", cancel_choice)
     default_button = buttons[default]
     app.hook.suspend_hook_for_dialog(dialog)
     grab_modal(dialog, parent, focus=default_button)

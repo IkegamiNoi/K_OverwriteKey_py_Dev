@@ -315,3 +315,77 @@ class ModalCloseGuardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ClosedUnchosenMarkerTest(unittest.TestCase):
+    """閉じる前の印を実窓で確認し、破棄後に残らないことを固定する。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.root = tk.Tk()
+        cls.root.update_idletasks()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.root.update()
+        cls.root.destroy()
+
+    def setUp(self):
+        for name, value in (
+            ("_active_modals", []),
+            ("_opened_while_minimized", []),
+            ("_custody_window", None),
+            ("_app_minimized", False),
+            ("_hidden_by_minimize", []),
+            ("_detached_transients", {}),
+            ("_modal_presence_listener", None),
+            ("_modal_front_listener", None),
+            ("_modal_help_follow", {}),
+            ("_modal_last_inputs", {}),
+            ("_message_boxes", 0),
+            ("_original_close_commands", {}),
+        ):
+            patcher = patch.object(modal, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.root.deiconify()
+        self.root.update()
+        self.root.grab_release()
+
+    @staticmethod
+    def _cleanup_window(window):
+        try:
+            if window.winfo_exists():
+                window.grab_release()
+                window.destroy()
+        except tk.TclError:
+            pass
+
+    def _window(self):
+        window = tk.Toplevel(self.root)
+        self.addCleanup(self._cleanup_window, window)
+        window.update_idletasks()
+        return window
+
+    def test_marker_reports_state_and_clears_after_modal_destroy(self):
+        window = self._window()
+        modal.grab_modal(window, self.root, help_follow=False)
+
+        self.assertFalse(modal.closed_unchosen(window))
+        modal.mark_closed_unchosen(window)
+        self.assertTrue(modal.closed_unchosen(window))
+
+        window.destroy()
+
+        self.assertFalse(modal.closed_unchosen(window))
+
+    def test_marker_clears_after_untracked_window_destroy(self):
+        window = self._window()
+        self.assertNotIn(window, modal._active_modals)
+
+        modal.mark_closed_unchosen(window)
+        self.assertTrue(modal.closed_unchosen(window))
+
+        window.destroy()
+
+        self.assertFalse(modal.closed_unchosen(window))

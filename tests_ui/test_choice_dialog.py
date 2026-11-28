@@ -205,3 +205,159 @@ class ChoiceDialogTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChoiceDialogAbortTest(unittest.TestCase):
+    """実 Tk で「選ばずに閉じた」場合の abort 結果を確かめる。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._load_startup_patch = patch.object(app_module.ConfigService, "load_startup", return_value={})
+        cls._makedirs_patch = patch.object(app_module.os, "makedirs")
+        cls._load_startup_patch.start()
+        cls._makedirs_patch.start()
+        try:
+            cls.app = app_module.App()
+            cls.app.update_idletasks()
+        finally:
+            cls._makedirs_patch.stop()
+            cls._load_startup_patch.stop()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.app.update()
+        cls.app.destroy()
+
+    def _require_app_focus(self):
+        if self.app.focus_displayof() is None:
+            self.app.focus_force()
+            self.app.update()
+        if self.app.focus_displayof() is None:
+            self.skipTest("アプリが OS の入力フォーカスを取れないため入力先を検査できない")
+
+    def _ask(self, interact, *, abort="stopped", parent_setup=None):
+        opened = []
+        observed = {}
+        deadline = time.monotonic() + 5.0
+
+        def capture(window, parent=None, *, focus=None):
+            opened.append((window, parent))
+            _REAL_GRAB_MODAL(window, parent, focus=focus)
+
+        def poll():
+            if not opened:
+                if time.monotonic() >= deadline:
+                    observed["error"] = TimeoutError("選択ダイアログが開かない")
+                    return
+                self.app.after(10, poll)
+                return
+            dialog = opened[0][0]
+            if not dialog.winfo_viewable():
+                if time.monotonic() >= deadline:
+                    observed["error"] = TimeoutError("選択ダイアログが表示されない")
+                    if dialog.winfo_exists():
+                        dialog.destroy()
+                    return
+                self.app.after(10, poll)
+                return
+            try:
+                observed["pause_count_open"] = self.app.hook.get_hook_pause_count()
+                interact(dialog, observed)
+                self.app.update()
+                if dialog.winfo_exists():
+                    raise AssertionError("操作の後もダイアログが閉じていない")
+            except Exception as exc:
+                observed["error"] = exc
+                if dialog.winfo_exists():
+                    dialog.destroy()
+
+        self._require_app_focus()
+        if parent_setup is not None:
+            parent_setup()
+        pause_before = self.app.hook.get_hook_pause_count()
+        with patch.object(choice_dialog_module, "grab_modal", side_effect=capture):
+            self.app.after(10, poll)
+            result = choice_dialog_module.ask_choice(
+                self.app,
+                title="選択肢の確認",
+                message="本文",
+                choices=_CHOICES,
+                default="left",
+                cancel="middle",
+                abort=abort,
+            )
+        wait_for_hook_pause_count(self, self.app, pause_before)
+        if "error" in observed:
+            raise observed["error"]
+        observed["pause_before"] = pause_before
+        observed["parent"] = opened[0][1]
+        return result, observed
+
+    @staticmethod
+    def _close_by_window_manager(dialog):
+        command = dialog.protocol("WM_DELETE_WINDOW")
+        dialog.tk.call(command)
+
+    def _press(self, dialog, sequence):
+        target = dialog.focus_lastfor()
+        deadline = time.monotonic() + 2.0
+        while self.app.focus_get() is not target:
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"focus not acquired: target={target} focused={self.app.focus_get()}")
+            target.focus_force()
+            self.app.update()
+        target.event_generate(sequence)
+        self.app.update()
+
+    def test_abort_choice_button_and_user_cancel_results(self):
+        def choose(dialog, _observed):
+            def descendants(widget):
+                for child in widget.winfo_children():
+                    yield child
+                    yield from descendants(child)
+
+            buttons = [child for child in descendants(dialog) if isinstance(child, ttk.Button)]
+            next(button for button in buttons if button.cget("text") == "右の操作").invoke()
+
+        result, _ = self._ask(choose)
+        self.assertEqual(result, "right")
+
+        for case in ("escape", "close"):
+            with self.subTest(case=case):
+                def cancel(dialog, _observed, _case=case):
+                    if _case == "escape":
+                        self._press(dialog, "<Escape>")
+                    else:
+                        self._close_by_window_manager(dialog)
+
+                result, _ = self._ask(cancel)
+                self.assertEqual(result, "middle")
+
+    def test_marked_close_returns_abort(self):
+        def mark_then_close(dialog, _observed):
+            choice_dialog_module.modal.mark_closed_unchosen(dialog)
+            self._close_by_window_manager(dialog)
+
+        result, _ = self._ask(mark_then_close)
+        self.assertEqual(result, "stopped")
+
+    def test_direct_dialog_destroy_returns_abort(self):
+        result, _ = self._ask(lambda dialog, _observed: dialog.destroy())
+        self.assertEqual(result, "stopped")
+
+    def test_parent_destroy_returns_abort(self):
+        holder = None
+
+        def setup_parent():
+            nonlocal holder
+            holder = tk.Toplevel(self.app)
+            self.addCleanup(lambda: holder.winfo_exists() and holder.destroy())
+            grab_modal(holder, self.app)
+
+        result, observed = self._ask(
+            lambda dialog, _observed: dialog.master.destroy(),
+            parent_setup=setup_parent,
+        )
+
+        self.assertEqual(result, "stopped")
+        self.assertIs(observed["parent"], holder)

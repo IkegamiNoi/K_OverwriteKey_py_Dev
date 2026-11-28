@@ -18,6 +18,7 @@ _modal_front_listener: Callable[[], None] | None = None
 _modal_help_follow: dict[tk.Toplevel, bool] = {}
 _modal_last_inputs: dict[tk.Misc, tk.Misc] = {}
 _original_close_commands: dict[tk.Toplevel, str | Callable[[], None] | None] = {}
+_closed_unchosen: set[tk.Misc] = set()
 _message_boxes: int = 0
 _detached_transients: dict[tk.Toplevel, str] = {}
 _reattach_transients_id: str | None = None
@@ -67,6 +68,23 @@ def window_alive(window: tk.Misc | None) -> bool:
         return window is not None and bool(window.winfo_exists())
     except Exception:
         return False
+
+
+def mark_closed_unchosen(window: tk.Misc) -> None:
+    """利用者が選ばずに閉じる窓を記録する。"""
+    if window in _closed_unchosen:
+        return
+    _closed_unchosen.add(window)
+    if window not in _active_modals:
+        def clear_mark(event: tk.Event) -> None:
+            if event.widget is window:
+                _closed_unchosen.discard(window)
+
+        window.bind("<Destroy>", clear_mark, add="+")
+
+
+def closed_unchosen(window: tk.Misc) -> bool:
+    return window in _closed_unchosen
 
 
 def _innermost_modal() -> tk.Toplevel | None:
@@ -519,6 +537,7 @@ def grab_modal(
             return
         restored = True
         _original_close_commands.pop(window, None)
+        _closed_unchosen.discard(window)
         _detached_transients.pop(window, None)
         held_in_custody = _custody_window is window
         if held_in_custody:

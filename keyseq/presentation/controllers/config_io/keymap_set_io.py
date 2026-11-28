@@ -1,6 +1,7 @@
 import os
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
+from keyseq.presentation import modal
 
 from keyseq.application.config_service import ConfigService
 from keyseq.application.save_plan import (
@@ -19,6 +20,7 @@ from keyseq.application.save_plan import (
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
 from keyseq.domain.config import normalize_identifier
 from keyseq.presentation.controllers.config_io import choice_dialog
+from keyseq.presentation.controllers.config_io.child_save_dialog import DEPENDENCY_ABORTED
 from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
 from keyseq.presentation.controllers.config_io.child_save_rows import (
     SHARE_NEW,
@@ -133,6 +135,10 @@ class KeymapSetIo:
             migration_source_path = self._app.keymap_set_path
             post_save_warnings: list[str] = []
             split_base_dir = self.choose_split_base_dir_for_keymap_set(save_path)
+            if split_base_dir is None:
+                if modal.window_alive(self._app):
+                    self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
+                return False
             save_target = capture_all(self._app.data)
             save_plan, recalculation_notice, deferred_index = self._collect_child_save_plan(
                 save_path,
@@ -257,6 +263,8 @@ class KeymapSetIo:
                 action = ACTION_SAVE if parent_row.share_state in (SHARE_SOLE, SHARE_NEW) else self._app.child_save_dialog.confirm_trigger_set_dependency(
                     blocked_labels=self._blocked_labels(keys), trigger_set_row=parent_row,
                 )
+                if action == DEPENDENCY_ABORTED:
+                    return None, "", False
                 if not action:
                     if not rows:
                         return None, "", False
@@ -774,7 +782,7 @@ class KeymapSetIo:
             self._app.dirty_tracker.set_dirty(False)
         self._app.dirty_tracker.mark_migrated_keymap_dirty()
 
-    def choose_split_base_dir_for_keymap_set(self, save_path: str) -> str:
+    def choose_split_base_dir_for_keymap_set(self, save_path: str) -> str | None:
         if self._app.paths.is_within_config_root(save_path):
             return ""
         choice = choice_dialog.ask_choice(
@@ -786,7 +794,10 @@ class KeymapSetIo:
             choices=[("nearby", tr("config_io.keymap_set.save_nearby")), ("default", tr("config_io.keymap_set.save_default_location"))],
             default="nearby",
             cancel="default",
+            abort="abort",
         )
+        if choice == "abort":
+            return None
         if choice != "nearby":
             return ""
         return os.path.dirname(os.path.abspath(save_path))

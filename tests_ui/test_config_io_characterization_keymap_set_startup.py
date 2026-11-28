@@ -56,6 +56,8 @@ _SPLIT_BASE_DIR_CHOICE_KWARGS = {
     "choices": [("nearby", "構成セットと同じフォルダに保存"), ("default", "既定の保存先に保存")],
     "default": "nearby",
     "cancel": "default",
+    # 選ばずに消えたときは中止（暫定 65 §3.4）。
+    "abort": "abort",
 }
 
 

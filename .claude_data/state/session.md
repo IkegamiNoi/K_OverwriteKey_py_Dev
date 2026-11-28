@@ -4,35 +4,35 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T00:30:00
+last_updated: 2026-11-29T00:20:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。task_01（閉じる操作の包み・待ちの後の保護）完了・コミット済。次は task_02（選ばずに消えたダイアログの結果）。ユーザーは task の連続実行を許可（task_04 の目視の前で止まる）。**
+focus: **phase 85 実施中。task_01・task_02 完了・コミット済。次は task_03（App の終了の流れ）。ユーザーは task の連続実行を許可（task_04 の目視の前で止まる）。**
 mode: implementing
+presence: away（戻る予定 未定）
 
 ## last_action
-ts: 2026-11-29T00:30:00
+ts: 2026-11-29T00:20:00
 who: main
 summary: |
-  実施: task_01 を codex-delegating-implementer で実装（modal.py の grab_modal での WM_DELETE_WINDOW の包み・_close_allowed / _present_innermost / protect_close / window_alive・破棄時の _custody_window と _detached_transients の掃除・grid_editor_panel・§4 の 4 か所）。既存テスト 2 件の比較相手をメインが `_original_close_commands` へ修正。
-  verifier（macOS）: compileall OK / tests_ui 18 モジュール全 OK / tests 2284 OK / smoke OK。reviewer 採用（任意 2 点は保留）。
-  ユーザー判断: task の連続実行を許可（2026-11-28）。
+  実施: task_02 を codex-delegating-implementer で実装（modal.mark_closed_unchosen / closed_unchosen・ask_choice の abort・保存場所の選択の中止で書き込まない・依存の確認の中止で開き直さない）。メインが ask_choice の引数の完全一致の検査へ abort を追随・テストクラスを if __name__ の前へ移動。
+  verifier（macOS）: compileall OK / tests_ui 12 モジュール全 OK / tests 2284 OK / smoke OK。reviewer 採用。
 result_files:
-  - keyseq/presentation/modal.py・screen_grid/grid_editor_panel.py・dialogs/action_dialog.py・dialogs/keymap_edit_dialog.py・app.py・controllers/config_io/orphan_sweep_io.py
-  - tests_ui/test_modal_close_guard.py（新規）・tests_ui/test_modal_wait_guard.py（新規）・tests_ui/test_child_save_dialog.py・tests_ui/test_config_io_characterization.py
+  - keyseq/presentation/modal.py・controllers/config_io/choice_dialog.py・child_save_dialog.py・keymap_set_io.py
+  - tests_ui/test_choice_dialog.py・test_child_save_dialog.py・test_modal_close_guard.py・test_keymap_set_save_abort.py（新規）・test_config_io_characterization_keymap_set_startup.py
 verified:
   compile: clean
   tests: pass 2284（skip 35・macOS）
-  tests_ui: 18 モジュール pass（macOS・モジュール指定）
+  tests_ui: 12 モジュール pass（macOS・モジュール指定）
   smoke: pass
 
 ## next_action
-- `/task_new` で `instructions/phase/85_close_only_innermost_modal/tasks/task_02_abort_result_when_closed_unchosen.md` を起票（暫定 65 §3.4。task_01 で足した `modal._original_close_commands` の隣に窓ごとの「終了の流れが閉じる」印の口を置く）→ 実装委任 → verifier → reviewer → `/task_commit`。
-- task_03（終了の流れ）まで連続で進め、task_04（目視）の前で止まってユーザーへ報告。
+- `/task_new` で task_03（App の終了の流れ・暫定 65 §3.2）を起票 → 実装委任（codex-delegating-implementer）→ verifier → reviewer → `/task_commit`。新しい置き場所は `keyseq/presentation/controllers/quit_flow_controller.py` の見込み。期待値が変わる既存テスト候補: `tests/test_menu_bar_deferral.py`・`tests/test_menu_command_queue.py`（`queue.commands` の中身）・`tests/test_app_on_close.py`。
+- task_03 の後、task_04（目視）の前で止まってユーザーへ報告（不在モード中なら終了処理）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

@@ -681,3 +681,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実装 = `codex-delegating-implementer`（目安: 本体 6 ファイル）。**サブエージェント使用あり**（Luna high に `tests_ui/test_modal_close_guard.py` の作成を委任・Codex の自己申告）。
 - 既存テスト 2 件（Escape と元の閉じ方の同一性）の比較相手を `modal._original_close_commands` へ → **修正して採用**（メインが数行で修正・趣旨不変）。
 - reviewer 採用。任意の 2 点（`_protect_modal_close` の `TclError` の吸収が Python の元ハンドラの中まで及ぶ・`modal` の import の重複）は**保留**（完了を妨げない。必要なら後続タスクのついでに）。
+
+### 【task_02】選ばずに消えたダイアログの結果（2026-11-29）
+- 洗い出し（codex-explorer + メインの直読み）: 要対処 = 保存場所の選択・依存の確認の 2 件のみ。**調査エージェントは保存場所の選択の ✕（`""`）を「中止」と誤判定**していた（実際は既定の場所に保存して続ける・`keymap_set_io.py:135-170`）→ 直読みで是正（裏取りルールの実例）。Welcome は初回起動中に App が未表示・メニュー未構築のため対象外。
+- 実装 = `codex-delegating-implementer`（サブエージェント使用あり・自己申告）。`ask_choice` の引数の完全一致の検査（`test_config_io_characterization_keymap_set_startup.py` の `_SPLIT_BASE_DIR_CHOICE_KWARGS`）に `abort` を足す追随をメインが 1 行で → **修正して採用**。
+- reviewer 採用。軽微 1（新しいテストクラスが `if __name__` の後ろ）はメインが移動。

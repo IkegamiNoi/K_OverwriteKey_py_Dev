@@ -2155,5 +2155,131 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
                     self.assertEqual(self.app.config_service.repository.load_json(keymap_path)["trigger_set_path"], "renamed/list.json")
                     self.assertFalse(self.app.data["keymaps"][0]["_keymap_dirty"])
 
+class ChildSaveDialogAbortResultTest(unittest.TestCase):
+    setUpClass = classmethod(ChildSaveDialogFlowTest.setUpClass.__func__)
+    tearDownClass = classmethod(ChildSaveDialogFlowTest.tearDownClass.__func__)
+    setUp = ChildSaveDialogFlowTest.setUp
+    _prepare = ChildSaveDialogFlowTest._prepare
+    _targets = ChildSaveDialogFlowTest._targets
+    _replace_parent_refs = ChildSaveDialogFlowTest._replace_parent_refs
+    _ask_dependency_internally = ChildSaveDialogFlowTest._ask_dependency_internally
+
+    @staticmethod
+    def _row():
+        return ChildSaveRow(
+            CHILD_TRIGGER_SET,
+            "km1",
+            "トリガーセット",
+            "C:/trigger.json",
+            SHARE_UNKNOWN,
+            "所有元不明",
+            ACTION_SAVE_AS,
+        )
+
+    @staticmethod
+    def _cleanup_fake_destroy(dialog):
+        destroy_handler = dialog.bindings.get("<Destroy>")
+        if destroy_handler is not None:
+            destroy_handler(SimpleNamespace(widget=dialog))
+
+    def test_dependency_dialog_cancel_paths_keep_empty_result(self):
+        cancel_paths = (
+            ("button", lambda dialog: dialog.buttons["キャンセル"]()),
+            ("window-close", lambda dialog: dialog.protocols["WM_DELETE_WINDOW"]()),
+            ("escape", lambda dialog: dialog.bindings["<Escape>"](None)),
+            ("save-as-cancel", lambda dialog: dialog.buttons["別名保存…"]()),
+        )
+        for name, cancel in cancel_paths:
+            with self.subTest(path=name):
+                result, dialog, _buttons = self._ask_dependency_internally(
+                    self._row(), lambda current: cancel(current)
+                )
+                self.assertEqual(result, "")
+                self.assertTrue(dialog.destroyed)
+                self._cleanup_fake_destroy(dialog)
+
+    def test_dependency_dialog_closed_unchosen_returns_abort_result(self):
+        def close_after_mark(dialog):
+            modal_module.mark_closed_unchosen(dialog)
+            dialog.protocols["WM_DELETE_WINDOW"]()
+
+        result, dialog, _buttons = self._ask_dependency_internally(
+            self._row(), close_after_mark
+        )
+        self.addCleanup(self._cleanup_fake_destroy, dialog)
+        self.assertEqual(result, child_save_dialog_module.DEPENDENCY_ABORTED)
+        self.assertTrue(dialog.destroyed)
+
+    def test_dependency_dialog_direct_destroy_returns_abort_result(self):
+        result, dialog, _buttons = self._ask_dependency_internally(
+            self._row(), lambda current: current.destroy()
+        )
+        self.addCleanup(self._cleanup_fake_destroy, dialog)
+        self.assertEqual(result, child_save_dialog_module.DEPENDENCY_ABORTED)
+        self.assertTrue(dialog.destroyed)
+
+    def test_dependency_abort_does_not_reopen_child_save_dialog(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = self._prepare(root)
+            trigger = get_active_triggers(self.app.data)[0]
+            trigger["label"] = "Renamed"
+            trigger.pop(self.app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH, None)
+            self._replace_parent_refs(
+                self._targets(path)[(CHILD_TRIGGER_SET, "km1")], []
+            )
+            choices = {
+                (CHILD_SEQUENCE, compose_sequence_key("km1", "f1")): (ACTION_SAVE, "")
+            }
+            with patch.object(
+                self.app.child_save_dialog,
+                "ask_child_save_actions",
+                return_value=choices,
+            ) as ask, patch.object(
+                self.app.child_save_dialog,
+                "confirm_trigger_set_dependency",
+                return_value=child_save_dialog_module.DEPENDENCY_ABORTED,
+            ) as confirm:
+                plan, notice, deferred = self.app.keymap_set_io._collect_child_save_plan(
+                    path, ""
+                )
+
+            self.assertIsNone(plan)
+            self.assertEqual(notice, "")
+            self.assertFalse(deferred)
+            ask.assert_called_once()
+            confirm.assert_called_once()
+
+    def test_dependency_user_cancel_still_reopens_child_save_dialog(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = self._prepare(root)
+            trigger = get_active_triggers(self.app.data)[0]
+            trigger["label"] = "Renamed"
+            trigger.pop(self.app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH, None)
+            self._replace_parent_refs(
+                self._targets(path)[(CHILD_TRIGGER_SET, "km1")], []
+            )
+            choices = {
+                (CHILD_SEQUENCE, compose_sequence_key("km1", "f1")): (ACTION_SAVE, "")
+            }
+            with patch.object(
+                self.app.child_save_dialog,
+                "ask_child_save_actions",
+                side_effect=[choices, None],
+            ) as ask, patch.object(
+                self.app.child_save_dialog,
+                "confirm_trigger_set_dependency",
+                return_value="",
+            ) as confirm:
+                plan, notice, deferred = self.app.keymap_set_io._collect_child_save_plan(
+                    path, ""
+                )
+
+            self.assertIsNone(plan)
+            self.assertEqual(notice, "")
+            self.assertFalse(deferred)
+            self.assertEqual(ask.call_count, 2)
+            confirm.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

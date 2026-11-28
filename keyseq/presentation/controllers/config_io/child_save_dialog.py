@@ -6,6 +6,7 @@ from typing import Callable, Sequence
 from tkinter import filedialog, font, ttk
 
 from keyseq.application.save_plan import ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP
+from keyseq.presentation import modal
 from keyseq.presentation.controllers.config_io import choice_dialog
 from keyseq.presentation.controllers.config_io.child_save_rows import ChildSaveRow
 from keyseq.presentation.controllers.config_io.child_save_columns import CELL_GAP, HEADING_KEYS, size_action_dialog
@@ -15,6 +16,9 @@ from keyseq.presentation.modal import grab_modal
 from keyseq.presentation.help.help_button import add_help_button
 from keyseq.presentation.help.help_targets import KEYMAP_SET
 from keyseq.shared.i18n import tr
+
+
+DEPENDENCY_ABORTED = "aborted"
 
 
 class ChildSaveDialog:
@@ -199,7 +203,7 @@ class ChildSaveDialog:
             target_path=trigger_set_row.target_path,
             share_status=trigger_set_row.share_text,
         )
-        result = {"action": ""}
+        result = {"action": DEPENDENCY_ABORTED}
         self._app.hook.suspend_hook_for_dialog()
         try:
             dialog, focus_widget = self._create_dependency_dialog(
@@ -207,8 +211,6 @@ class ChildSaveDialog:
                 trigger_set_row,
                 result,
             )
-            dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
-            dialog.bind("<Escape>", lambda _event: dialog.destroy())
             grab_modal(dialog, self._app, focus=focus_widget)
             dialog.wait_window()
             return result["action"]
@@ -234,16 +236,24 @@ class ChildSaveDialog:
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e", pady=(12, 0))
 
+        def cancel() -> None:
+            if not modal.closed_unchosen(dialog):
+                result["action"] = ""
+            dialog.destroy()
+
+        dialog.protocol("WM_DELETE_WINDOW", cancel)
+        dialog.bind("<Escape>", lambda _event: cancel())
+
         def choose(action: str) -> None:
             if action == ACTION_SAVE_AS:
                 self.trigger_set_save_as_path = self._ask_save_as_path(trigger_set_row)
                 if not self.trigger_set_save_as_path:
-                    dialog.destroy()
+                    cancel()
                     return
             result["action"] = action
             dialog.destroy()
 
-        ttk.Button(buttons, text=tr("common.cancel"), command=dialog.destroy).pack(side="right")
+        ttk.Button(buttons, text=tr("common.cancel"), command=cancel).pack(side="right")
         ttk.Button(buttons, text=tr("config_io.child_save.action.skip"), command=lambda: choose(ACTION_SKIP)).pack(
             side="right", padx=(0, 8)
         )
