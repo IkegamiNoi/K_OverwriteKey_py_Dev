@@ -185,7 +185,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             ("_modal_help_follow", {}),
             ("_modal_last_inputs", {}),
         ):
-            registry_patch = patch.object(modal_module, name, value)
+            registry_patch = patch.object(modal_module.state, name, value)
             registry_patch.start()
             self.addCleanup(registry_patch.stop)
         self._history_record_patch = patch.object(
@@ -538,7 +538,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             self.assertIn("<Escape>", dialog._bindings)
             handler = dialog._bindings["<Escape>"]
             # grab_modal が包む前の元の閉じ方（暫定 65 §3.3）と Escape が同じであること。
-            on_cancel = modal_module._original_close_commands[dialog]
+            on_cancel = modal_module.state._original_close_commands[dialog]
             self.assertIs(getclosurevars(handler).nonlocals["on_cancel"], on_cancel)
             result = getclosurevars(dialog._buttons["OK"]).nonlocals["result"]
             with patch.object(dialog, "destroy") as destroy:

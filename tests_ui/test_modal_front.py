@@ -22,7 +22,7 @@ class ModalFrontTest(unittest.TestCase):
             ("_modal_help_follow", {}),
             ("_modal_last_inputs", {}),
         ):
-            patcher = patch.object(modal, name, value)
+            patcher = patch.object(modal.state, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.root = tk.Tk()
@@ -108,17 +108,17 @@ class ModalFrontTest(unittest.TestCase):
         modal.grab_modal(fourth)
         fourth.destroy()
         listener.assert_not_called()
-        self.assertNotIn(fourth, modal._active_modals)
+        self.assertNotIn(fourth, modal.state._active_modals)
 
     def test_front_listener_exceptions_do_not_stop_grab_or_destroy(self):
         window = self.make_window()
         modal.set_modal_front_listener(Mock(side_effect=RuntimeError("front failed")))
         with self.assertLogs("keyseq.presentation.modal", level="ERROR"):
             modal.grab_modal(window)
-        self.assertIn(window, modal._active_modals)
+        self.assertIn(window, modal.state._active_modals)
         with self.assertLogs("keyseq.presentation.modal", level="ERROR"):
             window.destroy()
-        self.assertNotIn(window, modal._active_modals)
+        self.assertNotIn(window, modal.state._active_modals)
 
     def test_front_modal_uses_last_eligible_live_window(self):
         first, second, ignored = (self.make_window() for _ in range(3))
@@ -135,9 +135,9 @@ class ModalFrontTest(unittest.TestCase):
     def test_front_modal_skips_destroyed_and_empty_registry(self):
         window = self.make_window()
         window.destroy()
-        modal._active_modals.append(window)
+        modal.state._active_modals.append(window)
         self.assertIsNone(modal.front_modal())
-        modal._active_modals.clear()
+        modal.state._active_modals.clear()
         self.assertIsNone(modal.front_modal())
 
     def test_front_modal_skips_a_window_raising_tcl_error(self):

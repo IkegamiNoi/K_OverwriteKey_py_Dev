@@ -135,8 +135,9 @@ class KeymapSetSaveAbortQuitFlowTest(unittest.TestCase):
             ("_message_boxes", 0), ("_original_close_commands", {}),
             ("_closed_unchosen", set()),
         ):
-            self._patch(modal, name, value)
-        self._patch(modal, "get_backend", return_value=Mock(window=Mock()))
+            self._patch(modal.state, name, value)
+        self._patch(modal.modal, "get_backend", return_value=Mock(window=Mock()))
+        self._patch(modal.minimize_custody, "get_backend", return_value=Mock(window=Mock()))
         self.root._closing = False
         self.root.hook = Mock()
         self.root.menu_commands = Mock()

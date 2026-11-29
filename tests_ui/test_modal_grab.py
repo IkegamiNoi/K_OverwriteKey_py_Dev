@@ -8,28 +8,28 @@ from keyseq.presentation.modal import grab_modal, install_minimize_grab_custody
 
 class ModalGrabTest(unittest.TestCase):
     def setUp(self):
-        registry_patch = patch.object(modal, "_active_modals", [])
+        registry_patch = patch.object(modal.state, "_active_modals", [])
         registry_patch.start()
         self.addCleanup(registry_patch.stop)
-        message_boxes_patch = patch.object(modal, "_message_boxes", 0)
+        message_boxes_patch = patch.object(modal.state, "_message_boxes", 0)
         message_boxes_patch.start()
         self.addCleanup(message_boxes_patch.stop)
-        custody_patch = patch.object(modal, "_custody_window", None)
+        custody_patch = patch.object(modal.state, "_custody_window", None)
         custody_patch.start()
         self.addCleanup(custody_patch.stop)
-        minimized_patch = patch.object(modal, "_app_minimized", False)
+        minimized_patch = patch.object(modal.state, "_app_minimized", False)
         minimized_patch.start()
         self.addCleanup(minimized_patch.stop)
-        hidden_patch = patch.object(modal, "_hidden_by_minimize", [])
+        hidden_patch = patch.object(modal.state, "_hidden_by_minimize", [])
         hidden_patch.start()
         self.addCleanup(hidden_patch.stop)
-        check_patch = patch.object(modal, "_minimize_check_id", None)
+        check_patch = patch.object(modal.state, "_minimize_check_id", None)
         check_patch.start()
         self.addCleanup(check_patch.stop)
-        restore_patch = patch.object(modal, "_restore_check_id", None)
+        restore_patch = patch.object(modal.state, "_restore_check_id", None)
         restore_patch.start()
         self.addCleanup(restore_patch.stop)
-        listener_patch = patch.object(modal, "_modal_presence_listener", None)
+        listener_patch = patch.object(modal.state, "_modal_presence_listener", None)
         listener_patch.start()
         self.addCleanup(listener_patch.stop)
         self.root = tk.Tk()
@@ -43,7 +43,7 @@ class ModalGrabTest(unittest.TestCase):
 
     def test_install_minimize_grab_custody_prepares_backend_window(self):
         window_backend = Mock()
-        with patch("keyseq.presentation.modal.get_backend", return_value=Mock(window=window_backend)):
+        with patch("keyseq.presentation.modal.minimize_custody.get_backend", return_value=Mock(window=window_backend)):
             install_minimize_grab_custody(self.root)
         window_backend.install_minimize_preparation.assert_called_once_with(self.root)
 
@@ -58,7 +58,7 @@ class ModalGrabTest(unittest.TestCase):
     def test_grab_modal_disables_minimize_button(self):
         window = self.make_window()
         backend = Mock()
-        with patch.object(modal, "get_backend", return_value=Mock(window=backend)):
+        with patch.object(modal.modal, "get_backend", return_value=Mock(window=backend)):
             grab_modal(window, self.root)
         backend.disable_minimize_button.assert_called_once_with(window)
 
@@ -145,7 +145,7 @@ class ModalGrabTest(unittest.TestCase):
     def test_custody_grab_does_not_repeat_initial_focus(self):
         window = self.make_window()
         with (
-            patch.object(modal, "_custody_window", window),
+            patch.object(modal.state, "_custody_window", window),
             patch.object(window, "grab_current", return_value=None),
             patch.object(window, "focus_set") as focus_set,
         ):
@@ -184,7 +184,7 @@ class ModalGrabTest(unittest.TestCase):
 
         self.assertFalse(window.winfo_viewable())
         self.assertIsNone(self.root.grab_current())
-        self.assertIs(modal._custody_window, window)
+        self.assertIs(modal.state._custody_window, window)
 
     def test_deiconify_restores_same_grab_holder(self):
         window = self.make_window()
@@ -194,14 +194,14 @@ class ModalGrabTest(unittest.TestCase):
         self.root.iconify()
         self.root.update()
         self.assertIsNone(self.root.grab_current())
-        self.assertIs(modal._custody_window, window)
+        self.assertIs(modal.state._custody_window, window)
 
         self.root.deiconify()
         self.root.update()
 
         self.assertTrue(window.winfo_viewable())
         self.assertIs(self.root.grab_current(), window)
-        self.assertIsNone(modal._custody_window)
+        self.assertIsNone(modal.state._custody_window)
 
     def test_repeated_grab_modal_in_custody_restores_same_holder(self):
         window = self.make_window()
@@ -211,21 +211,21 @@ class ModalGrabTest(unittest.TestCase):
         self.root.iconify()
         self.root.update()
         self.assertIsNone(self.root.grab_current())
-        self.assertIs(modal._custody_window, window)
+        self.assertIs(modal.state._custody_window, window)
 
         with patch.object(window, "bind", wraps=window.bind) as bind:
             grab_modal(window, self.root)
             bind.assert_not_called()
 
-        self.assertIs(modal._custody_window, window)
+        self.assertIs(modal.state._custody_window, window)
         self.assertIsNone(self.root.grab_current())
-        self.assertEqual(modal._active_modals, [window])
+        self.assertEqual(modal.state._active_modals, [window])
         self.root.deiconify()
         self.root.update()
 
         self.assertTrue(window.winfo_viewable())
         self.assertIs(self.root.grab_current(), window)
-        self.assertIsNone(modal._custody_window)
+        self.assertIsNone(modal.state._custody_window)
 
     def test_unmap_preserves_visible_grab_holder(self):
         window = self.make_window()
@@ -237,7 +237,7 @@ class ModalGrabTest(unittest.TestCase):
         self.root.event_generate("<Unmap>")
 
         self.assertIs(self.root.grab_current(), window)
-        self.assertIsNone(modal._custody_window)
+        self.assertIsNone(modal.state._custody_window)
 
     def test_child_unmap_does_not_take_custody(self):
         window = self.make_window()
@@ -255,7 +255,7 @@ class ModalGrabTest(unittest.TestCase):
         self.root.update()
 
         self.assertIs(self.root.grab_current(), window)
-        self.assertIsNone(modal._custody_window)
+        self.assertIsNone(modal.state._custody_window)
 
     def test_minimize_hides_grandchild_and_restores_grab(self):
         parent = self.make_window()
@@ -267,7 +267,7 @@ class ModalGrabTest(unittest.TestCase):
         self.root.iconify()
         self.root.update()
         self.assertFalse(child.winfo_viewable())
-        self.assertIs(modal._custody_window, child)
+        self.assertIs(modal.state._custody_window, child)
         self.root.deiconify()
         self.root.update()
         self.assertTrue(child.winfo_viewable())
@@ -279,34 +279,34 @@ class ModalGrabTest(unittest.TestCase):
         grab_modal(parent, self.root)
         grab_modal(child, parent)
         backend = Mock()
-        with patch.object(modal, "get_backend", return_value=Mock(window=backend)):
+        with patch.object(modal.minimize_custody, "get_backend", return_value=Mock(window=backend)):
             install_minimize_grab_custody(self.root)
             self.root.update()
             self.root.iconify()
             self.root.update()
         called_windows = [entry.args[0] for entry in backend.order_out.call_args_list]
-        self.assertTrue(all(window in called_windows for window in modal._hidden_by_minimize))
+        self.assertTrue(all(window in called_windows for window in modal.state._hidden_by_minimize))
         # Tk's iconify may already hide the direct child (and on Windows the grandchild);
         # such windows are only ordered out, not recorded; either way the order is innermost first and the record keeps
         # the opening order.
         self.assertEqual(called_windows, [child, parent])
         self.assertEqual(
-            modal._hidden_by_minimize,
-            [window for window in (parent, child) if window in modal._hidden_by_minimize],
+            modal.state._hidden_by_minimize,
+            [window for window in (parent, child) if window in modal.state._hidden_by_minimize],
         )
 
     def test_minimize_orders_out_tk_hidden_direct_child_without_recording(self):
         window = self.make_window()
         grab_modal(window, self.root)
         backend = Mock()
-        with patch.object(modal, "get_backend", return_value=Mock(window=backend)):
+        with patch.object(modal.minimize_custody, "get_backend", return_value=Mock(window=backend)):
             install_minimize_grab_custody(self.root)
             self.root.update()
             self.root.iconify()
             self.root.update()
 
         backend.order_out.assert_any_call(window)
-        self.assertNotIn(window, modal._hidden_by_minimize)
+        self.assertNotIn(window, modal.state._hidden_by_minimize)
 
     def test_return_grab_accepts_window_just_reshown_before_map(self):
         window = Mock()
@@ -315,11 +315,11 @@ class ModalGrabTest(unittest.TestCase):
         app = Mock()
         app.grab_current.return_value = None
         with (
-            patch.object(modal, "_custody_window", window),
-            patch.object(modal, "_active_modals", []),
+            patch.object(modal.state, "_custody_window", window),
+            patch.object(modal.state, "_active_modals", []),
             patch.object(app, "after_idle"),
         ):
-            modal._return_grab(app, shown=(window,))
+            modal.minimize_custody._return_grab(app, shown=(window,))
 
         window.grab_set.assert_called_once_with()
 
@@ -332,7 +332,7 @@ class ModalGrabTest(unittest.TestCase):
         self.root.update()
         self.assertTrue(window.winfo_viewable())
         self.assertIs(self.root.grab_current(), window)
-        self.assertEqual(modal._hidden_by_minimize, [])
+        self.assertEqual(modal.state._hidden_by_minimize, [])
 
     def test_fake_unmap_when_not_iconic_does_not_hide_modals(self):
         window = self.make_window()
@@ -341,7 +341,7 @@ class ModalGrabTest(unittest.TestCase):
         self.root.event_generate("<Unmap>")
         self.root.update()
         self.assertTrue(window.winfo_viewable())
-        self.assertEqual(modal._hidden_by_minimize, [])
+        self.assertEqual(modal.state._hidden_by_minimize, [])
 
     def test_new_modal_restores_holder_taken_into_custody(self):
         previous = self.make_window()
@@ -351,11 +351,11 @@ class ModalGrabTest(unittest.TestCase):
         self.root.iconify()
         self.root.update()
         self.assertIsNone(self.root.grab_current())
-        self.assertIs(modal._custody_window, previous)
+        self.assertIs(modal.state._custody_window, previous)
 
         window = self.make_window()
         grab_modal(window)
-        self.assertIsNone(modal._custody_window)
+        self.assertIsNone(modal.state._custody_window)
         self.assertIs(self.root.grab_current(), window)
         self.root.deiconify()
         self.root.update()
@@ -367,7 +367,7 @@ class ModalGrabTest(unittest.TestCase):
 
     def test_grab_current_key_error_and_restore_tcl_error_are_tolerated(self):
         # Mock windows: backend-specific window operations are out of scope here.
-        backend_patch = patch.object(modal, "get_backend", return_value=Mock())
+        backend_patch = patch.object(modal.modal, "get_backend", return_value=Mock())
         backend_patch.start()
         self.addCleanup(backend_patch.stop)
         with self.subTest(branch="grab_current_key_error"):
@@ -432,7 +432,7 @@ class ModalGrabTest(unittest.TestCase):
         self.assertIsNone(self.root.grab_current())
 
     def test_hidden_previous_holder_is_not_taken_into_custody_when_not_minimized(self):
-        with patch.object(modal, "_app_minimized", False):
+        with patch.object(modal.state, "_app_minimized", False):
             a = self.make_window()
             b = self.make_window()
             grab_modal(a)
@@ -441,12 +441,12 @@ class ModalGrabTest(unittest.TestCase):
             self.assertFalse(a.winfo_viewable())
             self.assertIs(self.root.grab_current(), a)
             grab_modal(b)
-            self.assertIsNone(modal._custody_window)
+            self.assertIsNone(modal.state._custody_window)
             with patch.object(a, "grab_set", wraps=a.grab_set) as restore:
                 b.destroy()
                 restore.assert_not_called()
             self.assertIsNone(self.root.grab_current())
-            self.assertIsNone(modal._custody_window)
+            self.assertIsNone(modal.state._custody_window)
 
     def test_destroyed_previous_holder_is_not_restored(self):
         a = self.make_window()
@@ -502,23 +502,23 @@ class ModalGrabTest(unittest.TestCase):
         b = self.make_window()
         c = self.make_window()
         grab_modal(a)
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
         grab_modal(b)
-        self.assertEqual(modal._active_modals, [a, b])
+        self.assertEqual(modal.state._active_modals, [a, b])
         grab_modal(c)
-        self.assertEqual(modal._active_modals, [a, b, c])
-        self.assertIs(modal._active_modals[-1], c)
+        self.assertEqual(modal.state._active_modals, [a, b, c])
+        self.assertIs(modal.state._active_modals[-1], c)
 
     def test_registry_removes_destroyed_windows_in_lifo_order(self):
         a = self.make_window()
         b = self.make_window()
         grab_modal(a)
         grab_modal(b)
-        self.assertEqual(modal._active_modals, [a, b])
+        self.assertEqual(modal.state._active_modals, [a, b])
         b.destroy()
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
         a.destroy()
-        self.assertEqual(modal._active_modals, [])
+        self.assertEqual(modal.state._active_modals, [])
 
     def test_registry_non_lifo_destroy_preserves_remaining_order(self):
         a = self.make_window()
@@ -527,18 +527,18 @@ class ModalGrabTest(unittest.TestCase):
         grab_modal(a)
         grab_modal(b)
         grab_modal(c)
-        self.assertEqual(modal._active_modals, [a, b, c])
+        self.assertEqual(modal.state._active_modals, [a, b, c])
         b.destroy()
-        self.assertEqual(modal._active_modals, [a, c])
+        self.assertEqual(modal.state._active_modals, [a, c])
         self.assertIs(self.root.grab_current(), c)
 
     def test_registry_repeated_grab_modal_does_not_duplicate_window(self):
         a = self.make_window()
         grab_modal(a)
         grab_modal(a)
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
         a.destroy()
-        self.assertEqual(modal._active_modals, [])
+        self.assertEqual(modal.state._active_modals, [])
 
     def test_registry_child_widget_destroy_keeps_modal_registered(self):
         a = self.make_window()
@@ -548,18 +548,18 @@ class ModalGrabTest(unittest.TestCase):
         grab_modal(a)
         grab_modal(b)
         child.destroy()
-        self.assertEqual(modal._active_modals, [a, b])
+        self.assertEqual(modal.state._active_modals, [a, b])
         b.destroy()
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
 
     def test_registry_excludes_windows_without_grab_modal(self):
         a = self.make_window()
         b = self.make_window()
-        self.assertEqual(modal._active_modals, [])
+        self.assertEqual(modal.state._active_modals, [])
         grab_modal(a)
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
         b.destroy()
-        self.assertEqual(modal._active_modals, [a])
+        self.assertEqual(modal.state._active_modals, [a])
 
     def test_registry_removes_window_when_previous_holder_cannot_restore(self):
         for state in ("destroyed", "withdrawn"):
@@ -568,21 +568,21 @@ class ModalGrabTest(unittest.TestCase):
                 b = self.make_window()
                 grab_modal(a)
                 grab_modal(b)
-                self.assertEqual(modal._active_modals, [a, b])
+                self.assertEqual(modal.state._active_modals, [a, b])
                 if state == "destroyed":
                     a.destroy()
                     self.assertFalse(a.winfo_exists())
-                    self.assertEqual(modal._active_modals, [b])
+                    self.assertEqual(modal.state._active_modals, [b])
                 else:
                     a.withdraw()
                     self.assertFalse(a.winfo_viewable())
-                    self.assertEqual(modal._active_modals, [a, b])
+                    self.assertEqual(modal.state._active_modals, [a, b])
                 with patch.object(a, "grab_set", wraps=a.grab_set) as restore:
                     b.destroy()
                     restore.assert_not_called()
                 self.assertEqual(
-                    modal._active_modals, [] if state == "destroyed" else [a]
+                    modal.state._active_modals, [] if state == "destroyed" else [a]
                 )
                 self.assertIsNone(self.root.grab_current())
                 self.cleanup_window(a)
-                self.assertEqual(modal._active_modals, [])
+                self.assertEqual(modal.state._active_modals, [])

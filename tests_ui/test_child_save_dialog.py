@@ -306,7 +306,7 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
             ("_modal_help_follow", {}),
             ("_modal_last_inputs", {}),
         ):
-            registry_patch = patch.object(modal_module, name, value)
+            registry_patch = patch.object(modal_module.state, name, value)
             registry_patch.start()
             self.addCleanup(registry_patch.stop)
         self._child_save_actions_guard = patch.object(
@@ -485,7 +485,7 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
         def close(dialog, _variables):
             self.assertIn("<Escape>", dialog.bindings)
             # grab_modal が包む前の元の閉じ方（暫定 65 §3.3）と Escape が同じであること。
-            close_handler = modal_module._original_close_commands[dialog]
+            close_handler = modal_module.state._original_close_commands[dialog]
             self.assertEqual(close_handler, dialog.destroy)
             with patch.object(dialog, "destroy", wraps=close_handler) as destroy:
                 dialog.bindings["<Escape>"](None)

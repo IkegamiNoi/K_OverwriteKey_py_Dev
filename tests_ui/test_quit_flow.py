@@ -23,8 +23,8 @@ class QuitFlowTests(unittest.TestCase):
             ("_message_boxes", 0), ("_original_close_commands", {}),
             ("_closed_unchosen", set()),
         ):
-            self._patch(modal, name, value)
-        self._patch(modal, "get_backend", return_value=Mock(window=Mock()))
+            self._patch(modal.state, name, value)
+        self._patch(modal.modal, "get_backend", return_value=Mock(window=Mock()))
         self.app = SimpleNamespace(
             after=self.root.after, winfo_exists=self.root.winfo_exists,
             _closing=False, menu_commands=Mock(), hook=Mock(),
@@ -383,13 +383,13 @@ class QuitFlowTests(unittest.TestCase):
 
     def test_confirmation_waits_for_minimized_marker_to_clear(self):
         self._window("dialog")
-        self._patch(modal, "_app_minimized", True)
+        self._patch(modal.state, "_app_minimized", True)
         self.flow.request_quit()
         # 印が立っている間は確認へ進まない（台帳が空になってからも待つ）。
         self._pump_for(0.3)
         self.assertIsNone(modal.innermost_modal())
         self.app.on_close.assert_not_called()
-        modal._app_minimized = False
+        modal.state._app_minimized = False
         self._pump_until(lambda: self.app.on_close.called)
         self.app.on_close.assert_called_once_with()
 

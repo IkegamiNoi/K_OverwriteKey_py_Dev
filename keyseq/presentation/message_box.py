@@ -10,7 +10,7 @@ from keyseq.presentation import modal
 def _default_parent():
     """Innermost viewable modal, else the viewable root, else None (any failure means None)."""
     try:
-        for window in reversed(modal._active_modals):
+        for window in reversed(modal.state._active_modals):
             if window.winfo_exists() and window.winfo_viewable():
                 return window
         root = tkinter._default_root

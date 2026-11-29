@@ -156,7 +156,11 @@ keyseq/presentation/
     listbox_range_drag.py      # ListboxRangeDrag / bind_listbox_range_drag: 対象 4 一覧の連続範囲選択・ドラッグ移動のプレビューと確定・Escape の取り消し・自動スクロール・Tk 既定バインドの置き換え。range_or_index: 有効な選択範囲か代替の 1 行を取得（compact は範囲を無視・phase 43）
     list_clipboard.py          # ListClipboard: 一覧の Ctrl+C / V のアプリ内保管庫（種類つきの写し・構成セットの読込 / 新規作成で空にする・phase 43）
     message_box.py             # messagebox の唯一の入口（phase 75 task_11f・暫定 57 v0.19）: tkinter.messagebox と同じ関数名。parent が無ければ `_default_parent()`（台帳の内側の表示中のモーダル → 表示中のルート → なし）を補い、`modal.enter_message_box()` / `leave_message_box()` で出入りを知らせ（モーダル中と同じく最前面を外す）、showerror / showwarning は `get_backend().window.bring_app_to_front()`（aqua = アプリを前面）。presentation は `from keyseq.presentation import message_box as messagebox`（静的テスト `tests/test_message_box_imports.py`）
-    modal.py                   # grab_modal: モーダル化と破棄時の grab 復元（dialogs/ と controllers/config_io/ の両方から使う）/ 最小化中の grab 預かりと復元時のフォーカス復帰・前面判定は get_backend().window に委譲
+    modal/                     # 親フォルダ方式のパッケージ（phase 85 task_05_refactor・提案書 31）。`from keyseq.presentation import modal` / `modal.<公開名>` で使う（`__init__.py` は公開名の再輸出のみ）
+        __init__.py            # 公開名の再輸出 + `state`
+        state.py               # 共有の状態（_active_modals・_custody_window・_app_minimized・_original_close_commands など）。テストは `modal.state` を patch する
+        modal.py               # grab_modal: モーダル化と破棄時の grab 復元（dialogs/ と controllers/config_io/ の両方から使う）/ 最小化中の grab 預かりと復元時のフォーカス復帰・前面判定は get_backend().window に委譲（台帳と通知・入力先・閉じる操作の保護・メッセージボックスの数・grab_modal）
+        minimize_custody.py    # 最小化の預かりと復元（is_app_foreground … install_minimize_grab_custody・_return_grab）。`modal.resolve_grab_holder` へだけ依存する
     child_kind_labels.py       # 子ファイルの種別の文言キーの表 + 親の種類名。kind_label / parent_kind_label の呼出時に shared.i18n.tr で表示名を解決
     reference_cleanup_text.py  # 参照元の掃除の提示テキスト整形（tkinter 非依存・呼出時に翻訳）
     welcome/                   # 初回の Welcome と再表示（phase 73・下の「Welcome とサンプル」）
@@ -412,7 +416,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
   `bind_listbox_click_selection_sync(listbox, callback)` = 一覧自体の `<ButtonPress-1>` / `<ButtonRelease-1>`（`add="+"`・クラスより先に動く）で押下中の印を管理し、
   離したら `after_idle`（Tk の `activate @x,y` の後）で `callback` を呼ぶ。押下中（`listbox_mouse_button_is_down`）の `<<ListboxSelect>>` は帯だけでアプリ側の状態を変えない
   （ドラッグの途中・キーマップの切替拒否・Shift クリックで下線がずれない）。各一覧の反映は `on_*_mouse_release`。テスト = `tests_ui/test_listbox_click_selection_sync.py`
-- modal.py（presentation 直下）: `grab_modal(window, parent=None, *, focus=None, help_follow=True)` = モーダル化・
+- modal/（presentation 直下のパッケージ・上のツリー。以下の関数は `modal/modal.py` と `modal/minimize_custody.py` にあり、状態は `modal/state.py`）: `grab_modal(window, parent=None, *, focus=None, help_follow=True)` = モーダル化・
   `install_minimize_grab_custody(app)` は最小化の準備と bind を行い、`app` を受け取るモジュール非公開関数 `_belongs_to_app`・`_deferred_check`・`_take_custody`・`_return_custody`・`_deferred_return` が預かり・復元を処理する。
   **初期キーボードフォーカス**・**破棄時の grab 復元**・**最小化中の grab 預かりと復元時のフォーカス復帰**
   （`features.md` §4.6「モーダルダイアログの作法」）。**`dialogs/` と `controllers/config_io/` の

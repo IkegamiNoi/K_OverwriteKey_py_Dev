@@ -1,6 +1,6 @@
 # 提案書 31: phase 85 由来のリファクタ（`modal.py` の最小化の預かりを分ける）
 
-> 状態: **起票（2026-11-29・ユーザー判断待ち）**。phase 85 の `/refactor_check`（PHASE_BASE = `b4ce91e3`）。挙動不変が前提。
+> 状態: **実施済（2026-11-29・phase 85 task_05_refactor・ユーザー「このフェーズで」）**。phase 85 の `/refactor_check`（PHASE_BASE = `b4ce91e3`）。挙動不変が前提。
 
 ## 判定の根拠
 

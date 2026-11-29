@@ -7,10 +7,10 @@ from keyseq.presentation import message_box, modal
 
 class MessageBoxTests(unittest.TestCase):
     def setUp(self):
-        self.active = patch.object(modal, "_active_modals", [])
+        self.active = patch.object(modal.state, "_active_modals", [])
         self.active.start()
         self.addCleanup(self.active.stop)
-        self.boxes = patch.object(modal, "_message_boxes", 0)
+        self.boxes = patch.object(modal.state, "_message_boxes", 0)
         self.boxes.start()
         self.addCleanup(self.boxes.stop)
         self.backend = Mock()
@@ -24,7 +24,7 @@ class MessageBoxTests(unittest.TestCase):
         for window in (outer, inner):
             window.winfo_exists.return_value = True
             window.winfo_viewable.return_value = True
-        modal._active_modals.extend((outer, inner))
+        modal.state._active_modals.extend((outer, inner))
         with patch.object(tkinter.messagebox, "showinfo", return_value="ok") as call:
             self.assertEqual(message_box.showinfo("t", "m"), "ok")
         self.assertIs(call.call_args.kwargs["parent"], inner)

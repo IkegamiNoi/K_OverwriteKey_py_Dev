@@ -33,9 +33,9 @@ class ModalCloseGuardTest(unittest.TestCase):
             ("_message_boxes", 0),
             ("_original_close_commands", {}),
         ):
-            self._patch(modal, name, value)
+            self._patch(modal.state, name, value)
         backend = Mock()
-        self._patch(modal, "get_backend", return_value=Mock(window=backend))
+        self._patch(modal.modal, "get_backend", return_value=Mock(window=backend))
         self.root.deiconify()
         self.root.update()
         self.root.grab_release()
@@ -106,14 +106,14 @@ class ModalCloseGuardTest(unittest.TestCase):
             self.assertTrue(original)
             self._modal(window)
             wrapped = window.protocol("WM_DELETE_WINDOW")
-            self.assertEqual(modal._original_close_commands[window], original)
+            self.assertEqual(modal.state._original_close_commands[window], original)
             destroy.reset_mock()
 
             self._invoke_close(window)
 
             self.assertFalse(window.winfo_exists())
             self.assertEqual(destroy.call_count, 1)
-            self.assertNotIn(window, modal._original_close_commands)
+            self.assertNotIn(window, modal.state._original_close_commands)
             self.assertNotEqual(wrapped, original)
 
     def test_custom_close_command_registered_before_grab_is_called_once(self):
@@ -134,7 +134,7 @@ class ModalCloseGuardTest(unittest.TestCase):
         inner.destroy()
         modal.grab_modal(window, self.root)
         self.assertEqual(window.protocol("WM_DELETE_WINDOW"), wrapped)
-        self.assertEqual(modal._original_close_commands[window], original)
+        self.assertEqual(modal.state._original_close_commands[window], original)
         self._invoke_close(window)
         self.assertEqual(calls, ["closed"])
 
@@ -168,7 +168,7 @@ class ModalCloseGuardTest(unittest.TestCase):
         focus_target.pack()
         lift = self._patch(inner, "lift")
         focus_force = self._patch(focus_target, "focus_force")
-        self._patch(modal, "last_input", return_value=focus_target)
+        self._patch(modal.modal, "last_input", return_value=focus_target)
 
         self._invoke_close(outer)
 
@@ -182,7 +182,7 @@ class ModalCloseGuardTest(unittest.TestCase):
         inner = self._modal(self._window())
         lift = self._patch(inner, "lift")
         focus_force = self._patch(inner, "focus_force")
-        self._patch(modal, "last_input", return_value=None)
+        self._patch(modal.modal, "last_input", return_value=None)
 
         self._invoke_close(outer)
 
@@ -235,8 +235,8 @@ class ModalCloseGuardTest(unittest.TestCase):
         calls = []
         window.protocol("WM_DELETE_WINDOW", lambda: calls.append("closed"))
         self._modal(window)
-        modal._active_modals.clear()
-        self.assertEqual(modal._active_modals, [])
+        modal.state._active_modals.clear()
+        self.assertEqual(modal.state._active_modals, [])
 
         self._invoke_close(window)
 
@@ -252,36 +252,36 @@ class ModalCloseGuardTest(unittest.TestCase):
             def winfo_exists(self):
                 raise tk.TclError("destroyed")
 
-        modal._active_modals.extend((destroyed, TclErrorWindow()))
+        modal.state._active_modals.extend((destroyed, TclErrorWindow()))
 
-        self.assertFalse(modal._close_allowed(outer))
-        self.assertTrue(modal._close_allowed(inner))
+        self.assertFalse(modal.modal._close_allowed(outer))
+        self.assertTrue(modal.modal._close_allowed(inner))
 
     def test_destroy_cleans_detached_window_and_replaces_custody_with_live_previous(self):
         previous = self._window()
         previous.grab_set()
         window = self._modal(self._window())
-        modal._custody_window = window
-        modal._detached_transients[window] = str(previous)
+        modal.state._custody_window = window
+        modal.state._detached_transients[window] = str(previous)
 
         window.destroy()
 
-        self.assertIs(modal._custody_window, previous)
-        self.assertNotIn(window, modal._detached_transients)
+        self.assertIs(modal.state._custody_window, previous)
+        self.assertNotIn(window, modal.state._detached_transients)
 
     def test_destroy_clears_custody_when_previous_window_is_dead(self):
         previous = self._window()
         previous.grab_set()
         window = self._modal(self._window())
-        modal._custody_window = window
-        modal._detached_transients[window] = str(previous)
-        modal._app_minimized = True
+        modal.state._custody_window = window
+        modal.state._detached_transients[window] = str(previous)
+        modal.state._app_minimized = True
         previous.destroy()
 
         window.destroy()
 
-        self.assertIsNone(modal._custody_window)
-        self.assertNotIn(window, modal._detached_transients)
+        self.assertIsNone(modal.state._custody_window)
+        self.assertNotIn(window, modal.state._detached_transients)
 
     def test_window_alive_handles_live_dead_none_and_tcl_error(self):
         alive = self._window()
@@ -318,10 +318,10 @@ class ModalCloseGuardTest(unittest.TestCase):
         window.protocol("WM_DELETE_WINDOW", lambda: calls.append("closed"))
         original = window.protocol("WM_DELETE_WINDOW")
 
-        modal._protect_modal_close(window)
-        modal._protect_modal_close(window)
+        modal.modal._protect_modal_close(window)
+        modal.modal._protect_modal_close(window)
 
-        self.assertEqual(modal._original_close_commands[window], original)
+        self.assertEqual(modal.state._original_close_commands[window], original)
         self._invoke_close(window)
         self.assertEqual(calls, ["closed"])
 
@@ -358,7 +358,7 @@ class ClosedUnchosenMarkerTest(unittest.TestCase):
             ("_message_boxes", 0),
             ("_original_close_commands", {}),
         ):
-            patcher = patch.object(modal, name, value)
+            patcher = patch.object(modal.state, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.root.deiconify()
@@ -394,7 +394,7 @@ class ClosedUnchosenMarkerTest(unittest.TestCase):
 
     def test_marker_clears_after_untracked_window_destroy(self):
         window = self._window()
-        self.assertNotIn(window, modal._active_modals)
+        self.assertNotIn(window, modal.state._active_modals)
 
         modal.mark_closed_unchosen(window)
         self.assertTrue(modal.closed_unchosen(window))

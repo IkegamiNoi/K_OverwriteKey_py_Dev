@@ -143,10 +143,10 @@ class AppUiFlowsTest(unittest.TestCase):
         self.app.toggle_hook_keys_individual()
 
     def test_modal_topmost_policy_tracks_backend_capability(self):
-        active_modals_patch = patch.object(modal, "_active_modals", [])
+        active_modals_patch = patch.object(modal.state, "_active_modals", [])
         active_modals_patch.start()
         self.addCleanup(active_modals_patch.stop)
-        listener_patch = patch.object(modal, "_modal_presence_listener", None)
+        listener_patch = patch.object(modal.state, "_modal_presence_listener", None)
         listener_patch.start()
         self.addCleanup(listener_patch.stop)
         modal.set_modal_presence_listener(self.app._apply_always_on_top)
