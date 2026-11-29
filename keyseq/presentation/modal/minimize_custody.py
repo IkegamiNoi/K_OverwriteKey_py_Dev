@@ -5,7 +5,7 @@ import tkinter as tk
 from keyseq.infrastructure.os_backend import get_backend
 
 from . import state
-from .modal import resolve_grab_holder
+from .modal import _regrab, resolve_grab_holder
 
 
 def is_app_foreground(app: tk.Misc) -> bool:
@@ -256,7 +256,7 @@ def _return_grab(app: tk.Misc, shown: tuple[tk.Misc, ...] = ()) -> None:
             except tk.TclError:
                 continue
             try:
-                candidate.grab_set()
+                _regrab(candidate)
             except tk.TclError:
                 pass
             return

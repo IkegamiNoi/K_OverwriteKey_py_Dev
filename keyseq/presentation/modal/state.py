@@ -4,6 +4,7 @@ import tkinter as tk
 from collections.abc import Callable
 
 _active_modals: list[tk.Toplevel] = []
+_global_grab_windows: list[tk.Misc] = []
 _opened_while_minimized: list[tk.Toplevel] = []
 _custody_window: tk.Toplevel | None = None
 _app_minimized: bool = False

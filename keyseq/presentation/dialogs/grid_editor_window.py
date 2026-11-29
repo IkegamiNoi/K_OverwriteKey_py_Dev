@@ -6,6 +6,7 @@ from keyseq.presentation import message_box as messagebox
 from typing import Callable
 
 from keyseq.application.screen_grid_session import MonitorInfo
+from keyseq.infrastructure.os_backend import get_backend
 from keyseq.domain.key_hold import MODIFIER_KEY_NAMES
 from keyseq.domain.screen_grid import (
     DEFAULT_OPS, MIN_EDIT_CELL_PX, SubLayout, TopLayout, auto_fill_sub_keys, delete_cell, delete_row,
@@ -18,6 +19,7 @@ from keyseq.presentation.modal import grab_modal
 from keyseq.presentation.key_capture_ime import begin_key_capture
 from keyseq.presentation.tk_keys import is_unresolved_capture_key, normalize_tk_key_event
 from keyseq.presentation.screen_grid.grid_editor_panel import GridEditorPanel
+from keyseq.presentation.screen_grid.grid_editor_pointer_focus import install_pointer_focus
 from keyseq.presentation.screen_grid.cell_label import (
     center_font_for_rect, corner_label_font, draw_cell_label,
 )
@@ -67,7 +69,37 @@ class GridEditorWindow(tk.Toplevel):
         self.switch_monitor(self.monitor.id)
         begin_key_capture(self, self, self._record_key)
         self._capture_active = True
-        grab_modal(self, parent, focus=self.canvas, help_follow=False)
+        try:
+            global_grab = get_backend().window.hands_grab_to_active_child_window()
+        except (AttributeError, OSError, tk.TclError, ValueError):
+            global_grab = False
+        if global_grab:
+            install_pointer_focus(self, self.panel)
+            self.bind(
+                "<Map>",
+                lambda event: self._schedule_stacking_after_map(event, self),
+                add="+",
+            )
+            self.panel.bind(
+                "<Map>",
+                lambda event: self._schedule_stacking_after_map(event, self.panel),
+                add="+",
+            )
+        grab_modal(self, parent, focus=self.canvas, help_follow=False, global_grab=global_grab)
+
+    def _schedule_stacking_after_map(self, event, target) -> None:
+        if event.widget is not target:
+            return
+        try:
+            self.after_idle(self._reapply_stacking_after_map)
+        except tk.TclError:
+            pass
+
+    def _reapply_stacking_after_map(self) -> None:
+        try:
+            self._reapply_stacking()
+        except tk.TclError:
+            pass
 
     def _on_destroy(self, event) -> None:
         if event.widget is self:

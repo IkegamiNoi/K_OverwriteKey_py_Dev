@@ -221,17 +221,32 @@ def _apply_initial_focus(window: tk.Toplevel, focus: tk.Misc | None) -> None:
         pass
 
 
+def _regrab(window: tk.Misc) -> None:
+    """記録した種類で grab を取り直し、グローバル取得失敗時はローカルへ戻す。"""
+    if window in state._global_grab_windows:
+        try:
+            window.grab_set_global()
+            return
+        except tk.TclError:
+            logging.getLogger(__name__).warning(
+                "Could not acquire global grab; falling back to local grab", exc_info=True,
+            )
+    window.grab_set()
+
+
 def grab_modal(
     window: tk.Toplevel,
     parent: tk.Misc | None = None,
     *,
     focus: tk.Misc | None = None,
     help_follow: bool = True,
+    global_grab: bool = False,
 ) -> None:
     """window をモーダル化し、破棄されたら直前の grab 保持者へ戻す。
 
     初期化の最後に呼び、grab 取得後に初期化処理を残さないこと。
     初期フォーカスもここで設定する（省略時は窓自身）。
+    global_grab は macOS の子の窓への入力用。Windows では呼び出し側が偽を渡す。
     grab_modal の後で WM_DELETE_WINDOW を登録し直さない（保護が外れる）。
     本関数の呼び出しより前で例外が出た場合、子はまだ grab を取得しておらず、
     親が grab を保持したまま残る。
@@ -255,7 +270,9 @@ def grab_modal(
     if parent is not None:
         window.transient(parent)
     get_backend().window.disable_minimize_button(window)
-    window.grab_set()
+    if global_grab:
+        state._global_grab_windows.append(window)
+    _regrab(window)
     _apply_initial_focus(window, focus)
     was_active = is_modal_active()
     state._active_modals.append(window)
@@ -275,6 +292,8 @@ def grab_modal(
         state._original_close_commands.pop(window, None)
         state._closed_unchosen.discard(window)
         state._detached_transients.pop(window, None)
+        if window in state._global_grab_windows:
+            state._global_grab_windows.remove(window)
         held_in_custody = state._custody_window is window
         if held_in_custody:
             try:
@@ -306,7 +325,7 @@ def grab_modal(
                 return
             try:
                 if previous.winfo_exists() and previous.winfo_viewable():
-                    previous.grab_set()
+                    _regrab(previous)
                     return
             except tk.TclError:
                 # アプリ終了中や確認後の破棄・非表示化では復元できないため終了を妨げない。

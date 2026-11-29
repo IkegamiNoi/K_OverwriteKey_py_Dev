@@ -751,5 +751,117 @@ class GridEditorWindowTest(unittest.TestCase):
         self.assertGreaterEqual(button.winfo_reqwidth(), measured_text_width)
 
 
+class GridEditorWindowPointerFocusTest(unittest.TestCase):
+    def setUp(self):
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as error:
+            raise unittest.SkipTest(f"Tk display is unavailable: {error}")
+        self.addCleanup(self.root.destroy)
+        self.monitors = [MonitorInfo("primary", (0, 0, 100, 100), True)]
+
+    def test_backend_capability_controls_global_grab_and_pointer_focus(self):
+        from keyseq.infrastructure.os_backend import get_backend
+
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled), patch.object(
+                get_backend().window, "hands_grab_to_active_child_window", return_value=enabled,
+            ) as capability, patch(f"{module}.grab_modal") as grab, \
+                    patch(f"{module}.install_pointer_focus") as install:
+                order = []
+                install.side_effect = lambda *args: order.append("install")
+                grab.side_effect = lambda *args, **kwargs: order.append("grab")
+                editor = GridEditorWindow(
+                    self.root, grid=None, monitors=self.monitors,
+                    start_monitor_id="primary", reserved=set(),
+                )
+                capability.assert_called_once_with()
+                grab.assert_called_once_with(
+                    editor, self.root, focus=editor.canvas,
+                    help_follow=False, global_grab=enabled,
+                )
+                if enabled:
+                    install.assert_called_once_with(editor, editor.panel)
+                    self.assertEqual(order, ["install", "grab"])
+                else:
+                    install.assert_not_called()
+                    self.assertEqual(order, ["grab"])
+                editor.destroy()
+
+    def test_unavailable_backend_capability_uses_local_grab(self):
+        from keyseq.infrastructure.os_backend import get_backend
+
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        with patch.object(
+            get_backend().window, "hands_grab_to_active_child_window", side_effect=OSError("unavailable"),
+        ) as capability, patch(f"{module}.grab_modal") as grab, \
+                patch(f"{module}.install_pointer_focus") as install:
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+            self.addCleanup(editor.destroy)
+            capability.assert_called_once_with()
+            grab.assert_called_once_with(
+                editor, self.root, focus=editor.canvas, help_follow=False, global_grab=False,
+            )
+            install.assert_not_called()
+
+    def test_global_grab_schedules_stacking_for_window_and_panel_maps(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        with patch(f"{module}.get_backend") as backend, patch(f"{module}.grab_modal"), \
+                patch(f"{module}.install_pointer_focus"):
+            backend.return_value.window.hands_grab_to_active_child_window.return_value = True
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        self.root.update()
+        with patch.object(editor, "after_idle") as schedule:
+            editor.event_generate("<Map>")
+            self.root.update()
+            self.assertTrue(schedule.called)
+            schedule.reset_mock()
+
+            editor.panel.event_generate("<Map>")
+            self.root.update()
+            self.assertTrue(schedule.called)
+
+    def test_global_grab_does_not_schedule_for_child_map(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        with patch(f"{module}.get_backend") as backend, patch(f"{module}.grab_modal"), \
+                patch(f"{module}.install_pointer_focus"):
+            backend.return_value.window.hands_grab_to_active_child_window.return_value = True
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        self.root.update()
+        with patch.object(editor, "after_idle") as schedule:
+            editor.canvas.event_generate("<Map>")
+            self.root.update()
+            schedule.assert_not_called()
+
+    def test_local_grab_does_not_schedule_for_window_or_panel_map(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        with patch(f"{module}.get_backend") as backend, patch(f"{module}.grab_modal"):
+            backend.return_value.window.hands_grab_to_active_child_window.return_value = False
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        self.root.update()
+        with patch.object(editor, "after_idle") as schedule:
+            editor.event_generate("<Map>")
+            self.root.update()
+            editor.panel.event_generate("<Map>")
+            self.root.update()
+            schedule.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
