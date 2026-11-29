@@ -11,8 +11,8 @@ last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。ph
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。目視は全部 OK。フェーズ完了判定前のレビュー 2 本の採否が決まり（X1 は除外の方向・最終確認待ち）、task_04d（X2・X3・暫定 65 v0.9 の文言・phase.md の版）に着手。**
-mode: implementing
+focus: **phase 85 実施中。目視は全部 OK。フェーズ完了判定前のレビュー 2 本の採否が決まり（X1 は除外の方向・最終確認待ち）、task_04d（X2・X3・暫定 65 v0.9）完了。Windows の tests_ui の 1 件の再実行の結果と X1 の除外の確定を待つ。**
+mode: pending_review
 
 ## last_action
 ts: 2026-11-29T16:00:00
@@ -23,8 +23,8 @@ result_files:
   - instructions/phase/85_close_only_innermost_modal/phase_end_review_findings.md（新規）
 
 ## next_action
-- task_04d: `/task_new` → codex-implementer（X2 = `menu_command_queue.py:30-33` のモーダルの間の枝で `command()` をその場で呼ぶ / X3 = `hook_controller.py:100-105` の印を try/finally で立てる + テスト）→ メインが暫定 65 を v0.9（D1 §6 の 11・D2 §3.2 の macOS のメニュー・D3 確定時はフックを外さない）・phase.md の主入力の版 → verifier → reviewer → コミット。X1 はユーザーが除外を確定したら decisions を確定に書き換え。
-- **【ユーザー】Windows の tests_ui の通しの結果の報告待ち**。
+- （済）task_04d: `/task_new` → codex-implementer（X2 = `menu_command_queue.py:30-33` のモーダルの間の枝で `command()` をその場で呼ぶ / X3 = `hook_controller.py:100-105` の印を try/finally で立てる + テスト）→ メインが暫定 65 を v0.9（D1 §6 の 11・D2 §3.2 の macOS のメニュー・D3 確定時はフックを外さない）・phase.md の主入力の版 → verifier → reviewer → コミット。X1 はユーザーが除外を確定したら decisions を確定に書き換え。
+- Windows の tests_ui の通し = `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation`（`:232`）だけ fail。`deferred_tasks.md:174` の既知の不安定なテストに同名あり（基準 8f1a7b8d でも 3 回中 2 回 fail）・phase 85 の変更（破棄時の片付け）は通らない経路 → **【ユーザー】Windows で単独 3 回の再実行の結果待ち**（通る回があれば既知の不安定さとして台帳に追記 / 毎回なら基準 b4ce91e3 で比較）。task_04d 完了・コミット済。
 - Mac で手順 4 と 8 の目視し直し（X2 が終了の流れに触れるため・短い確認）→ task_05（D11〜D15 を含む）。
 
 ## blockers

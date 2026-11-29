@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 from keyseq.presentation import modal
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
+from keyseq.presentation.views.menu_command_queue import MenuCommandQueue
 
 
 class QuitFlowTests(unittest.TestCase):
@@ -434,6 +435,19 @@ class QuitFlowTests(unittest.TestCase):
 
         self.app.on_close.assert_called_once_with()
         self.app.menu_commands.hold.assert_not_called()
+        self.app.hook.hold_for_quit.assert_not_called()
+
+    def test_aqua_modal_closing_rejection_is_not_retried_later(self):
+        queue = MenuCommandQueue(self.root)
+        self.app._closing = True
+        with patch("keyseq.presentation.views.menu_command_queue.is_aqua", return_value=True), patch(
+            "keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=True,
+        ):
+            queue.defer_quit(self.flow.request_quit)()
+            self.assertFalse(queue.commands)
+            self.app._closing = False
+            self.root.update()
+
         self.app.hook.hold_for_quit.assert_not_called()
 
 

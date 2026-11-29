@@ -115,12 +115,13 @@ class MenuCommandQueueTests(unittest.TestCase):
         command = Mock()
         self.assertIs(queue.defer_quit(command), command)
 
-    def test_defer_quit_aqua_modal_schedules_directly(self):
+    def test_defer_quit_aqua_modal_calls_directly(self):
         queue, widget, _callbacks, _run_next = self.make_queue()
         command = Mock()
         with patch("keyseq.presentation.views.menu_command_queue.modal.is_modal_active", return_value=True):
             queue.defer_quit(command)()
-        widget.after.assert_called_once_with(0, command)
+        command.assert_called_once_with()
+        widget.after.assert_not_called()
         self.assertFalse(queue.commands)
 
     def test_defer_quit_aqua_non_modal_marks_queued_command(self):

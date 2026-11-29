@@ -101,8 +101,10 @@ class HookController:
         """Keep one hook suspension and refuse starts for the quit flow."""
         if self._hold_start_for_quit:
             return
-        self.suspend_hook_for_dialog()
-        self._hold_start_for_quit = True
+        try:
+            self.suspend_hook_for_dialog()
+        finally:
+            self._hold_start_for_quit = True
 
     def release_for_quit(self) -> None:
         """Release only the suspension owned by the quit flow."""

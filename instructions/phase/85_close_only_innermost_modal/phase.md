@@ -10,7 +10,7 @@
 **途中のダイアログの ✕ は効かせず、App の終了の要求はダイアログを内側から全部閉じてから未保存の確認・終了へ進め、`wait_window()` の後の処理を保護する。対象は presentation 層のみ・JSON スキーマ不変・OS backend 不変**。
 
 - 起票元: [idea_59](../../backlog/idea_59_close_app_during_wait_window.md)（2026-11-17・phase 75 task_11c / 11f の Mac 目視）。
-- 主入力（暫定仕様）: [65_close_only_innermost_modal.md](../../history/65_close_only_innermost_modal.md)（v0.6・ユーザー確定済 2026-11-28）。
+- 主入力（暫定仕様）: [65_close_only_innermost_modal.md](../../history/65_close_only_innermost_modal.md)（v0.9・ユーザー確定済 2026-11-28〜29。v0.7 = 復元の完了を待つ / v0.8 = モーダルでなくても最小化の間の終了は流れに入る / v0.9 = フェーズ完了判定前のレビューの採用分）。
 - モード: **暫定仕様先行モード**。番号対応: phase 85 / 暫定 65 / decisions 85。
 
 ## 確定（ユーザー 2026-11-28）
@@ -61,6 +61,7 @@
 - task_04a（完了・2026-11-29）: 統合レビューの採用分の修正（C1・C2・M1・L1・L3 + テスト M2 (a)(b)・ユーザー 2026-11-29「推奨どおり採る」・`tasks/task_04a_review_fixes.md`）
 - task_04b（完了・2026-11-29）: 終了の流れで復元の完了を待ってから確認へ（暫定 65 v0.7 §3.2 の 3・Mac の目視・ユーザー 2026-11-29「A で進めて」・`tasks/task_04b_wait_restore.md`）
 - task_04c（完了・2026-11-29）: モーダルでなくても最小化の間の終了は流れに入り、復元してから確認へ（暫定 65 v0.8 §3.2・Mac の目視の DEBUG のログ・ユーザー 2026-11-29「v0.8 で進めて」・`tasks/task_04c_quit_from_minimized.md`）
+- task_04d（完了・2026-11-29）: フェーズ完了判定前のレビューの採用分（X2 = macOS のモーダルの間のメニューの「終了」を押した時点で判定・X3 = フックの一時停止の印・暫定 65 v0.9 の文言・`tasks/task_04d_phase_end_review_fixes.md`。X1 は除外の方向）
 - task_05（最終タスク）: 正本反映と記録（暫定 65 の正本への昇格と凍結〔`features.md` §4.6・§4.8〕・`codebase_map.md`・`decisions_archive/85`・current.md の完了記載・`instructions/history/README.md`・idea_59 の行を完了にして `INDEX_done.md` へ移動・macOS の Cmd+Q の idea 起票と current.md の次採番〔idea〕の更新・`/refactor_check`）
 
 タスク定義ファイルは着手するタスクから順に `tasks/` へ起票する（`/task_new`）。

@@ -24,13 +24,13 @@ class MenuCommandQueue:
         return enqueue
 
     def defer_quit(self, command):
-        """Delay Aqua's Quit request without blocking on an active modal dialog."""
+        """Handle Aqua Quit immediately during a modal; otherwise defer it in order."""
         if not is_aqua(self.widget):
             return command
 
         def enqueue():
             if modal.is_modal_active():
-                self.widget.after(0, command)
+                command()
                 return
             queued_command = lambda: command()
             queued_command._is_quit_command = True

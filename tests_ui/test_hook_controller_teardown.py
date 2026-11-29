@@ -184,3 +184,17 @@ class HookControllerTeardownTest(unittest.TestCase):
 
         self.hook.resume_hook_after_dialog()
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+    def test_quit_hold_releases_suspension_after_stop_exception(self):
+        self.hook.hook_active = True
+        with patch.object(self.hook, "stop_hook", side_effect=RuntimeError("stop failed")) as stop:
+            with self.assertRaisesRegex(RuntimeError, "stop failed"):
+                self.hook.hold_for_quit()
+            stop.assert_called_once()
+            self.assertEqual(self.hook.get_hook_pause_count(), 1)
+
+        # 一時停止の前に動いていたので、外すと開始し直す（ここでは開始そのものは偽物にする）。
+        with patch.object(self.hook, "start_hook") as start:
+            self.hook.release_for_quit()
+        start.assert_called_once_with()
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
