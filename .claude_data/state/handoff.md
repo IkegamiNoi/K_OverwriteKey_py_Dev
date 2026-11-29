@@ -15,8 +15,8 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 85 は 2026-11-29 完了〕。次フェーズはユーザー判断で `/phase_start`）。
-   次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 86 は 2026-11-29 完了〕。次フェーズはユーザー判断で `/phase_start`）。
+   次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,8 +24,8 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜65）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**アクティブなフェーズなし（phase 85 は 2026-11-29 完了・ブランチ `claude/idea-59-0bb939` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
-直前フェーズ（phase 85）の要点: モーダルの間は台帳の窓の閉じる操作をいちばん内側だけ効かせる・App の終了はダイアログを内側から閉じ、最小化の間（モーダルでなくても）は復元の完了を待ってから未保存の確認へ（`controllers/quit_flow_controller.py`）・選ばずに消えたダイアログは中止・`presentation/modal/` はパッケージ（`state.py` / `modal.py` / `minimize_custody.py`。**テストで非公開の状態を差し替えるなら `modal.state` を patch する**）。判断と残る挙動は `decisions_archive/85_close_only_innermost_modal.md`。由来の idea = idea_74〜77。
+**アクティブなフェーズなし（phase 86 は 2026-11-29 完了・ブランチ `claude/idea-76-1d1636` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+直前フェーズ（phase 86）の要点: macOS（Tk 9.1）では ①ローカル grab の間は子の窓へのクリックが捨てられ ②キーウインドウの窓へ Tk がクリックを回す。グリッド編集の窓だけ、macOS（`hands_grab_to_active_child_window()` が真）でグローバル grab（**取り直しは `modal._regrab` を通す・`grab_set()` を直接呼ぶとローカルに落ちる**）＋ ポインタ位置でパネル / キャンバスへ `focus_force`（`screen_grid/grid_editor_pointer_focus.py`・本アプリが前面・非最小化・表示中のときだけ）＋ `<Map>` での重なり順の付け直し。Windows 不変。判断と残る挙動は `decisions_archive/86_mac_grid_editor_panel_buttons.md`。phase 85 由来の残りの idea = idea_74・75・77。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
 
@@ -39,7 +39,7 @@
 ```
 Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで走らせない**（`mac_test_baseline.md` の手順でモジュールごと）。
 直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
-**Mac（task_13b 完了時・2026-11-22・`../../../.venv/bin/python`・Homebrew 3.13.18 + Tk 9.1.0）**: compile clean / tests 2157 件・失敗 0・エラー 0・skip 32 / smoke OK。**Mac の窓の不具合は実際の App で本物のクリック（Quartz の CGEventPost）を送る probe で実測する**（プログラムからの呼び出しでは再現しないことが多い・scratchpad の probe は消える）。**画面のロック中は `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
+**Mac（phase 86 完了時・2026-11-29・`../../../.venv/bin/python`・Homebrew 3.13 + Tk 9.1.0）**: compile clean / tests 2288 件・失敗 0・skip 35 / tests_ui はモジュール指定（`test_grid_editor_window` 47・`test_minimize_grab_custody` 39・`test_modal_global_grab` 5・`test_grid_editor_pointer_focus` 9・`test_help_follow` 26・`test_help_grab_handoff` 6・`test_modal_front` 12）pass。**Mac の窓の不具合は実際の App で本物のクリック（Quartz の CGEventPost）を送る probe で実測する**（プログラムからの呼び出しでは再現しないことが多い・scratchpad の probe は消える）。**画面のロック中は `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
 **件数が減ったら退行を疑う**（tests: 2065〔phase 75 task_08b〕→ 2219〔task_15・Windows〕→ 2267〔phase 76〕→ 2278〔phase 77〕→ 2279〔phase 79 task_01〕→ 2282〔phase 80〕 / tests_ui: 1270 → 1300〔phase 75〕→ 1316〔phase 76〕→ 1319〔phase 78〕→ 1330〔phase 80〕）。
 `tests_ui.test_compact_window`（サイズ保存のタイミング系 3 件）が全体実行時だけ落ちることがある（単独 pass・current.md「テスト負債」）。`tests_ui/test_action_dialog_control.py` の 2 件は Tk ルートを作るモジュールの後に同じプロセスで走らせると落ちる（既存の実行順依存・名前順の一括実行では落ちない・current.md「テスト負債」。例: `test_dialog_help_buttons` の後に続けて走らせると落ちる）。
 `tests_ui/test_dialog_teardown_flows.py` の t4a / t4b / t5 が全体実行で `1 != 0`（setUp のフック一時停止の数）で落ちることがある（2026-10-18 にも 1 回。単独 2 回・全体再実行 1 回で再現せず）。再発が続くなら下記の flaky 対処を当てて idea 化を検討。
@@ -55,8 +55,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来 = idea_74〜77）。
-- ブランチ `claude/idea-59-0bb939` の push / merge はユーザー。
+- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来の残り = idea_74・75・77）。
+- ブランチ `claude/idea-76-1d1636` の push / merge はユーザー（Windows の目視は「問題なし」の報告による）。
 
 ## 運用インフラ
 
@@ -132,7 +132,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 84_layout_key_symbols / 83_help_input_during_modal / 82_scroll_direction_setting）。
+  （直近 3 件: 86_mac_grid_editor_panel_buttons / 85_close_only_innermost_modal / 84_layout_key_symbols）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/

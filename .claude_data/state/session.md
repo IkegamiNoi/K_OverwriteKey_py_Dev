@@ -4,10 +4,10 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T23:59:00
+last_updated: 2026-11-30T00:30:00
 phase: なし（phase 86 = macOS でグリッド編集の操作パネルのボタンを押せるようにする は 2026-11-29 完了・`decisions_archive/86_mac_grid_editor_panel_buttons.md`）。次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78
-直前の完了フェーズ = **phase 85**（モーダルの間の閉じる操作・`decisions_archive/85_close_only_innermost_modal.md`）/ その前 = phase 84
-last_commit_location: worktree `claude/idea-76-1d1636`（task_01 d9903456 / task_02 087ddf89 / task_02b・task_03 は直後のコミット）。push はユーザー
+直前の完了フェーズ = **phase 86**（macOS のグリッド編集の操作パネル・`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
+last_commit_location: worktree `claude/idea-76-1d1636`（task_01 d9903456 / task_02 087ddf89 / task_02b 0f915617 / task_03 c200d893）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
@@ -15,13 +15,12 @@ focus: **アクティブなフェーズなし（phase 86 は 2026-11-29 完了�
 mode: completed
 
 ## last_action
-ts: 2026-11-29T23:59:00
+ts: 2026-11-30T00:30:00
 who: main
 summary: |
-  task_03: タスク定義を起票し、features.md §4.6「編集の窓」に「macOS の操作パネルの入力」の項・codebase_map.md（modal の global_grab / _regrab / state / grid_editor_pointer_focus.py / grid_editor_window の phase 86）を反映（未コミット）。contracts.py は docstring が無く触らない。/refactor_check = 不要（decisions に記録）。
-  Codex 敵対的レビュー = 要対応: 【高】別のアプリが前面でもポインタがパネルの位置に来ると focus_force でフォーカスを奪い返す（grid_editor_pointer_focus.py:14 の条件に前面・最小化が無い・事実確認済）→ 推奨 = `modal.is_own_process_foreground()` と `not modal.app_minimized()` を条件に足す / 【中】グリッドを押した直後に 50ms より先にパネルを押すとクリックがグリッドへ届きうる（目視では出ていない）。
+  phase 86 完了: macOS だけ編集の窓をグローバル grab（`grab_modal(..., global_grab=)`・取り直しは `modal._regrab`）＋ ポインタ位置で入力先を移す（`screen_grid/grid_editor_pointer_focus.py`・前面・非最小化・表示中のときだけ）＋ 最小化から戻した後の重なり順（`<Map>`）。Windows 不変。正本 `features.md` §4.6「編集の窓」・codebase_map・decisions_archive/86・current.md・idea_76 を INDEX_done へ。refactor_check 不要。Mac 目視 OK（Cmd+Tab 中に入力を奪わない・グリッドを押した後もパネルが 1 回で押せる）。
 result_files:
-  - instructions/phase/86_mac_grid_editor_panel_buttons/tasks/task_03_promote_and_record.md（新規）/ instructions/common/spec_detail/features.md / instructions/common/codebase_map.md / .claude_data/state/decisions.md
+  - .claude_data/state/decisions_archive/86_mac_grid_editor_panel_buttons.md / instructions/phase/current.md / instructions/common/spec_detail/features.md
 
 ## next_action
 - 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来の残り = idea_74・75・77）。
