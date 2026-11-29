@@ -11,7 +11,7 @@ last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。ph
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。目視は全部 OK。フェーズ完了判定前のレビュー 2 本の採否が決まり（X1 は除外の方向・最終確認待ち）、task_04d（X2・X3・暫定 65 v0.9）完了。Windows の tests_ui の 1 件の再実行の結果と X1 の除外の確定を待つ。**
+focus: **phase 85 実施中。目視は全部 OK。フェーズ完了判定前のレビュー 2 本の採否が決まり（X1 は除外で確定）、task_04d（X2・X3・暫定 65 v0.9）完了。Windows の tests_ui の 1 件の再実行の結果と Mac の手順 4・8 の目視し直しを待つ。**
 mode: pending_review
 
 ## last_action
