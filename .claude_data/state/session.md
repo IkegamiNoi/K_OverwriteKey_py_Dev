@@ -4,28 +4,26 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T16:00:00
+last_updated: 2026-11-29T17:00:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.8（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 75
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。目視は全部 OK。フェーズ完了判定前のレビュー 2 本の採否が決まり（X1 は除外で確定）、task_04d（X2・X3・暫定 65 v0.9）完了。Windows の tests_ui の 1 件の再実行の結果と Mac の手順 4・8 の目視し直しを待つ。**
+focus: **phase 85 実施中。task_01〜04（04a〜04d を含む）完了・コミット済。目視は全部 OK・フェーズ完了判定前のレビューの採否も済み。残りは task_05（正本反映と記録）。**
 mode: pending_review
 
 ## last_action
-ts: 2026-11-29T16:00:00
+ts: 2026-11-29T17:00:00
 who: main
 summary: |
-  フェーズ完了判定前のレビュー（deep = 完了可 / Codex = high 1・medium 2）を裏取りし、`phase_end_review_findings.md` にまとめた。ユーザー判断「他は推奨で良い」。X1 はユーザーの疑問を受けて除外の方向（decisions 参照）。
+  X1 を除外で確定。Mac の手順 4・8 の目視し直し = OK。Windows の `test_repeated_restore_cancels_previous_reattach_reservation` は単独 3 回とも fail・phase 85 の前の `b4ce91e3^` でも fail → 既存（`deferred_tasks.md:174` に追記）。task_04 を完了にした。
 result_files:
-  - instructions/phase/85_close_only_innermost_modal/phase_end_review_findings.md（新規）
+  - instructions/backlog/deferred_tasks.md / instructions/phase/85_close_only_innermost_modal/phase.md
 
 ## next_action
-- （済）task_04d: `/task_new` → codex-implementer（X2 = `menu_command_queue.py:30-33` のモーダルの間の枝で `command()` をその場で呼ぶ / X3 = `hook_controller.py:100-105` の印を try/finally で立てる + テスト）→ メインが暫定 65 を v0.9（D1 §6 の 11・D2 §3.2 の macOS のメニュー・D3 確定時はフックを外さない）・phase.md の主入力の版 → verifier → reviewer → コミット。X1 はユーザーが除外を確定したら decisions を確定に書き換え。
-- Windows の tests_ui の通し = `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation`（`:232`）だけ fail。`deferred_tasks.md:174` の既知の不安定なテストに同名あり（基準 8f1a7b8d でも 3 回中 2 回 fail）・phase 85 の変更（破棄時の片付け）は通らない経路 → **【ユーザー】Windows で単独 3 回の再実行の結果待ち**（通る回があれば既知の不安定さとして台帳に追記 / 毎回なら基準 b4ce91e3 で比較）。task_04d 完了・コミット済。
-- Mac で手順 4 と 8 の目視し直し（X2 が終了の流れに触れるため・短い確認）→ task_05（D11〜D15 を含む）。
+- task_05（最終タスク）: `/task_new` で起票 → 正本反映（暫定 65 v0.9 → `features.md` §4.6・§4.8・`key_input.md` §7.2・`codebase_map.md`。`phase_end_review_findings.md` の D11〜D15 を含む・行番号は引き直す）・暫定 65 の凍結・`decisions_archive/85_close_only_innermost_modal.md`・current.md の完了記載・`history/README.md`・idea_59 を INDEX_done へ・idea 起票（Cmd+Q と Dock の終了 / グリッド編集のフォーカス〔Mac だけ〕/ ダイアログが前のときの Mac のメニューバー・L7 の残る挙動の記録）・`/refactor_check`。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
