@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T15:00:00
+last_updated: 2026-11-29T18:00:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.8（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 75
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
@@ -15,16 +15,17 @@ focus: **phase 85 実施中。DEBUG のログで原因判明（ダイアログ�
 mode: pending_review
 
 ## last_action
-ts: 2026-11-29T15:00:00
+ts: 2026-11-29T18:00:00
 who: main
 summary: |
+  Windows の tests_ui 通し = 1463 件・失敗 1（test_minimize_grab_custody の予約の取り消しのテスト）→ phase 85 着手前でも再現する既存の失敗・原因はテストの時間依存（Windows の update が遅く 300ms の予約が実行済み）→ テストで _REATTACH_DELAY_MS を差し替えて修正（モジュール 2 回 pass・reviewer 採用）。
   Mac 開発実行の目視が完了（1〜6・8〔最小化 → Cmd+Tab → メニューの終了〕・11 OK・9 は Mac で不可・OS のファイル保存の画面の間に終了が効かないのは既存の挙動）。
   ユーザー報告「保存場所の選択で同じフォルダを選んでも子ファイルが既存の参照先のまま」→ 既存の欠陥（phase 85 は中止の分岐のみ）→ idea_74 を起票（942091a3）・次採番 idea 75。
 result_files:
   - instructions/backlog/idea_74_save_nearby_keeps_child_paths.md（新規）/ instructions/backlog/INDEX.md / instructions/phase/current.md
 
 ## next_action
-- **【ユーザー】目視の残り**: Mac 開発実行は 1〜6・8（代替手順）・11 が OK（9 は Mac で不可）。残り = Mac `.app` と Windows（Windows は手順 8 をタスクバーで・9 も。tests_ui は通しで verifier）。
+- **【ユーザー】目視の残り**: Mac 開発実行は 1〜6・8（代替手順）・11 が OK（9 は Mac で不可）。残り = Mac `.app` と Windows（Windows は手順 8 をタスクバーで・9 も）。Windows の tests_ui の通しは済（失敗 1 件はテストの時間依存で修正済）。
 - その後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer` → task_05（idea 起票: Cmd+Q / Dock の終了・グリッドのフォーカス・ダイアログが前のときの Mac のメニューバー）。
 
 ## blockers
