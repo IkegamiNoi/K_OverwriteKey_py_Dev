@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T10:00:00
+last_updated: 2026-11-29T11:00:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
@@ -15,23 +15,20 @@ focus: **phase 85 実施中。task_01〜03・task_04a 完了・コミット済�
 mode: pending_review
 
 ## last_action
-ts: 2026-11-29T10:00:00
+ts: 2026-11-29T11:00:00
 who: main
 summary: |
-  ユーザー判断: task_04 の統合レビューの指摘を「推奨どおり採る」。
-  実施: task_04a（C1・C2・M1・L1・L3 + テスト M2 (a)(b)）を起票 → codex-delegating-implementer → verifier（関連 tests_ui 15 モジュール・tests・smoke すべて pass・`test_minimize_grab_custody` 39 件 pass）→ reviewer 完了可 → コミット。
+  ユーザーの Mac 開発実行の目視: モーダルを開いたまま ✕ / メニューの終了 → `_restore` の `app.state()` が TypeError（App の state = AppState）で中止 → `wm_state()` に修正・本物の App のテストを追加（51245c2b・verifier pass・reviewer 完了可）。Dock の終了で確認が出ない件は Cmd+Q と同じ経路でスコープ外（task_05 の idea に含める）。
+  直前: task_04a 完了（b31c1c5f）。
 result_files:
-  - keyseq/presentation/controllers/quit_flow_controller.py / modal.py / controllers/config_io/keymap_set_io.py
-  - tests_ui/test_quit_flow.py / test_modal_close_guard.py / test_keymap_set_save_abort.py / test_app_ui_flows.py
-  - instructions/phase/85_close_only_innermost_modal/tasks/task_04a_review_fixes.md（新規）
+  - keyseq/presentation/controllers/quit_flow_controller.py / tests_ui/test_quit_flow.py / tests_ui/test_app_ui_flows.py
 verified:
   compile: clean
-  tests: pass 2288（skip 35・macOS）
-  tests_ui: 関連 15 モジュール pass（quit_flow 22・modal_close_guard 18・minimize_grab_custody 39 ほか）
+  tests_ui: test_quit_flow 22・test_keymap_set_save_abort 4・test_app_ui_flows 107・test_minimize_grab_custody 39 pass
   smoke: pass
 
 ## next_action
-- **【ユーザー】実機目視**: task_04 の「目視の手順」1〜9・11（`instructions/phase/85_close_only_innermost_modal/tasks/task_04_integration_and_visual.md`）を Windows と macOS（開発実行と `.app`）で。M2 (c)(d)(e)（操作パネルの配線・最小化 3 段・実物の App で `TclError` なし）も目視で見る。Windows では tests_ui を通しで流す（verifier）。
+- **【ユーザー】実機目視**（Mac 開発実行で ✕ / メニューの終了の再確認から）: task_04 の「目視の手順」1〜9・11（`instructions/phase/85_close_only_innermost_modal/tasks/task_04_integration_and_visual.md`）を Windows と macOS（開発実行と `.app`）で。M2 (c)(d)(e)（操作パネルの配線・最小化 3 段・実物の App で `TclError` なし）も目視で見る。Windows では tests_ui を通しで流す（verifier）。
 - 目視の後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer`（範囲 `b4ce91e3..HEAD`）→ 指摘の採否はユーザー → task_05（正本反映と記録）。
 
 ## blockers
