@@ -221,6 +221,7 @@ class MinimizeGrabCustodyTest(unittest.TestCase):
 
     def test_repeated_restore_cancels_previous_reattach_reservation(self):
         self._patch(modal.minimize_custody.get_backend().window, "detaches_deep_transients_during_minimize", return_value=True)
+        self._patch(modal, "_REATTACH_DELAY_MS", 60_000)
         action = self._action()
         manager = self._manager(action)
         add = self._preset(manager)

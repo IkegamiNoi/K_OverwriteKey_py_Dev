@@ -18,6 +18,7 @@ mode: completed
 ts: 2026-11-29T19:00:00
 who: main
 summary: |
+  Windows の tests_ui 通し = 1463 件・失敗 1（test_minimize_grab_custody の予約の取り消しのテスト）→ phase 85 着手前でも再現する既存の失敗・原因はテストの時間依存（Windows の update が遅く 300ms の予約が実行済み）→ テストで _REATTACH_DELAY_MS を差し替えて修正（モジュール 2 回 pass・reviewer 採用）。
   phase 85 完了: task_05（正本反映・暫定 65 凍結・idea_75〜77・idea_59 を INDEX_done へ）・task_05_refactor（提案書 31 = `presentation/modal/` パッケージ・reviewer 指摘の 5 か所をメインが直して採用・verifier pass）・decisions_archive/85 の作成と索引・current.md の完了記載（次採番 phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78）。
 result_files:
   - .claude_data/state/decisions_archive/85_close_only_innermost_modal.md（新規）/ decisions.md / instructions/phase/current.md / phase.md
