@@ -27,5 +27,6 @@
   **28 = phase 75 由来・実施済＝phase 75 task_15**（2026-11-22）〔`macos/backend.py` を 1 クラス 1 ファイルへ・`modal.install_minimize_grab_custody` の入れ子の関数を外へ〕
   **29 = phase 81 由来・実施済＝phase 81 task_05_refactor**（2026-11-25）〔英字 1 文字の大文字の判定を domain の 1 関数へ・Windows の press / release の送る名前を 1 つの補助へ〕
   **30 = phase 84 由来・実施済＝phase 84 task_05_refactor**（2026-11-26）〔一時メッセージ欄の書き込みを `App._show_flash_area` に一本化（一時メッセージ、無ければ下敷き）〕
-  次採番は **`31_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
+  **31 = phase 85 由来・起票（ユーザー判断待ち）**（2026-11-29）〔`presentation/modal.py`（604 行・+121 = M1）の最小化の預かりと復元を `presentation/modal/` の別モジュールへ分ける。状態の置き場所とテストの patch の直しが要る〕 → [31_refactor_close_only_innermost_modal.md](31_refactor_close_only_innermost_modal.md) /
+  次採番は **`32_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
   規範は `.claude/skills/spec_split/SKILL.md`。**提案書 09 とは別物**）。

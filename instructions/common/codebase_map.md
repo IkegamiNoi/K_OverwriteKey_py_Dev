@@ -67,16 +67,16 @@ keyseq/presentation/
     ui_vars.py                 # UiVars: View / コントローラ間で共有する Tk 変数ホルダー（ステータスの表示用 / 全文用を保持）
     controllers/               # 種類別フォルダ
         config_io/             # 構成セット・個別JSONの保存/読込を7クラスへ分割（所有者フォルダ・計画04）
-            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ
+            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
             io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）
-            choice_dialog.py   # ask_choice: 操作名をボタンに表示する選択式モーダルダイアログ（上書き / 別名保存… / キャンセル等）
+            choice_dialog.py   # ask_choice: 操作名をボタンに表示する選択式モーダルダイアログ（上書き / 別名保存… / キャンセル等）。`abort=` を渡すと結果の初期値が「中止」になり、終了の流れが閉じた窓は ✕ でも `abort` を返す（phase 85）
             keymap_file_io.py  # KeymapFileIo: キーマップ個別 JSON
             trigger_set_file_io.py  # TriggerSetFileIo: トリガーセット個別 JSON
             sequence_file_io.py     # SequenceFileIo: 出力シーケンス個別 JSON
             child_save_rows.py      # 子ファイルの共有状況判定と行モデル（判定名 / 表示文言 / 既定アクション）
-            child_save_dialog.py    # ChildSaveDialog: 子一覧 / 依存確認 / 再計算先の上書き確認（共有 hover_tooltip を使用）
+            child_save_dialog.py    # ChildSaveDialog: 子一覧 / 依存確認 / 再計算先の上書き確認（共有 hover_tooltip を使用）。依存の確認が選ばずに消えたら `DEPENDENCY_ABORTED`（phase 85）
             child_save_columns.py   # ChildSaveColumns: 子一覧の列幅（保存先パスだけ weight）・見出しの境界 3 つのドラッグ・開いたときの大きさと最小の大きさ（phase 44）
             child_save_plan.py      # 行の選択・確定エントリ・既定規則から保存計画を組み立てる
             save_target_snapshot.py # 保存の対象のトリガー一覧の実体と行の並びの固定（capture_all / capture_active）と書き込み直前の照合（snapshot_matches）（phase 43）
@@ -87,6 +87,7 @@ keyseq/presentation/
         dirty_state.py
         button_width.py        # apply_fixed_button_width: TButton のフォントで文言を測り、ボタンの width を最大文言幅で固定（phase 19）
         hook_controller.py
+        quit_flow_controller.py # QuitFlowController（app.quit_flow）: App の終了の要求の受け付けと流れの段（phase 85）
         key_capture.py         # SingleKeyCaptureController: 停止キー / トグルキーの記録（記録中の IME = key_capture_ime・phase 60）
         keymap_panel/          # キーマップ管理（所有者フォルダ・phase 34 task_09）
             __init__.py        # KeymapPanelController の再輸出
@@ -389,7 +390,8 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
     予約は `on_close`（`cancel_window_width_save`）と App の `<Destroy>` で取り消す。**終了時には書かない**
 - KeymapPanelController（controllers/keymap_panel/keymap_panel_controller.py）: キーマップ管理パネル。追加フローは `KeymapAddFlow`（同フォルダ `keymap_add_flow.py`）へ委譲
 - TriggerPanelController（controllers/trigger_panel/trigger_panel_controller.py）: トリガー/出力シーケンスパネルとステータス表示。アクション編集は `ActionEditFlow`（同フォルダ `action_edit.py`）、詳細表示のトリガー範囲操作は `TriggerListEditFlow`（`trigger_list_edit.py`）、トリガー行の追加・改名・削除は `TriggerRowEditFlow`（`trigger_row_edit.py`）へ遅延生成して委譲。編集再描画では範囲と下線の行を維持し、実行による選択は単一選択へ戻す
-- HookController（controllers/hook_controller.py）: フック開始/停止・サスペンド・入力イベント入口
+- HookController（controllers/hook_controller.py）: フック開始/停止・サスペンド・入力イベント入口。終了の流れの口 = `hold_for_quit`（一時停止を 1 つ持ち開始を断る印を立てる・印は例外でも立てる）/ `release_for_quit`（印があればその 1 つだけ外す）。`start_hook` は `_shutting_down` か印の間は何もしない（phase 85・`key_input.md` §7.2）
+- QuitFlowController（controllers/quit_flow_controller.py = `app.quit_flow`・phase 85・`features.md` §4.6「モーダルの間の終了」）: `request_quit()` が App の ✕（`app.py` の `WM_DELETE_WINDOW`）とメニューの「終了」の入口。受け付け（流れの途中 `_pending` / `_active`・`app._closing`・`modal.message_box_open()` なら捨てる）→ モーダルでなく `wm_state()` が `iconic` でなければ `on_close` を直に呼ぶ / それ以外は段を `after` で予約: `_prepare`（`menu_commands.hold` / `discard_quit`・`hook.hold_for_quit`）→ `_close_next` / `_close_window` / `_observe`（窓ごとに `modal.mark_closed_unchosen` → 観測の予約を先に入れて `modal.close_with_original` を 1 回・`_called` で 2 回呼ばない）→ `_restore`（`wm_state` が `iconic` なら `deiconify`）→ `_wait_restored`（`iconic` でなく `modal.app_minimized()` も偽になるまで 50 ms ごと・2 秒で打ち切り）→ `_confirm`（メッセージボックスなら待つ・台帳に窓があれば `_close_next` へ戻る・`on_close`）。`_abort` = 世代を進めて印を外し `release_for_quit` → `discard_quit` → `resume` → `modal.present_innermost`。段の例外はログして中止。App の窓の状態は `wm_state()` で見る（`App.state` は `AppState`）
   - phase 75 task_10: 開始前に gateway の障害 listener を設定し、停止・開始失敗時に外す。稼働中の障害は過負荷と同じ優先経路で 1 回だけ停止（古い稼働番号は無視）。権限がなければ操作名付き選択ダイアログでアクセシビリティ設定を開く案内、あれば `hook.tap_failure.*` を通知。権限不足による開始失敗も `HookCoordinator.start` の `on_permission_required` から UI スレッドへ予約して同じ案内を表示。自動再開はしない。`HookCoordinator` は登録失敗で両 OS とも False を返し、通常の失敗は従来の `install_failed`、`PermissionError` は権限案内（callback がなければ `on_error`）へ渡す。
   - `HookController(app, dispatch=None)` はフックスレッドの通常入力と make-only の UI 予約を注入された `HookDispatcher` に渡す（`None` は `ImmediateHookDispatcher(app.after)`）。App は `backend.queued_hook_dispatch` で `create_hook_dispatcher` を 1 つ作り `self.hook_dispatcher` に置き、`KeyCaptureHook` にも `dispatch` を渡す・`on_close` で `close()`。他の UI 予約は従来どおり。
   - phase 75 task_08（暫定 57 §5.1.1）: 稼働番号（`start_hook` で登録前に進める）・切替の予約番号（`SelectKeymapAction` の `on_discard` は番号一致時だけ切替中の印を下ろす）・過負荷の印。`StopHookAction` は `priority=True` で稼働番号が違えば何もしない。`dispatch` が `False` なら印を立てて素通しし、停止を優先で 1 回だけ渡して `hook.overload.*` を警告。印の間は `input_router` に渡さない（`start_hook` で下ろす）。`stop_hook` で `invalidate()`
@@ -421,6 +423,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
     付け直す前の再最小化は `_take_custody` が予約を取り消し、記録済みの窓も隠し直す。Tk（8.6.15・Windows）は transient 3 段以上の窓の中身の HWND を最小化からの復元で失うため（`instructions/phase/80_win_d_restore_blank_dialog/task01_measurement.md`）
   - `is_app_foreground(app)`（phase 83 で公開名に）は `get_backend().window.foreground_own_window()` と `window_handle(app)` を比較する（メイン窓が前面か・最小化から戻したときのフォーカスの規則用）。Windows の前面窓取得は `windows/win32_window.py` に委譲する。`is_own_process_foreground()`（phase 83・task_07a）は `WindowBackend.foreground_own_window()` が値を返すか = このプロセスの窓が前面と確かに分かるときだけ真・前面の窓が分からないときは偽（ヘルプの付け替えのフォーカスの戻し用。`WindowBackend.is_own_process_foreground()` は分からないとき真になるので使わない）
   - **ヘルプの付け替えのための口（phase 83・`features.md` §4.6「ヘルプの窓」の「ダイアログとの関係」）**: `set_modal_front_listener(callback)`（台帳の末尾の変化・`grab_modal` で存在の通知のあと / `restore_grab` の最後にどの return でも 1 回・登録は 1 つ・例外は記録して吸収・App が `app.help.on_modal_front_changed` を登録）/ `front_modal()`（台帳を末尾から見て存在していて `help_follow` が偽でない窓）/ `last_input(window)`（台帳の窓ごとの最後の入力先・初期値 = `focus`・窓の `<FocusIn>` で窓の中の部品のときだけ更新）/ `mark_grab_delegate(window)` と `resolve_grab_holder(holder)`（ヘルプの印・印の窓は印の無い master へ読み替え。`grab_modal` の前の持ち主・`_deferred_check` の預かり〔預かると決まったときだけ印の窓の grab を外す〕・`_restore_modal_focus`・`controllers/config_io/choice_dialog._grab_holder` で使う）。`dialogs/grid_editor_window.py` は `help_follow=False`
+  - **閉じる操作の保護と終了の流れの口（phase 85・`features.md` §4.6「閉じる操作」「モーダルの間の終了」「選ばずに消えたダイアログの結果」「待ちの後の保護」）**: `grab_modal` が早期 return の後に `_protect_modal_close` で `WM_DELETE_WINDOW` の元のコマンドを `_original_close_commands` に覚え、判定（`_close_allowed` = メッセージボックスが無く、いちばん内側がその窓）を前に置いたハンドラで登録し直す（同じ窓は包み直さない）。**`grab_modal` の後で `WM_DELETE_WINDOW` を登録し直さない**。止めたら `present_innermost()`（表示中のいちばん内側を `lift` + `last_input` へ `focus_force`）。`protect_close(window, handler, *, owner)` = 台帳の外の窓（グリッド編集の操作パネル）を持ち主の条件で包む。`close_with_original(window)` = 判定を通さず元の閉じ方を呼ぶ（終了の流れ用）。`innermost_modal()` / `message_box_open()` / `app_minimized()`（`<Unmap>` / `<Map>` で立て下ろしする最小化の印）。窓ごとの「流れが閉じる」印 = `mark_closed_unchosen` / `closed_unchosen` / `clear_closed_unchosen`（`_closed_unchosen`。台帳の窓は `restore_grab` で外す）。`window_alive(window)`（`TclError` を含めて安全に存在を見る・`wait_window` の後の保護 4 か所 = `action_dialog.py`・`keymap_edit_dialog.py`・`app.py` の `open_preset_manager`・`orphan_sweep_io.py`）。破棄時の `restore_grab` は元のコマンド・印・`_detached_transients` から外し、預かり `_custody_window` がその窓なら生きている `previous`（無ければ `None`）へ引き継ぐ
   - **`focus` = 初期フォーカス先**（**省略時は窓自身**）。`grab_set()` の直後に `_apply_initial_focus` が
     `focus_set()` する（**`focus_force` / `lift` は呼ばない**・破棄中の `TclError` は握る）。
     **入力先を持つダイアログはここへ渡す**（`__init__` 内で別途 `focus_set` しない）。
@@ -691,7 +694,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
   「**履歴から読み込む…**」を持つ（phase 27・`data_schema.md` §5.12）。**テストはメニュー項目をインデックスで固定しない**
   （top-level menubar には tearoff があり位置がずれる。カスケードとラベルで探す）。
   **build と bind は別関数**（フォントサイズ変更時はメニューのみ再構築し、バインドは再実行しない）。
-- menu_command_queue.py（phase 75 task_11g・`features.md` §4.8「メニューの処理」）: `MenuCommandQueue`（App が `app.menu_commands` として 1 つ持つ）。`defer(command)` は aqua なら待ち行列に積んで `after(0)` で 1 つずつ実行する関数を返し、Windows ではそのまま返す。`modal.is_modal_active()` の間は 100 ms ごとに待ち直す・実行中は次を始めない・例外はログ。`cancel_all()` は `on_close` が窓を破棄する直前に呼ぶ。`menu_bar.py` の `add_command` の全項目・言語のラジオボタン・物理キー名のチェックボタンの保存がこれを通す
+- menu_command_queue.py（phase 75 task_11g・`features.md` §4.8「メニューの処理」）: `MenuCommandQueue`（App が `app.menu_commands` として 1 つ持つ）。phase 85 = `defer_quit(command)`（「終了」用・aqua でなければそのまま。押した時点でモーダルの間なら `command()` をその場で呼び、そうでなければ `_is_quit_command` の印つきで並べる）/ `hold()`・`resume()`（取り出しを止める・再開。実行中のコマンドはそのまま）/ `discard_quit()`（並んだ「終了」だけ除く）。`defer(command)` は aqua なら待ち行列に積んで `after(0)` で 1 つずつ実行する関数を返し、Windows ではそのまま返す。`modal.is_modal_active()` の間は 100 ms ごとに待ち直す・実行中は次を始めない・例外はログ。`cancel_all()` は `on_close` が窓を破棄する直前に呼ぶ。`menu_bar.py` の `add_command` の全項目・言語のラジオボタン・物理キー名のチェックボタンの保存がこれを通す
 - ステータス欄の文言は `TriggerPanelController.update_status`: `フック: ON / OFF / 一時停止`（OFF 優先・`status_text.hook_display_state`）+ `キーマップ: <名前>`（`KeymapPanelController.get_active_keymap_name`。一時メッセージは名前 + 状態の `get_active_keymap_text` のまま・phase 58）
 - タスクバーのアイコン（phase 71）: `update_status` が判定の直後・簡易表示の分岐より前に `app.status_icon.apply(state)` を呼ぶ（`status_icon` を持たない App では何もしない）。`App.__init__` が `title` の直後に `StatusIcon(self, status_icon_dir())` を作り `apply("off")`。`iconphoto` の呼び出しは `StatusIcon.apply` の 1 か所（`default=True`・子窓へ個別に設定しない）
 - status_bar.py: `build_status_area(app, parent)`（「ステータス」欄 + 下部ステータスバー: ファイル状態 / 一時メッセージ）。
