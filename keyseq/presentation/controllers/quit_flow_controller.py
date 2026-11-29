@@ -1,11 +1,15 @@
 """モーダルを内側から閉じて App の終了確認へ進む。"""
 
 import logging
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 import tkinter as tk
 
 from keyseq.presentation import modal
+
+_RESTORE_TIMEOUT_SECONDS = 2.0
+_RESTORE_POLL_INTERVAL_MS = 50
 
 
 @dataclass
@@ -20,6 +24,7 @@ class QuitFlowController:
         self._pending = False
         self._active = False
         self._generation = 0
+        self._restore_deadline = 0.0
         self._attempts: list[_CloseAttempt] = []
         self._called: set[tk.Misc] = set()
 
@@ -111,7 +116,15 @@ class QuitFlowController:
     def _restore(self) -> None:
         if self.app.wm_state() == "iconic":
             self.app.deiconify()
-        self._schedule(self._confirm)
+        self._restore_deadline = time.monotonic() + _RESTORE_TIMEOUT_SECONDS
+        self._schedule(self._wait_restored)
+
+    def _wait_restored(self) -> None:
+        restored = self.app.wm_state() != "iconic" and not modal.app_minimized()
+        if restored or time.monotonic() >= self._restore_deadline:
+            self._schedule(self._confirm)
+        else:
+            self._schedule(self._wait_restored, _RESTORE_POLL_INTERVAL_MS)
 
     def _confirm(self) -> None:
         if modal.message_box_open():

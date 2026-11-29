@@ -25,6 +25,10 @@ _reattach_transients_id: str | None = None
 _REATTACH_DELAY_MS = 300
 
 
+def app_minimized() -> bool:
+    return _app_minimized
+
+
 def set_modal_presence_listener(callback: Callable[[], None] | None) -> None:
     global _modal_presence_listener
     _modal_presence_listener = callback

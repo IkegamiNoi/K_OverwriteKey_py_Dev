@@ -4,32 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T11:00:00
+last_updated: 2026-11-29T12:00:00
 phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.6（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。task_01〜03・task_04a 完了・コミット済。task_04 は統合の検証が pass（ロック解除後）・残りはユーザーの実機目視とフェーズ完了判定前のレビュー。**
+focus: **phase 85 実施中。task_01〜03・04a 完了。Mac の目視で最小化から終了すると子ファイルの保存の確認が最小化に巻き込まれた → 暫定 65 v0.7（復元の完了を待つ）・task_04b 完了・コミット済。Mac の目視の再確認待ち。**
 mode: pending_review
 
 ## last_action
-ts: 2026-11-29T11:00:00
+ts: 2026-11-29T12:00:00
 who: main
 summary: |
-  ユーザーの Mac 開発実行の目視: モーダルを開いたまま ✕ / メニューの終了 → `_restore` の `app.state()` が TypeError（App の state = AppState）で中止 → `wm_state()` に修正・本物の App のテストを追加（51245c2b・verifier pass・reviewer 完了可）。Dock の終了で確認が出ない件は Cmd+Q と同じ経路でスコープ外（task_05 の idea に含める）。
-  直前: task_04a 完了（b31c1c5f）。
+  ユーザーの Mac 目視: ✕ / メニューの終了は OK。グリッド編集の操作パネルのボタンが押せない件は phase 85 より前でも同じ（既存・task_05 で idea）。最小化 → Cmd+Tab → メニューの終了で最初の確認は出たが、子ファイルの保存の確認が最小化に巻き込まれた。
+  ユーザー判断「A で進めて」: 暫定 65 を v0.7（§3.2 の 3 = 復元の完了を待つ・約 2 秒で打ち切り）に改訂・decisions に記録・task_04b を起票 → codex-implementer → verifier pass → reviewer（本体採用・追加テスト 2 件が修正前でも通る → メインが強化し、修正を外すと落ちることを verifier で確認）→ コミット。
 result_files:
-  - keyseq/presentation/controllers/quit_flow_controller.py / tests_ui/test_quit_flow.py / tests_ui/test_app_ui_flows.py
-verified:
-  compile: clean
-  tests_ui: test_quit_flow 22・test_keymap_set_save_abort 4・test_app_ui_flows 107・test_minimize_grab_custody 39 pass
-  smoke: pass
+  - instructions/history/65_close_only_innermost_modal.md（v0.7）/ instructions/history/README.md
+  - instructions/phase/85_close_only_innermost_modal/tasks/task_04b_wait_restore.md（新規）/ phase.md
 
 ## next_action
-- **【ユーザー】実機目視**（Mac 開発実行で ✕ / メニューの終了の再確認から）: task_04 の「目視の手順」1〜9・11（`instructions/phase/85_close_only_innermost_modal/tasks/task_04_integration_and_visual.md`）を Windows と macOS（開発実行と `.app`）で。M2 (c)(d)(e)（操作パネルの配線・最小化 3 段・実物の App で `TclError` なし）も目視で見る。Windows では tests_ui を通しで流す（verifier）。
-- 目視の後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer`（範囲 `b4ce91e3..HEAD`）→ 指摘の採否はユーザー → task_05（正本反映と記録）。
+- **【ユーザー】Mac 目視の再確認**: 最小化 → Cmd+Tab → メニューバーの終了 → 子ファイルの保存の確認まで表示されるか。続けて task_04 の目視の残り（`tasks/task_04_integration_and_visual.md` の 1〜9・11。Mac の 8 は上の手順で代える）と Windows / `.app`。
+- 目視の後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer`（範囲 `b4ce91e3..HEAD`）→ task_05（Cmd+Q / Dock の終了・グリッドのフォーカスの idea 起票を含む）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

@@ -195,6 +195,7 @@ class QuitFlowTests(unittest.TestCase):
         def restore():
             self.assertIsNone(modal.innermost_modal())
             self.events.append("restore")
+            self.app.wm_state.return_value = "normal"
 
         self.app.deiconify.side_effect = restore
         self.app.on_close.side_effect = lambda: self.events.append("confirm")
@@ -312,6 +313,7 @@ class QuitFlowTests(unittest.TestCase):
         self.app.wm_state.return_value = "iconic"
 
         def restore_and_open_message_box():
+            self.app.wm_state.return_value = "normal"
             modal.enter_message_box()
             self.root.after(30, modal.leave_message_box)
 
@@ -377,6 +379,36 @@ class QuitFlowTests(unittest.TestCase):
         self.assertTrue(modal.window_alive(window))
         self.assertFalse(modal.closed_unchosen(window))
         self.app.on_close.assert_not_called()
+
+    def test_confirmation_waits_for_minimized_marker_to_clear(self):
+        self._window("dialog")
+        self._patch(modal, "_app_minimized", True)
+        self.flow.request_quit()
+        # 印が立っている間は確認へ進まない（台帳が空になってからも待つ）。
+        self._pump_for(0.3)
+        self.assertIsNone(modal.innermost_modal())
+        self.app.on_close.assert_not_called()
+        modal._app_minimized = False
+        self._pump_until(lambda: self.app.on_close.called)
+        self.app.on_close.assert_called_once_with()
+
+    def test_confirmation_proceeds_after_restore_timeout(self):
+        from keyseq.presentation.controllers import quit_flow_controller
+
+        self._window("dialog")
+        self.app.wm_state.return_value = "iconic"
+        self._patch(quit_flow_controller, "_RESTORE_TIMEOUT_SECONDS", 0.5)
+        self.flow.request_quit()
+        # 打ち切りの前は待ち、戻らないままでも打ち切りの後に確認へ進む。
+        self._pump_for(0.2)
+        self.app.on_close.assert_not_called()
+        self._pump_until(lambda: self.app.on_close.called)
+        self.app.on_close.assert_called_once_with()
+
+    def _pump_for(self, seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            self.root.update()
 
 
 if __name__ == "__main__":
