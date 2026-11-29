@@ -11,7 +11,7 @@ last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。ph
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。DEBUG のログで原因判明（ダイアログが無いまま最小化から終了すると流れに入らず、最小化のまま確認へ進む）→ 暫定 65 v0.8・task_04c 完了・コミット済。Mac の目視の再確認待ち。**
+focus: **phase 85 実施中。DEBUG のログで原因判明（ダイアログが無いまま最小化から終了すると流れに入らず、最小化のまま確認へ進む）→ 暫定 65 v0.8・task_04c 完了・コミット済。Mac 開発実行で「ダイアログを開いたままの終了」と「最小化からの終了」は目視 OK。残りの目視項目の待ち。**
 mode: pending_review
 
 ## last_action
@@ -25,7 +25,7 @@ result_files:
   - instructions/phase/85_close_only_innermost_modal/tasks/task_04c_quit_from_minimized.md（新規）/ phase.md
 
 ## next_action
-- **【ユーザー】Mac 目視の再確認**: 未保存を作る → 黄色のボタンで最小化 → Cmd+Tab → メニューバーの終了 → App が戻り、確認の後に子ファイルの保存のダイアログが表示されたままか。続けて task_04 の目視の残り（手順 9 は Mac では不可）と Windows / `.app`。
+- **【ユーザー】目視の残り**（`tasks/task_04_integration_and_visual.md`）: Mac 開発実行 = 1（入れ子の途中の ✕）・2（グリッド編集の操作パネルの ✕）・3（メッセージボックスの間の ✕）・4 のキャンセル側・5（フックの停止）・6（保存場所の選択を開いたまま終了）・11（キーボード / ヘルプ / ライセンスの ✕）。Mac `.app` と Windows（Windows は手順 8 をタスクバーで・9 も）。Windows では tests_ui を通しで流す（verifier）。
 - その後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer` → task_05（idea 起票: Cmd+Q / Dock の終了・グリッドのフォーカス・ダイアログが前のときの Mac のメニューバー）。
 
 ## blockers
