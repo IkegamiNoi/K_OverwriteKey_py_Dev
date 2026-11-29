@@ -87,6 +87,10 @@ def closed_unchosen(window: tk.Misc) -> bool:
     return window in _closed_unchosen
 
 
+def clear_closed_unchosen(window: tk.Misc) -> None:
+    _closed_unchosen.discard(window)
+
+
 def innermost_modal() -> tk.Toplevel | None:
     for window in reversed(_active_modals):
         try:
@@ -129,6 +133,8 @@ def protect_close(window: tk.Toplevel, handler: Callable[[], None], *, owner: tk
 
 
 def _protect_modal_close(window: tk.Toplevel) -> None:
+    if window in _original_close_commands:
+        return
     command = window.protocol("WM_DELETE_WINDOW")
     _original_close_commands[window] = command
 

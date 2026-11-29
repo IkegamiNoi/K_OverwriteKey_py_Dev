@@ -312,6 +312,19 @@ class ModalCloseGuardTest(unittest.TestCase):
         self.assertFalse(outer.winfo_exists())
         self.assertTrue(inner.winfo_exists())
 
+    def test_protecting_same_window_twice_preserves_original_close_command(self):
+        window = self._window()
+        calls = []
+        window.protocol("WM_DELETE_WINDOW", lambda: calls.append("closed"))
+        original = window.protocol("WM_DELETE_WINDOW")
+
+        modal._protect_modal_close(window)
+        modal._protect_modal_close(window)
+
+        self.assertEqual(modal._original_close_commands[window], original)
+        self._invoke_close(window)
+        self.assertEqual(calls, ["closed"])
+
 
 if __name__ == "__main__":
     unittest.main()

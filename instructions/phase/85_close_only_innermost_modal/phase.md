@@ -58,6 +58,7 @@
 - task_02（完了・2026-11-29）: 利用者が選ばずに消えたダイアログの結果（§3.4）= 台帳の窓 21 か所・`ask_choice` の全呼び出し・子ファイルの保存 / 依存の確認・名前の連動・プリセットの上書き・Welcome の洗い出しの表 → 結果の初期値を「中止」に・窓ごとの印の口・保存場所の選択と依存の確認の中止。テスト
 - task_03（完了・2026-11-29）: App の終了の流れ（§3.2）= 入口と進行状態（`_closing` を含む）・メッセージボックスの間の受け付け・待ち行列の保留と再開と並んだ「終了」の除去・フックの一時停止と開始の拒否・閉じる段（予約の順・1 回だけ・拒んだら中止）・復元・確認。macOS のメニューの「終了」。テスト
 - task_04: 統合確認と実機目視（verifier・deep-reviewer + codex-reviewer・Windows / macOS〔開発実行と `.app`〕の目視 = 暫定 65 §6・フェーズ完了判定前の `deep-reviewer` + Codex 敵対的レビュー）
+- task_04a（完了・2026-11-29）: 統合レビューの採用分の修正（C1・C2・M1・L1・L3 + テスト M2 (a)(b)・ユーザー 2026-11-29「推奨どおり採る」・`tasks/task_04a_review_fixes.md`）
 - task_05（最終タスク）: 正本反映と記録（暫定 65 の正本への昇格と凍結〔`features.md` §4.6・§4.8〕・`codebase_map.md`・`decisions_archive/85`・current.md の完了記載・`instructions/history/README.md`・idea_59 の行を完了にして `INDEX_done.md` へ移動・macOS の Cmd+Q の idea 起票と current.md の次採番〔idea〕の更新・`/refactor_check`）
 
 タスク定義ファイルは着手するタスクから順に `tasks/` へ起票する（`/task_new`）。

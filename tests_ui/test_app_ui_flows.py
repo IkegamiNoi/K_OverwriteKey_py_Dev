@@ -33,6 +33,7 @@ from keyseq.presentation.keyboard_window_size import (
     size_from_width,
 )
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
+from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
 from keyseq.presentation.dialogs import PresetManagerDialog, format_preset_manager_source_labels
 from tests_ui.hook_resume_wait import wait_for_hook_pause_count
 from keyseq.shared.i18n import fix_language
@@ -3287,6 +3288,19 @@ class AppUiFlowsTest(unittest.TestCase):
 
     def test_validate_hotkey_normalizes_whitespace_and_case(self):
         self.assertEqual(self.app.validate_hotkey(" Ctrl + C "), ("", "ctrl+c"))
+
+    def test_app_close_protocol_requests_quit(self):
+        with patch.object(StartupIo, "load_startup_and_config"), patch.object(
+            QuitFlowController, "request_quit"
+        ) as request_quit:
+            initialized_app = App()
+            self.addCleanup(initialized_app.destroy)
+            self.assertFalse(modal.is_modal_active())
+            request_quit.reset_mock()
+            command = initialized_app.protocol("WM_DELETE_WINDOW")
+            self.assertTrue(command)
+            initialized_app.tk.call(command)
+            initialized_app.quit_flow.request_quit.assert_called_once_with()
 
 
 if __name__ == "__main__":

@@ -691,3 +691,9 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実装 = `codex-delegating-implementer`（サブエージェント使用あり・自己申告）。新規 `controllers/quit_flow_controller.py`（130 行）。
 - reviewer 完了可。指摘 M1（流れの途中に並んだ「終了」がキャンセル後に走る）は**暫定 65 §3.2 の 1 の明文に反する**ため**修正して採用**（`_abort` で `resume` の前に `discard_quit`）。M2（`hold_for_quit` の印を一時停止の後に）・T1（`on_close` の例外のテスト）も採用。修正 = `codex-implementer`。既存の新規テスト 1 件の偽物の `on_close` を「確定」の場面に揃える追随はメイン。
 - `test_minimize_grab_custody` の 2 件（b1・deep_transient の最小化から戻した後の `focus_get` が `None`）が 3 回とも落ちた → task_02 の基準 eac6fd88 でも同じく落ち、画面がロック中（`CGSSessionScreenIsLocked = true`）だった → **環境要因と判定**（今回の変更ではない）。ロックを解いて task_04 で流し直す。
+
+### 【task_04 / task_04a】統合レビューの指摘の採否と修正（2026-11-29）
+- ユーザー判断「推奨どおり採る」: C1・C2・M1・L1・L3 + テスト M2 (a)(b) を task_04a で修正して採用 / M2 (c)(d)(e) は目視へ / L2・L4・L5 は保留 / L6・L7・L8 は除外（L7 = macOS で並んだ「終了」の後にタイマーからダイアログが開くと閉じるまで待つ、は残る挙動として記録）。一覧は `instructions/phase/85_close_only_innermost_modal/task04_review_findings.md`。
+- 実装 = `codex-delegating-implementer`（目安: テスト 4 ファイル）。**サブエージェント使用あり**（テストの追加を委任・Codex の自己申告・実測なし）。
+- 検証: 画面のロックが解けた状態で `test_minimize_grab_custody` 39 件が pass → task_03 の 2 件の失敗は**環境要因で確定**。
+- reviewer 完了可。参考 3 点（観測の条件式の重複・M2 (b) が印と破棄を区別しない・`window_alive.assert_called_once_with` の壊れやすさ）は**保留**（完了を妨げない）。

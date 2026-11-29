@@ -145,7 +145,8 @@ class KeymapSetIo:
                 split_base_dir,
             )
             if save_plan is None:
-                self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
+                if modal.window_alive(self._app):
+                    self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
                 return False
             skipped_dirty_children = self._skipped_dirty_children(save_plan)
             deferred_parents = self._blocked_parents(save_path, split_base_dir, save_plan) if deferred_index else {}

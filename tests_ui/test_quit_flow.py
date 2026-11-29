@@ -284,6 +284,98 @@ class QuitFlowTests(unittest.TestCase):
         self.app.menu_commands.resume.assert_called_once_with()
         self.assertIn("close failed", "\n".join(logs.output))
 
+    def test_modal_opened_during_restore_closes_before_confirmation(self):
+        self._window("initial")
+        self.app.state.return_value = "iconic"
+
+        def restore_and_open_modal():
+            self.app.state.return_value = "normal"
+            self._window("late")
+
+        def confirm():
+            self.assertIsNone(modal.innermost_modal())
+            self.events.append("confirm")
+
+        self.app.deiconify.side_effect = restore_and_open_modal
+        self.app.on_close.side_effect = confirm
+        self.flow.request_quit()
+
+        self._pump_until(lambda: self.app.on_close.called)
+
+        self.assertEqual(self.events, [("initial", True), ("late", True), "confirm"])
+        self.app.on_close.assert_called_once_with()
+
+    def test_confirmation_waits_for_message_box_to_close(self):
+        self._window("initial")
+        self.app.state.return_value = "iconic"
+
+        def restore_and_open_message_box():
+            modal.enter_message_box()
+            self.root.after(30, modal.leave_message_box)
+
+        def confirm():
+            self.assertFalse(modal.message_box_open())
+
+        self.app.deiconify.side_effect = restore_and_open_message_box
+        self.app.on_close.side_effect = confirm
+        self.flow.request_quit()
+
+        self._pump_until(lambda: self.app.on_close.called)
+
+        self.app.on_close.assert_called_once_with()
+        self.assertFalse(modal.message_box_open())
+
+    def test_returning_close_closes_new_child_then_aborts_if_target_survives(self):
+        def open_child_without_waiting(parent):
+            self._window("child")
+
+        outer = self._window("outer", open_child_without_waiting)
+        self.flow.request_quit()
+
+        self._pump_until(lambda: self.app.menu_commands.resume.called)
+
+        self.assertEqual(self.events, [("outer", True), ("child", True)])
+        self.assertTrue(modal.window_alive(outer))
+        self.app.on_close.assert_not_called()
+        self.app.hook.release_for_quit.assert_called_once_with()
+        self.app.menu_commands.resume.assert_called_once_with()
+
+    def test_returning_close_proceeds_when_child_close_destroys_target(self):
+        def open_child_without_waiting(parent):
+            def close_child(child):
+                child.destroy()
+                parent.destroy()
+
+            self._window("child", close_child)
+
+        outer = self._window("outer", open_child_without_waiting)
+
+        def confirm_shutdown():
+            self.app._closing = True
+
+        self.app.on_close.side_effect = confirm_shutdown
+        self.flow.request_quit()
+
+        self._pump_until(lambda: self.app.on_close.called)
+
+        self.assertEqual(self.events, [("outer", True), ("child", True)])
+        self.assertFalse(modal.window_alive(outer))
+        self.app.on_close.assert_called_once_with()
+        self.app.hook.release_for_quit.assert_not_called()
+        self.app.menu_commands.hold.assert_called_once_with()
+        self.app.menu_commands.resume.assert_not_called()
+
+    def test_abort_clears_closed_unchosen_marker_from_refused_window(self):
+        window = self._window("refuse", lambda refused: None)
+        self.flow.request_quit()
+
+        self._pump_until(lambda: self.app.menu_commands.resume.called)
+
+        self.assertEqual(self.events, [("refuse", True)])
+        self.assertTrue(modal.window_alive(window))
+        self.assertFalse(modal.closed_unchosen(window))
+        self.app.on_close.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

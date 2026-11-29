@@ -99,7 +99,11 @@ class QuitFlowController:
             else:
                 self._schedule(self._observe, 100)
         elif modal.window_alive(attempt.window):
-            self._abort()
+            inner = modal.innermost_modal()
+            if inner is not None and inner is not attempt.window and inner not in self._called:
+                self._close_window(inner)
+            else:
+                self._abort()
         else:
             self._attempts.pop()
             self._schedule(self._observe if self._attempts else self._close_next)
@@ -110,6 +114,12 @@ class QuitFlowController:
         self._schedule(self._confirm)
 
     def _confirm(self) -> None:
+        if modal.message_box_open():
+            self._schedule(self._confirm, 100)
+            return
+        if modal.innermost_modal() is not None:
+            self._schedule(self._close_next)
+            return
         self._active = False
         self.app.on_close()
         if modal.window_alive(self.app) and not self.app._closing:
@@ -120,6 +130,9 @@ class QuitFlowController:
         self._pending = False
         self._active = False
         self._attempts.clear()
+        for window in self._called:
+            if modal.window_alive(window):
+                modal.clear_closed_unchosen(window)
         self._called.clear()
         try:
             self.app.hook.release_for_quit()
