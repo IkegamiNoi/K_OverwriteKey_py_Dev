@@ -15,20 +15,19 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 85**〔モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・主入力 暫定 65 v0.6〕→ `instructions/phase/85_close_only_innermost_modal/phase.md`）。
-   次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 74（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 85 は 2026-11-29 完了〕。次フェーズはユーザー判断で `/phase_start`）。
+   次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜64）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜65）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 85 実施中。task_01〜03 完了・コミット済。task_04 の統合レビュー 2 本が完了し、指摘の採否がユーザー判断待ち（`instructions/phase/85_close_only_innermost_modal/task04_review_findings.md`）。**
-phase 85 = 途中のダイアログの ✕ を効かせない（`grab_modal` で WM_DELETE_WINDOW を包む）・App の終了はダイアログを内側から全部閉じてから未保存の確認（`controllers/quit_flow_controller.py`）・選ばずに消えたダイアログは中止を返す・macOS のメニューの「終了」は待たせない。判断の経緯は `decisions.md` 末尾の phase 85 節。
-2026-11-28〜29 はユーザー不在（`/away`）で task の連続実行。作業ブランチ = `claude/idea-59-0bb939`（worktree・未 push）。
-**画面のロック中は `test_minimize_grab_custody` の 2 件（最小化から戻した後のフォーカス）が落ちる**（基準 eac6fd88 でも同じ・環境要因）。ロックを解いて流し直す。
-**Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
+**アクティブなフェーズなし（phase 85 は 2026-11-29 完了・ブランチ `claude/idea-59-0bb939` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+直前フェーズ（phase 85）の要点: モーダルの間は台帳の窓の閉じる操作をいちばん内側だけ効かせる・App の終了はダイアログを内側から閉じ、最小化の間（モーダルでなくても）は復元の完了を待ってから未保存の確認へ（`controllers/quit_flow_controller.py`）・選ばずに消えたダイアログは中止・`presentation/modal/` はパッケージ（`state.py` / `modal.py` / `minimize_custody.py`。**テストで非公開の状態を差し替えるなら `modal.state` を patch する**）。判断と残る挙動は `decisions_archive/85_close_only_innermost_modal.md`。由来の idea = idea_74〜77。
+**Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
+**Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
 
 ## 最初に確認するコマンド（.venv python 必須）
 ```bash
@@ -56,9 +55,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- **【ユーザー判断】統合レビューの指摘の採否**: `instructions/phase/85_close_only_innermost_modal/task04_review_findings.md`（推奨 = C1・C2・M1・L1・L3 を修正して採用 + テスト M2 (a)(b) / M2 (c)(d)(e) は目視へ / L2・L4・L5 保留 / L6・L7・L8 除外）。
-- 決まったら task_04a を `/task_new` → `codex-implementer` → verifier → reviewer → `/task_commit`。
-- 画面のロックを解いて task_04 の統合の検証 → ユーザーの実機目視（task_04 の「目視の手順」・Windows と macOS〔開発実行と `.app`〕）→ フェーズ完了判定前の `deep-reviewer` + Codex 敵対的レビュー → task_05（正本反映）。
+- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来 = idea_74〜77）。
+- ブランチ `claude/idea-59-0bb939` の push / merge はユーザー。
 
 ## 運用インフラ
 
