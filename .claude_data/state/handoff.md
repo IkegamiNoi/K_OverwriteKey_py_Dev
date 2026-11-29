@@ -15,16 +15,16 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 86 は 2026-11-29 完了〕。次フェーズはユーザー判断で `/phase_start`）。
-   次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 87**〔`instructions/phase/87_mac_dialog_menubar/phase.md`・主入力 = 暫定 66 v0.5 ユーザー確定済〕）。
+   次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜65）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜65。66 は phase 87 の主入力で未凍結）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**アクティブなフェーズなし（phase 86 は 2026-11-29 完了・ブランチ `claude/idea-76-1d1636` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+**phase 87 task_01（Mac 実機の実測）: 自動の実測は済（前提はすべて成立）・ユーザーの目視（M1・M2・M4・M6・M7）待ちで停止。**（`presence: away` で終了処理。task の連続実行はユーザー許可済）
 直前フェーズ（phase 86）の要点: macOS（Tk 9.1）では ①ローカル grab の間は子の窓へのクリックが捨てられ ②キーウインドウの窓へ Tk がクリックを回す。グリッド編集の窓だけ、macOS（`hands_grab_to_active_child_window()` が真）でグローバル grab（**取り直しは `modal._regrab` を通す・`grab_set()` を直接呼ぶとローカルに落ちる**）＋ ポインタ位置でパネル / キャンバスへ `focus_force`（`screen_grid/grid_editor_pointer_focus.py`・本アプリが前面・非最小化・表示中のときだけ）＋ `<Map>` での重なり順の付け直し。Windows 不変。判断と残る挙動は `decisions_archive/86_mac_grid_editor_panel_buttons.md`。phase 85 由来の残りの idea = idea_74・75・77。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -55,8 +55,16 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来の残り = idea_74・75・77）。
-- ブランチ `claude/idea-76-1d1636` の push / merge はユーザー（Windows の目視は「問題なし」の報告による）。
+- **【ユーザーの目視・task_01】**（Mac・worktree のルートで `../../../.venv/bin/python instructions/phase/87_mac_dialog_menubar/tmp_probe/menubar_probe.py`・stderr に `[idea77]`。probe は未追跡・コミットしない）
+  - M1: 「open dialog (local grab)」「(global grab)」「open nonmodal」の各窓が前のとき、メニューバーが File / Settings / Help になるか（「no menu (M6)」の窓では既定のメニューの中身をメモ）
+  - M2: grab のダイアログが前のまま File →「Quit (app)」、Help →「Guide」で `[idea77] ... pressed` が出るか
+  - M7: ダイアログの「toggle New enabled」で File →「New」が無効の表示になり押せないか・戻せるか
+  - M4: ダイアログが前のとき Cmd+N で `New pressed` が出るか（出たら止めて相談）・入力欄で Cmd+C / Cmd+V が今どおり効くか
+  - M5（参考）: 非モーダルの窓の Settings → Font size を切り替えて落ちないか・その後も項目が押せるか
+  - M2 のグリッド編集の条件（パネルから上端へ動かして「終了」）は task_02 の実装後に App で確かめる → task_04 の目視へ回す旨を task_01 の記録に明記
+  - M1・M2・M5・M7 のどれかが不成立なら止めて相談。成立なら decisions.md「phase 87」節へ追記 → `tmp_probe/` を消す → reviewer → `/task_commit` → task_02 へ連続
+- 自動の実測の結果は `.claude_data/state/decisions.md`「phase 87」節（複製は窓ごと・無効化は全複製に伝わる・付け直さない窓は古い複製のまま・overrideredirect の窓にも付く）。
+- ブランチ `claude/idea-76-1d1636` の push / merge はユーザー。
 
 ## 運用インフラ
 

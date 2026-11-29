@@ -7,8 +7,11 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 86 は 2026-11-29 完了）。次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
-  **次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 87](87_mac_dialog_menubar/phase.md)**（macOS でダイアログが前にあるときも App のメニューを出す・2026-11-30 起票）。
+  - 概要: macOS で付属の窓（モーダルのダイアログ・グリッド編集のパネル・ヘルプ・ライセンス・キーボードUI）にも App と同じメニューを付け、モーダル・終了の流れの間は「終了」「ガイド」「FAQ」以外を無効にする。presentation のみ・Windows 不変・スキーマ不変。
+  - 確定（ユーザー 2026-11-30）: 案 A・Q1〜Q5・確定前の Codex 敵対的レビューの指摘 1〜5 を反映（暫定 66 v0.5）。実測（暫定 66 §4）で前提が崩れたら止めて相談。
+  - リンク: 主入力 = [暫定 66](../history/66_mac_dialog_menubar.md) / 起票元 = [idea_77](../backlog/idea_77_mac_menubar_while_dialog_front.md)。番号対応: phase 87 / 暫定 66 / decisions 87。
+  **次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78**（暫定 47 は idea_53 で保留中の番号）。
 - 直近の一連の作業の領域（phase 86）= macOS のグリッド編集の操作パネルの入力（`presentation/modal/` の `grab_modal(..., global_grab=)`・`_regrab`・`state._global_grab_windows` / `screen_grid/grid_editor_pointer_focus.py` / `dialogs/grid_editor_window.py` の `<Map>` での重なり順・`WindowBackend.hands_grab_to_active_child_window` の流用・正本 `features.md` §4.6「編集の窓」の「macOS の操作パネルの入力」）。残件 = 残る挙動（50ms の見張りより先の押下・パネルに入ってからボタンまでのキー）は [decisions_archive/86](../../.claude_data/state/decisions_archive/86_mac_grid_editor_panel_buttons.md)。
 - 直近の一連の作業の領域（phase 85）= モーダルの間の閉じる操作と App の終了（`presentation/modal/` パッケージ〔`modal.py` の閉じる操作の保護・`grab_modal` / `minimize_custody.py` / `state.py`〕・`controllers/quit_flow_controller.py`・`views/menu_command_queue.py` の `defer_quit` / `hold` / `resume` / `discard_quit`・`HookController.hold_for_quit` / `release_for_quit`・`ask_choice` の `abort` / `DEPENDENCY_ABORTED`・正本 `features.md` §4.6「モーダルダイアログの作法」・§4.8・`key_input.md` §7.2）。残件 = [idea_74](../backlog/idea_74_save_nearby_keeps_child_paths.md)〜[idea_77](../backlog/idea_77_mac_menubar_while_dialog_front.md)・残る挙動（L7・X1・復元の待ちの打ち切り）は decisions_archive/85。
 - 直近の一連の作業の領域（phase 84）= キー名の記号の表示とレイアウトの JSON（`domain/key_symbols.display_key_name` の上書きの表・`keyboard_layouts._read_key_symbols` / `KeyboardLayout.key_symbols`・`TriggerPanelController._current_key_symbols`・`LayoutController._refresh_lists_after_layout_change`・`App.set_flash_underlay` / `App._show_flash_area`〔一時メッセージ欄の下敷き〕・見本 `config/user/keylayout/jis.json`・正本 `features.md` §4.5・§4.6）。残件 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)（配列の種類の項目・macOS の JIS 判別）・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)（軽い気づき 4 点・優先度 低）・残存リスク（macOS の目視なし・既存の利用者のフォルダに見本が入らない）は decisions_archive/84。
@@ -22,8 +25,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`87_<topic>`**・decisions も **87**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`66_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`88_<topic>`**・decisions も **88**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`67_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`32_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_78`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
