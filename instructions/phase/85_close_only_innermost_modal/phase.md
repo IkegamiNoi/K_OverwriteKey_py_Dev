@@ -62,6 +62,7 @@
 - task_04b（完了・2026-11-29）: 終了の流れで復元の完了を待ってから確認へ（暫定 65 v0.7 §3.2 の 3・Mac の目視・ユーザー 2026-11-29「A で進めて」・`tasks/task_04b_wait_restore.md`）
 - task_04c（完了・2026-11-29）: モーダルでなくても最小化の間の終了は流れに入り、復元してから確認へ（暫定 65 v0.8 §3.2・Mac の目視の DEBUG のログ・ユーザー 2026-11-29「v0.8 で進めて」・`tasks/task_04c_quit_from_minimized.md`）
 - task_04d（完了・2026-11-29）: フェーズ完了判定前のレビューの採用分（X2 = macOS のモーダルの間のメニューの「終了」を押した時点で判定・X3 = フックの一時停止の印・暫定 65 v0.9 の文言・`tasks/task_04d_phase_end_review_fixes.md`。X1 は除外の方向）
+- task_05_refactor: 提案書 31 の実施（`modal.py` を `presentation/modal/` パッケージへ分け、最小化の預かりを `minimize_custody.py` へ・ユーザー 2026-11-29「このフェーズで」・`tasks/task_05_refactor.md`）
 - task_05（最終タスク）: 正本反映と記録（暫定 65 の正本への昇格と凍結〔`features.md` §4.6・§4.8〕・`codebase_map.md`・`decisions_archive/85`・current.md の完了記載・`instructions/history/README.md`・idea_59 の行を完了にして `INDEX_done.md` へ移動・macOS の Cmd+Q の idea 起票と current.md の次採番〔idea〕の更新・`/refactor_check`）
 
 タスク定義ファイルは着手するタスクから順に `tasks/` へ起票する（`/task_new`）。

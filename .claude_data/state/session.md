@@ -12,7 +12,7 @@ last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。ph
 
 ## current
 focus: **phase 85 task_05（最終）実施中。正本反映（features §4.6・§4.8 / key_input §7.2 / codebase_map）・暫定 65 凍結・idea_75〜77 起票・idea_59 を INDEX_done へ・/refactor_check = 推奨（提案書 31）まで済み（未コミット）。reviewer の結果と提案書 31 の実施時期のユーザー判断待ち。**
-mode: blocked
+mode: implementing
 
 ## last_action
 ts: 2026-11-29T18:00:00
@@ -27,7 +27,7 @@ result_files:
   - instructions/phase/85_close_only_innermost_modal/tasks/task_05_promote_and_record.md
 
 ## next_action
-- **【ユーザー】提案書 31 の実施時期**: (a) phase 85 の task_05_refactor / (b) 次フェーズ前のミニフェーズ / (c) 見送り。
+- 提案書 31 = ユーザー「このフェーズで」→ task_05_refactor を起票し codex-delegating-implementer へ委任中 → verifier（タスク定義の確認の 13 モジュール・tests・smoke・grep 0 件）→ reviewer → メインが codebase_map の modal 節をパッケージ構成に → コミット。
 - （済）reviewer = 修正要（軽微）→ 指摘 1（codebase_map の `choose_split_base_dir_for_keymap_set` の戻り値）・2（features §4.6 の閉じる段の間の利用者の ✕）を反映済み。指摘 3（decisions_archive/85 が未作成でリンク切れ）・4（decisions.md の移動・current.md）は下の残りで行う。
 - 残り: `decisions_archive/85_close_only_innermost_modal.md`（decisions.md の phase 85 の節 :663〜 を移し、索引に 1 行・refactor_check の結果と L7 の残る挙動を含む）→ `current.md`（アクティブなフェーズ・次採番 phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78・直近 3 件のリンク・直近の領域）→ phase.md の task_05 を完了に → コミット。
 
