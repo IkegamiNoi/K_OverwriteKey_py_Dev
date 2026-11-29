@@ -4,29 +4,27 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T19:00:00
-phase: なし（phase 85 = モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする は 2026-11-29 完了・`decisions_archive/85_close_only_innermost_modal.md`）。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78
-直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
-last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
+last_updated: 2026-11-29T23:30:00
+phase: **phase 86 = macOS でグリッド編集の操作パネルのボタンを押せるようにする**（2026-11-29 起票・直接改訂モード・起票元 idea_76・`instructions/phase/86_mac_grid_editor_panel_buttons/phase.md`）。次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78
+直前の完了フェーズ = **phase 85**（モーダルの間の閉じる操作・`decisions_archive/85_close_only_innermost_modal.md`）/ その前 = phase 84
+last_commit_location: worktree `claude/idea-76-1d1636`（8b6b79a0 の上。phase 86 の起票は**未コミット**）
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **アクティブなフェーズなし（phase 85 は 2026-11-29 完了・ブランチ `claude/idea-59-0bb939` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
-mode: completed
+focus: **phase 86 task_01（Mac の実測）完了・reviewer 修正して採用（未コミット）。次は task_02（修正）のタスク定義の起票。**
+mode: planning
 
 ## last_action
-ts: 2026-11-29T21:00:00
+ts: 2026-11-29T23:30:00
 who: main
 summary: |
-  マージ 030ea0e4 の解消漏れを 2edac2e5 で修正（テストの差し替え先を modal.state へ・decisions.md を main に戻し Windows の tests_ui の 1 行を decisions_archive/85 へ）。モジュール 4 回中 3 回 pass・1 回は 1 件 fail（どのテストか未記録・環境要因か未確認）。push はユーザー。
-  Windows の tests_ui 通し = 1463 件・失敗 1（test_minimize_grab_custody の予約の取り消しのテスト）→ phase 85 着手前でも再現する既存の失敗・原因はテストの時間依存（Windows の update が遅く 300ms の予約が実行済み）→ テストで _REATTACH_DELAY_MS を差し替えて修正（モジュール 2 回 pass・reviewer 採用）。
-  phase 85 完了: task_05（正本反映・暫定 65 凍結・idea_75〜77・idea_59 を INDEX_done へ）・task_05_refactor（提案書 31 = `presentation/modal/` パッケージ・reviewer 指摘の 5 か所をメインが直して採用・verifier pass）・decisions_archive/85 の作成と索引・current.md の完了記載（次採番 phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78）。
+  phase 86 task_01 完了: Mac で一時ログと 9 通りの実験（環境変数で切替）→ 原因 = ①ローカル grab がパネルへのクリックを捨てる ②グリッドを押して編集の窓がキーウインドウになると Tk がパネル上のクリックを編集の窓へ回す。解決 = グローバル grab ＋ ポインタの出入りでパネル / キャンバスへ focus_force（ユーザー目視で全部動いた・子の窓は不要）。一時変更は git checkout で外した（keyseq の差分なし）。記録は decisions.md の phase 86 の節（reviewer 修正して採用・指摘を反映）。
 result_files:
-  - .claude_data/state/decisions_archive/85_close_only_innermost_modal.md（新規）/ decisions.md / instructions/phase/current.md / phase.md
+  - .claude_data/state/decisions.md（phase 86 の節）/ instructions/phase/86_mac_grid_editor_panel_buttons/tasks/task_01_measure_cause_on_mac.md
 
 ## next_action
-- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来 = idea_74〜77）。
-- ブランチ `claude/idea-59-0bb939` の push / merge はユーザー（Windows では `Operation_check` に取り込み済みの 0e57de5c まで確認済み）。
+- `/task_new` で phase 86 task_02（修正）を起票: 方針の候補と確かめる事は decisions.md の phase 86 の節。macOS だけの切替の口・グローバル grab の取得 / 解放・ポインタの見張り。委任の目安（両 OS の backend）に当たるかを判断。
+- ブランチ `claude/idea-59-0bb939` の push / merge はユーザー（phase 85）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

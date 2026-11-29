@@ -7,8 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 85 は 2026-11-29 完了）。次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
-  **次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 86](86_mac_grid_editor_panel_buttons/phase.md)**（2026-11-29 起票・macOS でグリッド編集の操作パネルのボタンを押せるようにする・起票元 [idea_76](../backlog/idea_76_mac_grid_editor_panel_buttons_focus.md)・直接改訂モード・番号対応 phase 86 / decisions 86）。
+  確定（ユーザー 2026-11-29）: 実測 → 修正 → 記録の 3 タスク。修正の第一候補は `help/grab_handoff.py` の受け渡しを操作パネルにも使う（実測で外れたら決め直す）。
+  **次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78**（暫定 47 は idea_53 で保留中の番号）。
 - 直近の一連の作業の領域（phase 85）= モーダルの間の閉じる操作と App の終了（`presentation/modal/` パッケージ〔`modal.py` の閉じる操作の保護・`grab_modal` / `minimize_custody.py` / `state.py`〕・`controllers/quit_flow_controller.py`・`views/menu_command_queue.py` の `defer_quit` / `hold` / `resume` / `discard_quit`・`HookController.hold_for_quit` / `release_for_quit`・`ask_choice` の `abort` / `DEPENDENCY_ABORTED`・正本 `features.md` §4.6「モーダルダイアログの作法」・§4.8・`key_input.md` §7.2）。残件 = [idea_74](../backlog/idea_74_save_nearby_keeps_child_paths.md)〜[idea_77](../backlog/idea_77_mac_menubar_while_dialog_front.md)・残る挙動（L7・X1・復元の待ちの打ち切り）は decisions_archive/85。
 - 直近の一連の作業の領域（phase 84）= キー名の記号の表示とレイアウトの JSON（`domain/key_symbols.display_key_name` の上書きの表・`keyboard_layouts._read_key_symbols` / `KeyboardLayout.key_symbols`・`TriggerPanelController._current_key_symbols`・`LayoutController._refresh_lists_after_layout_change`・`App.set_flash_underlay` / `App._show_flash_area`〔一時メッセージ欄の下敷き〕・見本 `config/user/keylayout/jis.json`・正本 `features.md` §4.5・§4.6）。残件 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)（配列の種類の項目・macOS の JIS 判別）・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)（軽い気づき 4 点・優先度 低）・残存リスク（macOS の目視なし・既存の利用者のフォルダに見本が入らない）は decisions_archive/84。
 - 直近の一連の作業の領域（phase 83）= ダイアログを開いている間のヘルプ（phase 83・`presentation/help/help_window_controller.py` の付け替え・`help/grab_handoff.py`〔macOS の grab の受け渡し〕・`modal.py` の `set_modal_front_listener` / `front_modal` / `last_input` / `resolve_grab_holder`・`WindowBackend.hands_grab_to_active_child_window`・正本 `features.md` §4.6「ヘルプの窓」の「ダイアログとの関係」・「モーダルダイアログの作法」）。残件 = 残存リスク（Tk 9.1〔macOS〕の deiconify の不具合への回避・開いた順と違う順で閉じると grab が戻らない〔既存〕ほか）は decisions_archive/83。
@@ -22,7 +23,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`86_<topic>`**・decisions も **86**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`87_<topic>`**・decisions も **87**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`66_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`32_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_78`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
