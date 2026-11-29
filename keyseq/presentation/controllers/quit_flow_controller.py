@@ -109,7 +109,7 @@ class QuitFlowController:
             self._schedule(self._observe if self._attempts else self._close_next)
 
     def _restore(self) -> None:
-        if self.app.state() == "iconic":
+        if self.app.wm_state() == "iconic":
             self.app.deiconify()
         self._schedule(self._confirm)
 

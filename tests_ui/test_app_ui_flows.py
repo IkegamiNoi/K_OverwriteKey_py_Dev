@@ -3302,6 +3302,26 @@ class AppUiFlowsTest(unittest.TestCase):
             initialized_app.tk.call(command)
             initialized_app.quit_flow.request_quit.assert_called_once_with()
 
+    def test_real_app_quit_flow_closes_modal_then_confirms(self):
+        # 本物の App で段を通す（App.state は AppState のため、窓の状態は wm_state で見る）。
+        with patch.object(StartupIo, "load_startup_and_config"):
+            initialized_app = App()
+        self.addCleanup(initialized_app.destroy)
+        dialog = tk.Toplevel(initialized_app)
+        dialog.protocol("WM_DELETE_WINDOW", dialog.destroy)
+        dialog.update_idletasks()
+        modal.grab_modal(dialog, initialized_app, help_follow=False)
+        with patch.object(initialized_app, "on_close") as on_close, self.assertNoLogs(
+            "keyseq.presentation.controllers.quit_flow_controller", level="ERROR",
+        ):
+            initialized_app.quit_flow.request_quit()
+            for _ in range(200):
+                if on_close.called:
+                    break
+                initialized_app.update()
+            on_close.assert_called_once_with()
+        self.assertFalse(modal.window_alive(dialog))
+
 
 if __name__ == "__main__":
     unittest.main()

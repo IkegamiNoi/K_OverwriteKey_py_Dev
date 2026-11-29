@@ -697,3 +697,5 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実装 = `codex-delegating-implementer`（目安: テスト 4 ファイル）。**サブエージェント使用あり**（テストの追加を委任・Codex の自己申告・実測なし）。
 - 検証: 画面のロックが解けた状態で `test_minimize_grab_custody` 39 件が pass → task_03 の 2 件の失敗は**環境要因で確定**。
 - reviewer 完了可。参考 3 点（観測の条件式の重複・M2 (b) が印と破棄を区別しない・`window_alive.assert_called_once_with` の壊れやすさ）は**保留**（完了を妨げない）。
+- **Mac 実機目視の不具合（2026-11-29）**: モーダルを開いたまま App の ✕ / メニューの終了 → `_restore` の `self.app.state()` が `TypeError`（App の `state` は `AppState`・`app.py:260` が Tk の `state()` を覆う）→ 中止し、ダイアログが閉じるだけで終了へ進まない。テストの偽物の App が `state` を呼べる Mock だったため見逃した。→ `wm_state()` に直し、偽物を `state=object()` に揃え、本物の App で流れを通すテストを追加（メインが数行で修正・verifier pass・reviewer 完了可・衝突はほかに無し）。
+- **Dock の「終了」で未保存の確認が出ずに終わる**（ユーザーの目視）: Cmd+Q と同じ `tk::mac::Quit` の経路で、暫定 65 §7 のスコープ外（既存の欠陥）。task_05 で起票する idea（Cmd+Q）に Dock の終了も含める。

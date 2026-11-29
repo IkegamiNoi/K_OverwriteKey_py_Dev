@@ -27,7 +27,9 @@ class QuitFlowTests(unittest.TestCase):
         self.app = SimpleNamespace(
             after=self.root.after, winfo_exists=self.root.winfo_exists,
             _closing=False, menu_commands=Mock(), hook=Mock(),
-            state=Mock(return_value="normal"), deiconify=Mock(), on_close=Mock(),
+            # App の state は AppState（呼べない）。窓の状態は wm_state で見る。
+            state=object(), wm_state=Mock(return_value="normal"),
+            deiconify=Mock(), on_close=Mock(),
         )
         self.flow = QuitFlowController(self.app)
         self.events = []
@@ -188,7 +190,7 @@ class QuitFlowTests(unittest.TestCase):
 
     def test_iconic_restore_occurs_after_ledger_empty_before_confirmation(self):
         self._window("dialog")
-        self.app.state.return_value = "iconic"
+        self.app.wm_state.return_value = "iconic"
 
         def restore():
             self.assertIsNone(modal.innermost_modal())
@@ -286,10 +288,10 @@ class QuitFlowTests(unittest.TestCase):
 
     def test_modal_opened_during_restore_closes_before_confirmation(self):
         self._window("initial")
-        self.app.state.return_value = "iconic"
+        self.app.wm_state.return_value = "iconic"
 
         def restore_and_open_modal():
-            self.app.state.return_value = "normal"
+            self.app.wm_state.return_value = "normal"
             self._window("late")
 
         def confirm():
@@ -307,7 +309,7 @@ class QuitFlowTests(unittest.TestCase):
 
     def test_confirmation_waits_for_message_box_to_close(self):
         self._window("initial")
-        self.app.state.return_value = "iconic"
+        self.app.wm_state.return_value = "iconic"
 
         def restore_and_open_message_box():
             modal.enter_message_box()
