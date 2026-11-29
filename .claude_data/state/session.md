@@ -11,7 +11,7 @@ last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。ph
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 実施中。DEBUG のログで原因判明（ダイアログが無いまま最小化から終了すると流れに入らず、最小化のまま確認へ進む）→ 暫定 65 v0.8・task_04c 完了・コミット済。Mac 開発実行の目視は完了（1〜6・8・11 OK）。Mac `.app` と Windows の目視が残り。**
+focus: **phase 85 実施中。DEBUG のログで原因判明（ダイアログが無いまま最小化から終了すると流れに入らず、最小化のまま確認へ進む）→ 暫定 65 v0.8・task_04c 完了・コミット済。Mac 開発実行の目視は完了（1〜6・8・11 OK）。Mac `.app` と Windows の目視も OK。フェーズ完了判定前のレビュー中。**
 mode: pending_review
 
 ## last_action
@@ -24,7 +24,8 @@ result_files:
   - instructions/backlog/idea_74_save_nearby_keeps_child_paths.md（新規）/ instructions/backlog/INDEX.md / instructions/phase/current.md
 
 ## next_action
-- **【ユーザー】目視の残り**: Mac 開発実行は 1〜6・8（代替手順）・11 が OK（9 は Mac で不可）。残り = Mac `.app` と Windows（Windows は手順 8 をタスクバーで・9 も。tests_ui は通しで verifier）。
+- 目視は全部 OK（Mac 開発実行・Mac `.app`・Windows 開発実行）。**【ユーザー】Windows の tests_ui の通しの結果の報告待ち**。
+- フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer`（範囲 `b4ce91e3..HEAD`）を実行中 → 指摘の採否はユーザー。
 - その後: フェーズ完了判定前の `deep-reviewer` + `codex-adversarial-reviewer` → task_05（idea 起票: Cmd+Q / Dock の終了・グリッドのフォーカス・ダイアログが前のときの Mac のメニューバー）。
 
 ## blockers
