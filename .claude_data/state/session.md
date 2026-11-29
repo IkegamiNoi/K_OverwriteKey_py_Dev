@@ -4,27 +4,28 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-30T01:00:00
-phase: **phase 86 = macOS でグリッド編集の操作パネルのボタンを押せるようにする**（2026-11-29 起票・直接改訂モード・起票元 idea_76・`instructions/phase/86_mac_grid_editor_panel_buttons/phase.md`）。次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78
+last_updated: 2026-11-29T23:59:00
+phase: なし（phase 86 = macOS でグリッド編集の操作パネルのボタンを押せるようにする は 2026-11-29 完了・`decisions_archive/86_mac_grid_editor_panel_buttons.md`）。次採番 = phase 87 / 暫定 66 / decisions 87 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 85**（モーダルの間の閉じる操作・`decisions_archive/85_close_only_innermost_modal.md`）/ その前 = phase 84
-last_commit_location: worktree `claude/idea-76-1d1636`（task_01 = d9903456・task_02 をこの後コミット）
+last_commit_location: worktree `claude/idea-76-1d1636`（task_01 d9903456 / task_02 087ddf89 / task_02b・task_03 は直後のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 86 task_02（macOS だけ グローバル grab ＋ ポインタ位置で入力先を移す・最小化後の重なり順）完了。次は task_03（正本反映・記録・/refactor_check）。**
-mode: planning
+focus: **アクティブなフェーズなし（phase 86 は 2026-11-29 完了・ブランチ `claude/idea-76-1d1636` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+mode: completed
 
 ## last_action
-ts: 2026-11-30T01:00:00
+ts: 2026-11-29T23:59:00
 who: main
 summary: |
-  phase 86 task_02 完了: grab_modal に global_grab・取り直しの _regrab（初回 / restore_grab / 最小化からの戻し）・screen_grid/grid_editor_pointer_focus.py（50ms の位置の見張りでパネル / キャンバスへ focus_force）・grid_editor_window は hands_grab_to_active_child_window が真のときだけ使う。追補 = macOS だけ窓 / パネルの <Map> で _reapply_stacking。実装 = Codex（delegating + 追補は implementer）・verifier pass・reviewer 修正して採用（テストの位置をメインが直した）→ 追補は採用。Mac 目視 OK。
+  task_03: タスク定義を起票し、features.md §4.6「編集の窓」に「macOS の操作パネルの入力」の項・codebase_map.md（modal の global_grab / _regrab / state / grid_editor_pointer_focus.py / grid_editor_window の phase 86）を反映（未コミット）。contracts.py は docstring が無く触らない。/refactor_check = 不要（decisions に記録）。
+  Codex 敵対的レビュー = 要対応: 【高】別のアプリが前面でもポインタがパネルの位置に来ると focus_force でフォーカスを奪い返す（grid_editor_pointer_focus.py:14 の条件に前面・最小化が無い・事実確認済）→ 推奨 = `modal.is_own_process_foreground()` と `not modal.app_minimized()` を条件に足す / 【中】グリッドを押した直後に 50ms より先にパネルを押すとクリックがグリッドへ届きうる（目視では出ていない）。
 result_files:
-  - keyseq/presentation/modal/{state,modal,minimize_custody}.py / screen_grid/grid_editor_pointer_focus.py（新規）/ dialogs/grid_editor_window.py / tests_ui の 3 ファイル / task_02 のタスク定義
+  - instructions/phase/86_mac_grid_editor_panel_buttons/tasks/task_03_promote_and_record.md（新規）/ instructions/common/spec_detail/features.md / instructions/common/codebase_map.md / .claude_data/state/decisions.md
 
 ## next_action
-- `/task_new` で phase 86 task_03（正本反映）: features.md §4.6「編集の窓」に「macOS の操作パネルの入力」の項（task_02 のタスク定義の「正本の文言」＋追補の「最小化から戻した後も付け直す」）/ codebase_map.md（modal の global_grab・_regrab・grid_editor_pointer_focus.py）/ contracts.py の hands_grab_to_active_child_window の docstring / decisions_archive/86 / current.md 完了 / idea_76 を INDEX_done へ / /refactor_check。
-- push はユーザー。
+- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来の残り = idea_74・75・77）。
+- ブランチ `claude/idea-76-1d1636` の push / merge はユーザー（Windows の目視は「問題なし」の報告による）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

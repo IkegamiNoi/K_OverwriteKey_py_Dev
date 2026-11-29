@@ -95,6 +95,7 @@
 | 83_help_input_during_modal | [83_help_input_during_modal.md](decisions_archive/83_help_input_during_modal.md) | ダイアログを開いている間にヘルプを操作できるようにする（2026-11-28 完了・暫定 63 v0.6 凍結・JSON スキーマ不変・起票元 idea_60）。macOS は前面のヘルプへ grab を受け渡す・ヘルプをいちばん手前のダイアログの子へ作り直して付け替える（状態を引き継ぐ・入力先を戻す）・Tk 9.1（macOS）の deiconify の不具合を回避。refactor_check: 不要（help_window_controller.py の責務の境界を別タスク化候補に記録） |
 | 84_layout_key_symbols | [84_layout_key_symbols.md](decisions_archive/84_layout_key_symbols.md) | レイアウトごとのキー名の記号の上書き（2026-11-26 完了・2026-11-28 に push 前の採番の重複で 82 → 84 へ振り直し・暫定 64 v0.4 凍結・JSON スキーマ = レイアウトの JSON に任意キー `key_symbols` の追加・起票元 idea_63）。選んでいるレイアウトの表がトリガー一覧・key_hold の行・呼び出し先の表示枠・キーボードUIのキー置換の枠の記号の表示を上書きする（配列は判別しない・見本 jis.json は `\` 系を `＼`）。不正な表は読込エラーにせず使わず、ステータスバーの一時メッセージ欄の下敷きで警告。分離 = idea_72（配列の種類の項目）・idea_73（軽い気づき）。refactor_check: 推奨 → 提案書 30 を task_05_refactor で実施済 |
 | 85_close_only_innermost_modal | [85_close_only_innermost_modal.md](decisions_archive/85_close_only_innermost_modal.md) | モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする（2026-11-29 完了・暫定 65 v0.9 凍結・JSON スキーマ不変・起票元 idea_59）。途中のダイアログの ✕ を止める・App の終了はダイアログを内側から閉じて最小化なら復元の完了を待ってから未保存の確認へ・選ばずに消えたダイアログは中止・待ちの後の保護。refactor_check: 推奨 → 提案書 31 を task_05_refactor で実施済（`presentation/modal/` パッケージ） |
+| 86_mac_grid_editor_panel_buttons | [86_mac_grid_editor_panel_buttons.md](decisions_archive/86_mac_grid_editor_panel_buttons.md) | macOS でグリッド編集の操作パネルのボタンを押せるようにする（2026-11-29 完了・直接改訂モード・JSON スキーマ不変・起票元 idea_76）。原因 = ローカル grab が子の窓へのクリックを捨てる＋キーウインドウの編集の窓へ Tk がクリックを回す → macOS だけグローバル grab ＋ ポインタ位置で入力先を移す（前面・非最小化・表示中のときだけ）＋最小化後の重なり順の付け直し。Windows 不変。refactor_check: 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -660,19 +661,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
-
-## 2026-11-29〜 (phase 86: macOS でグリッド編集の操作パネルのボタンを押せるようにする・idea_76)
-
-### 【task_01】実機の実測（Mac・Tk 9.1・一時ログは外して `git diff -- keyseq/` 空を確認）
-- 原因 1（押せない）: 編集の窓のローカル grab の間（`grab_current()` = 編集の窓）、Tk は子の窓（パネル）へのクリックを捨てる（`press` が一度も出ない）。phase 83 の grab の受け渡し（前面になったら grab を移す）をパネルに使うと届くが、押した瞬間にパネルの NSWindow の level が 8 → 0 に落ちて編集の窓（lv19・-topmost）の後ろへ回り、前面でなくなると grab が戻るため押すたびに 2 回押しになる → **除外**。ポインタ位置で grab を移しても同じく level が落ちる → **除外**。`transient` を外しても落ちる（transient は原因でない）。
-- グローバル grab（`grab_set_global`・`__init__` の `grab_modal` 直後＝表示前に取って `grab_status()=global`）なら、grab を編集の窓に置いたままパネルへのクリックが届き、level も落ちない（ちらつき・画面選択で裏へ回る も無し）。
-- 原因 2（グリッドを押した後に押せない）: grab の有無に関係なく、グリッドを押して編集の窓がキーウインドウになると、Tk はパネル上のクリックを編集の窓のキャンバスへ回す（`widget=canvas` / `under=パネルのボタン`）。パネルを NSWindow の子の窓（`addChildWindow`）にしても変わらない（重なり順の問題ではない）。
-- 解決の組み合わせ（ユーザー目視で確認・Mac）: **グローバル grab ＋ ポインタがパネルに乗ったらパネルへ `focus_force`、離れたらキャンバスへ `focus_force`**（50ms の位置の見張り）。パネルの操作 1〜6・グリッドのキー/ドラッグ・Esc・キーマップ編集のダイアログが編集中に反応しないこと・OK 後に普通に操作できることを確認。子の窓は不要（外しても全部動いた）。キーはフォーカスのあるグリッドに入る（従来どおり）。
-- task_02 の方針の候補（未決・task_02 の起票で決める）: ①macOS だけ（backend の可否の口で）編集の窓の grab をグローバルにする ②ポインタの出入りでパネル / キャンバスへ入力先を切り替える（見張りは `after` の位置の見張りか `<Enter>`/`<Leave>` か）。確かめる事: `grab_modal` の grab の戻し（閉じたときに前の持ち主へローカルで戻るか）・最小化の預かり・ヘルプの付け替え（`help_follow=False`）・選択ダイアログの親・Windows は今のまま（ローカル grab）。
-  task_01 の reviewer の指摘で追加（未確認）: グローバル grab が他のアプリ（Terminal 等）へのクリックを奪うか・どの閉じ方（OK / キャンセル / Esc / ✕ / 例外）でも解放されるか・取得に失敗したらローカルのまま続けるか / 編集中に台帳外の窓（メッセージボックス等）が出る経路 / パネルに入力先がある間の Esc（phase 85 の閉じる操作）/ 見張りの停止（窓の破棄時）/ 口を `WindowBackend` に足すなら委任の目安（両 OS の backend）に当たる。
-
-### 【task_02 の方針】ユーザー確定（2026-11-29「このまま進めて」）
-- phase.md の第一候補（ヘルプの受け渡しの流用）を取り下げ、task_01 の実測の組み合わせ（macOS だけ グローバル grab ＋ ポインタ位置で入力先を移す）を **採用**。可否は既存の `hands_grab_to_active_child_window()` を使い口を新設しない。正本の文言は task_02 のタスク定義の「正本の文言」どおり（反映は task_03）。「パネルに乗せたまま押したキーはマスに入らない」は受容。
-- 実装 = `codex-delegating-implementer`（Sol medium・Luna はポインタの見張りのテストに使用〔自己申告・未実測〕）。verifier pass（tests 2288・tests_ui 7 モジュール 139・Mac）。reviewer = 修正して採用: 必須 1（`test_grid_editor_window.py` の追記クラスが `__main__` ガードの下 → メインがガードの上へ移して 44 件 pass）。参考 3 点（台帳に入れた後にローカル grab まで失敗すると台帳だけ残る〔元から grab 失敗は伝播・悪化なし〕/ グローバルが取れない環境では取り直しごとに警告 / パネルだけ先に破棄されると見張りが黙って止まる〔パネルの ✕ は編集の窓を閉じるので実害薄〕）は **保留**（直さない）。
-- 追補（Mac 目視「最小化から戻すとパネルが編集の窓の後ろ」）: macOS のときだけ編集の窓とパネル自身の `<Map>` で `after_idle(_reapply_stacking)` → **採用**（実装 = codex-implementer・reviewer 採用・verifier 4 モジュール 98 件 pass）。Windows は `-topmost` の付け直しで位置が戻るため触らない。正本の文言に「最小化から戻した後も付け直す」を足す（task_03）。
-- task_02 完了（2026-11-29）: Mac 目視 = 操作 1〜6・閉じ方 4 通り・OK の検査のエラー後・最小化から戻した後（追補で解消）とも可。Windows 目視は「その他は問題なし」の報告による。他のアプリへのクリック（グローバル grab の影響）も問題の報告なし。
