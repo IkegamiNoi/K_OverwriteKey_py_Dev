@@ -12,8 +12,10 @@ class GridEditorPointerFocusTest(unittest.TestCase):
     def setUp(self) -> None:
         self.editor = Mock()
         self.editor.winfo_exists.return_value = True
+        self.editor.winfo_viewable.return_value = True
         self.editor.canvas = Mock()
         self.panel = Mock()
+        self.panel.winfo_viewable.return_value = True
         self.panel.winfo_rootx.return_value = 100
         self.panel.winfo_rooty.return_value = 200
         self.panel.winfo_width.return_value = 40
@@ -30,6 +32,8 @@ class GridEditorPointerFocusTest(unittest.TestCase):
         self.mocks = {
             "innermost_modal": Mock(side_effect=lambda: self.innermost),
             "message_box_open": Mock(side_effect=lambda: self.message_open),
+            "is_own_process_foreground": Mock(return_value=True),
+            "app_minimized": Mock(return_value=False),
         }
         self.patcher = patch.multiple(modal, **self.mocks)
         self.patcher.start()
@@ -140,6 +144,37 @@ class GridEditorPointerFocusTest(unittest.TestCase):
             callback()
 
         self.assertEqual(self.callbacks, [])
+
+    def test_background_pauses_transition_until_foreground_returns(self):
+        self.start()
+        self.mocks["is_own_process_foreground"].return_value = False
+
+        self.tick(110, 210)
+
+        self.panel.focus_force.assert_not_called()
+        self.editor.canvas.focus_force.assert_not_called()
+        self.assertEqual(len(self.callbacks), 1)
+
+        self.mocks["is_own_process_foreground"].return_value = True
+        self.tick(110, 210)
+        self.panel.focus_force.assert_called_once_with()
+
+    def test_minimized_or_hidden_panel_pauses_transition(self):
+        self.start()
+        self.mocks["app_minimized"].return_value = True
+
+        self.tick(110, 210)
+
+        self.panel.focus_force.assert_not_called()
+        self.editor.canvas.focus_force.assert_not_called()
+        self.assertEqual(len(self.callbacks), 1)
+
+        self.mocks["app_minimized"].return_value = False
+        self.panel.winfo_viewable.return_value = False
+        self.tick(110, 210)
+        self.panel.focus_force.assert_not_called()
+        self.editor.canvas.focus_force.assert_not_called()
+        self.assertEqual(len(self.callbacks), 1)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,9 @@ import tkinter as tk
 from keyseq.presentation import modal
 
 
-def install_pointer_focus(editor, panel, *, interval_ms: int = 50) -> None:
+def install_pointer_focus(
+    editor: tk.Toplevel, panel: tk.Toplevel, *, interval_ms: int = 50
+) -> None:
     """最内側の編集窓でだけ位置を監視し、破棄されたら予約を止める。"""
     was_inside = False
 
@@ -14,7 +16,14 @@ def install_pointer_focus(editor, panel, *, interval_ms: int = 50) -> None:
         try:
             if not editor.winfo_exists():
                 return
-            if modal.innermost_modal() is editor and not modal.message_box_open():
+            if (
+                modal.is_own_process_foreground()
+                and not modal.app_minimized()
+                and editor.winfo_viewable()
+                and panel.winfo_viewable()
+                and modal.innermost_modal() is editor
+                and not modal.message_box_open()
+            ):
                 x, y = editor.winfo_pointerxy()
                 left, top = panel.winfo_rootx(), panel.winfo_rooty()
                 inside = (left <= x < left + panel.winfo_width()
