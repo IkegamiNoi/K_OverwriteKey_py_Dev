@@ -7,16 +7,15 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 85](85_close_only_innermost_modal/phase.md)**（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票）。起票元 [idea_59](../backlog/idea_59_close_app_during_wait_window.md)・主入力 [暫定 65](../history/65_close_only_innermost_modal.md)（v0.6・ユーザー確定済）・判断は `.claude_data/state/decisions.md` の phase 85 節。番号対応: phase 85 / 暫定 65 / decisions 85。確定 = 途中のダイアログの ✕ は効かせない・App の終了はダイアログを内側から全部閉じてから未保存の確認・選ばずに消えたダイアログは「中止」を返す・macOS のメニューの「終了」は待たせない・`wait_window()` の後の保護（詳細は暫定 65 §2）。
-  **次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 75**（暫定 47 は idea_53 で保留中の番号）。
-  **phase 84 は別の端末で「phase 82」として進め push し忘れていたもの**。2026-11-28 のマージで採番の重複を避けるため phase 82 → 84・暫定 62 → 64・decisions 82 → 84・idea_70 / 71 → idea_72 / 73 へ振り直した（提案書 30 は重複なし。コミットメッセージの番号は旧番号のまま）。
+- **アクティブなフェーズ = なし**（phase 85 は 2026-11-29 完了）。次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`）。
+  **次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78**（暫定 47 は idea_53 で保留中の番号）。
+- 直近の一連の作業の領域（phase 85）= モーダルの間の閉じる操作と App の終了（`presentation/modal/` パッケージ〔`modal.py` の閉じる操作の保護・`grab_modal` / `minimize_custody.py` / `state.py`〕・`controllers/quit_flow_controller.py`・`views/menu_command_queue.py` の `defer_quit` / `hold` / `resume` / `discard_quit`・`HookController.hold_for_quit` / `release_for_quit`・`ask_choice` の `abort` / `DEPENDENCY_ABORTED`・正本 `features.md` §4.6「モーダルダイアログの作法」・§4.8・`key_input.md` §7.2）。残件 = [idea_74](../backlog/idea_74_save_nearby_keeps_child_paths.md)〜[idea_77](../backlog/idea_77_mac_menubar_while_dialog_front.md)・残る挙動（L7・X1・復元の待ちの打ち切り）は decisions_archive/85。
 - 直近の一連の作業の領域（phase 84）= キー名の記号の表示とレイアウトの JSON（`domain/key_symbols.display_key_name` の上書きの表・`keyboard_layouts._read_key_symbols` / `KeyboardLayout.key_symbols`・`TriggerPanelController._current_key_symbols`・`LayoutController._refresh_lists_after_layout_change`・`App.set_flash_underlay` / `App._show_flash_area`〔一時メッセージ欄の下敷き〕・見本 `config/user/keylayout/jis.json`・正本 `features.md` §4.5・§4.6）。残件 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)（配列の種類の項目・macOS の JIS 判別）・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)（軽い気づき 4 点・優先度 低）・残存リスク（macOS の目視なし・既存の利用者のフォルダに見本が入らない）は decisions_archive/84。
 - 直近の一連の作業の領域（phase 83）= ダイアログを開いている間のヘルプ（phase 83・`presentation/help/help_window_controller.py` の付け替え・`help/grab_handoff.py`〔macOS の grab の受け渡し〕・`modal.py` の `set_modal_front_listener` / `front_modal` / `last_input` / `resolve_grab_holder`・`WindowBackend.hands_grab_to_active_child_window`・正本 `features.md` §4.6「ヘルプの窓」の「ダイアログとの関係」・「モーダルダイアログの作法」）。残件 = 残存リスク（Tk 9.1〔macOS〕の deiconify の不具合への回避・開いた順と違う順で閉じると grab が戻らない〔既存〕ほか）は decisions_archive/83。
   それ以前の領域の残件は各 `decisions_archive/<phase>.md`（phase 82 = [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)・[idea_71](../backlog/idea_71_unreadable_config_overwritten_on_save.md) / phase 81 = [idea_68](../backlog/idea_68_shift_layer_replacement_source.md)・[idea_69](../backlog/idea_69_mac_premod_lost_on_mapped_send.md) / phase 80 = [idea_67](../backlog/idea_67_win_d_with_os_file_dialog.md) / phase 75 = 検討段階の idea〔idea_45・59・63〜66〕ほか）。
-- 直前の完了フェーズ = [phase 84](84_layout_key_symbols/phase.md)（2026-11-26・判断は [decisions_archive/84](../../.claude_data/state/decisions_archive/84_layout_key_symbols.md)・refactor_check 推奨 → 提案書 30 を task_05_refactor で実施済）。
+- 直前の完了フェーズ = [phase 85](85_close_only_innermost_modal/phase.md)（2026-11-29・判断は [decisions_archive/85](../../.claude_data/state/decisions_archive/85_close_only_innermost_modal.md)・refactor_check 推奨 → 提案書 31 を task_05_refactor で実施済）。
+- その前の完了フェーズ = [phase 84](84_layout_key_symbols/phase.md)（2026-11-26・判断は [decisions_archive/84](../../.claude_data/state/decisions_archive/84_layout_key_symbols.md)・refactor_check 推奨 → 提案書 30 を task_05_refactor で実施済）。
 - その前の完了フェーズ = [phase 83](83_help_input_during_modal/phase.md)（2026-11-28・判断は [decisions_archive/83](../../.claude_data/state/decisions_archive/83_help_input_during_modal.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 82](82_scroll_direction_setting/phase.md)（2026-11-26・判断は [decisions_archive/82](../../.claude_data/state/decisions_archive/82_scroll_direction_setting.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 81](81_uppercase_replacement_target/phase.md)（2026-11-25・判断は [decisions_archive/81](../../.claude_data/state/decisions_archive/81_uppercase_replacement_target.md)）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。
@@ -25,8 +24,8 @@
 
 - **phase**: 次は **`86_<topic>`**・decisions も **86**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`66_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
-- **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`31_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_74`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`32_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
+- **idea**: 次は **`idea_78`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 

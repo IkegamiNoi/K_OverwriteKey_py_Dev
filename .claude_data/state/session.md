@@ -4,32 +4,27 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-29T18:00:00
-phase: instructions/phase/85_close_only_innermost_modal（モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする・2026-11-28 起票・未着手）。主入力 = 暫定 65 v0.8（ユーザー確定済）。番号対応 phase 85 / 暫定 65 / decisions 85。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 31 / idea 75
+last_updated: 2026-11-29T19:00:00
+phase: なし（phase 85 = モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする は 2026-11-29 完了・`decisions_archive/85_close_only_innermost_modal.md`）。次採番 = phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 84**（レイアウトごとのキー名の記号の上書き・`decisions_archive/84_layout_key_symbols.md`）/ その前 = phase 83
 last_commit_location: `Operation_check`（origin へ push 済・d31bcbd8）。phase 85 の起票は worktree `claude/idea-59-0bb939` で**未コミット**
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 85 task_05（最終）実施中。正本反映（features §4.6・§4.8 / key_input §7.2 / codebase_map）・暫定 65 凍結・idea_75〜77 起票・idea_59 を INDEX_done へ・/refactor_check = 推奨（提案書 31）まで済み（未コミット）。reviewer の結果と提案書 31 の実施時期のユーザー判断待ち。**
-mode: implementing
+focus: **アクティブなフェーズなし（phase 85 は 2026-11-29 完了・ブランチ `claude/idea-59-0bb939` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+mode: completed
 
 ## last_action
-ts: 2026-11-29T18:00:00
+ts: 2026-11-29T19:00:00
 who: main
 summary: |
-  task_05 を起票し、正本反映・凍結・idea 起票（75 Cmd+Q / Dock・76 Mac のグリッド編集のパネル・77 Mac のメニューバー）・idea_59 の移動を実施。/refactor_check（verifier のメトリクス）= modal.py 604 行 +121 で M1 → 提案書 31（最小化の預かりを `presentation/modal/` の別モジュールへ）を起票・INDEX に登録（次採番 提案書 32）。reviewer に正本反映のレビューを依頼中。
+  phase 85 完了: task_05（正本反映・暫定 65 凍結・idea_75〜77・idea_59 を INDEX_done へ）・task_05_refactor（提案書 31 = `presentation/modal/` パッケージ・reviewer 指摘の 5 か所をメインが直して採用・verifier pass）・decisions_archive/85 の作成と索引・current.md の完了記載（次採番 phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78）。
 result_files:
-  - instructions/common/spec_detail/features.md / key_input.md / instructions/common/codebase_map.md
-  - instructions/history/65_close_only_innermost_modal.md（凍結）/ instructions/history/README.md
-  - instructions/backlog/idea_75〜77・INDEX.md・INDEX_done.md
-  - instructions/modified_proposal/31_refactor_close_only_innermost_modal.md・INDEX.md
-  - instructions/phase/85_close_only_innermost_modal/tasks/task_05_promote_and_record.md
+  - .claude_data/state/decisions_archive/85_close_only_innermost_modal.md（新規）/ decisions.md / instructions/phase/current.md / phase.md
 
 ## next_action
-- 提案書 31 = ユーザー「このフェーズで」→ task_05_refactor を起票し codex-delegating-implementer へ委任中 → verifier（タスク定義の確認の 13 モジュール・tests・smoke・grep 0 件）→ reviewer → メインが codebase_map の modal 節をパッケージ構成に → コミット。
-- （済）reviewer = 修正要（軽微）→ 指摘 1（codebase_map の `choose_split_base_dir_for_keymap_set` の戻り値）・2（features §4.6 の閉じる段の間の利用者の ✕）を反映済み。指摘 3（decisions_archive/85 が未作成でリンク切れ）・4（decisions.md の移動・current.md）は下の残りで行う。
-- 残り: `decisions_archive/85_close_only_innermost_modal.md`（decisions.md の phase 85 の節 :663〜 を移し、索引に 1 行・refactor_check の結果と L7 の残る挙動を含む）→ `current.md`（アクティブなフェーズ・次採番 phase 86 / 暫定 66 / decisions 86 / 提案書 32 / idea 78・直近 3 件のリンク・直近の領域）→ phase.md の task_05 を完了に → コミット。
+- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85 由来 = idea_74〜77）。
+- ブランチ `claude/idea-59-0bb939` の push / merge はユーザー（Windows では `Operation_check` に取り込み済みの 0e57de5c まで確認済み）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
