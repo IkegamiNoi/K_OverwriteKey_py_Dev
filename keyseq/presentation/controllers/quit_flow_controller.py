@@ -33,8 +33,13 @@ class QuitFlowController:
                 or modal.message_box_open()):
             return
         if not modal.is_modal_active():
-            self.app.on_close()
-            return
+            try:
+                minimized = self.app.wm_state() == "iconic"
+            except tk.TclError:
+                minimized = False
+            if not minimized:
+                self.app.on_close()
+                return
         self._pending = True
         self._schedule(self._prepare)
 

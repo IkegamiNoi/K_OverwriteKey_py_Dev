@@ -410,6 +410,32 @@ class QuitFlowTests(unittest.TestCase):
         while time.monotonic() < deadline:
             self.root.update()
 
+    def test_nonmodal_iconic_runs_restore_flow_before_on_close(self):
+        self.app.wm_state.return_value = "iconic"
+
+        def restore():
+            self.app.wm_state.return_value = "normal"
+
+        self.app.deiconify.side_effect = restore
+        self.flow.request_quit()
+
+        self.app.on_close.assert_not_called()
+        self._pump_until(lambda: self.app.on_close.called)
+
+        self.app.deiconify.assert_called_once_with()
+        self.app.on_close.assert_called_once_with()
+        self.app.menu_commands.hold.assert_called_once_with()
+        self.app.hook.hold_for_quit.assert_called_once_with()
+
+    def test_nonmodal_wm_state_tcl_error_calls_on_close_immediately(self):
+        self.app.wm_state.side_effect = tk.TclError("window unavailable")
+
+        self.flow.request_quit()
+
+        self.app.on_close.assert_called_once_with()
+        self.app.menu_commands.hold.assert_not_called()
+        self.app.hook.hold_for_quit.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

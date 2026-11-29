@@ -60,6 +60,7 @@
 - task_04: 統合確認と実機目視（verifier・deep-reviewer + codex-reviewer・Windows / macOS〔開発実行と `.app`〕の目視 = 暫定 65 §6・フェーズ完了判定前の `deep-reviewer` + Codex 敵対的レビュー）
 - task_04a（完了・2026-11-29）: 統合レビューの採用分の修正（C1・C2・M1・L1・L3 + テスト M2 (a)(b)・ユーザー 2026-11-29「推奨どおり採る」・`tasks/task_04a_review_fixes.md`）
 - task_04b（完了・2026-11-29）: 終了の流れで復元の完了を待ってから確認へ（暫定 65 v0.7 §3.2 の 3・Mac の目視・ユーザー 2026-11-29「A で進めて」・`tasks/task_04b_wait_restore.md`）
+- task_04c（完了・2026-11-29）: モーダルでなくても最小化の間の終了は流れに入り、復元してから確認へ（暫定 65 v0.8 §3.2・Mac の目視の DEBUG のログ・ユーザー 2026-11-29「v0.8 で進めて」・`tasks/task_04c_quit_from_minimized.md`）
 - task_05（最終タスク）: 正本反映と記録（暫定 65 の正本への昇格と凍結〔`features.md` §4.6・§4.8〕・`codebase_map.md`・`decisions_archive/85`・current.md の完了記載・`instructions/history/README.md`・idea_59 の行を完了にして `INDEX_done.md` へ移動・macOS の Cmd+Q の idea 起票と current.md の次採番〔idea〕の更新・`/refactor_check`）
 
 タスク定義ファイルは着手するタスクから順に `tasks/` へ起票する（`/task_new`）。
