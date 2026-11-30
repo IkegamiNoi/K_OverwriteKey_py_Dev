@@ -3322,6 +3322,12 @@ class AppUiFlowsTest(unittest.TestCase):
             on_close.assert_called_once_with()
         self.assertFalse(modal.window_alive(dialog))
 
+    def test_quit_flow_state_changed_applies_menu_item_state(self):
+        with patch("keyseq.presentation.app.apply_menu_item_state") as apply_state:
+            self.app.quit_flow._on_state_changed()
+
+        apply_state.assert_called_once_with(self.app)
+
 
 if __name__ == "__main__":
     unittest.main()

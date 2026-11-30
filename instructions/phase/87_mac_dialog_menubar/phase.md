@@ -48,6 +48,7 @@ macOS で、ダイアログ・付属の窓が前にあるとメニューバー�
 - task_02: 付ける仕組み（暫定 66 §3.1・§3.2: 新モジュールの登録・付ける・付け直し / `build_menu_bar` の登録 / `grab_modal`・パネル・ヘルプ・ライセンス・キーボードUI の窓での呼び出し）とテスト
 - task_03: 制限の間の項目の状態（暫定 66 §3.3: モーダルの有無・いちばん前の替わり・終了の流れの受け付けと中止での当て直し / ガイド・FAQ の即時と実行時の判定）とテスト
 - task_04: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕）・Windows / macOS の目視（ユーザー・暫定 66 §6。task_01 から移した **M2 のグリッド編集の条件・M5 本体・M3** を含む。M2・M5 が成り立たなければ止めて相談）・統合レビュー
+- task_04a: 統合レビューの採用分の修正（tests_ui の偽の窓で attach を差し替え・on_close の間も終了の流れの間とする・App の配線のテスト）
 - task_05: 正本反映（暫定 66 §8 の `features.md` / `codebase_map.md` への昇格・暫定 66 の凍結と `instructions/history/README.md` の 66 の行の更新）・`decisions_archive/87_mac_dialog_menubar.md`・current.md の完了記載・idea_77 を `INDEX_done.md` へ・`/refactor_check`
 
 ## レビュー方針

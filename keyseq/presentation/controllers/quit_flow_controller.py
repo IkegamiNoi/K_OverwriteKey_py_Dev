@@ -24,6 +24,7 @@ class QuitFlowController:
         self._on_state_changed = on_state_changed
         self._pending = False
         self._active = False
+        self._confirming = False
         self._generation = 0
         self._restore_deadline = 0.0
         self._attempts: list[_CloseAttempt] = []
@@ -31,7 +32,7 @@ class QuitFlowController:
 
     @property
     def in_progress(self) -> bool:
-        return self._pending or self._active
+        return self._pending or self._active or self._confirming
 
     def _notify_state_changed(self) -> None:
         if self._on_state_changed is None:
@@ -153,7 +154,11 @@ class QuitFlowController:
             self._schedule(self._close_next)
             return
         self._active = False
-        self.app.on_close()
+        self._confirming = True
+        try:
+            self.app.on_close()
+        finally:
+            self._confirming = False
         if modal.window_alive(self.app) and not self.app._closing:
             self._abort()
 
@@ -161,6 +166,7 @@ class QuitFlowController:
         self._generation += 1
         self._pending = False
         self._active = False
+        self._confirming = False
         self._attempts.clear()
         for window in self._called:
             if modal.window_alive(window):

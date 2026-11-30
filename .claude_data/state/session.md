@@ -5,25 +5,26 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_03 完了・task_04 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
+phase: instructions/phase/87_mac_dialog_menubar（task_04a 完了・task_04 の目視待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_03 完了をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04a 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_03（制限の間の項目の状態）完了（reviewer 採用）。次は task_04（統合確認・Windows / macOS の目視）。**
-mode: implementing
+focus: **phase 87 task_04a（統合レビューの採用分の修正）完了（reviewer 採用）。task_04 のユーザーの目視待ち。**
+mode: blocked
 
 ## last_action
-ts: 2026-11-30T11:00:00
+ts: 2026-11-30T13:00:00
 who: main
 summary: |
-  task_03 を codex-delegating-implementer で実装（新規 `views/menu_item_state.py`〔apply_menu_item_state・help_allowed_during_modal・open_help_during_modal〕・`menu_bar.py` のガイド / FAQ の即時と例外の記録・`QuitFlowController.in_progress` と `on_state_changed`・`app.py` の 3 つの通知）。verifier 全 pass・reviewer 採用。
+  task_04 の統合確認と統合レビュー（deep-reviewer 採用・Codex P2×2）の採否をユーザーが決定（推奨どおり直す）。task_04a を codex-delegating-implementer で実装（`_confirming`・テストの偽の窓で attach を差し替え・App の配線のテスト）。verifier pass・reviewer 採用。task_04 の目視の手順に deep の (a)〜(f) を足す（7〜10）。
 result_files:
-  - keyseq/presentation/views/menu_item_state.py / views/menu_bar.py / controllers/quit_flow_controller.py / app.py / tests/test_menu_item_state.py / tests/test_menu_bar_deferral.py / tests_ui/test_quit_flow.py / tasks/task_03_menu_item_state_during_restriction.md
+  - keyseq/presentation/controllers/quit_flow_controller.py / tests/test_app_menu_item_state_wiring.py / tests_ui/test_child_save_dialog.py / test_config_io_characterization.py / test_quit_flow.py / test_app_ui_flows.py / tasks/task_04_integration_and_visual.md / tasks/task_04a_review_fixes.md / phase.md
 
 ## next_action
-- task_04 のタスク定義を起票 → verifier で tests・tests_ui（Mac はモジュール指定）→ deep-reviewer + codex-reviewer（統合）→ ユーザーの目視（Mac: M1・M2〔グリッド編集の条件〕・M3・M5 本体・暫定 66 §6 / Windows: 退行なし）。
+- **【ユーザーの目視・task_04】** `instructions/phase/87_mac_dialog_menubar/tasks/task_04_integration_and_visual.md` の「目視の手順」1〜10（Mac・`../../../.venv/bin/python main.py`）と Windows の退行なし。2（グリッド編集の終了）・4（フォント変更後）が不成立なら止めて相談。
+- 目視の後: フェーズ完了判定前のレビュー（deep-reviewer + codex-adversarial-reviewer）→ task_05（正本反映・deep 6・8 の文言を含む）。
 - 本ブランチの push / merge はユーザー。
 
 ## blockers

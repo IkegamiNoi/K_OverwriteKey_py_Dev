@@ -299,6 +299,9 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
         cls.app.destroy()
 
     def setUp(self):
+        menubar_patch = patch("keyseq.presentation.window_menubar.attach")
+        menubar_patch.start()
+        self.addCleanup(menubar_patch.stop)
         # _FakeSaveDialog は本物の grab_modal を通るが <Destroy> が起きず台帳から外れないため、
         # テストごとに空の台帳へ差し替えて後続のモジュールへ残さない。
         for name, value in (

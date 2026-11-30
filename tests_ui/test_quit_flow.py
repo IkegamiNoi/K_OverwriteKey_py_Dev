@@ -495,6 +495,47 @@ class QuitFlowTests(unittest.TestCase):
         self.app.menu_commands.resume.assert_called_once_with()
         self.assertFalse(self.flow.in_progress)
 
+    def test_in_progress_remains_true_inside_on_close(self):
+        self._window("dialog")
+        confirming_states = []
+
+        def confirm_shutdown():
+            confirming_states.append(self.flow.in_progress)
+            self.app._closing = True
+
+        self.app.on_close.side_effect = confirm_shutdown
+        self.flow.request_quit()
+        self._pump_until(lambda: self.app.on_close.called)
+
+        self.app.on_close.assert_called_once_with()
+        self.assertEqual(confirming_states, [True])
+        self.assertFalse(self.flow.in_progress)
+
+    def test_surviving_app_clears_in_progress_and_notifies_after_on_close(self):
+        self._window("dialog")
+        changed = Mock()
+        self.flow = QuitFlowController(self.app, on_state_changed=changed)
+        self.flow.request_quit()
+        changed.assert_called_once_with()
+        changed.reset_mock()
+
+        self._pump_until(lambda: self.app.menu_commands.resume.called)
+
+        self.app.on_close.assert_called_once_with()
+        self.assertTrue(modal.window_alive(self.app))
+        self.assertFalse(self.flow.in_progress)
+        changed.assert_called_once_with()
+
+    def test_on_close_exception_clears_in_progress_before_abort(self):
+        self.flow._active = True
+        self.app.on_close.side_effect = RuntimeError("close failed")
+
+        with self.assertRaisesRegex(RuntimeError, "close failed"):
+            self.flow._confirm()
+
+        self.app.on_close.assert_called_once_with()
+        self.assertFalse(self.flow.in_progress)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -174,6 +174,9 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
         cls.app.destroy()
 
     def setUp(self):
+        menubar_patch = patch("keyseq.presentation.window_menubar.attach")
+        menubar_patch.start()
+        self.addCleanup(menubar_patch.stop)
         # Characterization of the save flows: keep message box calls as written (no parent filled in).
         parent_patch = patch.object(message_box_module, "_default_parent", return_value=None)
         parent_patch.start()
