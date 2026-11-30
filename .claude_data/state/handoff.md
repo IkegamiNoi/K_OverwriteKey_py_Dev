@@ -15,8 +15,8 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 87 は 2026-11-30 完了〕。次フェーズはユーザー判断で `/phase_start`）。
-   次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 88**〔`instructions/phase/88_save_nearby_relocates_children/phase.md`・主入力 = 暫定 67 v0.3〕）。
+   次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 79（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,7 +24,7 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜66）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**アクティブなフェーズなし（phase 87 は 2026-11-30 完了・ブランチ `claude/idea-77-945661` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+**phase 88（暫定 67）task_03 の途中。統合の検証は退行なし・統合レビュー 2 本の指摘の採否と実機目視がユーザー待ち（`instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md`）。** ブランチ `claude/idea-74-72ecc9`（push はユーザー）。不在モード（`presence: away`）中に停止 → 再開したら session.md の presence 行は消してよい。
 直前フェーズ（phase 87）の要点: macOS（Tk 9.1 Aqua）で、ダイアログ（`grab_modal`）・グリッド編集のパネル・ヘルプ・ライセンス・キーボードUI の窓にも App の Menu を付ける（`presentation/window_menubar.py`・Tk は窓ごとに複製を作り、項目の状態は元の Menu に当てれば全複製に伝わる・`overrideredirect` の窓は除く・作り直しは `after(0)` で付け直し必須）。制限の間（モーダル・終了の流れ〔`on_close` 中を含む = `QuitFlowController.in_progress`〕）は「終了」「ガイド」「FAQ」以外を無効（`views/menu_item_state.py`）・ガイド / FAQ はモーダルの間に `after(0)` で開き、開く前にいちばん内側のダイアログの「?」と同じキー記録の停止（`help_button.run_before_open`）。**偽のダイアログを本物の `grab_modal` に通すテストは `window_menubar.attach` を patch する**（`tk` が無いと落ちる）。Windows 不変。判断・保留は `decisions_archive/87_mac_dialog_menubar.md`。残りの idea = idea_74・75・78。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -55,8 +55,9 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85・87 由来の残り = idea_74・75・78）。
-- ブランチ `claude/idea-77-945661`（と `claude/idea-76-1d1636`）の push / merge はユーザー。
+- **【ユーザー判断待ち】** `instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md` の「聞きたいこと」1〜4（推奨: F1〜F5 を全部採用して `task_03a` で直す・H1〜H5 は推奨どおり・テストの追加も task_03a・実機目視は task_03a の後）。
+- 採用が決まったら `/task_new` で `tasks/task_03a_review_fixes.md` → Codex 実装エージェント → verifier → reviewer → `/task_commit`。
+- その後 task_03 の目視の手順 1〜7 と Windows をユーザーに依頼 → フェーズ完了判定前のレビュー（deep-reviewer + Codex 敵対的）→ task_04（正本反映）。
 
 ## 運用インフラ
 
