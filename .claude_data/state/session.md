@@ -4,39 +4,28 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-30T00:50:00
-phase: instructions/phase/87_mac_dialog_menubar（task_01 実施中・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
+last_updated: 2026-11-30T09:00:00
+phase: instructions/phase/87_mac_dialog_menubar（task_01 完了・task_02 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 の起票と task_01 途中の記録を WIP コミット）。push はユーザー
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_01 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_01（Mac 実機の実測）: 自動の実測は済（前提はすべて成立）・ユーザーの目視（M1・M2・M4・M6・M7）待ちで停止。**
-mode: blocked
-presence: away（戻る予定 未定）
+focus: **phase 87 task_01（Mac 実機の実測）完了（M1・M2・M4・M7 目視 問題なし・reviewer 修正して採用）。次は task_02（付ける仕組み）。**
+mode: implementing
 
 ## last_action
-ts: 2026-11-30T00:50:00
+ts: 2026-11-30T09:00:00
 who: main
 summary: |
-  phase 87 を起票（reviewer 整合チェック 採用・参考指摘 2・3 を反映）。ユーザーがタスクの連続実行を許可。
-  task_01 のタスク定義を起票し、一時の probe（`instructions/phase/87_mac_dialog_menubar/tmp_probe/menubar_probe.py`・未追跡・コミットしない）で `--auto` を実測 → decisions.md「phase 87」節に記録（複製は窓ごと・無効化は全複製へ伝わる・付け直さない窓は古い複製のまま・overrideredirect にも付く・グローバル grab 可）。
-  /away（戻る予定 未定）で、目視が要る所で終了処理。
+  ユーザーの Mac 目視（M1・M2・M4・M7 問題なし）を decisions.md「phase 87」節に記録。tmp_probe/ を削除・`git diff -- keyseq/` 空。
+  reviewer 修正して採用 → M5 本体・M2 のグリッド編集の条件・M3 を task_04 の目視に残すこと（M2・M5 は止める条件のまま）を decisions と phase.md の task_04 の行に明記。ユーザー戻り（/away 解除）。
 result_files:
-  - instructions/phase/87_mac_dialog_menubar/tasks/task_01_measure_menubar_on_mac.md / .claude_data/state/decisions.md / （未追跡）instructions/phase/87_mac_dialog_menubar/tmp_probe/menubar_probe.py
+  - .claude_data/state/decisions.md / instructions/phase/87_mac_dialog_menubar/phase.md / .claude_data/state/session.md
 
 ## next_action
-- **【ユーザーの目視・task_01】**（Mac・worktree のルートで実行。結果を返してもらえば記録 → reviewer → task_02 へ連続で進む）
-  1. probe: `../../../.venv/bin/python instructions/phase/87_mac_dialog_menubar/tmp_probe/menubar_probe.py`（stderr に `[idea77]`）
-     - M1: 「open dialog (local grab)」「(global grab)」「open nonmodal」で開いた各窓を前にしたとき、メニューバーが File / Settings / Help になるか（「no menu (M6)」の窓では既定のメニューの中身をメモ）
-     - M2: grab のダイアログが前のまま File →「Quit (app)」、Help →「Guide」を押して `[idea77] ... pressed` が出るか
-     - M7: ダイアログの「toggle New enabled」で File →「New」が無効の表示になり押せないか・戻せるか
-     - M4: ダイアログが前のとき Cmd+N で `New pressed` が出るか（出たら止めて相談）・入力欄で Cmd+C / Cmd+V が今どおり効くか
-     - M5（参考）: 非モーダルの窓のメニューの Settings → Font size を切り替えて落ちないか・その後も項目が押せるか
-  2. M2 のグリッド編集の条件は task_02 実装後の App で確かめる（probe では再現できない）→ task_04 の目視に回す（task_01 の記録に明記してから reviewer へ）。
-  3. 目視で M1・M2・M5・M7 のどれかが不成立なら止めて相談（phase.md「確定」）。
-- task_01 完了時: `tmp_probe/` を消す・`git diff -- keyseq/` が空を確認 → reviewer → `/task_commit`。
-- ブランチ `claude/idea-76-1d1636` の push / merge はユーザー。
+- task_02 のタスク定義を `/task_new` で起票（暫定 66 §3.1・§3.2）→ codex-delegating-implementer へ実装委任（本体 5 ファイル以上のため）→ verifier → reviewer → `/task_commit`。続けて task_03（連続実行の許可あり）。
+- ブランチ `claude/idea-76-1d1636` と本ブランチの push / merge はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
