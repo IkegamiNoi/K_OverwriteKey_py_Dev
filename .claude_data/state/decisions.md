@@ -662,3 +662,14 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
+
+## 2026-12-01〜 (phase 88: 「構成セットと同じフォルダ」を選んだら既存の子ファイルも同じフォルダへ保存する・暫定 67)
+
+### 【起票】方向性 A・共有の子は写し・元は残す（2026-12-01・ユーザー確定）
+- 原因 = 子の保存先の決定が source_path を優先し `split_base_dir` を見ない（`save_path_resolution.py:22-29`・`:48-55`・`split_payloads.py:233-250`）。正本 `features.md` §4.6 と `data_schema.md:198` が食い違い。
+- A（既存の子も移す）採用 / B（文言を合わせる）除外。共有の子 = 写しを作る / 元のファイル = 残す。
+### 【暫定 67 v0.3】移す子と直接の親は「保存しない」を選べない・全部を行に出す（2026-12-01・ユーザー確定）
+- Codex 敵対的レビュー（needs-attention）の指摘 1〜3 の原因（移す子の集合が選択に依存）を除くため。v0.2 の個別修正案は除外。「衝突する子だけ出す」案も除外（全部出す）。
+### 【task_01】codex-delegating-implementer・サブエージェント起動あり（2026-12-01）
+- 実測: `~/.codex/sessions/2026/12/01/rollout-2026-12-01T00-34-47-*.jsonl` が `thread_source: subagent`（Luna high にテストの草案）。結果: verifier 全 pass（新規 11・tests 2335・tests_ui 3 モジュール 129）・reviewer 完了可。
+- reviewer の任意指摘は保留: A（`_release_reserved_source` が同じパスの別名保存先の使用済みも外す。最終的に `destination_duplicate` で止まる）/ B（別名保存の子でも移す先の名前を 1 つ消費する）/ C（`split_payloads.py` 639 行・`build_keymap_payloads` 約 100 行 → `/refactor_check` で扱う）/ D（トリガーセット・シーケンスの他セット共有の直接テストなし）。

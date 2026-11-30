@@ -14,6 +14,7 @@ from keyseq.application.save_plan import (
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
     SavePlan,
+    RelocationPlan,
     SavePlanError,
     compose_sequence_key,
     sequence_rows,
@@ -82,6 +83,7 @@ def _build_and_validate_runtime_payloads(
     config_root: str, startup_data: Any, startup_entry_loaded: bool,
     keep_legacy_copy: bool, legacy_path: str, split_base_dir: str,
     save_plan: SavePlan | None,
+    relocate_existing: bool = False,
 ) -> tuple[str, str, dict[str, Any]]:
     resolved_config_root = os.path.abspath(config_root)
     resolved_keymap_set_path = os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(resolved_config_root)
@@ -98,6 +100,7 @@ def _build_and_validate_runtime_payloads(
         legacy_path=legacy_path if keep_legacy_copy else "",
         split_base_dir=resolved_split_base_dir,
         save_plan=resolved_save_plan,
+        relocate_existing=relocate_existing,
     )
     validate_save_plan(
         service,
@@ -128,12 +131,14 @@ def _restore_payload_keymap_parent_refs(
 def preview_child_payloads(
     service: Any, keymap_set_path: str, data: Any, *, config_root: str,
     split_base_dir: str, save_plan: SavePlan,
+    relocate_existing: bool = False,
 ) -> list[tuple[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
     resolved_root, resolved_set_path, payloads = _build_and_validate_runtime_payloads(
         service, normalized, keymap_set_path, config_root=config_root,
         startup_data=None, startup_entry_loaded=False, keep_legacy_copy=False,
         legacy_path="", split_base_dir=split_base_dir, save_plan=save_plan,
+        relocate_existing=relocate_existing,
     )
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
     children: list[tuple[str, Any]] = []
@@ -208,6 +213,7 @@ def save_runtime_data(service,
     post_save_warnings: list[str] | None = None,
     save_plan: SavePlan | None = None,
     write_startup_entry: bool = True,
+    relocate_existing: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
     sanitized_legacy = service._sanitize_runtime_for_storage(normalized)
@@ -222,6 +228,7 @@ def save_runtime_data(service,
         legacy_path=legacy_path,
         split_base_dir=split_base_dir,
         save_plan=save_plan,
+        relocate_existing=relocate_existing,
     )
 
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
@@ -300,6 +307,34 @@ def _remove_migration_parent_ref(
     return ""
 
 
+def resolve_relocation(service, data: Any, *, config_root: str,
+    keymap_set_path: str, split_base_dir: str,
+) -> RelocationPlan:
+    if not split_base_dir:
+        return RelocationPlan(frozenset(), frozenset())
+    root = os.path.abspath(config_root)
+    payloads = split_payloads.build_split_save_payloads(
+        service, normalize_save_runtime(data, profile=service.default_profile),
+        config_root=root, startup_data=None,
+        keymap_set_path=os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(root),
+        keymap_set_name_path=keymap_set_path, legacy_path="",
+        split_base_dir=os.path.abspath(split_base_dir), save_plan=SavePlan(),
+        relocate_existing=True,
+    )
+    moved: set[tuple[str, str]] = set()
+    parents: set[tuple[str, str]] = set()
+    for kind, collection in ((CHILD_KEYMAP, "keymaps"), (CHILD_TRIGGER_SET, "trigger_sets"), (CHILD_SEQUENCE, "sequences")):
+        for item in payloads[collection]:
+            if not item["relocated"]:
+                continue
+            moved.add((kind, str(item["id"] if kind == CHILD_KEYMAP else item["key"])))
+            if kind == CHILD_TRIGGER_SET:
+                parents.update((CHILD_KEYMAP, key) for key in item["parent_ids"])
+            elif kind == CHILD_SEQUENCE:
+                parents.add((CHILD_TRIGGER_SET, split_sequence_key(item["key"])[0]))
+    return RelocationPlan(frozenset(moved), frozenset(parents))
+
+
 def resolve_child_save_targets(service,
     data: Any,
     *,
@@ -307,6 +342,7 @@ def resolve_child_save_targets(service,
     keymap_set_path: str,
     split_base_dir: str = "",
     save_plan: SavePlan | None = None,
+    relocate_existing: bool = False,
 ) -> dict[tuple[str, str], str]:
     """ACTION_SAVE 時の子ファイル保存先を、書き込まずに解決する。"""
     runtime = normalize_save_runtime(data, profile=service.default_profile)
@@ -326,6 +362,7 @@ def resolve_child_save_targets(service,
         legacy_path="",
         split_base_dir=resolved_split_base_dir,
         save_plan=save_plan or SavePlan(),
+        relocate_existing=relocate_existing,
     )
 
     targets = {
@@ -349,6 +386,7 @@ def find_dependency_blocked_sequences(service,
     keymap_set_path: str,
     split_base_dir: str = "",
     save_plan: SavePlan,
+    relocate_existing: bool = False,
 ) -> list[str]:
     """trigger_set を保存しない計画で、保存先が変わる sequence を返す。"""
     runtime = normalize_save_runtime(data, profile=service.default_profile)
@@ -367,11 +405,13 @@ def find_dependency_blocked_sequences(service,
         legacy_path="",
         split_base_dir=os.path.abspath(split_base_dir) if split_base_dir else "",
         save_plan=save_plan,
+        relocate_existing=relocate_existing,
     )
     return sequence_keys_requiring_trigger_set_save(service, save_plan, payloads)
 
 def find_dependency_blocked_parents(service, data: Any, *, config_root: str,
     keymap_set_path: str, split_base_dir: str = "", save_plan: SavePlan,
+    relocate_existing: bool = False,
 ) -> dict[tuple[str, str], list[str]]:
     """子の保存先変更によって保存が必要になる、SKIP 指定の直接の親。"""
     payloads = split_payloads.build_split_save_payloads(
@@ -380,6 +420,7 @@ def find_dependency_blocked_parents(service, data: Any, *, config_root: str,
         startup_data=None, keymap_set_path=os.path.abspath(keymap_set_path),
         keymap_set_name_path=keymap_set_path, legacy_path="",
         split_base_dir=split_base_dir, save_plan=save_plan,
+        relocate_existing=relocate_existing,
     )
     blocked: dict[tuple[str, str], list[str]] = {}
     for key in sequence_keys_requiring_trigger_set_save(service, save_plan, payloads):
@@ -478,6 +519,7 @@ def validate_save_plan(service,
         if canonical in destinations:
             raise SavePlanError(tr("application.save_plan_execution.destination_duplicate", path=item['resolved_path']))
         destinations.add(canonical)
+    _validate_relocation_sources(service, payloads, config_root)
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
         raise SavePlanError(tr("application.save_plan_execution.keymap_save_required", key=blocked_sets[0]))
@@ -487,6 +529,17 @@ def validate_save_plan(service,
         raise SavePlanError(
             tr("application.save_plan_execution.trigger_set_save_required", key=blocked_keys[0])
         )
+
+def _validate_relocation_sources(service, payloads: dict[str, Any], config_root: str) -> None:
+    children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
+    sources = {
+        service.canonical_path(item["source_path"], config_root)
+        for item in children if item.get("relocated") and item.get("source_path")
+    }
+    for item in children:
+        if not item["skip"] and service.canonical_path(item["resolved_path"], config_root) in sources:
+            raise SavePlanError(tr("application.save_plan_execution.relocation_source_overwrite", path=item["resolved_path"]))
+
 
 def apply_saved_child_paths(service,
     runtime: dict[str, Any],

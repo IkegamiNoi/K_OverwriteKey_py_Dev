@@ -7,6 +7,21 @@ from typing import Any
 from keyseq.application.save_plan import ACTION_SAVE_AS, CHILD_TRIGGER_SET, SavePlan
 
 
+def is_relocated_source(service, source_path: str, directory: str, config_root: str) -> bool:
+    if not source_path or not directory:
+        return False
+    source = service._resolve_config_relative_path(source_path, config_root)
+    return os.path.dirname(service.canonical_path(source, config_root)) != service.canonical_path(directory, config_root)
+
+
+def relocated_save_path(service, source_path: str, directory: str,
+    used_paths: set[str], config_root: str,
+) -> str:
+    source = service._resolve_config_relative_path(source_path, config_root)
+    stem = os.path.splitext(os.path.basename(source))[0]
+    return allocate_unique_absolute_path(service, directory, stem, "child", used_paths, config_root)
+
+
 def resolve_trigger_set_save_path(
     service,
     keymap: dict[str, Any],
@@ -16,10 +31,15 @@ def resolve_trigger_set_save_path(
     split_base_dir: str,
     save_plan: SavePlan,
     used_paths: set[str],
+    relocate_existing: bool = False,
 ) -> str:
     entry = save_plan.entry_for(CHILD_TRIGGER_SET, str(keymap["id"]))
     explicit = entry.target_path if entry is not None and entry.action == ACTION_SAVE_AS else ""
     source_path = str(keymap.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or "").strip()
+    directory = os.path.join(split_base_dir, "trigger_sets") if split_base_dir else ""
+    if not explicit and relocate_existing and is_relocated_source(service, source_path, directory, config_root):
+        stored = relocated_save_path(service, source_path, directory, used_paths, config_root)
+        return service._resolve_config_relative_path(stored, config_root)
     candidate = explicit or source_path
     if candidate:
         resolved = service._resolve_config_relative_path(candidate, config_root)
@@ -44,8 +64,11 @@ def resolve_sequence_save_path(
     trigger_set_path: str,
     sequences_dir: str,
     used_paths: set[str],
+    relocate_existing: bool = False,
 ) -> str:
     source_path = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
+    if relocate_existing and is_relocated_source(service, source_path, sequences_dir, config_root):
+        return relocated_save_path(service, source_path, sequences_dir, used_paths, config_root)
     if source_path:
         resolved_source_path = service._resolve_config_relative_path(source_path, config_root)
         stored_source_path = service.to_config_relative_or_absolute(resolved_source_path, config_root)

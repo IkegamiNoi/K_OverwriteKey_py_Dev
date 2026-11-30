@@ -33,7 +33,7 @@ from keyseq.domain.keymap_triggers import (
 from keyseq.infrastructure.json_repository import JsonRepository
 from . import child_file_io, hotkey_presets_files, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
 
-from keyseq.application.save_plan import SavePlan
+from keyseq.application.save_plan import RelocationPlan, SavePlan
 
 
 class ConfigService:
@@ -342,6 +342,7 @@ class ConfigService:
         post_save_warnings: list[str] | None = None,
         save_plan: SavePlan | None = None,
         write_startup_entry: bool = True,
+        relocate_existing: bool = False,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         return save_plan_execution.save_runtime_data(
             self, keymap_set_path, data, config_root=config_root, startup_data=startup_data,
@@ -351,6 +352,15 @@ class ConfigService:
             migration_source_keymap_set_path=migration_source_keymap_set_path,
             post_save_warnings=post_save_warnings, save_plan=save_plan,
             write_startup_entry=write_startup_entry,
+            relocate_existing=relocate_existing,
+        )
+
+    def resolve_relocation(self, data: Any, *, config_root: str,
+        keymap_set_path: str, split_base_dir: str,
+    ) -> RelocationPlan:
+        return save_plan_execution.resolve_relocation(
+            self, data, config_root=config_root, keymap_set_path=keymap_set_path,
+            split_base_dir=split_base_dir,
         )
 
     def resolve_child_save_targets(
@@ -361,11 +371,13 @@ class ConfigService:
         keymap_set_path: str,
         split_base_dir: str = "",
         save_plan: SavePlan | None = None,
+        relocate_existing: bool = False,
     ) -> dict[tuple[str, str], str]:
         """ACTION_SAVE 時の子ファイル保存先を、書き込まずに解決する。"""
         return save_plan_execution.resolve_child_save_targets(
             self, data, config_root=config_root, keymap_set_path=keymap_set_path,
             split_base_dir=split_base_dir, save_plan=save_plan,
+            relocate_existing=relocate_existing,
         )
 
     def find_dependency_blocked_sequences(
@@ -376,19 +388,23 @@ class ConfigService:
         keymap_set_path: str,
         split_base_dir: str = "",
         save_plan: SavePlan,
+        relocate_existing: bool = False,
     ) -> list[str]:
         """trigger_set を保存しない計画で、保存先が変わる sequence を返す。"""
         return save_plan_execution.find_dependency_blocked_sequences(
             self, data, config_root=config_root, keymap_set_path=keymap_set_path,
             split_base_dir=split_base_dir, save_plan=save_plan,
+            relocate_existing=relocate_existing,
         )
 
     def find_dependency_blocked_parents(self, data: Any, *, config_root: str,
         keymap_set_path: str, split_base_dir: str = "", save_plan: SavePlan,
+        relocate_existing: bool = False,
     ) -> dict[tuple[str, str], list[str]]:
         return save_plan_execution.find_dependency_blocked_parents(
             self, data, config_root=config_root, keymap_set_path=keymap_set_path,
             split_base_dir=split_base_dir, save_plan=save_plan,
+            relocate_existing=relocate_existing,
         )
 
     def read_parent_refs(self, path: str) -> list[str] | None:

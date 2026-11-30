@@ -78,6 +78,12 @@ def sequence_rows(triggers) -> list[tuple[dict, str, int]]:
 
 
 @dataclass(frozen=True)
+class RelocationPlan:
+    moved: frozenset[tuple[str, str]]
+    required_parents: frozenset[tuple[str, str]]
+
+
+@dataclass(frozen=True)
 class ChildSaveEntry:
     kind: str
     key: str

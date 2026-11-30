@@ -12,8 +12,8 @@ last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_05 = 正�
 
 ## current
 presence: away（戻る予定 未定）
-focus: **アクティブなフェーズなし（phase 87 は 2026-11-30 完了・ブランチ `claude/idea-77-945661` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
-mode: completed
+focus: **phase 88（暫定 67）進行中。task_01（application 層の付け替え）完了・次は task_02（presentation 層の行）。不在モード中。**
+mode: in_progress
 
 ## last_action
 ts: 2026-11-30T16:00:00

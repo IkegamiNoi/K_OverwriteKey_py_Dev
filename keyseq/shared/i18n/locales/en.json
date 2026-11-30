@@ -853,6 +853,7 @@
   "application.keymap_switch_batch.required": "A Switch Key is required.",
   "application.save_plan_execution.action_invalid": "Invalid save action: {kind}:{key}.",
   "application.save_plan_execution.cleanup_failed": "Failed to clean up references in the source Profile: {path}: {error}.",
+  "application.save_plan_execution.relocation_source_overwrite": "Cannot save over the original file of a moved child: {path}.",
   "application.save_plan_execution.destination_duplicate": "Child file save locations are duplicated: {path}.",
   "application.save_plan_execution.entry_duplicate": "Save plan entries are duplicated: {kind}:{key}.",
   "application.save_plan_execution.keymap_missing": "Keymap does not exist: {key}.",
