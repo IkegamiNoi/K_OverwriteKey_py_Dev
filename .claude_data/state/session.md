@@ -5,26 +5,26 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_04a 完了・task_04 の目視待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
+phase: instructions/phase/87_mac_dialog_menubar（task_04a 完了・task_04 の目視待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
 last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04a 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_04a（統合レビューの採用分の修正）完了（reviewer 採用）。task_04 のユーザーの目視待ち。**
-mode: blocked
+focus: **phase 87 task_04: Mac の目視は問題なし（Cmd+Z は元から未実装 → 暫定 66 v0.6・idea_78）。Windows の目視とフェーズ完了判定前のレビューが残り。**
+mode: pending_review
 
 ## last_action
-ts: 2026-11-30T13:00:00
+ts: 2026-11-30T14:00:00
 who: main
 summary: |
-  task_04 の統合確認と統合レビュー（deep-reviewer 採用・Codex P2×2）の採否をユーザーが決定（推奨どおり直す）。task_04a を codex-delegating-implementer で実装（`_confirming`・テストの偽の窓で attach を差し替え・App の配線のテスト）。verifier pass・reviewer 採用。task_04 の目視の手順に deep の (a)〜(f) を足す（7〜10）。
+  ユーザーの Mac の目視（task_04 の 1〜10）は問題なし。Cmd+Z の指摘を受けて暫定 66 を v0.6 に（§4 M4・§6 の 5 から Z を外す）・history/README の 66 の行を v0.6 に・task_04 の手順の文言を追従。idea_78（入力欄の取り消し）を起票。
 result_files:
-  - keyseq/presentation/controllers/quit_flow_controller.py / tests/test_app_menu_item_state_wiring.py / tests_ui/test_child_save_dialog.py / test_config_io_characterization.py / test_quit_flow.py / test_app_ui_flows.py / tasks/task_04_integration_and_visual.md / tasks/task_04a_review_fixes.md / phase.md
+  - instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / instructions/backlog/idea_78_entry_undo_shortcut.md / instructions/backlog/INDEX.md / instructions/phase/current.md / tasks/task_04_integration_and_visual.md / .claude_data/state/decisions.md
 
 ## next_action
-- **【ユーザーの目視・task_04】** `instructions/phase/87_mac_dialog_menubar/tasks/task_04_integration_and_visual.md` の「目視の手順」1〜10（Mac・`../../../.venv/bin/python main.py`）と Windows の退行なし。2（グリッド編集の終了）・4（フォント変更後）が不成立なら止めて相談。
-- 目視の後: フェーズ完了判定前のレビュー（deep-reviewer + codex-adversarial-reviewer）→ task_05（正本反映・deep 6・8 の文言を含む）。
+- フェーズ完了判定前のレビュー（deep-reviewer + codex-adversarial-reviewer・範囲 `fc966e0f..HEAD`）→ 指摘の採否をユーザーへ。
+- Windows の退行の目視（ユーザー）を確認 → task_05（正本反映・deep 6・8 の文言・暫定 66 の凍結・decisions_archive/87・idea_77 を INDEX_done へ・/refactor_check）。
 - 本ブランチの push / merge はユーザー。
 
 ## blockers

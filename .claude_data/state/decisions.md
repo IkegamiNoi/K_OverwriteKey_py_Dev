@@ -691,3 +691,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 
 ### 【task_04a】採用（2026-11-30）
 - codex-delegating-implementer（テスト 4 ファイル）・**サブエージェントは起動されず**（自己申告）。`_confirming` を足し `in_progress` に含める（`request_quit` の受け付けの条件は不変）。verifier: tests 2321 OK・tests_ui 5 モジュール pass（退行 2 本を含む）。reviewer 採用。
+
+### 【task_04 目視】Mac の 1〜10 は問題なし（2026-11-30・ユーザー）
+- M2 のグリッド編集の条件・M5 本体・M3 を含め成立 → §4 の止める条件に当たらない。Windows の退行の目視は未報告（task_05 の前に確認する）。
+- ユーザー指摘: Cmd+Z は元から未実装（入力欄に取り消しが無い・Tk の Entry は持たない）で退行ではない → 暫定 66 v0.6 で §4 M4・§6 の 5 から Z を外す（ユーザー判断）。対応の要否は [idea_78](../../instructions/backlog/idea_78_entry_undo_shortcut.md) へ。
