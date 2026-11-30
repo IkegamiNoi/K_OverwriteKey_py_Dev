@@ -450,6 +450,51 @@ class QuitFlowTests(unittest.TestCase):
 
         self.app.hook.hold_for_quit.assert_not_called()
 
+    def test_state_changed_notifies_on_acceptance_and_abort(self):
+        self._window("dialog")
+        states = []
+
+        def changed():
+            states.append(self.flow.in_progress)
+
+        self.flow = QuitFlowController(self.app, on_state_changed=changed)
+        self.assertFalse(self.flow.in_progress)
+        self.flow.request_quit()
+        self.assertEqual(states, [True])
+        self.assertTrue(self.flow.in_progress)
+        self._pump_until(lambda: len(states) == 2)
+        self.assertEqual(states, [True, False])
+        self.assertFalse(self.flow.in_progress)
+        self.app.on_close.assert_called_once_with()
+        self.app.menu_commands.resume.assert_called_once_with()
+
+    def test_in_progress_remains_true_during_active_flow(self):
+        self._window("dialog")
+        active_states = []
+        self.app.hook.hold_for_quit.side_effect = lambda: active_states.append(self.flow.in_progress)
+        self.flow.request_quit()
+        self.assertTrue(self.flow.in_progress)
+        self._pump_until(lambda: self.app.menu_commands.resume.called)
+        self.assertEqual(active_states, [True])
+        self.assertFalse(self.flow.in_progress)
+
+    def test_state_changed_exception_is_logged_without_stopping_flow(self):
+        self._window("dialog")
+        changed = Mock(side_effect=RuntimeError("notification failed"))
+        self.flow = QuitFlowController(self.app, on_state_changed=changed)
+        with self.assertLogs(
+            "keyseq.presentation.controllers.quit_flow_controller", level="ERROR",
+        ) as logs:
+            self.flow.request_quit()
+            self.assertTrue(self.flow.in_progress)
+            self._pump_until(lambda: changed.call_count == 2)
+        self.assertEqual(changed.call_count, 2)
+        self.assertEqual(len(logs.output), 2)
+        self.assertIn("notification failed", "\n".join(logs.output))
+        self.app.on_close.assert_called_once_with()
+        self.app.menu_commands.resume.assert_called_once_with()
+        self.assertFalse(self.flow.in_progress)
+
 
 if __name__ == "__main__":
     unittest.main()

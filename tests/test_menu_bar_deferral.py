@@ -102,6 +102,77 @@ class MenuBarDeferralTests(unittest.TestCase):
         app.config.assert_called_once_with(menu=menubar)
         register.assert_called_once_with(menubar)
 
+    def test_aqua_modal_guide_uses_after_without_calling_deferred(self):
+        app = Mock()
+        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        deferred = Mock()
+        app.menu_commands.defer.return_value = deferred
+        with (
+            patch.object(tk, "Menu", side_effect=menus),
+            patch("keyseq.presentation.views.menu_bar.window_menubar.register"),
+            patch("keyseq.presentation.views.menu_bar.menu_item_state.apply_menu_item_state"),
+            patch("keyseq.presentation.views.menu_bar.is_aqua", return_value=True),
+            patch("keyseq.presentation.views.menu_bar.modal.is_modal_active", return_value=True),
+            patch("keyseq.presentation.views.menu_bar.menu_item_state.open_help_during_modal") as open_help,
+        ):
+            build_menu_bar(app)
+            guide_command = menus[-1].add_command.call_args_list[0].kwargs["command"]
+            deferred.reset_mock()
+            app.after.reset_mock()
+            guide_command()
+            app.after.assert_called_once()
+            self.assertEqual(app.after.call_args.args[0], 0)
+            deferred.assert_not_called()
+            app.after.call_args.args[1]()
+            open_help.assert_called_once_with(app, "guide")
+
+    def test_nonmodal_guide_calls_deferred_without_rebuilding_it(self):
+        app = Mock()
+        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        deferred = Mock()
+        app.menu_commands.defer.return_value = deferred
+        with (
+            patch.object(tk, "Menu", side_effect=menus),
+            patch("keyseq.presentation.views.menu_bar.window_menubar.register"),
+            patch("keyseq.presentation.views.menu_bar.menu_item_state.apply_menu_item_state"),
+            patch("keyseq.presentation.views.menu_bar.is_aqua", return_value=True),
+            patch("keyseq.presentation.views.menu_bar.modal.is_modal_active", return_value=False),
+        ):
+            build_menu_bar(app)
+            guide_command = menus[-1].add_command.call_args_list[0].kwargs["command"]
+            callback = app.menu_commands.defer.call_args_list[-5].args[0]
+            app.menu_commands.defer.reset_mock()
+            deferred.reset_mock()
+            app.after.reset_mock()
+            guide_command()
+            deferred.assert_called_once_with()
+            app.menu_commands.defer.assert_not_called()
+            app.after.assert_not_called()
+            callback()
+            app.help.open.assert_called_once_with("guide")
+
+    def test_build_records_exempt_items_and_applies_state_after_registration(self):
+        from keyseq.shared.i18n import tr
+
+        app = Mock()
+        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        events = Mock()
+        with (
+            patch.object(tk, "Menu", side_effect=menus),
+            patch("keyseq.presentation.views.menu_bar.window_menubar.register") as register,
+            patch("keyseq.presentation.views.menu_bar.menu_item_state.apply_menu_item_state") as apply_state,
+        ):
+            events.attach_mock(register, "register")
+            events.attach_mock(apply_state, "apply_state")
+            build_menu_bar(app)
+        self.assertEqual(app.menu_exempt_items, {
+            "quit": ((menus[1], tr("common.exit")),),
+            "help": ((menus[-1], tr("menu.help.guide")), (menus[-1], tr("menu.help.faq"))),
+        })
+        self.assertEqual(events.mock_calls, [
+            unittest.mock.call.register(menus[0]), unittest.mock.call.apply_state(app),
+        ])
+
 
 if __name__ == "__main__":
     unittest.main()

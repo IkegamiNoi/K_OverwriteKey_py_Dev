@@ -5,25 +5,25 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_02 完了・task_03 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
+phase: instructions/phase/87_mac_dialog_menubar（task_03 完了・task_04 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_02 完了をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_03 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_02（付ける仕組み）完了（reviewer 採用）。次は task_03（制限の間の項目の状態）。**
+focus: **phase 87 task_03（制限の間の項目の状態）完了（reviewer 採用）。次は task_04（統合確認・Windows / macOS の目視）。**
 mode: implementing
 
 ## last_action
-ts: 2026-11-30T10:00:00
+ts: 2026-11-30T11:00:00
 who: main
 summary: |
-  task_02 を codex-delegating-implementer で実装（新規 `keyseq/presentation/window_menubar.py`〔register / attach / after(0) の付け直し〕・`build_menu_bar` の登録・`grab_modal` と パネル・ヘルプ・ライセンス・キーボードUI の窓で attach）。verifier 全 pass・reviewer 採用。
+  task_03 を codex-delegating-implementer で実装（新規 `views/menu_item_state.py`〔apply_menu_item_state・help_allowed_during_modal・open_help_during_modal〕・`menu_bar.py` のガイド / FAQ の即時と例外の記録・`QuitFlowController.in_progress` と `on_state_changed`・`app.py` の 3 つの通知）。verifier 全 pass・reviewer 採用。
 result_files:
-  - keyseq/presentation/window_menubar.py ほか 6 ファイル / tests/test_window_menubar.py / tests/test_menu_bar_deferral.py / tests_ui/test_modal_grab.py / tasks/task_02_attach_menubar_to_windows.md
+  - keyseq/presentation/views/menu_item_state.py / views/menu_bar.py / controllers/quit_flow_controller.py / app.py / tests/test_menu_item_state.py / tests/test_menu_bar_deferral.py / tests_ui/test_quit_flow.py / tasks/task_03_menu_item_state_during_restriction.md
 
 ## next_action
-- task_03 のタスク定義を起票（暫定 66 §3.3）→ 実装委任 → verifier → reviewer → `/task_commit`。続けて task_04（連続実行の許可あり）。
+- task_04 のタスク定義を起票 → verifier で tests・tests_ui（Mac はモジュール指定）→ deep-reviewer + codex-reviewer（統合）→ ユーザーの目視（Mac: M1・M2〔グリッド編集の条件〕・M3・M5 本体・暫定 66 §6 / Windows: 退行なし）。
 - 本ブランチの push / merge はユーザー。
 
 ## blockers

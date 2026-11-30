@@ -59,6 +59,7 @@ from keyseq.presentation.views.compact_view.compact_view import CompactView
 from keyseq.presentation.views.full_view.full_view import FullView
 from keyseq.presentation.views.menu_bar import build_menu_bar, bind_menu_shortcuts
 from keyseq.presentation.views.menu_command_queue import MenuCommandQueue
+from keyseq.presentation.views.menu_item_state import apply_menu_item_state
 from keyseq.presentation.views.status_bar import build_status_area
 from keyseq.presentation.startup_settings import load_startup_settings
 from keyseq.presentation.theme import apply_global_theme, coerce_font_delta
@@ -392,7 +393,7 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self.quit_flow.request_quit)
         install_minimize_grab_custody(self)
         modal.set_modal_presence_listener(self._on_modal_presence_changed)
-        modal.set_modal_front_listener(self.help.on_modal_front_changed)
+        modal.set_modal_front_listener(self._on_modal_front_changed)
 
     def _prepare_first_launch(self) -> None:
         result = run_first_launch_welcome(self)
@@ -511,7 +512,9 @@ class App(tk.Tk):
         self.full_view.pack(fill="both", expand=True)
         # compact_view は最初は非表示
         self.menu_commands = MenuCommandQueue(self)
-        self.quit_flow = QuitFlowController(self)
+        self.quit_flow = QuitFlowController(
+            self, on_state_changed=lambda: apply_menu_item_state(self),
+        )
         build_menu_bar(self)
         bind_menu_shortcuts(self)
         build_status_area(self, self)
@@ -792,8 +795,13 @@ class App(tk.Tk):
         except Exception:
             logging.getLogger(__name__).exception("Could not resync keyboard window topmost")
 
+    def _on_modal_front_changed(self) -> None:
+        self.help.on_modal_front_changed()
+        apply_menu_item_state(self)
+
     def _on_modal_presence_changed(self) -> None:
         """Re-apply always-on-top only where the OS releases it during a modal (Windows unchanged)."""
+        apply_menu_item_state(self)
         from keyseq.infrastructure.os_backend import get_backend
         try:
             releases = get_backend().window.releases_topmost_during_modal()

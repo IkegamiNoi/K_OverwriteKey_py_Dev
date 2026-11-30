@@ -19,14 +19,27 @@ class _CloseAttempt:
 
 
 class QuitFlowController:
-    def __init__(self, app):
+    def __init__(self, app, on_state_changed: Callable[[], None] | None = None):
         self.app = app
+        self._on_state_changed = on_state_changed
         self._pending = False
         self._active = False
         self._generation = 0
         self._restore_deadline = 0.0
         self._attempts: list[_CloseAttempt] = []
         self._called: set[tk.Misc] = set()
+
+    @property
+    def in_progress(self) -> bool:
+        return self._pending or self._active
+
+    def _notify_state_changed(self) -> None:
+        if self._on_state_changed is None:
+            return
+        try:
+            self._on_state_changed()
+        except Exception:
+            logging.getLogger(__name__).exception("Could not notify quit flow state change")
 
     def request_quit(self) -> None:
         if (self._pending or self._active or self.app._closing
@@ -41,6 +54,7 @@ class QuitFlowController:
                 self.app.on_close()
                 return
         self._pending = True
+        self._notify_state_changed()
         self._schedule(self._prepare)
 
     def _schedule(self, stage: Callable[[], None], delay: int = 0) -> None:
@@ -160,3 +174,4 @@ class QuitFlowController:
                 self.app.menu_commands.resume()
             finally:
                 modal.present_innermost()
+        self._notify_state_changed()

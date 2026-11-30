@@ -1,5 +1,7 @@
 import tkinter as tk
 from keyseq.presentation import window_menubar
+from keyseq.presentation import modal
+from keyseq.presentation.views import menu_item_state
 from keyseq.shared.i18n import available_languages, tr
 from keyseq.presentation.welcome.first_launch import open_welcome_again
 from keyseq.presentation.tk_platform import accelerator_text, primary_modifier, is_aqua
@@ -79,8 +81,8 @@ def build_menu_bar(app):
     menubar.add_cascade(label=tr("menu.settings.title"), menu=settings_menu)
 
     help_menu = tk.Menu(menubar, tearoff=False)
-    help_menu.add_command(label=tr("menu.help.guide"), command=app.menu_commands.defer(lambda: app.help.open("guide")))
-    help_menu.add_command(label=tr("menu.help.faq"), command=app.menu_commands.defer(lambda: app.help.open("faq")))
+    help_menu.add_command(label=tr("menu.help.guide"), command=_help_command(app, "guide"))
+    help_menu.add_command(label=tr("menu.help.faq"), command=_help_command(app, "faq"))
     help_menu.add_command(
         label=tr("menu.help.show_welcome"), command=app.menu_commands.defer(lambda: open_welcome_again(app)),
     )
@@ -94,7 +96,24 @@ def build_menu_bar(app):
 
     app.config(menu=menubar)
     app.menubar = menubar
+    app.menu_exempt_items = {
+        "quit": ((file_menu, tr("common.exit")),),
+        "help": ((help_menu, tr("menu.help.guide")), (help_menu, tr("menu.help.faq"))),
+    }
     window_menubar.register(menubar)
+    menu_item_state.apply_menu_item_state(app)
+
+
+def _help_command(app, tab: str):
+    deferred = app.menu_commands.defer(lambda: app.help.open(tab))
+
+    def command():
+        if is_aqua(app) and modal.is_modal_active():
+            app.after(0, lambda: menu_item_state.open_help_during_modal(app, tab))
+        else:
+            deferred()
+
+    return command
 
 
 def _open_version_dialog(app: tk.Misc) -> None:

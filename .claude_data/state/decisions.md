@@ -679,3 +679,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 
 ### 【task_02】付ける仕組み（`presentation/window_menubar.py`）を採用（2026-11-30）
 - codex-delegating-implementer（本体 7 ファイルで目安に該当）・**サブエージェントは起動されず**（自己申告）。verifier: tests 2302 OK・tests_ui 7 モジュール 162 件 pass。reviewer 採用（参考: 別 Menu の連続登録で付け直しが複数予約されるが冪等で無害）。
+
+### 【task_03】制限の間の項目の状態（`views/menu_item_state.py`）を採用（2026-11-30）
+- codex-delegating-implementer（テスト 3 ファイルで目安に該当）・**サブエージェントは起動されず**（自己申告）。例外の項目は `app.menu_exempt_items`（quit / help の (下位メニュー, ラベル)）で判定。終了の流れは `on_state_changed` を App から渡す（controllers → views の import なし）。verifier: tests 2318 OK・tests_ui 7 モジュール pass。reviewer 採用。
+- 参考指摘（対応せず）: `_abort` の `release_for_quit` が例外で抜けると通知されずメニューが無効のまま残りうる（タスク定義どおり `finally` の連鎖の後）/ `_apply_submenu` は 1 件の TclError でその下位メニューの残りを飛ばす（終了中のみ）。
