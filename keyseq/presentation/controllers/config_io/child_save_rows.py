@@ -9,6 +9,7 @@ from keyseq.application.save_plan import (
     CHILD_KEYMAP,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
+    RelocationPlan,
     SavePlan,
     compose_sequence_key,
     sequence_rows,
@@ -116,9 +117,16 @@ def _migrated_keymap_id(data, config_service) -> str:
     )
 
 
+def _relocation_state(relocation: RelocationPlan | None, kind: str, key: str) -> tuple[bool, bool]:
+    child_id = (kind, key)
+    moved = relocation is not None and child_id in relocation.moved
+    required = moved or (relocation is not None and child_id in relocation.required_parents)
+    return moved, required
+
+
 def _append_keymap_save_rows(
     rows: list[ChildSaveRow], data, targets, migrated_id: str,
-    keymap_parent, config_service, config_root,
+    keymap_parent, config_service, config_root, relocation: RelocationPlan | None = None,
 ) -> None:
     keymaps = data.get("keymaps", [])
     if isinstance(keymaps, list):
@@ -126,23 +134,24 @@ def _append_keymap_save_rows(
             if not isinstance(keymap, dict):
                 continue
             source_path = str(keymap.get(config_service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
-            if not keymap.get(config_service.INTERNAL_KEYMAP_DIRTY, False) and source_path:
-                continue
             key = normalize_identifier(str(keymap.get("id") or ""))
+            moved, required = _relocation_state(relocation, CHILD_KEYMAP, key)
+            if not keymap.get(config_service.INTERNAL_KEYMAP_DIRTY, False) and source_path and not required:
+                continue
             target_path = targets.get((CHILD_KEYMAP, key))
             if not key or not target_path:
                 continue
             rows.append(
                 build_row(
                     kind=CHILD_KEYMAP,
-                    allow_skip=key != migrated_id,
+                    allow_skip=key != migrated_id and not required,
                     key=key,
                     display_name=str(keymap.get("label") or "").strip() or key,
                     target_path=target_path,
                     current_parent=keymap_parent,
                     config_service=config_service,
                     config_root=config_root,
-                    has_source_path=bool(source_path),
+                    has_source_path=bool(source_path) and not moved,
                 )
             )
 
@@ -150,6 +159,7 @@ def _append_keymap_save_rows(
 def _append_trigger_set_save_rows(
     rows: list[ChildSaveRow], data, targets, migrated_id: str,
     migration_source_path, keymap_set_path, config_service, config_root,
+    relocation: RelocationPlan | None = None,
 ) -> None:
     for owner, _, triggers in iter_trigger_sets(data):
         owner_id = normalize_identifier(str(owner.get("id") or ""))
@@ -162,10 +172,11 @@ def _append_trigger_set_save_rows(
         _append_trigger_set_row(
             rows, owner, triggers, owner_id, owner_name, trigger_target, source_path, is_migrated,
             targets, migration_source_path, keymap_set_path, config_service, config_root,
+            relocation,
         )
         _append_sequence_rows(
             rows, triggers, owner_id, owner_name, trigger_target,
-            targets, config_service, config_root,
+            targets, config_service, config_root, relocation,
         )
 
 
@@ -173,11 +184,14 @@ def _append_trigger_set_row(
     rows: list[ChildSaveRow], owner, triggers, owner_id: str, owner_name: str,
     trigger_target, source_path: str, is_migrated: bool, targets,
     migration_source_path, keymap_set_path, config_service, config_root,
+    relocation: RelocationPlan | None = None,
 ) -> None:
+    moved, required = _relocation_state(relocation, CHILD_TRIGGER_SET, owner_id)
     if trigger_target and (source_path or triggers) and (
         owner.get(INTERNAL_TRIGGER_SET_DIRTY, False)
         or (not source_path and bool(triggers))
         or is_migrated
+        or required
     ):
         display_name = tr(
             "config_io.child_save.name.trigger_set",
@@ -186,10 +200,10 @@ def _append_trigger_set_row(
         rows.append(build_row(
             kind=CHILD_TRIGGER_SET, key=owner_id,
             display_name=display_name, target_path=trigger_target,
-            allow_skip=not is_migrated,
+            allow_skip=not is_migrated and not required,
             current_parent=_stored_parent_path(config_service, targets[(CHILD_KEYMAP, owner_id)], config_root),
             config_service=config_service, config_root=config_root,
-            has_source_path=bool(source_path),
+            has_source_path=bool(source_path) and not moved,
             migration_parent_path=(
                 migration_source_path or keymap_set_path
             ) if is_migrated else "",
@@ -199,6 +213,7 @@ def _append_trigger_set_row(
 def _append_sequence_rows(
     rows: list[ChildSaveRow], triggers, owner_id: str, owner_name: str,
     trigger_target, targets, config_service, config_root,
+    relocation: RelocationPlan | None = None,
 ) -> None:
     sequence_entries = sequence_rows(triggers)
     counts = {key: occurrence for _, key, occurrence in sequence_entries}
@@ -206,9 +221,10 @@ def _append_sequence_rows(
     for trigger, trigger_key, occurrence in sequence_entries:
         row_number = next(position for position, row in positions if row is trigger)
         source_path = str(trigger.get(config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
-        if not trigger.get(config_service.INTERNAL_SEQUENCE_DIRTY, False) and source_path:
-            continue
         key = compose_sequence_key(owner_id, trigger_key, occurrence)
+        moved, required = _relocation_state(relocation, CHILD_SEQUENCE, key)
+        if not trigger.get(config_service.INTERNAL_SEQUENCE_DIRTY, False) and source_path and not required:
+            continue
         target_path = targets.get((CHILD_SEQUENCE, key))
         if not target_path:
             continue
@@ -228,11 +244,12 @@ def _append_sequence_rows(
             )
         rows.append(build_row(
             kind=CHILD_SEQUENCE, key=key,
+            allow_skip=not required,
             display_name=display_name,
             target_path=target_path,
             current_parent=_stored_parent_path(config_service, trigger_target, config_root),
             config_service=config_service, config_root=config_root,
-            has_source_path=bool(source_path),
+            has_source_path=bool(source_path) and not moved,
         ))
 
 
@@ -246,6 +263,8 @@ def collect_child_save_rows(
     split_base_dir: str = "",
     save_plan: SavePlan | None = None,
     migration_source_path: str = "",
+    relocation: RelocationPlan | None = None,
+    relocate_existing: bool = False,
 ) -> list[ChildSaveRow]:
     if not isinstance(data, dict):
         return []
@@ -254,16 +273,18 @@ def collect_child_save_rows(
         data,
         config_root=config_root, keymap_set_path=keymap_set_path,
         split_base_dir=split_base_dir, save_plan=save_plan,
+        **({"relocate_existing": True} if relocate_existing else {}),
     )
     keymap_parent = _stored_parent_path(config_service, keymap_set_path, config_root)
     rows: list[ChildSaveRow] = []
     migrated_id = _migrated_keymap_id(data, config_service)
     _append_keymap_save_rows(
-        rows, data, targets, migrated_id, keymap_parent, config_service, config_root
+        rows, data, targets, migrated_id, keymap_parent, config_service, config_root, relocation,
     )
     _append_trigger_set_save_rows(
         rows, data, targets, migrated_id, migration_source_path,
         keymap_set_path, config_service, config_root,
+        relocation,
     )
     return rows
 

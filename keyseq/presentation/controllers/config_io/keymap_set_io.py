@@ -12,6 +12,7 @@ from keyseq.application.save_plan import (
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
     ChildSaveEntry,
+    RelocationPlan,
     SavePlan,
     compose_sequence_key,
     sequence_rows,
@@ -139,10 +140,15 @@ class KeymapSetIo:
                 if modal.window_alive(self._app):
                     self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
                 return False
+            relocation = self._app.config_service.resolve_relocation(
+                self._app.data, config_root=self._app.config_root,
+                keymap_set_path=save_path, split_base_dir=split_base_dir,
+            ) if split_base_dir else None
             save_target = capture_all(self._app.data)
             save_plan, recalculation_notice, deferred_index = self._collect_child_save_plan(
                 save_path,
                 split_base_dir,
+                **({"relocation": relocation} if relocation is not None else {}),
             )
             if save_plan is None:
                 if modal.window_alive(self._app):
@@ -171,6 +177,7 @@ class KeymapSetIo:
                 startup_entry_loaded=self._app.startup_io.entry_loaded,
                 keep_legacy_copy=False,
                 split_base_dir=split_base_dir,
+                **({"relocate_existing": True} if split_base_dir else {}),
                 migration_source_keymap_set_path=migration_source_path,
                 post_save_warnings=post_save_warnings,
                 save_plan=save_plan,
@@ -227,10 +234,15 @@ class KeymapSetIo:
         self._app._set_flash_message(tr(SAVE_TARGET_CHANGED_MESSAGE), auto_clear=False)
         messagebox.showwarning(tr("common.save"), tr(SAVE_TARGET_CHANGED_MESSAGE))
 
-    def _collect_child_save_plan(self, save_path: str, split_base_dir: str) -> tuple[SavePlan | None, str, bool]:
+    def _collect_child_save_plan(
+        self, save_path: str, split_base_dir: str, relocation: RelocationPlan | None = None,
+    ) -> tuple[SavePlan | None, str, bool]:
         pending = SavePlan()
         while True:
-            targets, rows = self._collect_rows_and_targets(save_path, split_base_dir, pending)
+            targets, rows = self._collect_rows_and_targets(
+                save_path, split_base_dir, pending,
+                **({"relocation": relocation} if relocation is not None else {}),
+            )
             choices = {} if not rows else self._app.child_save_dialog.ask_child_save_actions(rows)
             if choices is None:
                 return None, "", False
@@ -260,7 +272,10 @@ class KeymapSetIo:
                 if not blocked:
                     return SavePlan(entries=plan.entries, allow_deferred_index=bool(deferred)), recalculation_notice, bool(deferred)
                 parent_id, keys = next(iter(blocked.items()))
-                parent_row = self._dependency_parent_row(rows, targets, save_path, parent_id)
+                parent_row = self._dependency_parent_row(
+                    rows, targets, save_path, parent_id,
+                    **({"relocation": relocation} if relocation is not None else {}),
+                )
                 action = ACTION_SAVE if parent_row.share_state in (SHARE_SOLE, SHARE_NEW) else self._app.child_save_dialog.confirm_trigger_set_dependency(
                     blocked_labels=self._blocked_labels(keys), trigger_set_row=parent_row,
                 )
@@ -295,6 +310,7 @@ class KeymapSetIo:
         return self._app.config_service.find_dependency_blocked_parents(
             self._app.data, config_root=self._app.config_root, keymap_set_path=save_path,
             split_base_dir=split_base_dir, save_plan=plan,
+            **({"relocate_existing": True} if split_base_dir else {}),
         )
 
     def _build_plan(self, *, rows, choices, targets, confirmed) -> SavePlan:
@@ -306,13 +322,17 @@ class KeymapSetIo:
             confirmed=confirmed,
         )
 
-    def _collect_rows_and_targets(self, save_path: str, split_base_dir: str, pending: SavePlan):
+    def _collect_rows_and_targets(
+        self, save_path: str, split_base_dir: str, pending: SavePlan,
+        relocation: RelocationPlan | None = None,
+    ):
         targets = self._app.config_service.resolve_child_save_targets(
             self._app.data,
             config_root=self._app.config_root,
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=pending,
+            **({"relocate_existing": True} if split_base_dir else {}),
         )
         rows = collect_child_save_rows(
             data=self._app.data,
@@ -323,6 +343,7 @@ class KeymapSetIo:
             split_base_dir=split_base_dir,
             save_plan=pending,
             migration_source_path=self._app.keymap_set_path,
+            **({"relocation": relocation, "relocate_existing": True} if split_base_dir else {}),
         )
         return targets, rows
 
@@ -366,6 +387,7 @@ class KeymapSetIo:
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=plan,
+            **({"relocate_existing": True} if split_base_dir else {}),
         )
         return (
             self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
@@ -490,6 +512,7 @@ class KeymapSetIo:
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=save_plan,
+            **({"relocate_existing": True} if split_base_dir else {}),
         )
         current_target = targets[(CHILD_TRIGGER_SET, entry.key)]
         planned_target = planned_targets[(CHILD_TRIGGER_SET, entry.key)]
@@ -497,7 +520,10 @@ class KeymapSetIo:
             planned_target, self._app.config_root
         ) != self._app.config_service.canonical_path(current_target, self._app.config_root)
 
-    def _dependency_parent_row(self, rows, targets, save_path: str, child_id):
+    def _dependency_parent_row(
+        self, rows, targets, save_path: str, child_id,
+        relocation: RelocationPlan | None = None,
+    ):
         for row in rows:
             if (row.kind, row.key) == child_id:
                 return row
@@ -510,7 +536,9 @@ class KeymapSetIo:
             target_path=targets[child_id],
             current_parent=self._app.config_service.to_config_relative_or_absolute(parent, self._app.config_root),
             config_service=self._app.config_service, config_root=self._app.config_root,
-            has_source_path=self._has_source_path(kind, key),
+            has_source_path=self._has_source_path(kind, key) and not (
+                relocation is not None and child_id in relocation.moved
+            ),
         )
 
     def _has_source_path(self, kind: str, key: str) -> bool:

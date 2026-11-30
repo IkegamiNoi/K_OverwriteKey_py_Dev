@@ -673,3 +673,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【task_01】codex-delegating-implementer・サブエージェント起動あり（2026-12-01）
 - 実測: `~/.codex/sessions/2026/12/01/rollout-2026-12-01T00-34-47-*.jsonl` が `thread_source: subagent`（Luna high にテストの草案）。結果: verifier 全 pass（新規 11・tests 2335・tests_ui 3 モジュール 129）・reviewer 完了可。
 - reviewer の任意指摘は保留: A（`_release_reserved_source` が同じパスの別名保存先の使用済みも外す。最終的に `destination_duplicate` で止まる）/ B（別名保存の子でも移す先の名前を 1 つ消費する）/ C（`split_payloads.py` 639 行・`build_keymap_payloads` 約 100 行 → `/refactor_check` で扱う）/ D（トリガーセット・シーケンスの他セット共有の直接テストなし）。
+### 【task_02】codex-implementer 失敗 → codex-delegating-implementer で再実行・usage limit で最終報告前に停止（2026-12-01）
+- 1 回目（codex-implementer）: パッチの適用に失敗・無変更。2 回目（delegating・`thread_source: subagent` を実測）: 本体 2 ファイルとテスト 6 件を書いた所で usage limit。最終報告なし。
+- verifier でテスト 2 件が失敗 → 診断の実測でどちらも**テストの前提の誤り**（既存の子のファイル名はラベル由来の `Map 1.json`・保存先の記録は config 相対）。メインがテストの 2 箇所だけ直した（数行・実装は無変更）。再検証は全 pass（新規 6・tests_ui 3 モジュール 129・tests 2335）。reviewer 採用。
+- reviewer の参考指摘は保留: テスト 6 でシーケンスの移す先を見ていない・default 側で resolve_relocation が呼ばれないことを見ていない。

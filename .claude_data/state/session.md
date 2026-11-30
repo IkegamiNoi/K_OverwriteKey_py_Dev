@@ -12,7 +12,7 @@ last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_05 = 正�
 
 ## current
 presence: away（戻る予定 未定）
-focus: **phase 88（暫定 67）進行中。task_01（application 層の付け替え）完了・次は task_02（presentation 層の行）。不在モード中。**
+focus: **phase 88（暫定 67）進行中。task_01・task_02 完了・次は task_03（統合確認・目視・統合レビュー）。不在モード中。**
 mode: in_progress
 
 ## last_action
