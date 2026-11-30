@@ -4,28 +4,27 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_04b 完了・Windows の確認待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79
-直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04b 完了をコミット）。push はユーザー
+last_updated: 2026-11-30T16:00:00
+phase: なし（phase 87 = macOS でダイアログが前にあるときも App のメニューを出す は 2026-11-30 完了・`decisions_archive/87_mac_dialog_menubar.md`）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79
+直前の完了フェーズ = **phase 87**（`decisions_archive/87_mac_dialog_menubar.md`）/ その前 = phase 86
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_05 = 正本反映・記録をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_04b（メニューのガイド・FAQ でキー記録を止める）完了（reviewer 採用）。ユーザーの Windows の確認待ち → task_05。**
-mode: blocked
+focus: **アクティブなフェーズなし（phase 87 は 2026-11-30 完了・ブランチ `claude/idea-77-945661` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
+mode: completed
 
 ## last_action
-ts: 2026-11-30T15:00:00
+ts: 2026-11-30T16:00:00
 who: main
 summary: |
-  フェーズ完了判定前のレビュー 2 本の採否をユーザーが決定（Codex 1 は直す・Codex 2・3 は保留・Windows は確認する）。暫定 66 を v0.7 に。task_04b を codex-implementer で実装し、テスト 1 行をメインが修正。verifier・reviewer 採用。
+  ユーザーの Windows の確認は問題なし。task_05: 正本 `features.md` §4.8「付属の窓のメニュー」「制限の間の項目」・§4.6 の 2 か所と `codebase_map.md` へ反映。暫定 66 v0.7 を凍結。decisions_archive/87 を作成（保留・除外の中身）。deferred_tasks に保留 5 点と M3 の境界。current.md の完了記載。idea_77 を INDEX_done へ。/refactor_check = 不要。reviewer 採用。
 result_files:
-  - keyseq/presentation/help/help_button.py / keyseq/presentation/views/menu_item_state.py / tests/test_menu_item_state.py / tests_ui/test_dialog_help_buttons.py / instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / tasks/task_04b_menu_help_stops_capture.md / phase.md / .claude_data/state/decisions.md
+  - instructions/common/spec_detail/features.md / instructions/common/codebase_map.md / instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / .claude_data/state/decisions_archive/87_mac_dialog_menubar.md / .claude_data/state/decisions.md / instructions/backlog/{INDEX,INDEX_done,deferred_tasks}.md / instructions/phase/current.md / tasks/task_05_promote_and_record.md
 
 ## next_action
-- **【ユーザー・Windows】** ブランチ `claude/idea-77-945661` を Windows で取り込み、①目視（メニューの見た目・ダイアログの間の挙動が今までと変わらない・ダイアログの「?」とメニューの「ヘルプ」が今どおり開く）②`..\..\..\.venv\Scripts\python.exe -m unittest discover -s tests` と `-m unittest discover -s tests_ui`（Windows は通しで可）の結果を報告してもらう。
-- 報告の後: task_05（正本反映 = deep-reviewer のチェックリスト・deep 6・8・参考 6・9 の文言・暫定 66 の凍結・decisions_archive/87〔保留・除外の中身と参考 8 の正しい理由〕・deferred_tasks に保留分・current.md・idea_77 を INDEX_done へ・handoff の 1 行サマリ・/refactor_check）。
-- 本ブランチの push / merge はユーザー。
+- 次フェーズはユーザー判断で `/phase_start`（候補は `instructions/backlog/INDEX.md`。phase 85・87 由来の残り = idea_74・75・78）。
+- ブランチ `claude/idea-77-945661`（と `claude/idea-76-1d1636`）の push / merge はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

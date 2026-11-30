@@ -96,6 +96,7 @@
 | 84_layout_key_symbols | [84_layout_key_symbols.md](decisions_archive/84_layout_key_symbols.md) | レイアウトごとのキー名の記号の上書き（2026-11-26 完了・2026-11-28 に push 前の採番の重複で 82 → 84 へ振り直し・暫定 64 v0.4 凍結・JSON スキーマ = レイアウトの JSON に任意キー `key_symbols` の追加・起票元 idea_63）。選んでいるレイアウトの表がトリガー一覧・key_hold の行・呼び出し先の表示枠・キーボードUIのキー置換の枠の記号の表示を上書きする（配列は判別しない・見本 jis.json は `\` 系を `＼`）。不正な表は読込エラーにせず使わず、ステータスバーの一時メッセージ欄の下敷きで警告。分離 = idea_72（配列の種類の項目）・idea_73（軽い気づき）。refactor_check: 推奨 → 提案書 30 を task_05_refactor で実施済 |
 | 85_close_only_innermost_modal | [85_close_only_innermost_modal.md](decisions_archive/85_close_only_innermost_modal.md) | モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする（2026-11-29 完了・暫定 65 v0.9 凍結・JSON スキーマ不変・起票元 idea_59）。途中のダイアログの ✕ を止める・App の終了はダイアログを内側から閉じて最小化なら復元の完了を待ってから未保存の確認へ・選ばずに消えたダイアログは中止・待ちの後の保護。refactor_check: 推奨 → 提案書 31 を task_05_refactor で実施済（`presentation/modal/` パッケージ） |
 | 86_mac_grid_editor_panel_buttons | [86_mac_grid_editor_panel_buttons.md](decisions_archive/86_mac_grid_editor_panel_buttons.md) | macOS でグリッド編集の操作パネルのボタンを押せるようにする（2026-11-29 完了・直接改訂モード・JSON スキーマ不変・起票元 idea_76）。原因 = ローカル grab が子の窓へのクリックを捨てる＋キーウインドウの編集の窓へ Tk がクリックを回す → macOS だけグローバル grab ＋ ポインタ位置で入力先を移す（前面・非最小化・表示中のときだけ）＋最小化後の重なり順の付け直し。Windows 不変。refactor_check: 不要 |
+| 87_mac_dialog_menubar | [87_mac_dialog_menubar.md](decisions_archive/87_mac_dialog_menubar.md) | macOS でダイアログが前にあるときも App のメニューを出す（2026-11-30 完了・暫定 66 v0.7 凍結・JSON スキーマ不変・起票元 idea_77）。付属の窓に App の Menu を付け（`window_menubar`・作り直しは after(0) で付け直し）、モーダル・終了の流れの間は「終了」「ガイド」「FAQ」以外を無効（`menu_item_state`）・ガイド / FAQ は after(0) で即時＋キー記録の停止。Windows 不変。refactor_check: 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -661,44 +662,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
-
-## phase 87（macOS でダイアログが前にあるときも App のメニューを出す・暫定 66）
-
-### 【起票】案 A・Q1〜Q5・確定前の Codex 敵対的レビューの指摘 1〜5 を推奨どおり反映（2026-11-30・ユーザー確定）
-- 経緯と条項は暫定 66 v0.5 の §2・ヘッダの版の変遷。
-
-### 【task_01 自動の実測】Tk 9.1.0 Aqua で設計の前提は成り立つ（2026-11-30・probe `--auto`）
-- 同じ Menu を Toplevel の `menu` に付けると窓ごとに複製（`.!toplevel.#!menu` 以下・下位のメニューも）ができる。`overrideredirect` の窓にも例外なく付く（→ §3.2 の除外は自前で判定する必要がある）。
-- 元の Menu の下位メニューへの `entryconfigure(state=disabled)` / 戻しは、すべての複製に伝わる（M7 の前提）。
-- 作り直し + `after(0)` の付け直しで、付け直した窓は新しい複製に替わり状態も当たる。**付け直さなかった窓は古い複製のまま**（古い Menu は残る）→ §3.2 の「付け直し必須」が正しい（M5 の前提）。
-- `grab_set_global()` は取れる（`global`）。
-### 【task_01 目視】M1・M2・M4・M7 は問題なし → §3.2・§3.3 をそのまま進める（2026-11-30・ユーザー・probe の目視）
-- M1（ダイアログ 2 種・非モーダルが前でも App のメニュー）/ M2（grab の間に Quit・Guide が呼ばれる）/ M4（Cmd+N が誤って動かない・入力欄の Cmd+C/V は効く）/ M7（無効の表示と押せないこと・戻せる）= 問題なし。止める条件（M1・M2・M5・M7）には当たらない（M5 は自動の実測で前提を確認済）。
-- M5 は probe では前提（作り直し + 付け直しで新しい複製に状態が当たる）だけを確認した。**M5 本体**（フォントの変更で落ちない・作り直し前から開いていた窓でも無効化と復帰）と **M2 のグリッド編集の条件**（パネルから上端へ動かして「終了」）と **M3**（チェック・ラジオの印の一致）は App でしか確かめられないため task_04 の目視で行う。**M2・M5 は §4 の止める条件のまま**（task_04 で不成立なら止めて相談・設計を足す）。M6 は個別の報告なし（参考扱い）。
-- reviewer: 修正して採用（M5 本体・M2 のグリッド編集の条件・M3 が task_04 に残ることの明記 → 本項と phase.md の task_04 の行に反映）。
-
-### 【task_02】付ける仕組み（`presentation/window_menubar.py`）を採用（2026-11-30）
-- codex-delegating-implementer（本体 7 ファイルで目安に該当）・**サブエージェントは起動されず**（自己申告）。verifier: tests 2302 OK・tests_ui 7 モジュール 162 件 pass。reviewer 採用（参考: 別 Menu の連続登録で付け直しが複数予約されるが冪等で無害）。
-
-### 【task_03】制限の間の項目の状態（`views/menu_item_state.py`）を採用（2026-11-30）
-- codex-delegating-implementer（テスト 3 ファイルで目安に該当）・**サブエージェントは起動されず**（自己申告）。例外の項目は `app.menu_exempt_items`（quit / help の (下位メニュー, ラベル)）で判定。終了の流れは `on_state_changed` を App から渡す（controllers → views の import なし）。verifier: tests 2318 OK・tests_ui 7 モジュール pass。reviewer 採用。
-- 参考指摘（対応せず）: `_abort` の `release_for_quit` が例外で抜けると通知されずメニューが無効のまま残りうる（タスク定義どおり `finally` の連鎖の後）/ `_apply_submenu` は 1 件の TclError でその下位メニューの残りを飛ばす（終了中のみ）。
-
-### 【task_04 統合確認・レビュー】採否（2026-11-30・ユーザー「推奨どおり直す」）
-- verifier: tests 2318 OK・smoke OK・tests_ui 87 本中 81 pass。task_02 由来の退行 2 本（`test_child_save_dialog` 31・`test_config_io_characterization` 5。偽の窓に `tk` が無い）。揺れ 4 本は再実行で pass。
-- 採用 → task_04a: ①退行（Codex P2-2）②on_close の間も `in_progress` を真に（Codex P2-1 = deep 参考 5。暫定 66 §3.3 の文言に実装を合わせる）③App の配線のテスト（deep 推奨 1）。
-- 正本の文言で扱う（task_05）: deep 6（メッセージの窓の出入りでは当て直さず、その間のガイド / FAQ は実行時に捨てる）・deep 8（初回のようこそはメニュー登録前のため対象外）。保留: deep 2・4・7。除外: deep 3・9。目視に deep の (a)〜(f) を足す（task_04 の 7〜10・(e) は 4 に含む）。
-
-### 【task_04a】採用（2026-11-30）
-- codex-delegating-implementer（テスト 4 ファイル）・**サブエージェントは起動されず**（自己申告）。`_confirming` を足し `in_progress` に含める（`request_quit` の受け付けの条件は不変）。verifier: tests 2321 OK・tests_ui 5 モジュール pass（退行 2 本を含む）。reviewer 採用。
-
-### 【task_04 目視】Mac の 1〜10 は問題なし（2026-11-30・ユーザー）
-- M2 のグリッド編集の条件・M5 本体・M3 を含め成立 → §4 の止める条件に当たらない。Windows の退行の目視は未報告（task_05 の前に確認する）。
-- ユーザー指摘: Cmd+Z は元から未実装（入力欄に取り消しが無い・Tk の Entry は持たない）で退行ではない → 暫定 66 v0.6 で §4 M4・§6 の 5 から Z を外す（ユーザー判断）。対応の要否は [idea_78](../../instructions/backlog/idea_78_entry_undo_shortcut.md) へ。
-
-### 【フェーズ完了判定前のレビュー】採否（2026-11-30・ユーザー）
-- deep-reviewer: 修正して採用（コードに必須の欠陥なし）。必須 1 = Windows の目視と tests の実行（ユーザーが Windows で確認する）/ 必須 2 = 保留・除外した指摘の中身を decisions_archive/87 に書く（task_05）。推奨 3（04a の後の tests_ui を広く）は task_04b の検証で実施。推奨 4（current.md の次の idea）は修正済み、推奨 5・参考 6・8・9 は task_05。参考 7・10 は保留。参考 8: task_04a の設計メモ「`_confirming` の間に `request_quit` で `_pending` が立ちうる」は誤り（`on_close` が先に `_closing` を立てるため `request_quit` が捨てる）。
-- Codex 敵対的: ①メニューのガイド / FAQ がダイアログのキー記録を止めない → **採用・task_04b**（暫定 66 v0.7）。②モーダルの無いふつうの終了で、子の保存のダイアログの間にガイドが押せる → **保留**（暫定 66 の制限はモーダルの間の終了の流れだけが対象・害なし）。③作り直しの直後から after(0) までの間、古い Menu の複製が制限を受けない → **保留**（同じイベントの処理の中でモーダルが開くときだけの狭い間）。④メッセージの窓の間もガイド / FAQ が有効の表示 → 決定済み（deep 6・正本の文言で書き分ける）。
-
-### 【task_04b】採用（2026-11-30）
-- codex-implementer（本体 2 ファイル）。`add_help_button` が `before_open` をダイアログに記録し、`open_help_during_modal` が捨てる判定の後・`help.open` の前に `run_before_open(innermost)` を呼ぶ。Codex のテスト 1 件の最後の行の誤り（捨てる条件なのに `help.open` が呼ばれたことを確かめていた）はメインが 1 行で修正。verifier: tests 2324 OK・tests_ui 16 モジュール pass。reviewer 採用。
