@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-01T03:00:00
+last_updated: 2026-12-01T05:00:00
 phase: instructions/phase/88_save_nearby_relocates_children（暫定 67 v0.3・idea_74）。次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 79
 直前の完了フェーズ = **phase 87**（`decisions_archive/87_mac_dialog_menubar.md`）
 last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_03a まで）。push はユーザー
@@ -32,9 +32,9 @@ verified:
   smoke: pass
 
 ## next_action
-- **【ユーザー判断待ち】** `instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md` の「聞きたいこと」1〜4 に答えてもらう（推奨: F1〜F5 を全部採用して `task_03a` で直す・H1〜H5 は推奨どおり・テストの追加も task_03a・実機目視は task_03a の後）。
-- 採用が決まったら `/task_new` で `tasks/task_03a_review_fixes.md` を起票 → Codex 実装エージェント（本体 5 ファイル以上・2 層なら `codex-delegating-implementer`）→ verifier → reviewer → `/task_commit`。
-- その後 task_03 の目視の手順 1〜7 と Windows をユーザーに依頼 → フェーズ完了判定前のレビュー（deep-reviewer + Codex 敵対的）→ task_04（正本反映）。
+- **【ユーザー待ち】** task_03 の目視の手順 1〜7 と Windows（`instructions/phase/88_save_nearby_relocates_children/tasks/task_03_integration_and_visual.md`）の結果を報告してもらう。手順 3 では H4（`/var` と `/private/var` などパスの表記ゆれで写しが増えないか）も見る。ユーザーが「先にレビューへ」を選んだら、目視より先に下のレビューを回す。
+- 目視の後: フェーズ完了判定前のレビュー（`deep-reviewer` と `codex-adversarial-reviewer`・範囲 `a54363c9..HEAD`）→ 指摘の採否はユーザー。
+- その後 task_04（正本反映。H1・H3 は正本の既知の制約に 1 行ずつ足す・暫定 67 の凍結・decisions_archive/88・current.md・idea_74 を INDEX_done へ・`/refactor_check`〔`split_payloads.py` の肥大化を含む〕）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

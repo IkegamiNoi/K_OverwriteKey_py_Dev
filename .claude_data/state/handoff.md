@@ -24,7 +24,7 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜66）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 88（暫定 67）task_03 の途中。統合の検証は退行なし・統合レビュー 2 本の指摘の採否と実機目視がユーザー待ち（`instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md`）。** ブランチ `claude/idea-74-72ecc9`（push はユーザー）。不在モード（`presence: away`）中に停止 → 再開したら session.md の presence 行は消してよい。
+**phase 88（暫定 67）task_03 の途中。task_03a（指摘 F1〜F5 の修正）は完了・コミット済。次 = ユーザーの実機目視（task_03 の手順 1〜7 と Windows）→ フェーズ完了判定前のレビュー → task_04。** ブランチ `claude/idea-74-72ecc9`（push はユーザー）。
 直前フェーズ（phase 87）の要点: macOS（Tk 9.1 Aqua）で、ダイアログ（`grab_modal`）・グリッド編集のパネル・ヘルプ・ライセンス・キーボードUI の窓にも App の Menu を付ける（`presentation/window_menubar.py`・Tk は窓ごとに複製を作り、項目の状態は元の Menu に当てれば全複製に伝わる・`overrideredirect` の窓は除く・作り直しは `after(0)` で付け直し必須）。制限の間（モーダル・終了の流れ〔`on_close` 中を含む = `QuitFlowController.in_progress`〕）は「終了」「ガイド」「FAQ」以外を無効（`views/menu_item_state.py`）・ガイド / FAQ はモーダルの間に `after(0)` で開き、開く前にいちばん内側のダイアログの「?」と同じキー記録の停止（`help_button.run_before_open`）。**偽のダイアログを本物の `grab_modal` に通すテストは `window_menubar.attach` を patch する**（`tk` が無いと落ちる）。Windows 不変。判断・保留は `decisions_archive/87_mac_dialog_menubar.md`。残りの idea = idea_74・75・78。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -55,9 +55,9 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- **【ユーザー判断待ち】** `instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md` の「聞きたいこと」1〜4（推奨: F1〜F5 を全部採用して `task_03a` で直す・H1〜H5 は推奨どおり・テストの追加も task_03a・実機目視は task_03a の後）。
-- 採用が決まったら `/task_new` で `tasks/task_03a_review_fixes.md` → Codex 実装エージェント → verifier → reviewer → `/task_commit`。
-- その後 task_03 の目視の手順 1〜7 と Windows をユーザーに依頼 → フェーズ完了判定前のレビュー（deep-reviewer + Codex 敵対的）→ task_04（正本反映）。
+- **【ユーザー待ち】** task_03 の目視の手順 1〜7 と Windows（`instructions/phase/88_save_nearby_relocates_children/tasks/task_03_integration_and_visual.md`）の結果を報告してもらう。手順 3 では H4（`/var` と `/private/var` などパスの表記ゆれで写しが増えないか）も見る。ユーザーが「先にレビューへ」を選んだら、目視より先に下のレビューを回す。
+- 目視の後: フェーズ完了判定前のレビュー（`deep-reviewer` と `codex-adversarial-reviewer`・範囲 `a54363c9..HEAD`）→ 指摘の採否はユーザー。
+- その後 task_04（正本反映。H1・H3 は正本の既知の制約に 1 行ずつ足す・暫定 67 の凍結・decisions_archive/88・current.md・idea_74 を INDEX_done へ・`/refactor_check`〔`split_payloads.py` の肥大化を含む〕）。
 
 ## 運用インフラ
 
