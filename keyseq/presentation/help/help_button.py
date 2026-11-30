@@ -16,6 +16,9 @@ def add_help_button(
 
     後から pack したボタンは右寄せになる。row は横幅いっぱいに置くこと（fill="x" / sticky="ew"）。
     """
+    if before_open is not None:
+        dialog._keyseq_help_before_open = before_open
+
     def open_help() -> None:
         if before_open is not None:
             before_open()
@@ -28,3 +31,10 @@ def add_help_button(
     ttk.Frame(row).pack(side="left", fill="x", expand=True)
     bind_hover_tooltip(button, lambda: tr("help.button.tooltip"), lambda: True)
     return button
+
+
+def run_before_open(dialog: tk.Misc) -> None:
+    """ダイアログに登録されたヘルプ前処理を実行する。"""
+    before_open = getattr(dialog, "_keyseq_help_before_open", None)
+    if before_open is not None:
+        before_open()

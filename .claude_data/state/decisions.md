@@ -695,3 +695,10 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【task_04 目視】Mac の 1〜10 は問題なし（2026-11-30・ユーザー）
 - M2 のグリッド編集の条件・M5 本体・M3 を含め成立 → §4 の止める条件に当たらない。Windows の退行の目視は未報告（task_05 の前に確認する）。
 - ユーザー指摘: Cmd+Z は元から未実装（入力欄に取り消しが無い・Tk の Entry は持たない）で退行ではない → 暫定 66 v0.6 で §4 M4・§6 の 5 から Z を外す（ユーザー判断）。対応の要否は [idea_78](../../instructions/backlog/idea_78_entry_undo_shortcut.md) へ。
+
+### 【フェーズ完了判定前のレビュー】採否（2026-11-30・ユーザー）
+- deep-reviewer: 修正して採用（コードに必須の欠陥なし）。必須 1 = Windows の目視と tests の実行（ユーザーが Windows で確認する）/ 必須 2 = 保留・除外した指摘の中身を decisions_archive/87 に書く（task_05）。推奨 3（04a の後の tests_ui を広く）は task_04b の検証で実施。推奨 4（current.md の次の idea）は修正済み、推奨 5・参考 6・8・9 は task_05。参考 7・10 は保留。参考 8: task_04a の設計メモ「`_confirming` の間に `request_quit` で `_pending` が立ちうる」は誤り（`on_close` が先に `_closing` を立てるため `request_quit` が捨てる）。
+- Codex 敵対的: ①メニューのガイド / FAQ がダイアログのキー記録を止めない → **採用・task_04b**（暫定 66 v0.7）。②モーダルの無いふつうの終了で、子の保存のダイアログの間にガイドが押せる → **保留**（暫定 66 の制限はモーダルの間の終了の流れだけが対象・害なし）。③作り直しの直後から after(0) までの間、古い Menu の複製が制限を受けない → **保留**（同じイベントの処理の中でモーダルが開くときだけの狭い間）。④メッセージの窓の間もガイド / FAQ が有効の表示 → 決定済み（deep 6・正本の文言で書き分ける）。
+
+### 【task_04b】採用（2026-11-30）
+- codex-implementer（本体 2 ファイル）。`add_help_button` が `before_open` をダイアログに記録し、`open_help_during_modal` が捨てる判定の後・`help.open` の前に `run_before_open(innermost)` を呼ぶ。Codex のテスト 1 件の最後の行の誤り（捨てる条件なのに `help.open` が呼ばれたことを確かめていた）はメインが 1 行で修正。verifier: tests 2324 OK・tests_ui 16 モジュール pass。reviewer 採用。

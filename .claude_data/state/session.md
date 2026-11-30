@@ -5,30 +5,26 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_04a 完了・task_04 の目視待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79
+phase: instructions/phase/87_mac_dialog_menubar（task_04b 完了・Windows の確認待ち・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04a 完了をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04b 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_04: Mac の目視は問題なし（Cmd+Z は元から未実装 → 暫定 66 v0.6・idea_78）。フェーズ完了判定前のレビュー 2 本済み・採否待ち。**
-mode: pending_review
+focus: **phase 87 task_04b（メニューのガイド・FAQ でキー記録を止める）完了（reviewer 採用）。ユーザーの Windows の確認待ち → task_05。**
+mode: blocked
 
 ## last_action
-ts: 2026-11-30T14:00:00
+ts: 2026-11-30T15:00:00
 who: main
 summary: |
-  ユーザーの Mac の目視（task_04 の 1〜10）は問題なし。Cmd+Z の指摘を受けて暫定 66 を v0.6 に（§4 M4・§6 の 5 から Z を外す）・history/README の 66 の行を v0.6 に・task_04 の手順の文言を追従。idea_78（入力欄の取り消し）を起票。
+  フェーズ完了判定前のレビュー 2 本の採否をユーザーが決定（Codex 1 は直す・Codex 2・3 は保留・Windows は確認する）。暫定 66 を v0.7 に。task_04b を codex-implementer で実装し、テスト 1 行をメインが修正。verifier・reviewer 採用。
 result_files:
-  - instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / instructions/backlog/idea_78_entry_undo_shortcut.md / instructions/backlog/INDEX.md / instructions/phase/current.md / tasks/task_04_integration_and_visual.md / .claude_data/state/decisions.md
+  - keyseq/presentation/help/help_button.py / keyseq/presentation/views/menu_item_state.py / tests/test_menu_item_state.py / tests_ui/test_dialog_help_buttons.py / instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / tasks/task_04b_menu_help_stops_capture.md / phase.md / .claude_data/state/decisions.md
 
 ## next_action
-- **ユーザーの採否待ち**（フェーズ完了判定前のレビュー）。推奨:
-  - task_04b で直す: Codex 1（メニューのガイド / FAQ でも、いちばん内側のダイアログの `before_open`〔キー取得の停止〕を呼ぶ。`help_button.py`・`keymap_edit_dialog.py:98`）。直した後に Mac の tests_ui を広めに流し直す（deep 推奨 3）。
-  - 保留して記録: Codex 2（モーダルの無いふつうの終了は暫定 66 の制限の対象外・害なし）・Codex 3（作り直し直後の狭い間）・deep 7・10。
-  - 決定済みの文言で扱う: Codex 4（= deep 6）。
-  - task_05 で扱う: deep 必須 2（保留・除外の中身を decisions_archive/87 に書く）・推奨 5・参考 6・8・9。
-  - deep 必須 1 = Windows の目視と Windows の tests の実行（ユーザー。無理なら残存リスクに明記）。
+- **【ユーザー・Windows】** ブランチ `claude/idea-77-945661` を Windows で取り込み、①目視（メニューの見た目・ダイアログの間の挙動が今までと変わらない・ダイアログの「?」とメニューの「ヘルプ」が今どおり開く）②`..\..\..\.venv\Scripts\python.exe -m unittest discover -s tests` と `-m unittest discover -s tests_ui`（Windows は通しで可）の結果を報告してもらう。
+- 報告の後: task_05（正本反映 = deep-reviewer のチェックリスト・deep 6・8・参考 6・9 の文言・暫定 66 の凍結・decisions_archive/87〔保留・除外の中身と参考 8 の正しい理由〕・deferred_tasks に保留分・current.md・idea_77 を INDEX_done へ・handoff の 1 行サマリ・/refactor_check）。
 - 本ブランチの push / merge はユーザー。
 
 ## blockers

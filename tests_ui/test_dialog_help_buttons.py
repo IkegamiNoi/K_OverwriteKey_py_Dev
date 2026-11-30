@@ -18,7 +18,7 @@ from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.dialogs.orphan_sweep_dialog import OrphanSweepDialog
 from keyseq.presentation.dialogs.action_dialog import ActionDialog
 from keyseq.presentation.dialogs.trigger_dialog import TriggerDialog
-from keyseq.presentation.help.help_button import add_help_button
+from keyseq.presentation.help.help_button import add_help_button, run_before_open
 from keyseq.presentation.hook_button_texts import capture_active_text, capture_idle_text
 from keyseq.presentation.help.help_content import (
     HelpBlock, HelpCategory, HelpContent, HelpItem, HelpLoadResult,
@@ -375,3 +375,18 @@ class DialogHelpButtonsTest(unittest.TestCase):
             else:
                 self.assertLess(button.winfo_x(), existing.winfo_x())
             button.invoke()
+
+    def test_run_before_open_calls_registered_callback_once(self) -> None:
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        dialog = tk.Toplevel(root)
+        callback = unittest.mock.Mock()
+        add_help_button(ttk.Frame(dialog), dialog, "trigger", before_open=callback)
+        run_before_open(dialog)
+        callback.assert_called_once_with()
+
+    def test_run_before_open_ignores_dialog_without_callback(self) -> None:
+        root = tk.Tk()
+        self.addCleanup(root.destroy)
+        dialog = tk.Toplevel(root)
+        run_before_open(dialog)

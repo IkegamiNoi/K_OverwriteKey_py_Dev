@@ -1,7 +1,9 @@
 """Aqua のモーダル・終了フローに合わせて元の Menu の項目を更新する。"""
 
+import logging
 import tkinter as tk
 
+from keyseq.presentation.help import help_button
 from keyseq.presentation import modal, tk_platform
 
 
@@ -61,4 +63,9 @@ def open_help_during_modal(app, tab: str) -> None:
     inner = modal.innermost_modal()
     if inner is not None and modal.front_modal() is not inner:
         return
+    if inner is not None:
+        try:
+            help_button.run_before_open(inner)
+        except Exception:
+            logging.getLogger(__name__).exception("Help before-open callback failed")
     app.help.open(tab)

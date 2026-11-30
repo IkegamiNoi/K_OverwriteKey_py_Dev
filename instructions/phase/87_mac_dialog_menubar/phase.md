@@ -10,12 +10,12 @@ macOS で、ダイアログ・付属の窓が前にあるとメニューバー�
 **対象は presentation 層のみ（macOS だけ・Windows 不変）・JSON スキーマ不変**。
 
 - 起票元: [idea_77](../../backlog/idea_77_mac_menubar_while_dialog_front.md)（2026-11-29・phase 85 task_04 の Mac 目視）。
-- 主入力（暫定仕様）: [66_mac_dialog_menubar.md](../../history/66_mac_dialog_menubar.md)（v0.5・ユーザー確定済 2026-11-30）
+- 主入力（暫定仕様）: [66_mac_dialog_menubar.md](../../history/66_mac_dialog_menubar.md)（v0.7・ユーザー確定済 2026-11-30）
 - モード: **暫定仕様先行モード**。番号対応: phase 87 / 暫定 66 / decisions 87。
 
 ## 確定（ユーザー 2026-11-30）
 
-- 案 A（付属の窓にも App のメニューを出す）・Q1〜Q5（暫定 66 §2）・確定前の Codex 敵対的レビューの指摘 1〜5 は推奨どおり反映（暫定 66 v0.5）。
+- 案 A（付属の窓にも App のメニューを出す）・Q1〜Q5（暫定 66 §2）・確定前の Codex 敵対的レビューの指摘 1〜5 は推奨どおり反映（暫定 66 v0.5。以後 v0.6・v0.7 で目視とレビューの結果を反映）。
 - 設計の前提は task_01 の Mac 実機の実測（暫定 66 §4 M1〜M7）で確かめる。**M1・M2・M5・M7 のどれかが成り立たなければ止めてユーザーに相談する**。
 
 ## スコープ
@@ -49,6 +49,7 @@ macOS で、ダイアログ・付属の窓が前にあるとメニューバー�
 - task_03: 制限の間の項目の状態（暫定 66 §3.3: モーダルの有無・いちばん前の替わり・終了の流れの受け付けと中止での当て直し / ガイド・FAQ の即時と実行時の判定）とテスト
 - task_04: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕）・Windows / macOS の目視（ユーザー・暫定 66 §6。task_01 から移した **M2 のグリッド編集の条件・M5 本体・M3** を含む。M2・M5 が成り立たなければ止めて相談）・統合レビュー
 - task_04a: 統合レビューの採用分の修正（tests_ui の偽の窓で attach を差し替え・on_close の間も終了の流れの間とする・App の配線のテスト）
+- task_04b: メニューのガイド・FAQ でも、いちばん内側のダイアログの「?」と同じ前処理（キー記録の停止）を呼ぶ（暫定 66 v0.7・フェーズ完了判定前の Codex 敵対的レビューの指摘 1）
 - task_05: 正本反映（暫定 66 §8 の `features.md` / `codebase_map.md` への昇格・暫定 66 の凍結と `instructions/history/README.md` の 66 の行の更新）・`decisions_archive/87_mac_dialog_menubar.md`・current.md の完了記載・idea_77 を `INDEX_done.md` へ・`/refactor_check`
 
 ## レビュー方針

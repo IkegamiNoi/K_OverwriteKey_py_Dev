@@ -172,6 +172,35 @@ class MenuItemStateTests(unittest.TestCase):
         menu_item_state.open_help_during_modal(self.app, "guide")
         self.app.help.open.assert_called_once_with("guide")
 
+    def test_open_help_runs_inner_before_open_before_help(self):
+        events = []
+        with patch.object(menu_item_state.help_button, "run_before_open",
+                          side_effect=lambda dialog: events.append(("before", dialog))):
+            self.app.help.open.side_effect = lambda tab: events.append(("open", tab))
+            menu_item_state.open_help_during_modal(self.app, "faq")
+        self.assertEqual(events, [("before", self.inner), ("open", "faq")])
+
+    def test_open_help_drops_do_not_run_before_open(self):
+        for condition in ("message_box_open", "app_minimized", "quit", "no_help_follow"):
+            with self.subTest(condition=condition):
+                self.functions["message_box_open"].return_value = condition == "message_box_open"
+                self.functions["app_minimized"].return_value = condition == "app_minimized"
+                self.app.quit_flow.in_progress = condition == "quit"
+                self.functions["front_modal"].return_value = (
+                    object() if condition == "no_help_follow" else self.inner
+                )
+                with patch.object(menu_item_state.help_button, "run_before_open") as callback:
+                    menu_item_state.open_help_during_modal(self.app, "guide")
+                callback.assert_not_called()
+        self.app.help.open.assert_not_called()
+
+    def test_open_help_survives_before_open_exception(self):
+        with patch.object(menu_item_state.help_button, "run_before_open",
+                          side_effect=RuntimeError("capture stop failed")) as callback:
+            menu_item_state.open_help_during_modal(self.app, "guide")
+        callback.assert_called_once_with(self.inner)
+        self.app.help.open.assert_called_once_with("guide")
+
 
 if __name__ == "__main__":
     unittest.main()
