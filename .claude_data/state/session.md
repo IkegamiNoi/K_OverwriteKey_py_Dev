@@ -11,6 +11,7 @@ last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_05 = 正�
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
+presence: away（戻る予定 未定）
 focus: **アクティブなフェーズなし（phase 87 は 2026-11-30 完了・ブランチ `claude/idea-77-945661` にコミット済・push はユーザー）。次フェーズはユーザー判断で `/phase_start`。**
 mode: completed
 

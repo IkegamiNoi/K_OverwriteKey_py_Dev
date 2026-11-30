@@ -7,8 +7,8 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 87 は 2026-11-30 完了）。次フェーズはユーザー判断で `/phase_start`。
-  **次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 79**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 88](88_save_nearby_relocates_children/phase.md)**（2026-12-01 起票）: 「構成セットと同じフォルダ」を選んだら既存の子ファイルも同じフォルダへ保存する。主入力 = [暫定 67](../history/67_save_nearby_relocates_children.md)（v0.3・ユーザー確定済）。起票元 = [idea_74](../backlog/idea_74_save_nearby_keeps_child_paths.md)。確定 = 既存の子も移す・共有の子は写し・元のファイルは残す・移す子と直接の親は「保存しない」を選べず全部を行に出す。番号対応: phase 88 / 暫定 67 / decisions 88。
+  **次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 79**（暫定 47 は idea_53 で保留中の番号）。
 - 直近の一連の作業の領域（phase 87）= macOS の付属の窓のメニュー（`presentation/window_menubar.py`〔`register` / `attach` / `after(0)` の付け直し〕・`views/menu_item_state.py`〔制限の間の項目・ガイド / FAQ の即時〕・`views/menu_bar.py` の `menu_exempt_items` / `_help_command`・`QuitFlowController.in_progress` / `on_state_changed`・`help_button.run_before_open`・正本 `features.md` §4.8「付属の窓のメニュー」「制限の間の項目」）。残件 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)（入力欄の取り消し）・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」・判断は [decisions_archive/87](../../.claude_data/state/decisions_archive/87_mac_dialog_menubar.md)。
 - 直近の一連の作業の領域（phase 86）= macOS のグリッド編集の操作パネルの入力（`presentation/modal/` の `grab_modal(..., global_grab=)`・`_regrab`・`state._global_grab_windows` / `screen_grid/grid_editor_pointer_focus.py` / `dialogs/grid_editor_window.py` の `<Map>` での重なり順・`WindowBackend.hands_grab_to_active_child_window` の流用・正本 `features.md` §4.6「編集の窓」の「macOS の操作パネルの入力」）。残件 = 残る挙動（50ms の見張りより先の押下・パネルに入ってからボタンまでのキー）は [decisions_archive/86](../../.claude_data/state/decisions_archive/86_mac_grid_editor_panel_buttons.md)。
 - 直近の一連の作業の領域（phase 85）= モーダルの間の閉じる操作と App の終了（`presentation/modal/` パッケージ〔`modal.py` の閉じる操作の保護・`grab_modal` / `minimize_custody.py` / `state.py`〕・`controllers/quit_flow_controller.py`・`views/menu_command_queue.py` の `defer_quit` / `hold` / `resume` / `discard_quit`・`HookController.hold_for_quit` / `release_for_quit`・`ask_choice` の `abort` / `DEPENDENCY_ABORTED`・正本 `features.md` §4.6「モーダルダイアログの作法」・§4.8・`key_input.md` §7.2）。残件 = [idea_74](../backlog/idea_74_save_nearby_keeps_child_paths.md)〜[idea_77](../backlog/idea_77_mac_menubar_while_dialog_front.md)・残る挙動（L7・X1・復元の待ちの打ち切り）は decisions_archive/85。
@@ -22,8 +22,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`88_<topic>`**・decisions も **88**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`67_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`89_<topic>`**・decisions も **89**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`68_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`32_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_79`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
