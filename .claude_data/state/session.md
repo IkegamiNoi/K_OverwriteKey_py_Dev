@@ -11,7 +11,7 @@ last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_04a 完�
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_04: Mac の目視は問題なし（Cmd+Z は元から未実装 → 暫定 66 v0.6・idea_78）。Windows の目視とフェーズ完了判定前のレビューが残り。**
+focus: **phase 87 task_04: Mac の目視は問題なし（Cmd+Z は元から未実装 → 暫定 66 v0.6・idea_78）。フェーズ完了判定前のレビュー 2 本済み・採否待ち。**
 mode: pending_review
 
 ## last_action
@@ -23,8 +23,12 @@ result_files:
   - instructions/history/66_mac_dialog_menubar.md / instructions/history/README.md / instructions/backlog/idea_78_entry_undo_shortcut.md / instructions/backlog/INDEX.md / instructions/phase/current.md / tasks/task_04_integration_and_visual.md / .claude_data/state/decisions.md
 
 ## next_action
-- フェーズ完了判定前のレビュー（deep-reviewer + codex-adversarial-reviewer・範囲 `fc966e0f..HEAD`）→ 指摘の採否をユーザーへ。
-- Windows の退行の目視（ユーザー）を確認 → task_05（正本反映・deep 6・8 の文言・暫定 66 の凍結・decisions_archive/87・idea_77 を INDEX_done へ・/refactor_check）。
+- **ユーザーの採否待ち**（フェーズ完了判定前のレビュー）。推奨:
+  - task_04b で直す: Codex 1（メニューのガイド / FAQ でも、いちばん内側のダイアログの `before_open`〔キー取得の停止〕を呼ぶ。`help_button.py`・`keymap_edit_dialog.py:98`）。直した後に Mac の tests_ui を広めに流し直す（deep 推奨 3）。
+  - 保留して記録: Codex 2（モーダルの無いふつうの終了は暫定 66 の制限の対象外・害なし）・Codex 3（作り直し直後の狭い間）・deep 7・10。
+  - 決定済みの文言で扱う: Codex 4（= deep 6）。
+  - task_05 で扱う: deep 必須 2（保留・除外の中身を decisions_archive/87 に書く）・推奨 5・参考 6・8・9。
+  - deep 必須 1 = Windows の目視と Windows の tests の実行（ユーザー。無理なら残存リスクに明記）。
 - 本ブランチの push / merge はユーザー。
 
 ## blockers
