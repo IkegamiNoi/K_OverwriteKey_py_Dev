@@ -7,7 +7,7 @@
 last_updated: 2026-12-01T03:00:00
 phase: instructions/phase/88_save_nearby_relocates_children（暫定 67 v0.3・idea_74）。次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 79
 直前の完了フェーズ = **phase 87**（`decisions_archive/87_mac_dialog_menubar.md`）
-last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_02 まで・state の保存）。push はユーザー
+last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_03a まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
@@ -15,18 +15,19 @@ focus: **phase 88（暫定 67）task_03 の途中。task_03a（指摘 F1〜F5 �
 mode: blocked
 
 ## last_action
-ts: 2026-12-01T03:00:00
+ts: 2026-12-01T05:00:00
 who: main
 summary: |
   idea_74 → 暫定 67 を起票（deep-reviewer・Codex 敵対的レビューを経て v0.3・ユーザー確定）→ phase 88 を起票。
   task_01（application: relocate_existing・移す子の判定と移す先・予約と採番・元ファイルの保護・resolve_relocation）= codex-delegating 実装・verifier 全 pass・reviewer 採用・42b081c0。
   task_02（presentation: 移す子と直接の親を行に出し保存しないを選べない）= Codex 2 回（1 回目失敗・2 回目は usage limit で途中停止）→ テストの前提の誤り 2 箇所をメインで修正・verifier 全 pass・reviewer 採用・06c88222。
   task_03: 統合の検証 = 退行なし（tests_ui の失敗 4 モジュールは 9a6c0cb4 でも同じ）。deep-reviewer 完了可（中 1・低 9）・codex-reviewer（P1 3・P2 1・P3 1）→ 合わせて F1〜F5（修正候補）・H1〜H5（保留候補）に整理。ユーザー不在（/away・戻り未定）のため判断待ちで停止。
+  task_03a（ユーザーが F1〜F5 を全部採用）= codex-delegating 実装 → テストの前提の誤り 2 件と reviewer の推奨 1（F1 の比較を ACTION_SAVE の行に絞る）をメインで修正・全 pass・reviewer 完了可・bcc62cc1。目視の報告待ち。
 result_files:
   - instructions/history/67_save_nearby_relocates_children.md / instructions/phase/88_save_nearby_relocates_children/（phase.md・tasks/task_01〜03・task_03_review_findings.md）/ keyseq/application/config_service/{split_payloads,save_path_resolution,save_plan_execution,__init__}.py / keyseq/application/save_plan.py / keyseq/presentation/controllers/config_io/{keymap_set_io,child_save_rows}.py / locales ja・en / tests/test_save_nearby_relocation.py / tests_ui/test_save_nearby_relocation_rows.py
 verified:
   compile: clean
-  tests: pass 2335（skip 35）
+  tests: pass 2341（skip 35・task_03a 後）
   tests_ui: 82 モジュール pass・4 モジュール既存の失敗（9a6c0cb4 でも同じ）・除外 4（基準線）
   smoke: pass
 
