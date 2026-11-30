@@ -4,6 +4,7 @@ from collections.abc import Callable
 import tkinter as tk
 from tkinter import ttk
 
+from keyseq.presentation import window_menubar
 from keyseq.presentation.help.help_content import HelpLoadResult
 from keyseq.presentation.help.help_filter import parse_query
 from keyseq.presentation.help.help_tab_view import HelpTabView
@@ -27,6 +28,7 @@ class HelpWindow(tk.Toplevel):
         self._resume_hook = resume_hook
         self._filter_hook_suspended = False
         self.title(tr("help.window.title"))
+        window_menubar.attach(self)
         self.minsize(420, 300)
         width = min(720, self.winfo_screenwidth())
         height = min(560, self.winfo_screenheight())

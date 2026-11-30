@@ -586,3 +586,19 @@ class ModalGrabTest(unittest.TestCase):
                 self.assertIsNone(self.root.grab_current())
                 self.cleanup_window(a)
                 self.assertEqual(modal.state._active_modals, [])
+
+    def test_grab_modal_attaches_menubar_only_on_first_call(self):
+        window = self.make_window()
+        with patch("keyseq.presentation.modal.modal.window_menubar.attach") as attach:
+            grab_modal(window, self.root)
+            attach.assert_called_once_with(window)
+            attach.reset_mock()
+            grab_modal(window, self.root)
+            attach.assert_not_called()
+            # 預かり中の窓も二重呼び出しとして早期 return する。
+            with (
+                patch.object(modal.state, "_custody_window", window),
+                patch.object(window, "grab_current", return_value=None),
+            ):
+                grab_modal(window, self.root)
+            attach.assert_not_called()

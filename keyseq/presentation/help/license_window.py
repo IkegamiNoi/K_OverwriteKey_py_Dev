@@ -3,6 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
+from keyseq.presentation import window_menubar
 from keyseq.presentation.help.third_party import load_license_text, load_third_party
 from keyseq.shared.i18n import tr
 
@@ -11,6 +12,7 @@ class LicenseWindow(tk.Toplevel):
     def __init__(self, parent: tk.Misc) -> None:
         super().__init__(parent)
         self.title(tr("help.license.title"))
+        window_menubar.attach(self)
         width = min(720, self.winfo_screenwidth())
         height = min(560, self.winfo_screenheight())
         self.geometry(f"{width}x{height}")

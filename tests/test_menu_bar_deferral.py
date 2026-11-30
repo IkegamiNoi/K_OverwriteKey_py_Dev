@@ -89,6 +89,19 @@ class MenuBarDeferralTests(unittest.TestCase):
         scheduled[0]()
         app.layout.persist_keyboard_layout_selection.assert_called_once_with()
 
+    def test_build_menu_bar_registers_created_menubar(self):
+        app = Mock()
+        menubar = Mock(spec=tk.Menu)
+        with (
+            patch.object(tk, "Menu", return_value=menubar) as create_menu,
+            patch("keyseq.presentation.views.menu_bar.window_menubar.register") as register,
+        ):
+            build_menu_bar(app)
+        self.assertGreater(create_menu.call_count, 0)
+        self.assertIs(app.menubar, menubar)
+        app.config.assert_called_once_with(menu=menubar)
+        register.assert_called_once_with(menubar)
+
 
 if __name__ == "__main__":
     unittest.main()

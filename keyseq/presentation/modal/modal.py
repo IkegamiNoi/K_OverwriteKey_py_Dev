@@ -5,6 +5,7 @@ import logging
 from collections.abc import Callable
 
 from keyseq.infrastructure.os_backend import get_backend
+from keyseq.presentation import window_menubar
 
 from . import state
 
@@ -263,6 +264,7 @@ def grab_modal(
     if previous is window or state._custody_window is window:
         # 二重呼び出しでは最初の保持者と破棄ハンドラを維持する（預かり中の窓も同じ扱い）。
         return
+    window_menubar.attach(window)
     _protect_modal_close(window)
     if previous is None and state._custody_window is not None:
         previous = state._custody_window

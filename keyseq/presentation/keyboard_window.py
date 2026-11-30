@@ -19,6 +19,7 @@ from keyseq.domain.key_hold import is_modifier_key
 from keyseq.domain.make_only_keys import is_make_only_scan_code
 from keyseq.infrastructure.input_gateway import InputGateway
 from keyseq.infrastructure.os_backend import get_backend
+from keyseq.presentation import window_menubar
 from keyseq.presentation.keyboard_layouts import (
     KeyboardLayout,
     resolve_keyboard_layout,
@@ -95,6 +96,7 @@ class KeyboardWindow(tk.Toplevel):
     ):
         super().__init__(parent)
         self.title(tr("keyboard.window.title.default"))
+        window_menubar.attach(self)
         self._on_close = on_close
         self._on_assign_keymap = on_assign_keymap
         self._on_clear_keymap = on_clear_keymap

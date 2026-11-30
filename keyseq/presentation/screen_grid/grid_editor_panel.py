@@ -3,7 +3,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
-from keyseq.presentation import modal
+from keyseq.presentation import modal, window_menubar
 from keyseq.presentation.tk_platform import screen_distance
 
 from keyseq.domain.screen_grid import GRID_OPS, OP_LABELS
@@ -31,6 +31,7 @@ class GridEditorPanel(tk.Toplevel):
         self._scrollbar_shown = False
         self.title(tr("screen_grid.editor.title"))
         self.transient(editor)
+        window_menubar.attach(self)
         self.attributes("-topmost", True)
         self.resizable(False, False)
         modal.protect_close(self, editor.destroy, owner=editor)

@@ -5,27 +5,26 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-11-30T09:00:00
-phase: instructions/phase/87_mac_dialog_menubar（task_01 完了・task_02 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
+phase: instructions/phase/87_mac_dialog_menubar（task_02 完了・task_03 へ・主入力 = 暫定 66 v0.5 ユーザー確定済）。次採番 = phase 88 / 暫定 67 / decisions 88 / 提案書 32 / idea 78
 直前の完了フェーズ = **phase 86**（`decisions_archive/86_mac_grid_editor_panel_buttons.md`）/ その前 = phase 85
-last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_01 完了をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-77-945661`（phase 87 task_02 完了をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 87 task_01（Mac 実機の実測）完了（M1・M2・M4・M7 目視 問題なし・reviewer 修正して採用）。次は task_02（付ける仕組み）。**
+focus: **phase 87 task_02（付ける仕組み）完了（reviewer 採用）。次は task_03（制限の間の項目の状態）。**
 mode: implementing
 
 ## last_action
-ts: 2026-11-30T09:00:00
+ts: 2026-11-30T10:00:00
 who: main
 summary: |
-  ユーザーの Mac 目視（M1・M2・M4・M7 問題なし）を decisions.md「phase 87」節に記録。tmp_probe/ を削除・`git diff -- keyseq/` 空。
-  reviewer 修正して採用 → M5 本体・M2 のグリッド編集の条件・M3 を task_04 の目視に残すこと（M2・M5 は止める条件のまま）を decisions と phase.md の task_04 の行に明記。ユーザー戻り（/away 解除）。
+  task_02 を codex-delegating-implementer で実装（新規 `keyseq/presentation/window_menubar.py`〔register / attach / after(0) の付け直し〕・`build_menu_bar` の登録・`grab_modal` と パネル・ヘルプ・ライセンス・キーボードUI の窓で attach）。verifier 全 pass・reviewer 採用。
 result_files:
-  - .claude_data/state/decisions.md / instructions/phase/87_mac_dialog_menubar/phase.md / .claude_data/state/session.md
+  - keyseq/presentation/window_menubar.py ほか 6 ファイル / tests/test_window_menubar.py / tests/test_menu_bar_deferral.py / tests_ui/test_modal_grab.py / tasks/task_02_attach_menubar_to_windows.md
 
 ## next_action
-- task_02 のタスク定義を `/task_new` で起票（暫定 66 §3.1・§3.2）→ codex-delegating-implementer へ実装委任（本体 5 ファイル以上のため）→ verifier → reviewer → `/task_commit`。続けて task_03（連続実行の許可あり）。
-- ブランチ `claude/idea-76-1d1636` と本ブランチの push / merge はユーザー。
+- task_03 のタスク定義を起票（暫定 66 §3.3）→ 実装委任 → verifier → reviewer → `/task_commit`。続けて task_04（連続実行の許可あり）。
+- 本ブランチの push / merge はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

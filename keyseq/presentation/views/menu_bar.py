@@ -1,4 +1,5 @@
 import tkinter as tk
+from keyseq.presentation import window_menubar
 from keyseq.shared.i18n import available_languages, tr
 from keyseq.presentation.welcome.first_launch import open_welcome_again
 from keyseq.presentation.tk_platform import accelerator_text, primary_modifier, is_aqua
@@ -93,6 +94,7 @@ def build_menu_bar(app):
 
     app.config(menu=menubar)
     app.menubar = menubar
+    window_menubar.register(menubar)
 
 
 def _open_version_dialog(app: tk.Misc) -> None:
