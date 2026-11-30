@@ -2,6 +2,7 @@
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService
 from keyseq.application.config_service import split_payloads
@@ -328,6 +329,187 @@ class SaveNearbyRelocationTest(unittest.TestCase):
         }))
         self.assertEqual(empty.moved, frozenset())
         self.assertEqual(empty.required_parents, frozenset())
+
+    def test_relocation_rejects_keymap_set_overwriting_moved_keymap_source(self):
+        data = self.make_runtime()
+        source_path = self.path("outside", "keymaps", "a.json")
+        original = self.read(source_path)
+
+        with self.assertRaises(SavePlanError) as raised:
+            self.service.save_runtime_data(
+                source_path,
+                data,
+                config_root=self.root,
+                split_base_dir=self.split_base,
+                write_startup_entry=False,
+                relocate_existing=True,
+            )
+
+        self.assertEqual(str(raised.exception), tr(
+            "application.save_plan_execution.relocation_source_overwrite",
+            path=source_path,
+        ))
+        self.assertEqual(self.read(source_path), original)
+
+    def test_relocated_keymap_keeps_source_filename_and_numbers_name_collisions(self):
+        data = self.make_runtime(keymaps=("a", "b"))
+        source_paths = (
+            self.path("outside", "keymaps", "one", "my__map.json"),
+            self.path("outside", "keymaps", "two", "my__map.json"),
+        )
+        for keymap, source_path in zip(data["keymaps"], source_paths):
+            keymap[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = source_path
+            self.write(source_path, {"id": keymap["id"], "mappings": {}})
+
+        self.save(data)
+
+        self.assertTrue(os.path.exists(self.path("nearby", "keymaps", "my__map.json")))
+        self.assertTrue(os.path.exists(self.path("nearby", "keymaps", "my__map_2.json")))
+        saved_maps = self.read(self.keymap_set_path)["keymaps"]
+        self.assertEqual(saved_maps[0]["path"], self.relative(self.path("nearby", "keymaps", "my__map.json")))
+        self.assertEqual(saved_maps[1]["path"], self.relative(self.path("nearby", "keymaps", "my__map_2.json")))
+
+    def test_overwriting_external_keymap_set_relocates_only_external_children(self):
+        data = self.make_runtime(keymaps=("a", "b"))
+        already_nearby = self.path("nearby", "keymaps", "a.json")
+        self.write(already_nearby, {"id": "a", "sentinel": "already nearby"})
+        data["keymaps"][0][self.service.INTERNAL_KEYMAP_SOURCE_PATH] = already_nearby
+
+        payloads = split_payloads.build_split_save_payloads(
+            self.service,
+            data,
+            config_root=self.root,
+            startup_data=None,
+            keymap_set_path=self.keymap_set_path,
+            keymap_set_name_path=self.keymap_set_path,
+            legacy_path="",
+            split_base_dir=self.split_base,
+            save_plan=SavePlan(),
+            relocate_existing=True,
+        )
+        by_id = {item["id"]: item for item in payloads["keymaps"]}
+        self.assertFalse(by_id["a"]["relocated"])
+        self.assertTrue(by_id["b"]["relocated"])
+
+        self.service.save_runtime_data(
+            self.keymap_set_path,
+            data,
+            config_root=self.root,
+            split_base_dir=self.split_base,
+            write_startup_entry=False,
+            relocate_existing=True,
+        )
+
+        self.assertEqual(self.read(already_nearby)["id"], "a")
+        self.assertTrue(os.path.exists(self.path("nearby", "keymaps", "b.json")))
+        self.assertTrue(os.path.exists(self.path("outside", "keymaps", "b.json")))
+
+    def test_shared_trigger_set_and_sequence_are_copied_without_changing_source_refs(self):
+        data = self.make_runtime(keymaps=("a", "b"), shared_trigger_set=True)
+        other_set = self.path("outside", "other", "main.json")
+        other_ref = self.relative(other_set)
+        self.write(other_set, {"keymaps": [
+            {"path": self.relative(self.path("outside", "keymaps", "a.json"))},
+            {"path": self.relative(self.path("outside", "keymaps", "b.json"))},
+        ]})
+        keymap_refs = [
+            self.path("outside", "keymaps", "a.json"),
+            self.path("outside", "keymaps", "b.json"),
+        ]
+        for source_path in keymap_refs:
+            payload = self.read(source_path)
+            payload[self.service.PARENT_REFS_KEY] = [other_ref]
+            self.write(source_path, payload)
+        trigger_path = self.path("outside", "trigger_sets", "shared.json")
+        sequence_path = self.path("outside", "sequences", "shared_f1.json")
+        trigger_payload = self.read(trigger_path)
+        trigger_payload[self.service.PARENT_REFS_KEY] = [self.relative(path) for path in keymap_refs]
+        self.write(trigger_path, trigger_payload)
+        sequence_payload = self.read(sequence_path)
+        sequence_payload[self.service.PARENT_REFS_KEY] = [self.relative(trigger_path)]
+        self.write(sequence_path, sequence_payload)
+        data = self.service.load_runtime_data_from_keymap_set_path(
+            self.keymap_set_path, config_root=self.root,
+        )
+        original_trigger = self.read(trigger_path)
+        original_sequence = self.read(sequence_path)
+
+        self.save(data)
+
+        self.assertEqual(self.read(trigger_path), original_trigger)
+        self.assertEqual(self.read(sequence_path), original_sequence)
+        copied_trigger = self.read(self.path("nearby", "trigger_sets", "shared.json"))
+        copied_sequence = self.read(self.path("nearby", "sequences", "shared_f1.json"))
+        self.assertEqual(copied_trigger[self.service.PARENT_REFS_KEY], [
+            self.relative(self.path("nearby", "keymaps", "a.json")),
+            self.relative(self.path("nearby", "keymaps", "b.json")),
+        ])
+        self.assertEqual(copied_sequence[self.service.PARENT_REFS_KEY], [
+            self.relative(self.path("nearby", "trigger_sets", "shared.json")),
+        ])
+
+    def test_failed_mid_save_does_not_change_original_relocation_sources(self):
+        data = self.make_runtime()
+        source_paths = (
+            self.path("outside", "keymaps", "a.json"),
+            self.path("outside", "trigger_sets", "a.json"),
+            self.path("outside", "sequences", "a_f1.json"),
+        )
+        originals = {path: self.read(path) for path in source_paths}
+        real_save = self.repo.save_json
+
+        def fail_keymap_set(path, payload):
+            if os.path.abspath(path) == os.path.abspath(self.keymap_set_path):
+                raise OSError("keymap set write failed")
+            real_save(path, payload)
+
+        with patch.object(self.repo, "save_json", side_effect=fail_keymap_set), self.assertRaises(OSError):
+            self.save(data)
+
+        self.assertEqual({path: self.read(path) for path in source_paths}, originals)
+        self.assertTrue(os.path.exists(self.path("nearby", "sequences", "a_f1.json")))
+        self.assertTrue(os.path.exists(self.path("nearby", "trigger_sets", "a.json")))
+        self.assertTrue(os.path.exists(self.path("nearby", "keymaps", "a.json")))
+
+    def test_save_as_children_do_not_reserve_relocation_filenames(self):
+        for kind in (CHILD_KEYMAP, CHILD_TRIGGER_SET, CHILD_SEQUENCE):
+            with self.subTest(kind=kind):
+                data = self.make_runtime(keymaps=("a", "b"))
+                for keymap, folder in zip(data["keymaps"], ("one", "two")):
+                    source_path = self.path("outside", "keymaps", folder, "same.json")
+                    keymap[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = source_path
+                    self.write(source_path, {"id": keymap["id"], "mappings": {}})
+                    if kind == CHILD_TRIGGER_SET:
+                        source_path = self.path("outside", "trigger_sets", folder, "same.json")
+                        keymap[self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = source_path
+                        self.write(source_path, {"triggers": []})
+                    elif kind == CHILD_SEQUENCE:
+                        source_path = self.path("outside", "sequences", folder, "same.json")
+                        keymap["triggers"][0][self.service.INTERNAL_SEQUENCE_SOURCE_PATH] = source_path
+                        self.write(source_path, {"actions": []})
+
+                explicit_target = self.path("custom", "a.json")
+                key = compose_sequence_key("a", "f1") if kind == CHILD_SEQUENCE else "a"
+                plan = SavePlan(entries=(ChildSaveEntry(
+                    kind, key, ACTION_SAVE_AS, explicit_target,
+                ),))
+                targets = self.service.resolve_child_save_targets(
+                    data,
+                    config_root=self.root,
+                    keymap_set_path=self.keymap_set_path,
+                    split_base_dir=self.split_base,
+                    save_plan=plan,
+                    relocate_existing=True,
+                )
+                other_key = compose_sequence_key("b", "f1") if kind == CHILD_SEQUENCE else "b"
+                folder = {
+                    CHILD_KEYMAP: "keymaps",
+                    CHILD_TRIGGER_SET: "trigger_sets",
+                    CHILD_SEQUENCE: "sequences",
+                }[kind]
+
+                self.assertEqual(targets[(kind, key)], explicit_target)
+                self.assertEqual(targets[(kind, other_key)], self.path("nearby", folder, "same.json"))
 
 
 if __name__ == "__main__":

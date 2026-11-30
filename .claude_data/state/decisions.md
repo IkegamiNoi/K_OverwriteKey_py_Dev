@@ -677,3 +677,9 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 1 回目（codex-implementer）: パッチの適用に失敗・無変更。2 回目（delegating・`thread_source: subagent` を実測）: 本体 2 ファイルとテスト 6 件を書いた所で usage limit。最終報告なし。
 - verifier でテスト 2 件が失敗 → 診断の実測でどちらも**テストの前提の誤り**（既存の子のファイル名はラベル由来の `Map 1.json`・保存先の記録は config 相対）。メインがテストの 2 箇所だけ直した（数行・実装は無変更）。再検証は全 pass（新規 6・tests_ui 3 モジュール 129・tests 2335）。reviewer 採用。
 - reviewer の参考指摘は保留: テスト 6 でシーケンスの移す先を見ていない・default 側で resolve_relocation が呼ばれないことを見ていない。
+### 【task_03 統合レビュー】F1〜F5 を全部採用・task_03a で直す（2026-12-01・ユーザー確定）
+- 一覧 = `instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md`。H1〜H5・テストの追加・目視の順序は同ファイルの推奨どおり（H2 は F1 と一緒に直るなら直す・H1/H3 は正本の既知の制約へ・H4 は目視 3・H5 は除外）。
+### 【task_03a】codex-delegating-implementer・サブエージェント 2 体（自己申告）・reviewer 完了可（2026-12-01）
+- F1〜F5・H2 を実装。F3 = 構成セット・startup を照合、個別プリセットの保存先は preview の検証でだけ照合（実保存の検証には入らないが、F4 の preview が先に通る）。F4 = 既存の `preview_child_payloads` を複製の前に通す。
+- tests_ui の 2 件がテストの前提の誤り（差し替えの対象・選択から 1 行が抜けていた）→ メインが修正。F2 のテストは「上書き確認が呼ばれ SHARE_NEW_COLLIDES」を確かめる形。
+- reviewer の推奨 1（F1 の比較が別名保存の行も含み、不要な計算し直しと通知が出る）を採用し、メインが比較を ACTION_SAVE の行に絞った（数行）。再実測 pass。参考指摘（キーマップの SAVE_AS の分岐の重複・`hotkey_presets_individual` の判定の重複）は保留。

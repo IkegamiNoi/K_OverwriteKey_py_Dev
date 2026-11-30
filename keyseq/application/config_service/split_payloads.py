@@ -295,7 +295,12 @@ def build_keymap_payloads(service,
         stored_path = str(keymap.get(service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
         relocated = relocate_existing and save_path_resolution.is_relocated_source(service, stored_path, keymaps_dir, config_root)
         _release_reserved_source(service, stored_path, config_root, used_relative_paths, reserved)
-        if relocated:
+        entry = save_plan.entry_for(CHILD_KEYMAP, keymap_id)
+        if relocated and entry is not None and entry.action == ACTION_SAVE_AS:
+            relative_path = service.to_config_relative_or_absolute(
+                service._resolve_config_relative_path(entry.target_path, config_root), config_root,
+            )
+        elif relocated:
             relative_path = save_path_resolution.relocated_save_path(service, stored_path, keymaps_dir, used_relative_paths, config_root)
         elif stored_path:
             resolved_path = service._resolve_config_relative_path(stored_path, config_root)
@@ -401,20 +406,19 @@ def build_trigger_set_payloads(service,
         source = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
         relocated = relocate_existing and save_path_resolution.is_relocated_source(service, source, sequences_dir, config_root)
         _release_reserved_source(service, source, config_root, used_paths, reserved_sources)
-        sequence_path = save_path_resolution.resolve_sequence_save_path(
-            service,
-            trigger,
-            config_root=config_root,
-            trigger_set_path=trigger_set_path,
-            sequences_dir=sequences_dir,
-            used_paths=used_paths, relocate_existing=relocate_existing,
-        )
         plan_key = (
             compose_sequence_key(trigger_set_id, key, occurrence)
             if trigger_set_id is not None else sequence_row_token(key, occurrence)
         )
         entry = save_plan.entry_for(CHILD_SEQUENCE, plan_key)
         action = entry.action if entry is not None else ACTION_SAVE
+        sequence_path = ""
+        if not (relocated and action == ACTION_SAVE_AS):
+            sequence_path = save_path_resolution.resolve_sequence_save_path(
+                service, trigger, config_root=config_root,
+                trigger_set_path=trigger_set_path, sequences_dir=sequences_dir,
+                used_paths=used_paths, relocate_existing=relocate_existing,
+            )
         if action == ACTION_SAVE_AS and entry is not None:
             sequence_path = service.to_config_relative_or_absolute(
                 service._resolve_config_relative_path(entry.target_path, config_root),

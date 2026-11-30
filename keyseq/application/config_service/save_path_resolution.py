@@ -18,8 +18,16 @@ def relocated_save_path(service, source_path: str, directory: str,
     used_paths: set[str], config_root: str,
 ) -> str:
     source = service._resolve_config_relative_path(source_path, config_root)
-    stem = os.path.splitext(os.path.basename(source))[0]
-    return allocate_unique_absolute_path(service, directory, stem, "child", used_paths, config_root)
+    filename = os.path.basename(source)
+    stem = os.path.splitext(filename)[0]
+    index = 1
+    while True:
+        candidate = os.path.join(directory, filename if index == 1 else f"{stem}_{index}.json")
+        canonical = service.canonical_path(candidate, config_root)
+        if canonical not in used_paths:
+            used_paths.add(canonical)
+            return service.to_config_relative_or_absolute(candidate, config_root)
+        index += 1
 
 
 def resolve_trigger_set_save_path(

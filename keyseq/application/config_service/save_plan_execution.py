@@ -84,6 +84,8 @@ def _build_and_validate_runtime_payloads(
     keep_legacy_copy: bool, legacy_path: str, split_base_dir: str,
     save_plan: SavePlan | None,
     relocate_existing: bool = False,
+    write_startup_entry: bool = False,
+    additional_destination_paths: tuple[str, ...] = (),
 ) -> tuple[str, str, dict[str, Any]]:
     resolved_config_root = os.path.abspath(config_root)
     resolved_keymap_set_path = os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(resolved_config_root)
@@ -102,12 +104,16 @@ def _build_and_validate_runtime_payloads(
         save_plan=resolved_save_plan,
         relocate_existing=relocate_existing,
     )
+    destinations = (resolved_keymap_set_path, *additional_destination_paths)
+    if write_startup_entry:
+        destinations += (service._startup_entry_path(resolved_config_root),)
     validate_save_plan(
         service,
         resolved_save_plan,
         normalized,
         payloads,
         config_root=resolved_config_root,
+        additional_destination_paths=destinations,
     )
     return resolved_config_root, resolved_keymap_set_path, payloads
 
@@ -132,6 +138,8 @@ def preview_child_payloads(
     service: Any, keymap_set_path: str, data: Any, *, config_root: str,
     split_base_dir: str, save_plan: SavePlan,
     relocate_existing: bool = False,
+    write_startup_entry: bool = False,
+    additional_destination_paths: tuple[str, ...] = (),
 ) -> list[tuple[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
     resolved_root, resolved_set_path, payloads = _build_and_validate_runtime_payloads(
@@ -139,6 +147,8 @@ def preview_child_payloads(
         startup_data=None, startup_entry_loaded=False, keep_legacy_copy=False,
         legacy_path="", split_base_dir=split_base_dir, save_plan=save_plan,
         relocate_existing=relocate_existing,
+        write_startup_entry=write_startup_entry,
+        additional_destination_paths=additional_destination_paths,
     )
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
     children: list[tuple[str, Any]] = []
@@ -229,6 +239,7 @@ def save_runtime_data(service,
         split_base_dir=split_base_dir,
         save_plan=save_plan,
         relocate_existing=relocate_existing,
+        write_startup_entry=write_startup_entry,
     )
 
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
@@ -472,6 +483,7 @@ def validate_save_plan(service,
     payloads: dict[str, Any],
     *,
     config_root: str,
+    additional_destination_paths: tuple[str, ...] = (),
 ) -> None:
     keymap_ids = {
         normalize_identifier(item.get("id", ""))
@@ -519,7 +531,8 @@ def validate_save_plan(service,
         if canonical in destinations:
             raise SavePlanError(tr("application.save_plan_execution.destination_duplicate", path=item['resolved_path']))
         destinations.add(canonical)
-    _validate_relocation_sources(service, payloads, config_root)
+    _validate_relocation_sources(service, payloads, config_root,
+        additional_destination_paths=additional_destination_paths)
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
         raise SavePlanError(tr("application.save_plan_execution.keymap_save_required", key=blocked_sets[0]))
@@ -530,15 +543,18 @@ def validate_save_plan(service,
             tr("application.save_plan_execution.trigger_set_save_required", key=blocked_keys[0])
         )
 
-def _validate_relocation_sources(service, payloads: dict[str, Any], config_root: str) -> None:
+def _validate_relocation_sources(service, payloads: dict[str, Any], config_root: str, *,
+    additional_destination_paths: tuple[str, ...] = (),
+) -> None:
     children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
     sources = {
         service.canonical_path(item["source_path"], config_root)
         for item in children if item.get("relocated") and item.get("source_path")
     }
-    for item in children:
-        if not item["skip"] and service.canonical_path(item["resolved_path"], config_root) in sources:
-            raise SavePlanError(tr("application.save_plan_execution.relocation_source_overwrite", path=item["resolved_path"]))
+    destinations = [item["resolved_path"] for item in children if not item["skip"]]
+    for path in (*destinations, *additional_destination_paths):
+        if service.canonical_path(path, config_root) in sources:
+            raise SavePlanError(tr("application.save_plan_execution.relocation_source_overwrite", path=path))
 
 
 def apply_saved_child_paths(service,

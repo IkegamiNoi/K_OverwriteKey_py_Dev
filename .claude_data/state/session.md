@@ -11,8 +11,7 @@ last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_02 まで
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-presence: away（戻る予定 未定）
-focus: **phase 88（暫定 67）task_03 の途中。統合の検証は退行なし・統合レビュー 2 本の指摘の採否と実機目視がユーザー待ち（`instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md`）。**
+focus: **phase 88（暫定 67）task_03 の途中。task_03a（指摘 F1〜F5 の修正）は完了・コミット済。次 = ユーザーの実機目視（task_03 の手順 1〜7 と Windows）→ フェーズ完了判定前のレビュー → task_04。**
 mode: blocked
 
 ## last_action

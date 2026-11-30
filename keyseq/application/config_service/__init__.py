@@ -355,6 +355,20 @@ class ConfigService:
             relocate_existing=relocate_existing,
         )
 
+    def preview_child_payloads(self, keymap_set_path: str, data: Any, *,
+        config_root: str, split_base_dir: str, save_plan: SavePlan,
+        relocate_existing: bool = False,
+    ) -> list[tuple[str, Any]]:
+        preset_path = save_path_resolution.default_individual_hotkey_presets_path(
+            self, keymap_set_path, config_root=config_root,
+        ) if data.get("hotkey_presets_individual") is True else ""
+        return save_plan_execution.preview_child_payloads(
+            self, keymap_set_path, data, config_root=config_root,
+            split_base_dir=split_base_dir, save_plan=save_plan,
+            relocate_existing=relocate_existing, write_startup_entry=True,
+            additional_destination_paths=(preset_path,) if preset_path and not os.path.exists(preset_path) else (),
+        )
+
     def resolve_relocation(self, data: Any, *, config_root: str,
         keymap_set_path: str, split_base_dir: str,
     ) -> RelocationPlan:

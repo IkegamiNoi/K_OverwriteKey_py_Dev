@@ -162,6 +162,12 @@ class KeymapSetIo:
                 return False
             self._app.discard_retained_hook_keys()
             if save_path != self._app.keymap_set_path:
+                if self._app.data.get("hotkey_presets_individual") is True:
+                    self._app.config_service.preview_child_payloads(
+                        save_path, self._app.data, config_root=self._app.config_root,
+                        split_base_dir=split_base_dir, save_plan=save_plan,
+                        relocate_existing=bool(split_base_dir),
+                    )
                 relocated_path = self._app.config_service.relocate_individual_hotkey_presets(
                     self._app.data,
                     config_root=self._app.config_root,
@@ -248,7 +254,9 @@ class KeymapSetIo:
                 return None, "", False
             plan = self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=pending)
             recalculation_notice = ""
-            if any(
+            if self._relocation_targets_changed(
+                rows, save_path, split_base_dir, plan, relocation=relocation,
+            ) or any(
                 entry.kind == CHILD_TRIGGER_SET
                 and self._trigger_target_changed(
                     entry, targets, save_path, split_base_dir, plan
@@ -262,6 +270,7 @@ class KeymapSetIo:
                     save_path=save_path,
                     split_base_dir=split_base_dir,
                     plan=plan,
+                    relocation=relocation,
                 )
                 if recalculated is None:
                     return None, "", False
@@ -295,12 +304,17 @@ class KeymapSetIo:
                 replacement = ChildSaveEntry(*parent_id, action, target)
                 plan = SavePlan(entries=tuple(replacement if (entry.kind, entry.key) == parent_id else entry for entry in plan.entries))
                 choices = {**choices, parent_id: (action, target)}
-                if parent_id[0] == CHILD_TRIGGER_SET and self._trigger_target_changed(
-                    replacement, targets, save_path, split_base_dir, plan
+                if self._relocation_targets_changed(
+                    rows, save_path, split_base_dir, plan, relocation=relocation,
+                ) or (
+                    parent_id[0] == CHILD_TRIGGER_SET and self._trigger_target_changed(
+                        replacement, targets, save_path, split_base_dir, plan,
+                    )
                 ):
                     recalculated = self._recalculate_for_trigger_target(
                         rows=rows, choices=choices, confirmed=plan, plan=plan,
                         save_path=save_path, split_base_dir=split_base_dir,
+                        relocation=relocation,
                     )
                     if recalculated is None:
                         return None, "", False
@@ -348,7 +362,8 @@ class KeymapSetIo:
         return targets, rows
 
     def _recalculate_for_trigger_target(
-        self, *, rows, choices, confirmed, plan, save_path: str, split_base_dir: str
+        self, *, rows, choices, confirmed, plan, save_path: str, split_base_dir: str,
+        relocation: RelocationPlan | None = None,
     ):
         plan, targets = self._rebuild_plan_with_targets(
             rows=rows,
@@ -365,6 +380,7 @@ class KeymapSetIo:
             targets=targets,
             save_path=save_path,
             confirmed=confirmed,
+            relocation=relocation,
         )
         if confirmed_plan is None:
             return None
@@ -402,9 +418,10 @@ class KeymapSetIo:
         targets,
         save_path: str,
         confirmed: SavePlan,
+        relocation: RelocationPlan | None = None,
     ) -> tuple[SavePlan, dict] | None:
         recalculated_rows = self._recalculated_existing_rows(
-            rows, choices, targets, save_path, confirmed
+            rows, choices, targets, save_path, confirmed, relocation=relocation
         )
         for row in self._defaulted_save_as_rows(recalculated_rows, choices, confirmed):
             target_path = self._app.child_save_dialog._ask_save_as_path(row)
@@ -455,7 +472,9 @@ class KeymapSetIo:
             return entry.action, entry.target_path
         return None
 
-    def _recalculated_existing_rows(self, rows, choices, targets, save_path: str, confirmed):
+    def _recalculated_existing_rows(self, rows, choices, targets, save_path: str, confirmed, *,
+        relocation: RelocationPlan | None = None,
+    ):
         recalculated_rows = []
         for row in rows:
             child_id = (row.kind, row.key)
@@ -480,7 +499,9 @@ class KeymapSetIo:
                 current_parent=current_parent,
                 config_service=self._app.config_service,
                 config_root=self._app.config_root,
-                has_source_path=self._has_source_path(row.kind, row.key),
+                has_source_path=self._has_source_path(row.kind, row.key) and not (
+                    relocation is not None and child_id in relocation.moved
+                ),
             )
             recalculated_rows.append(recalculated_row)
         return recalculated_rows
@@ -496,6 +517,24 @@ class KeymapSetIo:
         )
         return (
             tr("config_io.keymap_set.recalculated_sequences_notice", count=changed_sequences)
+        )
+
+    def _relocation_targets_changed(self, rows, save_path, split_base_dir, plan, *,
+        relocation: RelocationPlan | None = None,
+    ) -> bool:
+        if relocation is None:
+            return False
+        service = self._app.config_service
+        targets = service.resolve_child_save_targets(
+            self._app.data, config_root=self._app.config_root,
+            keymap_set_path=save_path, split_base_dir=split_base_dir,
+            save_plan=plan, relocate_existing=True,
+        )
+        return any(
+            (entry := plan.entry_for(row.kind, row.key)) is not None and entry.action == ACTION_SAVE
+            and service.canonical_path(row.target_path, self._app.config_root)
+            != service.canonical_path(targets[(row.kind, row.key)], self._app.config_root)
+            for row in rows
         )
 
     def _trigger_target_changed(

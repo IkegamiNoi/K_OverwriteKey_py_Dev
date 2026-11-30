@@ -10,10 +10,12 @@ from unittest.mock import patch
 
 from keyseq.application.save_plan import (
     ACTION_SAVE,
+    ACTION_SAVE_AS,
     CHILD_KEYMAP,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
 )
+from keyseq.application.config_service import save_path_resolution
 from keyseq.presentation import app as app_module
 from keyseq.presentation import message_box as message_box_module
 from keyseq.presentation import modal as modal_module
@@ -22,7 +24,7 @@ from keyseq.presentation.controllers.config_io.child_save_rows import (
     SHARE_NEW_COLLIDES,
     collect_child_save_rows,
 )
-from keyseq.shared.i18n import fix_language
+from keyseq.shared.i18n import fix_language, tr
 
 fix_language("ja")
 
@@ -255,4 +257,298 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                         default_path, flash_message="saved", show_success_dialog=False
                     ))
                 self.assertFalse(default_save_spy.call_args.kwargs.get("relocate_existing", False))
+
+    def test_relocated_alias_collision_prompts_for_recalculated_overwrite_and_cancel_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._make_data(root, two_keymaps=True)
+            save_path = os.path.join(root, "outside", "profile.json")
+            split_base = os.path.dirname(save_path)
+            initial_targets = self.app.config_service.resolve_child_save_targets(
+                self.app.data,
+                config_root=root,
+                keymap_set_path=save_path,
+                split_base_dir=split_base,
+                relocate_existing=True,
+            )
+            aliased_target = initial_targets[(CHILD_KEYMAP, "map2")]
+            shifted_target = os.path.splitext(aliased_target)[0] + "_2.json"
+            Path(shifted_target).parent.mkdir(parents=True, exist_ok=True)
+            self.app.config_service.repository.save_json(
+                shifted_target, {"_parent_refs": [save_path, os.path.join(root, "other", "profile.json")]}
+            )
+            original_bytes = Path(shifted_target).read_bytes()
+
+            save_runtime = self.app.config_service.save_runtime_data
+            resolve_relocation = self.app.config_service.resolve_relocation
+            def choose_alias(rows):
+                return {
+                    (row.kind, row.key): (
+                        ACTION_SAVE_AS if (row.kind, row.key) == (CHILD_KEYMAP, "map1") else ACTION_SAVE,
+                        aliased_target if (row.kind, row.key) == (CHILD_KEYMAP, "map1") else "",
+                    )
+                    for row in rows
+                }
+
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+            ), patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_alias
+            ), patch.object(
+                self.app.child_save_dialog, "confirm_recalculated_overwrite", return_value=None
+            ) as confirm_spy, patch.object(
+                self.app.config_service, "save_runtime_data", wraps=save_runtime
+            ) as save_spy, patch.object(
+                self.app.config_service, "resolve_relocation", wraps=resolve_relocation
+            ), patch.object(tkinter.messagebox, "showerror"), patch.object(
+                self.app, "_set_flash_message"
+            ):
+                self.assertFalse(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False
+                ))
+
+            confirm_spy.assert_called_once()
+            confirmed_rows = confirm_spy.call_args.args[0]
+            self.assertTrue(any(
+                row.kind == CHILD_KEYMAP and row.key == "map2" and row.target_path == shifted_target
+                for row in confirmed_rows
+            ))
+            self.assertTrue(Path(shifted_target).is_file())
+            self.assertEqual(Path(shifted_target).read_bytes(), original_bytes)
+            save_spy.assert_not_called()
+            self.assertFalse(Path(save_path).exists())
+
+    def test_relocated_trigger_collision_is_new_collision_and_confirms_before_overwriting(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._make_data(root, two_keymaps=True)
+            save_path = os.path.join(root, "outside", "profile.json")
+            split_base = os.path.dirname(save_path)
+            for keymap_id, sequence_name in (("map1", "one.json"), ("map2", "two.json")):
+                keymap = next(item for item in self.app.data["keymaps"] if item["id"] == keymap_id)
+                source_dir = os.path.join(root, "originals", keymap_id)
+                trigger_set_source = os.path.join(source_dir, "set.json")
+                sequence_source = os.path.join(source_dir, sequence_name)
+                Path(source_dir).mkdir(parents=True, exist_ok=True)
+                keymap["triggers"] = [{
+                    "key": "f1", "label": "Run", "sequence_path": sequence_source,
+                    self.app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH: sequence_source,
+                }]
+                keymap[self.app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = trigger_set_source
+                self.app.config_service.repository.save_json(trigger_set_source, {
+                    "triggers": [{"key": "f1", "sequence_path": sequence_source}],
+                })
+                self.app.config_service.repository.save_json(sequence_source, {"actions": []})
+
+            targets = self.app.config_service.resolve_child_save_targets(
+                self.app.data,
+                config_root=root,
+                keymap_set_path=save_path,
+                split_base_dir=split_base,
+                relocate_existing=True,
+            )
+            first_trigger_target = targets[(CHILD_TRIGGER_SET, "map1")]
+            second_keymap_target = targets[(CHILD_KEYMAP, "map2")]
+            Path(first_trigger_target).parent.mkdir(parents=True, exist_ok=True)
+            self.app.config_service.repository.save_json(
+                first_trigger_target, {"_parent_refs": [second_keymap_target]}
+            )
+            original_target_bytes = Path(first_trigger_target).read_bytes()
+            alternate_trigger_path = os.path.join(split_base, "trigger_sets", "chosen.json")
+
+            def choose_first_as_and_save_rest(rows):
+                choices = {}
+                for row in rows:
+                    child_id = (row.kind, row.key)
+                    if child_id == (CHILD_TRIGGER_SET, "map1"):
+                        choices[child_id] = (ACTION_SAVE_AS, alternate_trigger_path)
+                    else:
+                        choices[child_id] = (ACTION_SAVE, "")
+                return choices
+
+            save_runtime = self.app.config_service.save_runtime_data
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+            ), patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_first_as_and_save_rest
+            ), patch.object(
+                self.app.child_save_dialog, "_ask_save_as_path", return_value=None
+            ) as ask_save_as_spy, patch.object(
+                self.app.child_save_dialog, "confirm_recalculated_overwrite", return_value=None
+            ) as confirm_spy, patch.object(
+                self.app.config_service, "save_runtime_data", wraps=save_runtime
+            ) as save_spy, patch.object(message_box_module, "showerror"), patch.object(
+                self.app, "_set_flash_message"
+            ):
+                self.assertFalse(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False
+                ))
+
+            ask_save_as_spy.assert_not_called()
+            confirm_spy.assert_called_once()
+            recalculated_row = next(
+                row for row in confirm_spy.call_args.args[0] if (row.kind, row.key) == (CHILD_TRIGGER_SET, "map2")
+            )
+            self.assertEqual(recalculated_row.target_path, first_trigger_target)
+            self.assertEqual(recalculated_row.share_state, SHARE_NEW_COLLIDES)
+            save_spy.assert_not_called()
+            self.assertTrue(Path(first_trigger_target).is_file())
+            self.assertEqual(Path(first_trigger_target).read_bytes(), original_target_bytes)
+
+    def test_nearby_preset_copy_is_not_left_behind_when_relocation_validation_aborts(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._make_data(root)
+            source_keymap = self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]
+            save_path = self.app.config_service._resolve_config_relative_path(source_keymap, root)
+            split_base = os.path.join(root, "nearby")
+            source_presets = os.path.join(root, "user", "hotkey_presets", "individual.json")
+            Path(source_presets).parent.mkdir(parents=True, exist_ok=True)
+            Path(source_presets).write_text('{"hotkey_presets": []}', encoding="utf-8")
+            self.app.data["hotkey_presets_individual"] = True
+            self.app.data["hotkey_presets_path"] = os.path.relpath(source_presets, root)
+            self.app.data["hotkey_presets"] = []
+            destination_presets = save_path_resolution.default_individual_hotkey_presets_path(
+                self.app.config_service, save_path, config_root=root,
+            )
+            old_stored_path = self.app.data["hotkey_presets_path"]
+            preview_payloads = self.app.config_service.preview_child_payloads
+
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+            ), patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(
+                self.app.config_service, "preview_child_payloads", wraps=preview_payloads
+            ) as preview_spy, patch.object(
+                message_box_module, "showerror"
+            ) as showerror_spy, patch.object(
+                self.app, "_set_flash_message"
+            ):
+                self.assertFalse(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False
+                ))
+
+            preview_spy.assert_called_once()
+            showerror_spy.assert_called_once()
+            self.assertEqual(showerror_spy.call_args.args[1], tr(
+                "application.save_plan_execution.relocation_source_overwrite", path=save_path,
+            ))
+            self.assertEqual(self.app.data["hotkey_presets_path"], old_stored_path)
+            self.assertTrue(Path(source_presets).is_file())
+            self.assertFalse(Path(destination_presets).exists())
+
+    def test_trigger_dependency_recalculation_reuses_the_initial_relocation_plan(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._make_data(root)
+            save_path = os.path.join(root, "outside", "profile.json")
+            split_base = os.path.dirname(save_path)
+            alternate_trigger_path = os.path.join(split_base, "trigger_sets", "alternate.json")
+            original_resolve_relocation = self.app.config_service.resolve_relocation
+            relocation_plans = []
+            def resolve_relocation(*args, **kwargs):
+                plan = original_resolve_relocation(*args, **kwargs)
+                relocation_plans.append(plan)
+                return plan
+
+            original_recalculated_rows = self.app.keymap_set_io._recalculated_existing_rows
+            original_recalculate = self.app.keymap_set_io._recalculate_for_trigger_target
+            choose_save_as = lambda rows: {
+                (row.kind, row.key): (
+                    ACTION_SAVE_AS if row.kind == CHILD_TRIGGER_SET else ACTION_SAVE,
+                    alternate_trigger_path if row.kind == CHILD_TRIGGER_SET else "",
+                )
+                for row in rows
+            }
+
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+            ), patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_save_as
+            ), patch.object(
+                self.app.config_service, "resolve_relocation", side_effect=resolve_relocation
+            ) as resolve_spy, patch.object(
+                self.app.keymap_set_io, "_recalculate_for_trigger_target", wraps=original_recalculate
+            ) as recalculate_spy, patch.object(
+                self.app.keymap_set_io, "_recalculated_existing_rows", wraps=original_recalculated_rows
+            ) as rows_spy, patch.object(tkinter.messagebox, "showerror"), patch.object(
+                tkinter.messagebox, "showinfo"
+            ), patch.object(self.app, "_set_flash_message"):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False
+                ))
+
+            resolve_spy.assert_called_once()
+            recalculate_spy.assert_called_once()
+            rows_spy.assert_called_once()
+            self.assertEqual(len(relocation_plans), 1)
+            self.assertIs(rows_spy.call_args.kwargs["relocation"], relocation_plans[0])
+
+    def test_empty_existing_trigger_set_is_present_and_cannot_be_skipped_when_relocated(self):
+        with tempfile.TemporaryDirectory() as root:
+            set_path = self._make_data(root)
+            keymap = self.app.data["keymaps"][0]
+            keymap["triggers"] = []
+            trigger_set_source = os.path.join(root, "user", "trigger_sets", "map1.json")
+            Path(trigger_set_source).parent.mkdir(parents=True, exist_ok=True)
+            self.app.config_service.repository.save_json(trigger_set_source, {"triggers": []})
+            keymap[self.app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = trigger_set_source
+
+            split_base = os.path.join(root, "nearby")
+            relocation, rows = self._nearby_rows(set_path, split_base)
+            self.assertIn((CHILD_TRIGGER_SET, "map1"), relocation.moved)
+            row = next(row for row in rows if row.kind == CHILD_TRIGGER_SET)
+            self.assertEqual(row.key, "map1")
+            self.assertFalse(row.allow_skip)
+
+    def test_nearby_save_writes_sequences_and_default_save_skips_relocation_resolution(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._make_data(root)
+            save_path = os.path.join(root, "outside", "profile.json")
+            split_base = os.path.dirname(save_path)
+            resolve_relocation = self.app.config_service.resolve_relocation
+            save_runtime = self.app.config_service.save_runtime_data
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+            ), patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(
+                self.app.config_service, "resolve_relocation", wraps=resolve_relocation
+            ) as nearby_resolve_spy, patch.object(
+                self.app.config_service, "save_runtime_data", wraps=save_runtime
+            ) as nearby_save_spy, patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency",
+                return_value=ACTION_SAVE,
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False
+                ))
+            nearby_resolve_spy.assert_called_once()
+            nearby_save_spy.assert_called_once()
+            sequence = self.app.data["keymaps"][0]["triggers"][0]
+            stored_sequence = self.app.config_service._resolve_config_relative_path(
+                str(sequence[self.app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH]), root
+            )
+            self.assertEqual(os.path.dirname(stored_sequence), os.path.join(split_base, "sequences"))
+
+            with tempfile.TemporaryDirectory() as default_root:
+                self._make_data(default_root)
+                default_path = os.path.join(default_root, "outside", "saved.json")
+                default_save_runtime = self.app.config_service.save_runtime_data
+                with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                ), patch.object(
+                    self.app.config_service, "resolve_relocation", wraps=resolve_relocation
+                ) as default_resolve_spy, patch.object(
+                    self.app.config_service, "save_runtime_data", wraps=default_save_runtime
+                ) as default_save_spy, patch.object(
+                    self.app, "_set_flash_message"
+                ):
+                    self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                        default_path, flash_message="saved", show_success_dialog=False
+                    ))
+                default_resolve_spy.assert_not_called()
+                default_save_spy.assert_called_once()
 

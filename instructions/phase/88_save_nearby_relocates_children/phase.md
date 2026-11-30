@@ -48,6 +48,7 @@
 - task_01: application 層（暫定 67 §3・§5・§6: 移す子の判定と移す先のフォルダ・シーケンスの固定・移さない子の予約と採番先・元ファイルの保護による中止と文言キー・**保存の開始時に決めた移す子の集合を presentation へ返す口**）とテスト
 - task_02: presentation 層（暫定 67 §4: task_01 の移す子の集合を受け取って行の組み立てに使う・移す子と直接の親を行に出す・`allow_skip=False`・「移す子か」と実際の source_path の判定の分離・`SHARE_NEW_COLLIDES`・移す先の表示）とテスト
 - task_03: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕/ smoke）・Windows / macOS の目視（ユーザー・暫定 67 §8）・統合レビュー
+- task_03a: 統合レビューの指摘 F1〜F5 の修正（別名保存でずれた行の上書き確認・計算し直しの行の移す子の判定・元ファイルの保護に構成セットの保存先を加える・中止時にプリセットの複製を残さない・移す先の名前を元の stem のまま）とテストの追加
 - task_04: 正本反映（暫定 67 §10 の `features.md` / `data_schema.md` / 必要なら `codebase_map.md` への昇格・暫定 67 の凍結と `instructions/history/README.md` の 67 の行の更新）・`decisions_archive/88_save_nearby_relocates_children.md`・current.md の完了記載・idea_74 を `INDEX_done.md` へ・`/refactor_check`
 
 ## レビュー方針
