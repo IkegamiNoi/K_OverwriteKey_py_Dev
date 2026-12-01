@@ -4,35 +4,36 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-02T11:00:00
-phase: instructions/phase/88_save_nearby_relocates_children（暫定 67 v0.3・idea_74）。次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 82
-直前の完了フェーズ = **phase 87**（`decisions_archive/87_mac_dialog_menubar.md`）
+last_updated: 2026-12-02T13:00:00
+phase: instructions/phase/88_save_nearby_relocates_children（暫定 67 v0.3・idea_74）。次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 33 / idea 82
+直前の完了フェーズ = **phase 87**（`decisions_archive/87_mac_dialog_menubar.md`）。phase 88 の記録は `decisions_archive/88_save_nearby_relocates_children.md`
 last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_03a まで・HEAD 9008df0d）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 88（暫定 67）task_03b 完了（C1・C2・D2・D6・reviewer 採用）。次 = task_04（正本反映）。**
-mode: implementing
+focus: **phase 88（暫定 67）task_04（正本反映）完了・reviewer 修正して採用。`/refactor_check` = 推奨（提案書 32）。次 = 提案書 32 の実施時期をユーザーが選ぶ（task_05_refactor / 次フェーズ前 / 保留）→ phase 88 完了。**
+mode: blocked
 
 ## last_action
-ts: 2026-12-02T09:00:00
+ts: 2026-12-02T13:00:00
 who: main
 summary: |
-  実機目視（Windows・Mac）pass。ユーザー提案「上書き保存では保存先を聞かない」を idea_79 に起票。
-  完了判定前レビュー: deep-reviewer 完了可（軽微 D1〜D8）/ Codex 敵対的 needs-attention（high C1〜C5・事実はメインが実測確認）。
-  ユーザー判断（2026-12-02）: C1・C2・D2・D6 = task_03b / C3・C4 = idea_80 / C5 = idea_81 / D1・D3・D4・D5・D7 = task_04 で正本へ / D8 = task_03b の verifier で兼ねる。decisions.md に記録。
-  task_03b を起票 → codex-implementer が 2 回とも途中で終了（テスト未追加・D2 の比較と C2 の別名後の計算し直しに誤り）→ メインが keymap_set_io.py の数行を修正（基準 vs 計算し直した targets の比較・別名を選んだら計算し直す・戻り値の型）。テスト 1〜5 は codex-delegating-implementer が追加。verifier 全 pass・reviewer 採用（参考指摘 4 件は保留）。
+  task_04（文書のみ）: 正本に新節 §5.8.10（`data_schema/5_08_10_nearby_relocation.md`）+ §5.8.3〜§5.8.6・`data_schema.md:198`・`features.md` §4.6・`codebase_map.md`。
+  暫定 67 凍結・history/README・decisions_archive/88（decisions.md の phase 88 の節を移動・索引 1 行）・deferred_tasks・current.md（アクティブなし・完了 88/87/86）・idea_74 を INDEX_done へ。
+  reviewer: 修正要（refactor_check の判定が未記載）→ 追記して解消・参考 2（繰り返しの上限）も §5.8.5 に 1 句。
+  /refactor_check: 推奨（M1 境界 + 責務 3 つ以上・`keymap_set_io.py`）→ 提案書 32 を起票・INDEX・次採番 提案書 33。
 result_files:
-  - instructions/backlog/{idea_79,idea_80,idea_81}_*.md / instructions/backlog/INDEX.md / instructions/phase/88_save_nearby_relocates_children/{phase.md,tasks/task_03b_completion_review_fixes.md} / .claude_data/state/decisions.md / current.md・handoff.md（次採番 idea 82）
+  - instructions/common/spec_detail/{data_schema.md,data_schema/5_08_0{3,4,5,6}_*.md,data_schema/5_08_10_nearby_relocation.md,features.md} / instructions/common/codebase_map.md / instructions/history/{67_*.md,README.md} / .claude_data/state/{decisions.md,decisions_archive/88_*.md} / instructions/backlog/{INDEX.md,INDEX_done.md,deferred_tasks.md} / instructions/phase/current.md / instructions/modified_proposal/{32_*.md,INDEX.md} / tasks/task_04_promote_and_record.md
 verified:
-  compile: clean
-  tests: pass 2343（skip 35・task_03b 後）
-  tests_ui: test_save_nearby_relocation_rows・test_keymap_set_save_abort・test_app_ui_flows・test_config_io_characterization・_keymap_set_startup pass（task_03b 後）。他は task_03 の基準線
+  compile: clean（task_03b 後・task_04 は文書のみ）
+  tests: pass 2343（skip 35）
+  tests_ui: 5 モジュール pass（task_03b 後）
   smoke: pass
 
 ## next_action
-- task_04（`instructions/phase/88_save_nearby_relocates_children/phase.md` の task_04 行）をタスク定義から起票して進める: 暫定 67 §10 の正本反映 + 既知の制約に H1・H3・D1 を追加・D3（名前は元のファイル名）・D4（§5.8.6 の参照先の誤りを直して書き先を決める）・D5（task_03a・03b の規則）・D7（検証を複製より前に）・`codebase_map.md`（resolve_relocation / preview_child_payloads / RelocationPlan）・暫定 67 の凍結と history/README.md・decisions_archive/88・current.md・idea_74 を INDEX_done へ・`/refactor_check`（split_payloads.py・keymap_set_io.py・`_confirm_recalculated_overwrites`）。
-- フェーズ完了判定前のレビューは済（deep-reviewer・Codex 敵対的）。task_04 は正本反映のため reviewer のみ。
+- **【ユーザー待ち】** 提案書 32（`instructions/modified_proposal/32_refactor_keymap_set_child_save_collection.md`）の実施時期: (a) phase 88 の `task_05_refactor` / (b) 次フェーズ前の独立ミニフェーズ / (c) 保留。
+  (a) なら task_05_refactor を起票 → codex-delegating-implementer（本体の移動 + テストの差し替え先の修正）→ verifier → reviewer → コミット → phase 88 完了。(b)(c) なら INDEX.md と decisions_archive/88 に記録して phase 88 完了。
+- 完了後 `/save_handoff`。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

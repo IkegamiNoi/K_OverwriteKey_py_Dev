@@ -68,7 +68,7 @@ keyseq/presentation/
     ui_vars.py                 # UiVars: View / コントローラ間で共有する Tk 変数ホルダー（ステータスの表示用 / 全文用を保持）
     controllers/               # 種類別フォルダ
         config_io/             # 構成セット・個別JSONの保存/読込を7クラスへ分割（所有者フォルダ・計画04）
-            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）
+            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。nearby では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
             io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）
@@ -526,9 +526,9 @@ View が App へウィジェット参照を生やす逆流（`app.hook_toggle_bt
 | `keymap_save_plan.py` | **個別キーマップの保存計画一式**（phase 36 で `__init__.py` から切り出し）。入口 `save_keymap_with_plan(service, ...)`（`ConfigService.save_keymap_file` から呼ぶ）。保存先の検証・payload の書込み・保存後の未保存フラグの解除と保留分の印 |
 | `child_file_io.py` | **出力シーケンス/トリガーセットファイル単体の読み書き**（phase 36 で `__init__.py` から切り出し）。`ConfigService` の `load_sequence_file` / `save_sequence_file` / `load_trigger_set_file` / `save_trigger_set_file` は同シグネチャの 1 行委譲（presentation が呼び、テストが `patch.object` で差し替えるため） |
 | `contracts.py` | **公開面**（phase 12 で新設）。**判定名・理由コード・結果型（dataclass）の唯一の定義**（定数 34 / 型 9）。**`config_service` 内の他モジュールを import しない**（依存は実装モジュール → `contracts` の一方向）。**presentation はこのモジュールと `ConfigService` の委譲メソッドだけを見る**（`spec_detail/architecture.md` §3.2）。実装モジュール側は `from . import contracts` + `contracts.NAME` で参照する（`from .contracts import NAME` は名前が再束縛され逆戻り防止テストが書けないため不可）。**内部表現（`QUARANTINE_DIR_NAME` / `UNIT_ID_PATTERN` / `ENTRY_*` / `CANDIDATE_DIRS`）はここへ置かない** |
-| `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定） |
+| `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定）。`relocate_existing=True`（nearby の付け替え・`data_schema` §5.8.10）では `_validate_relocation_sources` が移す子の元ファイルと書く先（子・構成セット本体・起動設定・`additional_destination_paths`）を比較用表記・realpath・samefile で照合し、重なれば `SavePlanError`（`relocation_source_overwrite`）。`preview_child_payloads` は書かずに同じ検証を通す（個別プリセットの複製の前に使う） |
 | `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス） |
-| `save_path_resolution.py` | 保存先の解決と既定命名（`slugify_file_stem` の実体・一意パス採番） |
+| `save_path_resolution.py` | 保存先の解決と既定命名（`slugify_file_stem` の実体・一意パス採番）。nearby の付け替えでは `is_relocated_source`（source のフォルダが移す先と違うか）・`relocated_save_path`（移す先 + 元のファイル名・使用済みなら `<stem>_N.json`） |
 | `split_loading.py` | split 構成の読込（構成セット→キーマップ/トリガーセット/出力シーケンスの再構成） |
 | `hotkey_presets_files.py` | **プリセットのファイル解決と読込**（提案書 14 で `split_loading.py` から切り出し・phase 36 task_09）。全体 / 個別のプリセットファイルの場所の解決・読込・構成セット専用プリセットの保存先・上書き確認・出所の表示。`ConfigService` のプリセット系メソッドと `split_loading` / `orphan_scan` から呼ぶ。`split_loading` / `__init__` を import しない |
 | `parent_refs_cleanup.py` | **参照元の掃除**（phase 10）。検査（子の列挙 / 実在判定 / 保護対象の分離 / 判定名 / 重複排除）と `prune_parent_refs`（除去） |

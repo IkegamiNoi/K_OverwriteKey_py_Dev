@@ -97,6 +97,7 @@
 | 85_close_only_innermost_modal | [85_close_only_innermost_modal.md](decisions_archive/85_close_only_innermost_modal.md) | モーダルの間は、いちばん内側のダイアログだけを閉じられるようにする（2026-11-29 完了・暫定 65 v0.9 凍結・JSON スキーマ不変・起票元 idea_59）。途中のダイアログの ✕ を止める・App の終了はダイアログを内側から閉じて最小化なら復元の完了を待ってから未保存の確認へ・選ばずに消えたダイアログは中止・待ちの後の保護。refactor_check: 推奨 → 提案書 31 を task_05_refactor で実施済（`presentation/modal/` パッケージ） |
 | 86_mac_grid_editor_panel_buttons | [86_mac_grid_editor_panel_buttons.md](decisions_archive/86_mac_grid_editor_panel_buttons.md) | macOS でグリッド編集の操作パネルのボタンを押せるようにする（2026-11-29 完了・直接改訂モード・JSON スキーマ不変・起票元 idea_76）。原因 = ローカル grab が子の窓へのクリックを捨てる＋キーウインドウの編集の窓へ Tk がクリックを回す → macOS だけグローバル grab ＋ ポインタ位置で入力先を移す（前面・非最小化・表示中のときだけ）＋最小化後の重なり順の付け直し。Windows 不変。refactor_check: 不要 |
 | 87_mac_dialog_menubar | [87_mac_dialog_menubar.md](decisions_archive/87_mac_dialog_menubar.md) | macOS でダイアログが前にあるときも App のメニューを出す（2026-11-30 完了・暫定 66 v0.7 凍結・JSON スキーマ不変・起票元 idea_77）。付属の窓に App の Menu を付け（`window_menubar`・作り直しは after(0) で付け直し）、モーダル・終了の流れの間は「終了」「ガイド」「FAQ」以外を無効（`menu_item_state`）・ガイド / FAQ は after(0) で即時＋キー記録の停止。Windows 不変。refactor_check: 不要 |
+| 88_save_nearby_relocates_children | [88_save_nearby_relocates_children.md](decisions_archive/88_save_nearby_relocates_children.md) | 「構成セットと同じフォルダ」を選んだら既存の子ファイルも同じフォルダへ保存する（2026-12-02 完了・暫定 67 v0.3・**スキーマ不変・挙動変更**・起票元 idea_74）。nearby で source_path を持つ既存の子も `<構成セットのフォルダ>/keymaps|trigger_sets|sequences` へ写し参照を付け替える・元は残す・共有の子も写す・移す子と直接の親は行に出し「保存しない」不可・元ファイルの保護（比較用表記 + realpath + samefile・構成セット本体と起動設定も照合）で中止・計算し直しの確認は確定するまで繰り返す。正本 = `data_schema/5_08_10_nearby_relocation.md`（新節 §5.8.10）+ §5.8.3〜§5.8.6・`features.md` §4.6・`codebase_map.md`。分離 = idea_79（上書き保存で聞かない）/ idea_80（重複検証の対象拡張）/ idea_81（起動設定の失敗）。refactor_check: 判定は本アーカイブ末尾 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -662,33 +663,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
-
-## 2026-12-01〜 (phase 88: 「構成セットと同じフォルダ」を選んだら既存の子ファイルも同じフォルダへ保存する・暫定 67)
-
-### 【起票】方向性 A・共有の子は写し・元は残す（2026-12-01・ユーザー確定）
-- 原因 = 子の保存先の決定が source_path を優先し `split_base_dir` を見ない（`save_path_resolution.py:22-29`・`:48-55`・`split_payloads.py:233-250`）。正本 `features.md` §4.6 と `data_schema.md:198` が食い違い。
-- A（既存の子も移す）採用 / B（文言を合わせる）除外。共有の子 = 写しを作る / 元のファイル = 残す。
-### 【暫定 67 v0.3】移す子と直接の親は「保存しない」を選べない・全部を行に出す（2026-12-01・ユーザー確定）
-- Codex 敵対的レビュー（needs-attention）の指摘 1〜3 の原因（移す子の集合が選択に依存）を除くため。v0.2 の個別修正案は除外。「衝突する子だけ出す」案も除外（全部出す）。
-### 【task_01】codex-delegating-implementer・サブエージェント起動あり（2026-12-01）
-- 実測: `~/.codex/sessions/2026/12/01/rollout-2026-12-01T00-34-47-*.jsonl` が `thread_source: subagent`（Luna high にテストの草案）。結果: verifier 全 pass（新規 11・tests 2335・tests_ui 3 モジュール 129）・reviewer 完了可。
-- reviewer の任意指摘は保留: A（`_release_reserved_source` が同じパスの別名保存先の使用済みも外す。最終的に `destination_duplicate` で止まる）/ B（別名保存の子でも移す先の名前を 1 つ消費する）/ C（`split_payloads.py` 639 行・`build_keymap_payloads` 約 100 行 → `/refactor_check` で扱う）/ D（トリガーセット・シーケンスの他セット共有の直接テストなし）。
-### 【task_02】codex-implementer 失敗 → codex-delegating-implementer で再実行・usage limit で最終報告前に停止（2026-12-01）
-- 1 回目（codex-implementer）: パッチの適用に失敗・無変更。2 回目（delegating・`thread_source: subagent` を実測）: 本体 2 ファイルとテスト 6 件を書いた所で usage limit。最終報告なし。
-- verifier でテスト 2 件が失敗 → 診断の実測でどちらも**テストの前提の誤り**（既存の子のファイル名はラベル由来の `Map 1.json`・保存先の記録は config 相対）。メインがテストの 2 箇所だけ直した（数行・実装は無変更）。再検証は全 pass（新規 6・tests_ui 3 モジュール 129・tests 2335）。reviewer 採用。
-- reviewer の参考指摘は保留: テスト 6 でシーケンスの移す先を見ていない・default 側で resolve_relocation が呼ばれないことを見ていない。
-### 【task_03 統合レビュー】F1〜F5 を全部採用・task_03a で直す（2026-12-01・ユーザー確定）
-- 一覧 = `instructions/phase/88_save_nearby_relocates_children/task_03_review_findings.md`。H1〜H5・テストの追加・目視の順序は同ファイルの推奨どおり（H2 は F1 と一緒に直るなら直す・H1/H3 は正本の既知の制約へ・H4 は目視 3・H5 は除外）。
-### 【task_03a】codex-delegating-implementer・サブエージェント 2 体（自己申告）・reviewer 完了可（2026-12-01）
-- F1〜F5・H2 を実装。F3 = 構成セット・startup を照合、個別プリセットの保存先は preview の検証でだけ照合（実保存の検証には入らないが、F4 の preview が先に通る）。F4 = 既存の `preview_child_payloads` を複製の前に通す。
-- tests_ui の 2 件がテストの前提の誤り（差し替えの対象・選択から 1 行が抜けていた）→ メインが修正。F2 のテストは「上書き確認が呼ばれ SHARE_NEW_COLLIDES」を確かめる形。
-- reviewer の推奨 1（F1 の比較が別名保存の行も含み、不要な計算し直しと通知が出る）を採用し、メインが比較を ACTION_SAVE の行に絞った（数行）。再実測 pass。参考指摘（キーマップの SAVE_AS の分岐の重複・`hotkey_presets_individual` の判定の重複）は保留。
-### 【目視・完了判定前レビュー】目視 pass・C1/C2 を task_03b・C3〜C5 を idea へ分離（2026-12-01〜02・ユーザー確定）
-- 実機目視（Windows・Mac）は task_03 の手順どおり・差なし。上書き保存で毎回聞く点はユーザー提案で idea_79 へ（§9 スコープ外のため phase 88 では変えない）。
-- deep-reviewer = 完了可（軽微 8）/ Codex 敵対的 = needs-attention（high 5）。C1（シンボリックリンクで元ファイルの保護をすり抜け）・C2（計算し直しの確認が 1 回だけ）+ deep の D2（同じ上書き確認が 2 回）・D6（§8-9 共有・§8-15 source_path のテスト）= task_03b で直す。
-- C3・C4（重複検証が保存しない子・構成セット本体を見ない）= idea_80 / C5（startup の失敗で画面の保存先がずれる）= idea_81。いずれも phase 88 より前からの穴。
-- deep の D1・D3・D4・D5・D7 = task_04 で正本へ（D1 共有の親の付け替え・D3 名前は stem でなく元のファイル名・D4 §5.8.6 の参照先の誤り・D5 task_03a の規則・D7 検証を複製より前に）。D8 = task_04 の前に verifier で全体を通す。
-### 【task_03b】codex-implementer 2 回とも途中終了 → メインが数行修正・テストは codex-delegating（サブエージェントなし・自己申告）・reviewer 採用（2026-12-02）
-- codex-implementer（Luna high）: C1 は妥当。D2 の比較で計算し直した targets を使わない・C2 の別名後の計算し直しが通らない誤りが 2 回とも残り、テスト未追加で終了 → メインが `keymap_set_io.py` の数行を修正。テスト 1〜5 は codex-delegating-implementer（Sol medium・子の起動なしと自己申告）。
-- 実測: compile clean / tests 2343（skip 35）/ 新規 5 件 ok / tests_ui 5 モジュール pass / smoke pass。reviewer は実装を戻してテストが落ちることも確かめた（偽 pass なし）。
-- reviewer の参考指摘は保留: ①上限が別名の再入力でも 1 回消費（稀・安全側で取り消し）②relocation=None でも確認後に計算し直す（既存テスト全 pass）③`_confirm_recalculated_overwrites` 約 37 行 → `/refactor_check` ④realpath が相対パスを cwd 基準で解決（通常は絶対パス）。

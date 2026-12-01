@@ -201,3 +201,6 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 - `application/action_executor.py` の counter_text 分岐（phase 76）: `counter_text_error` だけが `_labeled` のキーを f-string で組み立てる（他の分岐は明示キー）・`"counter_text"` は定数 `ACTION_TYPE_COUNTER_TEXT` があるのに他の種別と同じく直値で並ぶ。種別の直値を定数へ寄せるときに一緒に直す（phase 76 の refactor_check は不要判定）
 - `application/config_service/save_plan_execution.py` の `preview_child_payloads` と `_write_runtime_payloads`: 子の並び（sequences → trigger_sets → keymaps）とキーマップのパスの解決が 2 か所に書かれている（片方だけ変えるとサンプルの衝突判定がずれる）。次に保存の書き出し順を触るとき、子を `(path, payload)` で並べる処理を 1 つにして書き込み側もそれを使う（phase 77 task_02 の deep-reviewer 指摘①・保留）
+- `presentation/controllers/config_io/keymap_set_io.py` の計算し直し（phase 88 task_03b）: `_confirm_recalculated_overwrites` の上限（行の数 + 1）は別名保存の再入力でも 1 回消費する（稀に確認済みでも取り消し扱い・安全側）。付け替えない保存でも確認後に計算し直すようになった（結果は同じ想定・専用テストなし）。約 37 行で目安超え
+- `application/config_service/save_plan_execution.py` の `_paths_refer_to_same_file`（phase 88 task_03b）: `os.path.realpath` は相対パスを cwd 基準で解決する（`canonical_path` は config_root 基準）。今の呼び出しは絶対パスのみ
+- phase 88 task_03a の reviewer 参考: キーマップの SAVE_AS の分岐の重複・`hotkey_presets_individual` の判定の重複
