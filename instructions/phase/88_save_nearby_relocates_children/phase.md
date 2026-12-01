@@ -50,6 +50,7 @@
 - task_03: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕/ smoke）・Windows / macOS の目視（ユーザー・暫定 67 §8）・統合レビュー
 - task_03a: 統合レビューの指摘 F1〜F5 の修正（別名保存でずれた行の上書き確認・計算し直しの行の移す子の判定・元ファイルの保護に構成セットの保存先を加える・中止時にプリセットの複製を残さない・移す先の名前を元の stem のまま）とテストの追加
 - task_03b: フェーズ完了判定前レビューの C1・C2・D2・D6 の修正（元ファイルの保護を実体のパスでも照合・計算し直しの確認を確定するまで繰り返す・同じ確認を 2 回出さない・§8-9 共有 / §8-15 のテスト）。C3〜C5 は idea_80・81 へ分離
+- task_05_refactor: 提案書 32 の実施（`keymap_set_io.py` から子ファイル保存の計画の収集を `keymap_set_child_save_collection.py` の別クラスへ・挙動不変・ユーザー 2026-12-02）
 - task_04: 正本反映（暫定 67 §10 の `features.md` / `data_schema.md` / 必要なら `codebase_map.md` への昇格・暫定 67 の凍結と `instructions/history/README.md` の 67 の行の更新）・`decisions_archive/88_save_nearby_relocates_children.md`・current.md の完了記載・idea_74 を `INDEX_done.md` へ・`/refactor_check`
 
 ## レビュー方針

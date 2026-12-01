@@ -243,7 +243,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         )
         io = KeymapSetIo(SimpleNamespace(config_service=self.service, data=data, config_root=self.root))
 
-        self.assertTrue(io._trigger_target_changed(
+        self.assertTrue(io._child_save._trigger_target_changed(
             trigger_entry, targets_before, self.path, "", plan,
         ))
 
@@ -976,10 +976,10 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
 
         first_key = compose_sequence_key("a", "f1")
         second_key = compose_sequence_key("a", "f1", 2)
-        self.assertTrue(io._has_source_path(CHILD_SEQUENCE, first_key))
-        self.assertFalse(io._has_source_path(CHILD_SEQUENCE, second_key))
+        self.assertTrue(io._child_save._has_source_path(CHILD_SEQUENCE, first_key))
+        self.assertFalse(io._child_save._has_source_path(CHILD_SEQUENCE, second_key))
         self.assertEqual(
-            io._blocked_labels([first_key, second_key]),
+            io._child_save._blocked_labels([first_key, second_key]),
             ["Main / Copy（1行目）", "Main / Copy（2行目）"],
         )
 
@@ -1129,7 +1129,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             on_change=Mock(),
         )
         io = KeymapSetIo(app)
-        io._collect_child_save_plan = lambda save_path, split_base_dir: (save_plan, "", False)
+        io._child_save._collect_child_save_plan = lambda save_path, split_base_dir: (save_plan, "", False)
         io._test_app = app
         io._test_loop_frame = loop_frame
         io._test_history_entry = history_entry

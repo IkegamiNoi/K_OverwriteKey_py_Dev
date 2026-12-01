@@ -68,7 +68,8 @@ keyseq/presentation/
     ui_vars.py                 # UiVars: View / コントローラ間で共有する Tk 変数ホルダー（ステータスの表示用 / 全文用を保持）
     controllers/               # 種類別フォルダ
         config_io/             # 構成セット・個別JSONの保存/読込を7クラスへ分割（所有者フォルダ・計画04）
-            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。nearby では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）
+            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。nearby では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す
+            keymap_set_child_save_collection.py  # KeymapSetChildSaveCollector（`KeymapSetIo._child_save`）: 構成セットの保存の子ファイル保存の計画の収集（`_collect_child_save_plan`）・計算し直し・依存の確認（phase 88 task_05_refactor で keymap_set_io.py から移動・提案書 32）。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
             io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）
@@ -294,7 +295,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
   記録ボタンは `register_widgets` 時と `apply_fixed_button_width()` で最大文言幅に固定する（phase 19）。
   App の `_apply_fixed_button_widths()` が HookController と 2 つのキャプチャの幅を当て直す（`_apply_font_delta` で `apply_global_theme` の後・`pane_layout.on_font_changed()` の前）
 - config_io/（controllers/config_io/）: 構成セット・個別JSONの保存/読込フローを**7クラスへ分割**（計画04で `config_io_controller.py` を廃止）。App が各クラスを直接公開し、`app.<名前>.<method>` で参照する:
-  - KeymapSetIo（keymap_set_io.py = `app.keymap_set_io`）: 構成セットの new/save/save_as/load/import/export/restore + 起動構成セット指定・読込データのUI適用
+  - KeymapSetIo（keymap_set_io.py = `app.keymap_set_io`）: 構成セットの new/save/save_as/load/import/export/restore + 起動構成セット指定・読込データのUI適用。子ファイル保存の計画の収集は `self._child_save`（`KeymapSetChildSaveCollector`・keymap_set_child_save_collection.py）に委ねる（テストの差し替えも `keymap_set_io._child_save` を対象にする）
     - 新規作成は `keymap_set_path` を空にし、`save_keymap_set` は空パスなら `save_as` へ委譲する（別名保存の初期名は `keymap_set.json`）。Import 成功時は**無条件で**空にする
     - **全体既定の注入（`config_service.apply_global_defaults`）を呼ぶのは入口台帳の 5 経路**
       （E1 `App.__init__` / E2 `new_config` / E3 `restore_default` / E5 Import /

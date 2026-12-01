@@ -2277,7 +2277,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 self._switch_individual_hook_keys_off()
                 save_path = os.path.join(config_root, "user", "keymap_sets", "saved.json")
                 with patch.object(
-                    self.app.keymap_set_io,
+                    self.app.keymap_set_io._child_save,
                     "_collect_child_save_plan",
                     return_value=(SavePlan(), "", False),
                 ), patch.object(
@@ -2314,7 +2314,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 self._switch_individual_hook_keys_off()
                 save_path = os.path.join(config_root, "user", "keymap_sets", "failed.json")
                 with patch.object(
-                    self.app.keymap_set_io,
+                    self.app.keymap_set_io._child_save,
                     "_collect_child_save_plan",
                     return_value=(SavePlan(), "", False),
                 ), patch.object(
@@ -2347,7 +2347,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 self._switch_individual_hook_keys_off()
                 save_path = os.path.join(config_root, "user", "keymap_sets", "cancelled.json")
                 with patch.object(
-                    self.app.keymap_set_io,
+                    self.app.keymap_set_io._child_save,
                     "_collect_child_save_plan",
                     return_value=(None, "", False),
                 ), patch.object(

@@ -13,6 +13,7 @@ from keyseq.application.save_plan import CHILD_TRIGGER_SET, SavePlan
 from keyseq.presentation import modal
 from keyseq.presentation.config_paths import ConfigPaths
 from keyseq.presentation.controllers.config_io import keymap_set_io as io_module
+from keyseq.presentation.controllers.config_io.child_save_dialog import DEPENDENCY_ABORTED
 from keyseq.presentation.controllers.config_io.child_save_rows import SHARE_SHARED
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
 from keyseq.shared.i18n import tr
@@ -54,7 +55,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
             ) as ask, patch.object(
                 io_module.modal, "window_alive", return_value=alive
             ) as window_alive, patch.object(
-                self.io, "_collect_child_save_plan"
+                self.io._child_save, "_collect_child_save_plan"
             ) as collect, patch.object(io_module.messagebox, "showerror") as showerror:
                 self.app._set_flash_message.reset_mock()
                 self.app.config_service.save_runtime_data.reset_mock()
@@ -80,7 +81,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
         self.app.data = {}
         self.app.child_save_dialog = Mock()
         confirm = self.app.child_save_dialog.confirm_trigger_set_dependency
-        confirm.return_value = io_module.DEPENDENCY_ABORTED
+        confirm.return_value = DEPENDENCY_ABORTED
         parent_id = (CHILD_TRIGGER_SET, "parent")
         replacements = (
             ("choose_split_base_dir_for_keymap_set", ""),
@@ -91,7 +92,10 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
             ("_blocked_labels", ["child"]),
         )
         for name, result in replacements:
-            patcher = patch.object(self.io, name, return_value=result)
+            patcher = patch.object(
+                self.io if name == "choose_split_base_dir_for_keymap_set" else self.io._child_save,
+                name, return_value=result,
+            )
             patcher.start()
             self.addCleanup(patcher.stop)
         return confirm
@@ -110,7 +114,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
                 self.assertFalse(result)
                 confirm.assert_called_once_with(
                     blocked_labels=["child"],
-                    trigger_set_row=self.io._dependency_parent_row.return_value,
+                    trigger_set_row=self.io._child_save._dependency_parent_row.return_value,
                 )
                 window_alive.assert_called_once_with(self.app)
                 self.app.config_service.save_runtime_data.assert_not_called()

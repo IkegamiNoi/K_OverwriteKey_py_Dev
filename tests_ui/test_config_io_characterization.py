@@ -929,7 +929,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 self.app.keymap_set_io,
                 "choose_split_base_dir_for_keymap_set",
                 return_value="",
-            ), patch.object(self.app.keymap_set_io, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
+            ), patch.object(self.app.keymap_set_io._child_save, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
                 tkinter.messagebox,
                 "showinfo",
             ):
@@ -1185,7 +1185,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 self.app.keymap_set_io,
                 "choose_split_base_dir_for_keymap_set",
                 return_value="",
-            ), patch.object(self.app.keymap_set_io, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
+            ), patch.object(self.app.keymap_set_io._child_save, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
                 tkinter.messagebox,
                 "showinfo",
             ):
@@ -1273,7 +1273,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 "choose_split_base_dir_for_keymap_set",
                 return_value="",
             ), patch.object(
-                self.app.keymap_set_io,
+                self.app.keymap_set_io._child_save,
                 "_collect_child_save_plan",
                 return_value=(SavePlan(), "", False),
             ):
@@ -1326,7 +1326,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 "choose_split_base_dir_for_keymap_set",
                 return_value="",
             ), patch.object(
-                self.app.keymap_set_io,
+                self.app.keymap_set_io._child_save,
                 "_collect_child_save_plan",
                 return_value=(SavePlan(), "", False),
             ):

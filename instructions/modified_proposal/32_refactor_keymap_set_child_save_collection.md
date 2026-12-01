@@ -1,6 +1,6 @@
 # 32_refactor_keymap_set_child_save_collection
 
-phase 88 の `/refactor_check` 由来（2026-12-02）。**挙動不変**。状態: **提案（ユーザー判断待ち）**。
+phase 88 の `/refactor_check` 由来（2026-12-02）。**挙動不変**。状態: **実施済（phase 88 task_05_refactor・2026-12-02）**。パッケージ化は採らず、同じフォルダの兄弟モジュール `keymap_set_child_save_collection.py` にした（理由は task_05_refactor.md）。
 
 ## 判定の根拠
 

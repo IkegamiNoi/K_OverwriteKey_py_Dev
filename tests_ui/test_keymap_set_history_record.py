@@ -225,7 +225,7 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
         self.app.paths.normalize_keymap_set_save_path.return_value = "normalized.json"
         self._patch(self.io, "choose_split_base_dir_for_keymap_set", return_value="split")
         self._patch(
-            self.io, "_collect_child_save_plan", return_value=(SavePlan(), "", False),
+            self.io._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False),
         )
         self._patch(self.io, "_skipped_dirty_children", return_value=([], [], False))
         self._patch(self.io, "_clear_saved_child_dirty_flags")

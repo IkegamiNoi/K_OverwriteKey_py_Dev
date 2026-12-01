@@ -478,7 +478,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             ), patch.object(tkinter.filedialog, "asksaveasfilename"), patch.object(
                 tkinter.messagebox, "showinfo"
             ), patch.object(
-                _config_set_io(self.app),
+                _config_set_io(self.app)._child_save,
                 "_collect_child_save_plan",
                 return_value=(SavePlan(), "", False),
             ), patch.object(
@@ -529,7 +529,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             ), patch.object(tkinter.filedialog, "asksaveasfilename"), patch.object(
                 tkinter.messagebox, "showinfo"
             ), patch.object(
-                _config_set_io(self.app),
+                _config_set_io(self.app)._child_save,
                 "_collect_child_save_plan",
                 return_value=(SavePlan(), "", False),
             ), patch.object(
@@ -1600,7 +1600,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                 )
 
             self.app.data = self.app.config_service.new_default_data()
-            with patch.object(_config_set_io(self.app), "_collect_child_save_plan", return_value=(SavePlan(), "", False)), patch.object(
+            with patch.object(_config_set_io(self.app)._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False)), patch.object(
                 self.app.paths, "normalize_keymap_set_save_path", return_value=keymap_set_path
             ), patch.object(
                 _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
@@ -1629,7 +1629,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         path = os.path.join(root, "user", "keymap_sets", filename)
         startup_path = os.path.join(root, "config.json")
         with patch.object(
-            _config_set_io(self.app), "_collect_child_save_plan", return_value=(SavePlan(), "", False)
+            _config_set_io(self.app)._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False)
         ), patch.object(
             self.app.paths, "normalize_keymap_set_save_path", return_value=path
         ), patch.object(

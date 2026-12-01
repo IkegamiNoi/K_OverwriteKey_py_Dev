@@ -454,8 +454,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 relocation_plans.append(plan)
                 return plan
 
-            original_recalculated_rows = self.app.keymap_set_io._recalculated_existing_rows
-            original_recalculate = self.app.keymap_set_io._recalculate_for_trigger_target
+            original_recalculated_rows = self.app.keymap_set_io._child_save._recalculated_existing_rows
+            original_recalculate = self.app.keymap_set_io._child_save._recalculate_for_trigger_target
             choose_save_as = lambda rows: {
                 (row.kind, row.key): (
                     ACTION_SAVE_AS if row.kind == CHILD_TRIGGER_SET else ACTION_SAVE,
@@ -471,9 +471,9 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             ), patch.object(
                 self.app.config_service, "resolve_relocation", side_effect=resolve_relocation
             ) as resolve_spy, patch.object(
-                self.app.keymap_set_io, "_recalculate_for_trigger_target", wraps=original_recalculate
+                self.app.keymap_set_io._child_save, "_recalculate_for_trigger_target", wraps=original_recalculate
             ) as recalculate_spy, patch.object(
-                self.app.keymap_set_io, "_recalculated_existing_rows", wraps=original_recalculated_rows
+                self.app.keymap_set_io._child_save, "_recalculated_existing_rows", wraps=original_recalculated_rows
             ) as rows_spy, patch.object(tkinter.messagebox, "showerror"), patch.object(
                 tkinter.messagebox, "showinfo"
             ), patch.object(self.app, "_set_flash_message"):
@@ -679,7 +679,7 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 self.assertGreater(confirm_spy.call_count, 0)
                 return ACTION_SAVE
 
-            recalculate = self.app.keymap_set_io._recalculate_for_trigger_target
+            recalculate = self.app.keymap_set_io._child_save._recalculate_for_trigger_target
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
                 self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
             ), patch.object(
@@ -689,7 +689,7 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             ) as confirm_spy, patch.object(
                 self.app.child_save_dialog, "confirm_trigger_set_dependency", side_effect=confirm_dependency
             ) as dependency_spy, patch.object(
-                self.app.keymap_set_io, "_recalculate_for_trigger_target", wraps=recalculate
+                self.app.keymap_set_io._child_save, "_recalculate_for_trigger_target", wraps=recalculate
             ) as recalculate_spy, patch.object(message_box_module, "showerror"), patch.object(
                 tkinter.messagebox, "showinfo"
             ), patch.object(self.app, "_set_flash_message"):

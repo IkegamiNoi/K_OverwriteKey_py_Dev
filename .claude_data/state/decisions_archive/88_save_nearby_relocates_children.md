@@ -8,7 +8,7 @@
 
 - task_01（application）= codex-delegating-implementer（サブエージェント起動あり・実測）/ task_02（presentation）= codex-implementer 失敗 → codex-delegating（usage limit で途中停止・テストの前提 2 箇所をメイン修正）/
   task_03 = 統合の検証・統合レビュー（F1〜F5・H1〜H5）・目視（Windows・Mac とも pass）/ task_03a（F1〜F5・H2）= codex-delegating（子 2 体・自己申告）/
-  task_03b（C1・C2・D2・D6）= codex-implementer が 2 回とも途中終了 → メインが数行修正・テストは codex-delegating（子なし・自己申告）/ task_04（正本反映）= メイン。
+  task_03b（C1・C2・D2・D6）= codex-implementer が 2 回とも途中終了 → メインが数行修正・テストは codex-delegating（子なし・自己申告）/ task_04（正本反映）= メイン / task_05_refactor（提案書 32）= codex-delegating-implementer。
 
 ## 保留・除外の中身（後で拾うときの手がかり）
 
@@ -56,7 +56,7 @@
 
 ## refactor_check（2026-12-02・PHASE_BASE `a54363c9`・対象 keyseq/ 9 ファイル）
 
-- 判定: **推奨** → [提案書 32](../../../instructions/modified_proposal/32_refactor_keymap_set_child_save_collection.md)（子ファイル保存の計画の収集を `keymap_set_io.py` から別クラスへ・挙動不変）。**実施時期はユーザー判断待ち**。
+- 判定: **推奨** → [提案書 32](../../../instructions/modified_proposal/32_refactor_keymap_set_child_save_collection.md)（子ファイル保存の計画の収集を `keymap_set_io.py` から別クラスへ・挙動不変）。ユーザー判断（2026-12-02）で **phase 88 の task_05_refactor として実施済**（codex-delegating-implementer・子の起動なし〔自己申告〕・パッケージ化せず兄弟モジュール・テスト 9 ファイルの差し替え先を付け替え・`keymap_set_io.py` 886 → 476 行 / 新規 428 行）。
 - 根拠: M1 が境界（`keymap_set_io.py` 886 行・純増 +82〔差分 +117 / -35〕）→ 定性材料（責務のまとまり 3 つ以上・③の計算し直しだけで約 425 行）で推奨。
 - M2: 80 行超の関数の新規なし（既存の `build_keymap_payloads` 113・`build_trigger_set_payloads` 106・`save_keymap_set_to` 106 は変更 40 行未満で対象外）。M3: `relocate_existing` の条件つき展開 9 箇所 = 既知（H5 除外）。`os.path.join(split_base_dir, "keymaps"|…)` の組み立ては迷うため非該当。M4: 増加なし。M5: 0 件。M6: 該当なし。
 - `split_payloads.py`（643 行・+94）・`save_plan_execution.py`（604 行・+82）は 600 行超だが +100 未満で非該当（次フェーズで増えたら再判定）。`_confirm_recalculated_overwrites` 約 37 行は deferred_tasks に記載済み（既知）。

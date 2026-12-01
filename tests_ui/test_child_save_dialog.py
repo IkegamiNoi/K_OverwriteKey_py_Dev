@@ -1881,7 +1881,7 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
                     },
                     None,
                 ]
-                self.assertIsNone(self.app.keymap_set_io._collect_child_save_plan(path, "")[0])
+                self.assertIsNone(self.app.keymap_set_io._child_save._collect_child_save_plan(path, "")[0])
 
             self.assertEqual(ask.call_count, 2)
             confirm.assert_called_once()
@@ -2242,7 +2242,7 @@ class ChildSaveDialogAbortResultTest(unittest.TestCase):
                 "confirm_trigger_set_dependency",
                 return_value=child_save_dialog_module.DEPENDENCY_ABORTED,
             ) as confirm:
-                plan, notice, deferred = self.app.keymap_set_io._collect_child_save_plan(
+                plan, notice, deferred = self.app.keymap_set_io._child_save._collect_child_save_plan(
                     path, ""
                 )
 
@@ -2273,7 +2273,7 @@ class ChildSaveDialogAbortResultTest(unittest.TestCase):
                 "confirm_trigger_set_dependency",
                 return_value="",
             ) as confirm:
-                plan, notice, deferred = self.app.keymap_set_io._collect_child_save_plan(
+                plan, notice, deferred = self.app.keymap_set_io._child_save._collect_child_save_plan(
                     path, ""
                 )
 

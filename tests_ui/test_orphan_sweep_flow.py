@@ -376,7 +376,7 @@ class OrphanSweepFlowTest(unittest.TestCase):
         self._patch(self.app.paths, "preferred_startup_path", return_value=str(root / "config.json"))
         self._patch(self.app.paths, "normalize_keymap_set_save_path", return_value=path)
         self._patch(self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value="")
-        self._patch(self.app.keymap_set_io, "_collect_child_save_plan", return_value=(SavePlan(), "", False))
+        self._patch(self.app.keymap_set_io._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False))
         self._patch(self.app.keymap_set_io, "_clear_saved_child_dirty_flags")
         self._patch(self.app.dirty_tracker, "sync_trigger_set_source_path_from_data")
         self._patch(self.app.dirty_tracker, "set_dirty")
