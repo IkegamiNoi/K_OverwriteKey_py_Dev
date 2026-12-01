@@ -16,7 +16,7 @@
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
 2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 88**〔`instructions/phase/88_save_nearby_relocates_children/phase.md`・主入力 = 暫定 67 v0.3〕）。
-   次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 79（暫定 47 は idea_53 で保留中の番号）
+   次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 32 / idea 82（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。

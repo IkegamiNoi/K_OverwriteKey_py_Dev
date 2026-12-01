@@ -306,6 +306,7 @@ class KeymapSetIo:
                 choices = {**choices, parent_id: (action, target)}
                 if self._relocation_targets_changed(
                     rows, save_path, split_base_dir, plan, relocation=relocation,
+                    comparison_targets=targets,
                 ) or (
                     parent_id[0] == CHILD_TRIGGER_SET and self._trigger_target_changed(
                         replacement, targets, save_path, split_base_dir, plan,
@@ -373,7 +374,6 @@ class KeymapSetIo:
             split_base_dir=split_base_dir,
             plan=plan,
         )
-        notice = self._recalculation_notice(rows, targets)
         confirmed_plan = self._confirm_recalculated_overwrites(
             rows=rows,
             choices=choices,
@@ -381,10 +381,12 @@ class KeymapSetIo:
             save_path=save_path,
             confirmed=confirmed,
             relocation=relocation,
+            split_base_dir=split_base_dir,
         )
         if confirmed_plan is None:
             return None
-        plan, choices = confirmed_plan
+        plan, choices, targets = confirmed_plan
+        notice = self._recalculation_notice(rows, targets)
         return plan, targets, choices, notice
 
     def _rebuild_plan_with_targets(
@@ -419,28 +421,40 @@ class KeymapSetIo:
         save_path: str,
         confirmed: SavePlan,
         relocation: RelocationPlan | None = None,
-    ) -> tuple[SavePlan, dict] | None:
-        recalculated_rows = self._recalculated_existing_rows(
-            rows, choices, targets, save_path, confirmed, relocation=relocation
-        )
-        for row in self._defaulted_save_as_rows(recalculated_rows, choices, confirmed):
-            target_path = self._app.child_save_dialog._ask_save_as_path(row)
-            if not target_path:
+        split_base_dir: str = "",
+    ) -> tuple[SavePlan, dict, dict] | None:
+        seen = set()
+        for _ in range(len(rows) + 1):
+            recalculated_rows = self._recalculated_existing_rows(
+                rows, choices, targets, save_path, confirmed, relocation=relocation
+            )
+            needed = [row for row in self._recalculated_overwrite_rows(recalculated_rows, choices, confirmed)
+                      if (row.kind, row.key, self._app.config_service.canonical_path(
+                          row.target_path, self._app.config_root)) not in seen]
+            save_as_rows = self._defaulted_save_as_rows(recalculated_rows, choices, confirmed)
+            for row in save_as_rows:
+                target_path = self._app.child_save_dialog._ask_save_as_path(row)
+                if not target_path:
+                    return None
+                choices = {**choices, (row.kind, row.key): (ACTION_SAVE_AS, target_path)}
+            if save_as_rows:
+                plan, targets = self._rebuild_plan_with_targets(
+                    rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
+                    split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+                )
+                continue
+            if not needed:
+                return self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed), choices, targets
+            seen.update((row.kind, row.key, self._app.config_service.canonical_path(row.target_path, self._app.config_root)) for row in needed)
+            replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(needed)
+            if replacements is None:
                 return None
-            choices = {**choices, (row.kind, row.key): (ACTION_SAVE_AS, target_path)}
-        overwrite_rows = self._recalculated_overwrite_rows(recalculated_rows, choices, confirmed)
-        if not overwrite_rows:
-            return self._build_plan(
-                rows=rows, choices=choices, targets=targets, confirmed=confirmed
-            ), choices
-        replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(overwrite_rows)
-        if replacements is None:
-            return None
-        choices = {**choices, **replacements}
-        return (
-            self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
-            choices,
-        )
+            choices = {**choices, **replacements}
+            plan, targets = self._rebuild_plan_with_targets(
+                rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
+                split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+            )
+        return None
 
     def _defaulted_save_as_rows(self, rows, choices, confirmed):
         return [
@@ -520,7 +534,7 @@ class KeymapSetIo:
         )
 
     def _relocation_targets_changed(self, rows, save_path, split_base_dir, plan, *,
-        relocation: RelocationPlan | None = None,
+        relocation: RelocationPlan | None = None, comparison_targets=None,
     ) -> bool:
         if relocation is None:
             return False
@@ -532,8 +546,9 @@ class KeymapSetIo:
         )
         return any(
             (entry := plan.entry_for(row.kind, row.key)) is not None and entry.action == ACTION_SAVE
-            and service.canonical_path(row.target_path, self._app.config_root)
-            != service.canonical_path(targets[(row.kind, row.key)], self._app.config_root)
+            and service.canonical_path(
+                (comparison_targets or {}).get((row.kind, row.key), row.target_path), self._app.config_root
+            ) != service.canonical_path(targets[(row.kind, row.key)], self._app.config_root)
             for row in rows
         )
 

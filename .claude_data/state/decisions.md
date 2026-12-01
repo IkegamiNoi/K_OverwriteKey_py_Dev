@@ -683,3 +683,12 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - F1〜F5・H2 を実装。F3 = 構成セット・startup を照合、個別プリセットの保存先は preview の検証でだけ照合（実保存の検証には入らないが、F4 の preview が先に通る）。F4 = 既存の `preview_child_payloads` を複製の前に通す。
 - tests_ui の 2 件がテストの前提の誤り（差し替えの対象・選択から 1 行が抜けていた）→ メインが修正。F2 のテストは「上書き確認が呼ばれ SHARE_NEW_COLLIDES」を確かめる形。
 - reviewer の推奨 1（F1 の比較が別名保存の行も含み、不要な計算し直しと通知が出る）を採用し、メインが比較を ACTION_SAVE の行に絞った（数行）。再実測 pass。参考指摘（キーマップの SAVE_AS の分岐の重複・`hotkey_presets_individual` の判定の重複）は保留。
+### 【目視・完了判定前レビュー】目視 pass・C1/C2 を task_03b・C3〜C5 を idea へ分離（2026-12-01〜02・ユーザー確定）
+- 実機目視（Windows・Mac）は task_03 の手順どおり・差なし。上書き保存で毎回聞く点はユーザー提案で idea_79 へ（§9 スコープ外のため phase 88 では変えない）。
+- deep-reviewer = 完了可（軽微 8）/ Codex 敵対的 = needs-attention（high 5）。C1（シンボリックリンクで元ファイルの保護をすり抜け）・C2（計算し直しの確認が 1 回だけ）+ deep の D2（同じ上書き確認が 2 回）・D6（§8-9 共有・§8-15 source_path のテスト）= task_03b で直す。
+- C3・C4（重複検証が保存しない子・構成セット本体を見ない）= idea_80 / C5（startup の失敗で画面の保存先がずれる）= idea_81。いずれも phase 88 より前からの穴。
+- deep の D1・D3・D4・D5・D7 = task_04 で正本へ（D1 共有の親の付け替え・D3 名前は stem でなく元のファイル名・D4 §5.8.6 の参照先の誤り・D5 task_03a の規則・D7 検証を複製より前に）。D8 = task_04 の前に verifier で全体を通す。
+### 【task_03b】codex-implementer 2 回とも途中終了 → メインが数行修正・テストは codex-delegating（サブエージェントなし・自己申告）・reviewer 採用（2026-12-02）
+- codex-implementer（Luna high）: C1 は妥当。D2 の比較で計算し直した targets を使わない・C2 の別名後の計算し直しが通らない誤りが 2 回とも残り、テスト未追加で終了 → メインが `keymap_set_io.py` の数行を修正。テスト 1〜5 は codex-delegating-implementer（Sol medium・子の起動なしと自己申告）。
+- 実測: compile clean / tests 2343（skip 35）/ 新規 5 件 ok / tests_ui 5 モジュール pass / smoke pass。reviewer は実装を戻してテストが落ちることも確かめた（偽 pass なし）。
+- reviewer の参考指摘は保留: ①上限が別名の再入力でも 1 回消費（稀・安全側で取り消し）②relocation=None でも確認後に計算し直す（既存テスト全 pass）③`_confirm_recalculated_overwrites` 約 37 行 → `/refactor_check` ④realpath が相対パスを cwd 基準で解決（通常は絶対パス）。

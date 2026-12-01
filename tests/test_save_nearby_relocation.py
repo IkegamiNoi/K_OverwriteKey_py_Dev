@@ -511,6 +511,50 @@ class SaveNearbyRelocationTest(unittest.TestCase):
                 self.assertEqual(targets[(kind, key)], explicit_target)
                 self.assertEqual(targets[(kind, other_key)], self.path("nearby", folder, "same.json"))
 
+    def test_symlinked_relocation_directory_rejects_source_overwrite(self):
+        data = self.make_runtime()
+        source = self.path("outside", "keymaps", "a.json")
+        destination = self.path("nearby", "keymaps", "a.json")
+        originals = self.file_snapshot()
+        try:
+            os.symlink(os.path.dirname(source), os.path.dirname(destination), target_is_directory=True)
+        except (OSError, NotImplementedError, AttributeError) as error:
+            self.skipTest(f"Directory symlinks are unavailable: {error}")
+        data["keymaps"][0]["mappings"]["f1"] = "f3"
+
+        with self.assertRaises(SavePlanError) as raised:
+            self.save(data)
+
+        self.assertEqual(str(raised.exception), tr(
+            "application.save_plan_execution.relocation_source_overwrite", path=destination,
+        ))
+        self.assertEqual(self.file_snapshot(), originals)
+
+    def test_failed_child_write_keeps_its_runtime_source_path(self):
+        data = self.make_runtime()
+        keymap = data["keymaps"][0]
+        source_field = self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH
+        original_source = keymap[source_field]
+        destination = self.path("nearby", "trigger_sets", "a.json")
+        real_save = self.repo.save_json
+
+        def fail_trigger_set(path, payload):
+            if os.path.abspath(path) == os.path.abspath(destination):
+                raise OSError("trigger set write failed")
+            real_save(path, payload)
+
+        with patch.object(self.repo, "save_json", side_effect=fail_trigger_set) as save_spy:
+            with self.assertRaisesRegex(OSError, "trigger set write failed"):
+                self.save(data)
+
+        self.assertTrue(any(call.args[0] == destination for call in save_spy.call_args_list))
+        self.assertTrue(os.path.exists(self.path("nearby", "sequences", "a_f1.json")))
+        self.assertEqual(keymap[source_field], original_source)
+        self.assertNotEqual(
+            self.service.canonical_path(keymap[source_field], self.root),
+            self.service.canonical_path(destination, self.root),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

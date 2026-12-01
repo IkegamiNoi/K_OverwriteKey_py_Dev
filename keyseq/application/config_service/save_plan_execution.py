@@ -547,14 +547,27 @@ def _validate_relocation_sources(service, payloads: dict[str, Any], config_root:
     additional_destination_paths: tuple[str, ...] = (),
 ) -> None:
     children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
-    sources = {
-        service.canonical_path(item["source_path"], config_root)
+    sources = [
+        item["source_path"]
         for item in children if item.get("relocated") and item.get("source_path")
-    }
+    ]
     destinations = [item["resolved_path"] for item in children if not item["skip"]]
     for path in (*destinations, *additional_destination_paths):
-        if service.canonical_path(path, config_root) in sources:
+        if any(_paths_refer_to_same_file(service, path, source, config_root) for source in sources):
             raise SavePlanError(tr("application.save_plan_execution.relocation_source_overwrite", path=path))
+
+
+def _paths_refer_to_same_file(service, left: str, right: str, config_root: str) -> bool:
+    if service.canonical_path(left, config_root) == service.canonical_path(right, config_root):
+        return True
+    if service.canonical_path(os.path.realpath(left), config_root) == service.canonical_path(
+        os.path.realpath(right), config_root
+    ):
+        return True
+    try:
+        return os.path.samefile(left, right)
+    except OSError:
+        return False
 
 
 def apply_saved_child_paths(service,
