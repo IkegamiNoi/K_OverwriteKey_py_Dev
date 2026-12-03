@@ -99,7 +99,7 @@ def _reserve_existing_children(
     service: Any, runtime: dict[str, Any], config_root: str, split_base_dir: str,
     relocate_existing: bool,
 ) -> tuple[set[str], set[str]]:
-    if not relocate_existing or not split_base_dir:
+    if not split_base_dir:
         return set(), set()
     groups = list(iter_trigger_sets(runtime))
     triggers = _reserve_sources(
@@ -283,7 +283,7 @@ def build_keymap_payloads(service,
         return []
 
     resolved_paths: list[dict[str, Any]] = []
-    reserved = _reserve_sources(service, keymaps, service.INTERNAL_KEYMAP_SOURCE_PATH, keymaps_dir, config_root) if relocate_existing and keymaps_dir else set()
+    reserved = _reserve_sources(service, keymaps, service.INTERNAL_KEYMAP_SOURCE_PATH, keymaps_dir, config_root) if keymaps_dir else set()
     used_relative_paths: set[str] = set(reserved)
     if relocate_existing and keymaps_dir:
         used_relative_paths.update(_used_save_as_paths(service, save_plan, config_root, CHILD_KEYMAP))

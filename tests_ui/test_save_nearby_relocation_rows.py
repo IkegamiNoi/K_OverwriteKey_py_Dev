@@ -968,3 +968,120 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 "default",
             )
 
+    def test_recorded_nearby_overwrite_uses_no_relocation_for_rows_or_writes(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "nearby"})
+            self.app.keymap_set_path = save_path
+            self.app.data["keymaps"].append({
+                "id": "new-map", "label": "New Map", "mappings": {}, "triggers": [],
+            })
+            save_runtime = self.app.config_service.save_runtime_data
+            resolve_targets = self.app.config_service.resolve_child_save_targets
+            find_blocked = self.app.config_service.find_dependency_blocked_parents
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.paths, "is_within_config_root", return_value=False
+            ), patch.object(self.app.keymap_set_io, "ask_save_location") as ask_spy, patch.object(
+                self.app.config_service, "resolve_relocation"
+            ) as relocation_spy, patch.object(
+                self.app.config_service, "resolve_child_save_targets", wraps=resolve_targets
+            ) as targets_spy, patch.object(
+                self.app.config_service, "find_dependency_blocked_parents", wraps=find_blocked
+            ) as blocked_spy, patch.object(
+                self.app.config_service, "save_runtime_data", wraps=save_runtime
+            ) as save_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency", return_value=ACTION_SAVE,
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_not_called()
+            relocation_spy.assert_not_called()
+            for spy in (targets_spy, blocked_spy, save_spy):
+                self.assertGreater(spy.call_count, 0)
+                self.assertFalse(any(
+                    call.kwargs.get("relocate_existing") is True
+                    for call in spy.call_args_list
+                ))
+
+    def test_recorded_default_child_write_failure_does_not_change_record(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "default"})
+            self.app.keymap_set_path = save_path
+            self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_DIRTY] = True
+            original_save_json = self.app.config_service.repository.save_json
+
+            def fail_child_write(path: str, payload: object) -> None:
+                if os.path.basename(os.path.dirname(path)) in {"keymaps", "trigger_sets", "sequences"}:
+                    raise OSError("simulated child write failure")
+                original_save_json(path, payload)
+
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.paths, "is_within_config_root", return_value=False
+            ), patch.object(self.app.keymap_set_io, "ask_save_location") as ask_spy, patch.object(
+                self.app.config_service.repository, "save_json", side_effect=fail_child_write
+            ) as save_json_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(message_box_module, "showerror"), patch.object(
+                tkinter.messagebox, "showinfo"
+            ), patch.object(self.app, "_set_flash_message"), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency", return_value=ACTION_SAVE,
+            ):
+                self.assertFalse(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_not_called()
+            self.assertGreater(save_json_spy.call_count, 0)
+            self.assertTrue(any(
+                os.path.basename(os.path.dirname(call.args[0])) in {"keymaps", "trigger_sets", "sequences"}
+                for call in save_json_spy.call_args_list
+            ))
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "default",
+            )
+
+    def test_loaded_keymap_set_does_not_expose_record_or_dirty_export(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            save_path = self._make_data(config_root)
+            payload = self.app.config_service.repository.load_json(save_path)
+            payload["child_save_location"] = "nearby"
+            self.app.config_service.repository.save_json(save_path, payload)
+            with patch.object(message_box_module, "showinfo"), patch.object(
+                message_box_module, "showerror"
+            ) as showerror_spy, patch.object(self.app, "_set_flash_message"):
+                self.assertEqual(
+                    self.app.keymap_set_io.load_keymap_set_path(save_path),
+                    "ok",
+                )
+            showerror_spy.assert_not_called()
+
+            self.assertNotIn("child_save_location", self.app.data)
+            self.assertFalse(self.app.dirty_tracker.has_unsaved_changes())
+            export_path = os.path.join(root, "export.json")
+            self.app.config_service.export_runtime_data(export_path, self.app.data)
+            self.assertNotIn(
+                "child_save_location",
+                self.app.config_service.repository.load_json(export_path),
+            )
+

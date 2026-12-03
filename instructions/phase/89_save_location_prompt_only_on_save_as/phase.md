@@ -52,6 +52,7 @@ JSON スキーマ変更あり（構成セット JSON の最上位に任意キー
 - task_01: application 層（暫定 68 §3: 構成セット JSON の `child_save_location` の読み取り〔trim・完全一致・読めなければ未記録〕・`save_runtime_data` → `build_keymap_set_payload` へ書く値の引数〔既定 = 書かない〕・runtime / Export に載らないこと）とテスト（暫定 68 §8 の 10〜12）
 - task_02: presentation 層（暫定 68 §4・§5: `save_keymap_set_to` の上書き / 名前を付けて保存の区別〔既定値つき引数〕・問いかけの条件の表・× / Esc と中止の区別・付け替えの値を `keymap_set_io.py` と `keymap_set_child_save_collection.py` の全経路へ・書く記録の決定）とテスト（§8 の 1〜9。期待値を変える既存テストはタスク定義で `ファイル:行` を列挙し、`agent_selection.md` の「量が多い」目安で実装エージェントを選ぶ）
 - task_03: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕/ smoke）・Windows / macOS の目視（ユーザー・暫定 68 §8）・統合レビュー（§8 の 13 と全条件の目視）
+- task_03a: 統合レビューの指摘 A〜C の修正（A = 付け替えなしの nearby でも構成セットのフォルダの下の既存の子のパスを予約〔codex P2・退行〕/ B = 読み取りで通常のファイルでないパスを開かない・`RecursionError` も未記録 / C = 受け入れ条件 3・8・11 のテスト）。暫定 68 v0.4
 - task_04: 正本反映（暫定 68 §9 の `features.md` / `data_schema.md` / `5_08_10_nearby_relocation.md` / 必要なら `codebase_map.md` への昇格・暫定 68 の凍結と `instructions/history/README.md` の 68 の行の更新）・`decisions_archive/89_save_location_prompt_only_on_save_as.md`・current.md の完了記載・`backlog/INDEX.md` の idea_79 の行を完了にして `INDEX_done.md` へ移す（idea_80〜82 は未着手のまま残す）・current.md の phase 88 の領域の残件から idea_79 を外す・`/refactor_check`
 
 ## レビュー方針

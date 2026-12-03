@@ -4,31 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-03T23:30:00
-phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_02 完了・コミット済）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
+last_updated: 2026-12-04T00:30:00
+phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_03 の統合確認・統合レビュー済 → task_03a 完了・コミット済・目視待ち）。主入力 = 暫定 68 v0.4（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
 直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/idea-79-9e8c1e`（起票 = 706b5b3d・task_01 = 6f15f714・state = 5149738e・task_02 = 直近の task_02 コミット）。push はユーザー
+last_commit_location: worktree `claude/idea-79-9e8c1e`（起票 = 706b5b3d・task_01 = 6f15f714・task_02 = 69920764・task_03 / 03a = 直近の task_03a コミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 89 task_02 完了（presentation: 問いかけは名前を付けて保存と記録なしの上書き保存だけ・付け替えは問いかけの nearby のときだけ・reviewer 採用）。次 = task_03（統合確認・Windows / macOS の目視・統合レビュー）。**
+focus: **phase 89 task_03a（統合レビューの指摘 A〜C の修正）完了（reviewer 採用・コミット済）。次 = ユーザーの目視（task_03 の手順 1〜8・Windows）→ フェーズ完了判定前レビュー → task_04。**
 mode: in_progress
 
 ## last_action
-ts: 2026-12-03T23:30:00
+ts: 2026-12-04T00:30:00
 who: main
 summary: |
-  task_02: codex-delegating-implementer（Sol + Luna サブ 2 を rollout で実測）が `config_io/save_location_decision.py`（`decide_save_location` 純関数）・`keymap_set_io.ask_save_location`（× / Esc = dismissed）・`save_keymap_set_to(save_as=)`・collector の付け替えの条件を `relocation is not None` へ・tests 1 新規・tests_ui 8 ファイル（置き換え + 新規の流れ 7 件）。
-  verifier: compileall clean / tests 2351 pass（skip 35）/ tests_ui 8 モジュール pass（Mac・モジュール指定）。reviewer 採用（任意 1 = 重複した正規化を削除・再確認 pass / 任意 2 は見送り）。
+  task_03: 統合の検証 pass（tests 2351・tests_ui 86 モジュール 1411 件・smoke）。deep-reviewer 完了可（指摘 10）・codex-reviewer 3 件 → ユーザー判断「推奨どおり」で A〜C を task_03a・D・E は task_04 / 目視 / refactor_check。暫定 68 v0.4・idea_80 へ追記。
+  task_03a: codex-delegating-implementer が A（`split_payloads.py` の予約を split_base_dir ありなら常に）・B（`child_save_location.py` の isfile・RecursionError）・テスト（tests 2 ファイル・tests_ui 1 ファイル）。メインで tests_ui 新規 2 件の messagebox の差し替え先を `message_box_module` へ直した。
+  verifier: tests 2356 pass（skip 35）・tests_ui 3 モジュール pass。偽 pass の確認: A 3 件・B 2 件は task_02 のコードで落ちる。
 result_files:
-  - keyseq/presentation/controllers/config_io/{save_location_decision.py,keymap_set_io.py,keymap_set_child_save_collection.py} / tests/test_save_location_decision.py / tests_ui 8 ファイル / instructions/phase/89_*/tasks/task_02_save_location_decision.md / .claude_data/state/decisions.md
-verified:
-  compile: clean
-  tests: pass 2351（skip 35・Mac）
-  tests_ui: 8 モジュール pass（save_nearby_relocation_rows / keymap_set_save_abort / keymap_set_history_record / child_save_dialog / app_ui_flows / orphan_sweep_flow / config_io_characterization_keymap_set_startup / config_io_characterization）
+  - keyseq/application/config_service/{split_payloads.py,child_save_location.py} / tests/{test_save_nearby_relocation.py,test_child_save_location.py} / tests_ui/test_save_nearby_relocation_rows.py / instructions/history/{68_*.md,README.md} / instructions/backlog/idea_80_*.md / instructions/phase/89_*/{phase.md,tasks/task_03_*.md,tasks/task_03a_*.md} / .claude_data/state/decisions.md
 
 ## next_action
-- task_03 を `/task_new` で起票: verifier で tests / tests_ui（Mac はモジュール指定・基準線 `instructions/phase/75_mac_support/mac_test_baseline.md`）/ smoke・統合レビュー（deep-reviewer + codex-reviewer）・ユーザーの目視（暫定 68 §8 の 1〜9 を Windows / macOS で）。
+- ユーザーへ目視の手順（`tasks/task_03_integration_and_visual.md` の 1〜8・Windows は 1〜5）を提示し、結果を待つ。
+- 目視の後: フェーズ完了判定前レビュー（deep-reviewer + codex-adversarial-reviewer）→ task_04（正本反映・D の §3 の書き方・codebase_map の旧名・凍結・decisions_archive/89・idea_79 完了・/refactor_check）。
 - push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
 
 ## blockers

@@ -677,3 +677,11 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【task_02】presentation の判定と付け替えの値（2026-12-03・メイン判断）
 - codex-delegating-implementer（目安: テスト 8 ファイル・既存の期待値の変更）。**サブエージェントは実際に起動された**（`~/.codex/sessions/2026/12/03/` の rollout で Sol の主 1 + `thread_source: subagent` の Luna 2。既存テストの置き換えと新規の流れのテスト 7 件）。結果: verifier で一発 pass・reviewer 採用。
 - 問いかけの関数は `ask_save_location`（ask_choice の id を返す・× / Esc = `dismissed`）に置き換え、判定は純関数 `save_location_decision.decide_save_location` へ（`keymap_set_io.py` は 300 行超のため呼び出しだけ）。reviewer の任意指摘 1（呼び出し側の重複した正規化）は削除。任意指摘 2（新規テスト 2 の「移す子の行が無い」の検証が `allow_skip` 経由で弱い）は source_path 不変・新しい子の位置の検証で足りるため見送り。
+### 【task_03 統合レビュー】deep-reviewer 完了可（指摘 10）/ codex-reviewer 3 件 → task_03a（2026-12-03・ユーザー判断「推奨どおり」）
+- 統合の検証: tests 2351・tests_ui 86 モジュール 1411 件・smoke すべて pass（既知の除外 4 本・新規の失敗 0）。
+- A（codex P2・退行）: 記録 nearby の上書き保存は付け替えないため既存の子のパスの予約が外れ、新しい子が既存の子の名前を先に取る → `split_base_dir` ありの保存では常に予約（暫定 68 §4 v0.4）。`split_base_dir` が空の保存の同種の問題は以前からで idea_80 へ追記（「すべての保存で直す」案は変更が広がるため採らない）。
+- B（codex P3 ×2・deep #5）: 通常のファイルでないパスを開かない・`RecursionError` も未記録（§3 v0.4）。C（deep #1〜3）: 条件 3・8・11 のテスト。
+- D（deep #4 Import でキーが runtime に入る・知らないキー一般の既存の挙動）は task_04 で §3 の書き方を直す。E（deep #6・7・9・10）は目視 / task_04 / `/refactor_check`。
+### 【task_03a】指摘 A〜C の修正（2026-12-04・メイン判断）
+- codex-delegating-implementer（サブ 1 は自己申告）。tests_ui の新規 2 件は setUp が `message_box._default_parent` を None にしているため `message_box_module` の showerror / showinfo を差し替える必要があった → メインで修正。偽 pass の確認: A 3 件・B 2 件は task_02 のコードで落ちる。reviewer 採用。
+- 参考指摘: `_reserve_existing_children` の引数 `relocate_existing` が未使用になった → task_04 の `/refactor_check` で扱う。条件 3 の spy が位置引数を見ない点は現状 keyword 渡しのため見送り。

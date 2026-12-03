@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from typing import Any
 
 
@@ -21,8 +22,10 @@ def read_child_save_location(service: Any, keymap_set_path: str) -> str:
     if not keymap_set_path:
         return ""
     try:
+        if not os.path.isfile(keymap_set_path):
+            return ""
         payload = service.repository.load_json(keymap_set_path)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return ""
     if not isinstance(payload, dict):
         return ""

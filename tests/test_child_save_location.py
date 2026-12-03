@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService
 from keyseq.application.config_service.child_save_location import (
@@ -67,6 +68,25 @@ class ChildSaveLocationTest(unittest.TestCase):
         self.assertEqual(self.service.read_child_save_location(set_path), "nearby")
         self.service.save_runtime_data(set_path, runtime, config_root=root)
         self.assertNotIn("child_save_location", self.repository.load_json(set_path))
+
+    def test_directory_is_unrecorded_without_loading_json(self) -> None:
+        file_path = os.path.join(self.temp.name, "set.json")
+        self.repository.save_json(file_path, {"child_save_location": "nearby"})
+        with patch.object(self.repository, "load_json", wraps=self.repository.load_json) as load_spy:
+            self.assertEqual(self.service.read_child_save_location(file_path), "nearby")
+            load_spy.assert_called_once_with(file_path)
+            load_spy.reset_mock()
+
+            self.assertEqual(self.service.read_child_save_location(self.temp.name), "")
+
+            load_spy.assert_not_called()
+
+    def test_recursive_json_is_unrecorded(self) -> None:
+        path = os.path.join(self.temp.name, "set.json")
+        self.repository.save_json(path, {"child_save_location": "nearby"})
+        with patch.object(self.repository, "load_json", side_effect=RecursionError) as load_spy:
+            self.assertEqual(self.service.read_child_save_location(path), "")
+        load_spy.assert_called_once_with(path)
 
 
 if __name__ == "__main__":

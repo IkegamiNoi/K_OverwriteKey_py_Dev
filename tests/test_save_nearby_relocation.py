@@ -555,6 +555,92 @@ class SaveNearbyRelocationTest(unittest.TestCase):
             self.service.canonical_path(destination, self.root),
         )
 
+    def test_nearby_overwrite_reserves_existing_sequence_before_new_sequence(self) -> None:
+        data = self.make_runtime()
+        triggers = data["keymaps"][0]["triggers"]
+        existing = triggers[0]
+        source = self.path("nearby", "sequences", "X.json")
+        existing[self.service.INTERNAL_SEQUENCE_SOURCE_PATH] = source
+        existing["label"] = "X"
+        self.write(source, {"actions": existing["actions"]})
+        # 同じ既定名 X の新しいトリガーを先頭に置き、既存の子より先に処理する。
+        triggers.insert(0, {
+            "key": "f2", "label": "X",
+            "actions": [{"type": "text", "value": "new sequence"}],
+        })
+        new_path = self.path("nearby", "sequences", "X_2.json")
+
+        preview = dict(self.service.preview_child_payloads(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, save_plan=SavePlan(),
+        ))
+
+        self.assertEqual(preview[source]["actions"], existing["actions"])
+        self.assertEqual(preview[new_path]["actions"][0]["value"], "new sequence")
+        saved, _ = self.service.save_runtime_data(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, write_startup_entry=False,
+        )
+        self.assertEqual(self.read(source), preview[source])
+        self.assertEqual(self.read(new_path), preview[new_path])
+        self.assertEqual(saved["keymaps"][0]["triggers"][1][self.service.INTERNAL_SEQUENCE_SOURCE_PATH], source)
+
+    def test_nearby_overwrite_reserves_existing_keymap_before_new_keymap(self) -> None:
+        # make_runtime の一覧順 a, b により、新しい a を既存の b より先に処理する。
+        data = self.make_runtime(keymaps=("a", "b"))
+        new, existing = data["keymaps"]
+        new.pop(self.service.INTERNAL_KEYMAP_SOURCE_PATH)
+        new["label"] = existing["label"] = "X"
+        source = self.path("nearby", "keymaps", "X.json")
+        existing[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = source
+        self.save_keymap_file("b", source, existing[self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH])
+        new_path = self.path("nearby", "keymaps", "X_2.json")
+
+        preview = dict(self.service.preview_child_payloads(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, save_plan=SavePlan(),
+        ))
+
+        self.assertEqual(preview[source]["id"], "b")
+        self.assertEqual(preview[new_path]["id"], "a")
+        saved, _ = self.service.save_runtime_data(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, write_startup_entry=False,
+        )
+        self.assertEqual(self.read(source), preview[source])
+        self.assertEqual(self.read(new_path), preview[new_path])
+        self.assertEqual(saved["keymaps"][1][self.service.INTERNAL_KEYMAP_SOURCE_PATH], source)
+
+    def test_nearby_overwrite_reserves_existing_trigger_set_before_new_trigger_set(self) -> None:
+        # make_runtime の一覧順 a, b により、新しい a のトリガーセットを先に処理する。
+        data = self.make_runtime(keymaps=("a", "b"))
+        new, existing = data["keymaps"]
+        new.pop(self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH)
+        parent = self.path("outside", "keymaps", "X.json")
+        new[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = parent
+        self.save_keymap_file("a", parent, "")
+        source = self.path("nearby", "trigger_sets", "X.json")
+        existing[self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = source
+        self.save_trigger_set_file(source, existing["triggers"][0][self.service.INTERNAL_SEQUENCE_SOURCE_PATH])
+        new_path = self.path("nearby", "trigger_sets", "X_2.json")
+
+        preview = dict(self.service.preview_child_payloads(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, save_plan=SavePlan(),
+        ))
+
+        self.assertEqual(preview[source]["triggers"][0]["sequence_path"],
+                         self.relative(self.path("outside", "sequences", "b_f1.json")))
+        self.assertEqual(preview[new_path]["triggers"][0]["sequence_path"],
+                         self.relative(self.path("outside", "sequences", "a_f1.json")))
+        saved, _ = self.service.save_runtime_data(
+            self.keymap_set_path, data, config_root=self.root,
+            split_base_dir=self.split_base, write_startup_entry=False,
+        )
+        self.assertEqual(self.read(source), preview[source])
+        self.assertEqual(self.read(new_path), preview[new_path])
+        self.assertEqual(saved["keymaps"][1][self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH], source)
+
 
 if __name__ == "__main__":
     unittest.main()
