@@ -5,9 +5,9 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-03T15:00:00
-phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_01 完了・未コミット）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
+phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_01 完了・コミット済）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
 直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/idea-79-9e8c1e`（phase 89 の起票・task_01 は未コミット）。push はユーザー
+last_commit_location: worktree `claude/idea-79-9e8c1e`（phase 89 の起票 = 706b5b3d・task_01 = 6f15f714）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
@@ -29,7 +29,7 @@ verified:
 
 ## next_action
 - `/task_new` で task_02（暫定 68 §4・§5・§8 の 1〜9）を起票。期待値を変える既存 tests_ui を `ファイル:行` で列挙し、`agent_selection.md` の目安で実装エージェントを選ぶ。書く値の決定では上書き保存で読んだ記録を渡し直す（渡さないとキーが消える）。
-- コミットは `/task_commit`（ユーザーの指示で）。push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
+- push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
