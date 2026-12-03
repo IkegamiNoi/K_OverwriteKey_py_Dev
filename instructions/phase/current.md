@@ -7,8 +7,10 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 88 は 2026-12-02 完了。次のフェーズは `/phase_start` で起票）。
-  **次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 33 / idea 82**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 89](89_save_location_prompt_only_on_save_as/phase.md)**（2026-12-03 起票・保存場所の選択は名前を付けて保存したときだけ聞き、上書き保存は構成セット JSON の `child_save_location` の記録に従う）。
+  主入力 = 暫定 [68](../history/68_save_location_prompt_only_on_save_as.md)（v0.3・ユーザー確定済）・起票元 = [idea_79](../backlog/idea_79_save_location_prompt_only_on_save_as.md)・番号対応 phase 89 / 暫定 68 / decisions 89。
+  確定: 問いかけを出さない上書き保存では既存の子を移さない・記録の無い外の構成セットは初回の上書き保存だけ聞く・記録はファイルから読み runtime に持たない・× / Esc は記録しない。判断は `.claude_data/state/decisions.md` の phase 89 節。
+  **次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83**（暫定 47 は idea_53 で保留中の番号）。
 - 直近の一連の作業の領域（phase 88）= nearby の保存で既存の子も構成セットのフォルダへ写して付け替える（`config_service/save_path_resolution.py` の `is_relocated_source` / `relocated_save_path`・`split_payloads.py` の移す子の予約と採番・`save_plan_execution.py` の `_validate_relocation_sources`〔realpath・samefile〕・`application/save_plan.py` の `RelocationPlan`・`config_io/keymap_set_io.py` の計算し直しの繰り返し・`child_save_rows.py` の `allow_skip`・正本 `data_schema` §5.8.10）。残件 = [idea_79](../backlog/idea_79_save_location_prompt_only_on_save_as.md)・[idea_80](../backlog/idea_80_save_destination_check_covers_all_writes.md)・[idea_81](../backlog/idea_81_startup_write_failure_runtime_paths.md)・§5.8.10 の既知の制約
 - 直近の一連の作業の領域（phase 87）= macOS の付属の窓のメニュー（`presentation/window_menubar.py`〔`register` / `attach` / `after(0)` の付け直し〕・`views/menu_item_state.py`〔制限の間の項目・ガイド / FAQ の即時〕・`views/menu_bar.py` の `menu_exempt_items` / `_help_command`・`QuitFlowController.in_progress` / `on_state_changed`・`help_button.run_before_open`・正本 `features.md` §4.8「付属の窓のメニュー」「制限の間の項目」）。残件 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)（入力欄の取り消し）・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」・判断は [decisions_archive/87](../../.claude_data/state/decisions_archive/87_mac_dialog_menubar.md)。
 - 直近の一連の作業の領域（phase 86）= macOS のグリッド編集の操作パネルの入力（`presentation/modal/` の `grab_modal(..., global_grab=)`・`_regrab`・`state._global_grab_windows` / `screen_grid/grid_editor_pointer_focus.py` / `dialogs/grid_editor_window.py` の `<Map>` での重なり順・`WindowBackend.hands_grab_to_active_child_window` の流用・正本 `features.md` §4.6「編集の窓」の「macOS の操作パネルの入力」）。残件 = 残る挙動（50ms の見張りより先の押下・パネルに入ってからボタンまでのキー）は [decisions_archive/86](../../.claude_data/state/decisions_archive/86_mac_grid_editor_panel_buttons.md)。
@@ -22,10 +24,10 @@
 
 ## 次採番
 
-- **phase**: 次は **`89_<topic>`**・decisions も **89**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`68_<topic>`**。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`90_<topic>`**・decisions も **90**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`69_<topic>`**（68 = idea_79 で起票済・未確定）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`33_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_82`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_83`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 
