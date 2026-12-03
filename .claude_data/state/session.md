@@ -7,7 +7,7 @@
 last_updated: 2026-12-04T00:30:00
 phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_03 の統合確認・統合レビュー済 → task_03a 完了・コミット済・目視待ち）。主入力 = 暫定 68 v0.4（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
 直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/idea-79-9e8c1e`（起票 = 706b5b3d・task_01 = 6f15f714・task_02 = 69920764・task_03 / 03a = 直近の task_03a コミット）。push はユーザー
+last_commit_location: worktree `claude/idea-79-9e8c1e`（起票 = 706b5b3d・task_01 = 6f15f714・task_02 = 69920764・task_03 起票と task_03a = 360fd6d9）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
