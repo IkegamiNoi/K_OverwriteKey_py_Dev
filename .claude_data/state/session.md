@@ -4,35 +4,32 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-02T14:00:00
-phase: なし（phase 88 は 2026-12-02 完了・次は `/phase_start` で phase 89）。次採番 = phase 89 / 暫定 68 / decisions 89 / 提案書 33 / idea 82
+last_updated: 2026-12-03T15:00:00
+phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_01 完了・未コミット）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
 直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/idea-74-72ecc9`（phase 88 task_05_refactor まで）。push はユーザー
+last_commit_location: worktree `claude/idea-79-9e8c1e`（phase 89 の起票・task_01 は未コミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 88 完了（task_01〜05_refactor・正本 §5.8.10・暫定 67 凍結・提案書 32 実施済）。アクティブなフェーズなし。次 = ユーザーが次のフェーズを選ぶ（候補 idea_79〜81 ほか）。**
-mode: completed
+focus: **phase 89 task_01 完了（application: `child_save_location` の読み取り・書き出し・reviewer 採用）。次 = task_02（presentation: 問いかけの条件・区別・付け替えの値・書く記録）のタスク定義を `/task_new` で起票。**
+mode: in_progress
 
 ## last_action
-ts: 2026-12-02T14:00:00
+ts: 2026-12-03T15:00:00
 who: main
 summary: |
-  task_04（正本反映）= 64c76843。/refactor_check = 推奨 → 提案書 32 → ユーザーが「phase 88 で実施」→ task_05_refactor。
-  task_05_refactor: codex-delegating-implementer が `keymap_set_io.py` の 18 メソッドを `keymap_set_child_save_collection.py`（`KeymapSetChildSaveCollector`・`KeymapSetIo._child_save`）へ移動（中身不変・転送メソッドなし）・テスト 9 ファイルの差し替え先を付け替え。提案書のパッケージ化はテストのモジュール属性の差し替えのため採らず兄弟モジュールに。
-  verifier: compile clean / tests 2343（skip 35）/ tests_ui 12 モジュール中 11 pass・`test_keymap_set_history_flow` 1 件は phase 88 前からの既存の失敗 / smoke pass。reviewer 採用（未使用 import `get_active_triggers` は既存・触らない）。
-  codebase_map・提案書 INDEX（32 実施済）・decisions_archive/88・current.md を更新。
+  task_01: codex-implementer が `config_service/child_save_location.py`（定数・normalize・read）・`ConfigService.read_child_save_location`・`save_runtime_data(child_save_location=)` → `build_keymap_set_payload` の受け渡し・`tests/test_child_save_location.py` を実装。
+  メイン修正: 対象外の `preview_child_payloads` の引数を戻す・`save_plan_execution.save_runtime_data` の引数漏れ・契約テストの `INTERNAL_MODULE_NAMES`・メソッド位置と import・read の default のテスト。
+  verifier: compileall clean / tests 2347 pass（skip 35・Mac）。reviewer 採用（任意の軽微 1 点を反映）。
 result_files:
-  - keyseq/presentation/controllers/config_io/{keymap_set_io.py,keymap_set_child_save_collection.py} / tests 1・tests_ui 8 ファイル / instructions/phase/88_save_nearby_relocates_children/{phase.md,tasks/task_05_refactor.md} / instructions/common/codebase_map.md / instructions/modified_proposal/{32_*.md,INDEX.md} / .claude_data/state/decisions_archive/88_*.md / instructions/phase/current.md
+  - keyseq/application/config_service/{child_save_location.py,__init__.py,save_plan_execution.py,split_payloads.py} / tests/{test_child_save_location.py,test_config_service_contracts.py} / instructions/phase/89_*/tasks/task_01_child_save_location_record.md
 verified:
   compile: clean
-  tests: pass 2343（skip 35・task_05_refactor 後）
-  tests_ui: 12 モジュール中 11 pass・test_keymap_set_history_flow 1 件は既存の失敗（task_03 で 9a6c0cb4 でも同じと確認済）
-  smoke: pass
+  tests: pass 2347（skip 35・Mac）
 
 ## next_action
-- 次のフェーズをユーザーと決めて `/phase_start`（候補: idea_79 上書き保存で保存先を聞かない / idea_80 書き込み前検証の対象拡張 / idea_81 起動設定の失敗時の画面の保存先 / idea_75・76・78 ほか `instructions/backlog/INDEX.md`）。
-- push はユーザー（ブランチ `claude/config-set-save-dialog-aa2966`）。
+- `/task_new` で task_02（暫定 68 §4・§5・§8 の 1〜9）を起票。期待値を変える既存 tests_ui を `ファイル:行` で列挙し、`agent_selection.md` の目安で実装エージェントを選ぶ。書く値の決定では上書き保存で読んだ記録を渡し直す（渡さないとキーが消える）。
+- コミットは `/task_commit`（ユーザーの指示で）。push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

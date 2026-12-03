@@ -31,7 +31,7 @@ from keyseq.domain.keymap_triggers import (
     migrate_single_json_triggers,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
-from . import child_file_io, hotkey_presets_files, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import child_file_io, child_save_location, hotkey_presets_files, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
 
 from keyseq.application.save_plan import RelocationPlan, SavePlan
 
@@ -343,6 +343,7 @@ class ConfigService:
         save_plan: SavePlan | None = None,
         write_startup_entry: bool = True,
         relocate_existing: bool = False,
+        child_save_location: str = "",
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         return save_plan_execution.save_runtime_data(
             self, keymap_set_path, data, config_root=config_root, startup_data=startup_data,
@@ -353,7 +354,11 @@ class ConfigService:
             post_save_warnings=post_save_warnings, save_plan=save_plan,
             write_startup_entry=write_startup_entry,
             relocate_existing=relocate_existing,
+            child_save_location=child_save_location,
         )
+
+    def read_child_save_location(self, keymap_set_path: str) -> str:
+        return child_save_location.read_child_save_location(self, keymap_set_path)
 
     def preview_child_payloads(self, keymap_set_path: str, data: Any, *,
         config_root: str, split_base_dir: str, save_plan: SavePlan,

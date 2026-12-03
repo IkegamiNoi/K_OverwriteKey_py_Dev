@@ -18,6 +18,7 @@ from keyseq.domain.config import (
 )
 from keyseq.domain import sequence_control
 from . import save_path_resolution
+from .child_save_location import CHILD_SAVE_LOCATION_KEY, normalize_child_save_location
 
 
 def build_split_save_payloads(service,
@@ -32,6 +33,7 @@ def build_split_save_payloads(service,
     split_base_dir: str,
     save_plan: SavePlan,
     relocate_existing: bool = False,
+    child_save_location: str = "",
 ) -> dict[str, Any]:
     keymaps_dir = os.path.join(split_base_dir, "keymaps") if split_base_dir else ""
     sequences_dir = os.path.join(split_base_dir, "sequences") if split_base_dir else ""
@@ -71,6 +73,7 @@ def build_split_save_payloads(service,
         )
     keymap_set_payload = build_keymap_set_payload(
         service, runtime, keymap_paths_by_id, config_root=config_root, trigger_set_path="",
+        child_save_location=child_save_location,
     )
     serialized_keymaps = _serialize_split_keymap_payloads(keymap_payloads)
     return {
@@ -492,6 +495,7 @@ def build_keymap_set_payload(service,
     *,
     config_root: str,
     trigger_set_path: str,
+    child_save_location: str = "",
 ) -> dict[str, Any]:
     trigger_set_path = ""
     keymap_entries: list[dict[str, Any]] = []
@@ -527,7 +531,7 @@ def build_keymap_set_payload(service,
 
     hook_keys_individual = resolve_hook_keys_individual(runtime)
     hotkey_presets_individual = runtime.get("hotkey_presets_individual", False)
-    return {
+    payload = {
         "trigger_set_path": service.to_config_relative_or_absolute(trigger_set_path, config_root)
         if trigger_set_path
         else "",
@@ -561,6 +565,10 @@ def build_keymap_set_payload(service,
         if isinstance(runtime.get("external_keyboard_layouts"), list)
         else [],
     }
+    normalized_child_save_location = normalize_child_save_location(child_save_location)
+    if normalized_child_save_location:
+        payload[CHILD_SAVE_LOCATION_KEY] = normalized_child_save_location
+    return payload
 
 def build_startup_payload(service,
     startup_data: Any,

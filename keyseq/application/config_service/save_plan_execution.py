@@ -86,6 +86,7 @@ def _build_and_validate_runtime_payloads(
     relocate_existing: bool = False,
     write_startup_entry: bool = False,
     additional_destination_paths: tuple[str, ...] = (),
+    child_save_location: str = "",
 ) -> tuple[str, str, dict[str, Any]]:
     resolved_config_root = os.path.abspath(config_root)
     resolved_keymap_set_path = os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(resolved_config_root)
@@ -103,6 +104,7 @@ def _build_and_validate_runtime_payloads(
         split_base_dir=resolved_split_base_dir,
         save_plan=resolved_save_plan,
         relocate_existing=relocate_existing,
+        child_save_location=child_save_location,
     )
     destinations = (resolved_keymap_set_path, *additional_destination_paths)
     if write_startup_entry:
@@ -224,6 +226,7 @@ def save_runtime_data(service,
     save_plan: SavePlan | None = None,
     write_startup_entry: bool = True,
     relocate_existing: bool = False,
+    child_save_location: str = "",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
     sanitized_legacy = service._sanitize_runtime_for_storage(normalized)
@@ -240,6 +243,7 @@ def save_runtime_data(service,
         save_plan=save_plan,
         relocate_existing=relocate_existing,
         write_startup_entry=write_startup_entry,
+        child_save_location=child_save_location,
     )
 
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
