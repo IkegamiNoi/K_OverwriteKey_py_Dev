@@ -15,6 +15,11 @@ from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets
 from keyseq.domain.config import normalize_identifier
 from keyseq.presentation.controllers.config_io import choice_dialog
 from keyseq.presentation.controllers.config_io.keymap_set_child_save_collection import KeymapSetChildSaveCollector
+from keyseq.presentation.controllers.config_io.save_location_decision import (
+    SAVE_LOCATION_ABORT,
+    SAVE_LOCATION_DISMISSED,
+    decide_save_location,
+)
 from keyseq.presentation.controllers.config_io.save_target_snapshot import (
     SAVE_TARGET_CHANGED_MESSAGE,
     capture_all,
@@ -114,23 +119,33 @@ class KeymapSetIo:
             path,
             flash_message=tr("config_io.keymap_set.saved_as_flash"),
             show_success_dialog=show_success_dialog,
+            save_as=True,
         )
 
-    def save_keymap_set_to(self, path: str, *, flash_message: str, show_success_dialog: bool) -> bool:
+    def save_keymap_set_to(
+        self, path: str, *, flash_message: str, show_success_dialog: bool,
+        save_as: bool = False,
+    ) -> bool:
         save_target = None
         try:
             save_path = self._app.paths.normalize_keymap_set_save_path(path)
             migration_source_path = self._app.keymap_set_path
             post_save_warnings: list[str] = []
-            split_base_dir = self.choose_split_base_dir_for_keymap_set(save_path)
-            if split_base_dir is None:
+            within_config_root = self._app.paths.is_within_config_root(save_path)
+            recorded = "" if within_config_root else self._app.config_service.read_child_save_location(save_path)
+            decision = decide_save_location(
+                save_path, within_config_root=within_config_root, save_as=save_as,
+                recorded=recorded, ask=self.ask_save_location,
+            )
+            if decision is None:
                 if modal.window_alive(self._app):
                     self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
                 return False
+            split_base_dir = decision.split_base_dir
             relocation = self._app.config_service.resolve_relocation(
                 self._app.data, config_root=self._app.config_root,
                 keymap_set_path=save_path, split_base_dir=split_base_dir,
-            ) if split_base_dir else None
+            ) if decision.relocate else None
             save_target = capture_all(self._app.data)
             save_plan, recalculation_notice, deferred_index = self._child_save._collect_child_save_plan(
                 save_path,
@@ -142,7 +157,9 @@ class KeymapSetIo:
                     self._app._set_flash_message(tr("config_io.keymap_set.save_cancelled"))
                 return False
             skipped_dirty_children = self._skipped_dirty_children(save_plan)
-            deferred_parents = self._child_save._blocked_parents(save_path, split_base_dir, save_plan) if deferred_index else {}
+            deferred_parents = self._child_save._blocked_parents(
+                save_path, split_base_dir, save_plan, relocation=relocation,
+            ) if deferred_index else {}
             if not snapshot_matches(self._app.data, save_target):
                 self._app._set_flash_message(tr(SAVE_TARGET_CHANGED_MESSAGE), auto_clear=False)
                 messagebox.showwarning(tr("common.save"), tr(SAVE_TARGET_CHANGED_MESSAGE))
@@ -153,7 +170,7 @@ class KeymapSetIo:
                     self._app.config_service.preview_child_payloads(
                         save_path, self._app.data, config_root=self._app.config_root,
                         split_base_dir=split_base_dir, save_plan=save_plan,
-                        relocate_existing=bool(split_base_dir),
+                        relocate_existing=relocation is not None,
                     )
                 relocated_path = self._app.config_service.relocate_individual_hotkey_presets(
                     self._app.data,
@@ -170,7 +187,8 @@ class KeymapSetIo:
                 startup_entry_loaded=self._app.startup_io.entry_loaded,
                 keep_legacy_copy=False,
                 split_base_dir=split_base_dir,
-                **({"relocate_existing": True} if split_base_dir else {}),
+                **({"relocate_existing": True} if relocation is not None else {}),
+                child_save_location=decision.record,
                 migration_source_keymap_set_path=migration_source_path,
                 post_save_warnings=post_save_warnings,
                 save_plan=save_plan,
@@ -455,10 +473,8 @@ class KeymapSetIo:
             self._app.dirty_tracker.set_dirty(False)
         self._app.dirty_tracker.mark_migrated_keymap_dirty()
 
-    def choose_split_base_dir_for_keymap_set(self, save_path: str) -> str | None:
-        if self._app.paths.is_within_config_root(save_path):
-            return ""
-        choice = choice_dialog.ask_choice(
+    def ask_save_location(self) -> str:
+        return choice_dialog.ask_choice(
             self._app,
             title=tr("config_io.io_dialogs.collision.title"),
             message=(
@@ -466,11 +482,6 @@ class KeymapSetIo:
             ),
             choices=[("nearby", tr("config_io.keymap_set.save_nearby")), ("default", tr("config_io.keymap_set.save_default_location"))],
             default="nearby",
-            cancel="default",
-            abort="abort",
+            cancel=SAVE_LOCATION_DISMISSED,
+            abort=SAVE_LOCATION_ABORT,
         )
-        if choice == "abort":
-            return None
-        if choice != "nearby":
-            return ""
-        return os.path.dirname(os.path.abspath(save_path))

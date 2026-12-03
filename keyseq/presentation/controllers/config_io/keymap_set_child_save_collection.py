@@ -49,7 +49,7 @@ class KeymapSetChildSaveCollector:
             ) or any(
                 entry.kind == CHILD_TRIGGER_SET
                 and self._trigger_target_changed(
-                    entry, targets, save_path, split_base_dir, plan
+                    entry, targets, save_path, split_base_dir, plan, relocation=relocation,
                 )
                 for entry in plan.entries
             ):
@@ -67,7 +67,7 @@ class KeymapSetChildSaveCollector:
                 plan, targets, choices, recalculation_notice = recalculated
             deferred = set()
             while True:
-                blocked = {child: keys for child, keys in self._blocked_parents(save_path, split_base_dir, plan).items() if child not in deferred}
+                blocked = {child: keys for child, keys in self._blocked_parents(save_path, split_base_dir, plan, relocation=relocation).items() if child not in deferred}
                 if not blocked:
                     return SavePlan(entries=plan.entries, allow_deferred_index=bool(deferred)), recalculation_notice, bool(deferred)
                 parent_id, keys = next(iter(blocked.items()))
@@ -100,6 +100,7 @@ class KeymapSetChildSaveCollector:
                 ) or (
                     parent_id[0] == CHILD_TRIGGER_SET and self._trigger_target_changed(
                         replacement, targets, save_path, split_base_dir, plan,
+                        relocation=relocation,
                     )
                 ):
                     recalculated = self._recalculate_for_trigger_target(
@@ -111,11 +112,14 @@ class KeymapSetChildSaveCollector:
                         return None, "", False
                     plan, targets, choices, recalculation_notice = recalculated
 
-    def _blocked_parents(self, save_path: str, split_base_dir: str, plan: SavePlan):
+    def _blocked_parents(
+        self, save_path: str, split_base_dir: str, plan: SavePlan, *,
+        relocation: RelocationPlan | None = None,
+    ) -> dict[tuple[str, str], list[str]]:
         return self._app.config_service.find_dependency_blocked_parents(
             self._app.data, config_root=self._app.config_root, keymap_set_path=save_path,
             split_base_dir=split_base_dir, save_plan=plan,
-            **({"relocate_existing": True} if split_base_dir else {}),
+            **({"relocate_existing": True} if relocation is not None else {}),
         )
 
     def _build_plan(self, *, rows, choices, targets, confirmed) -> SavePlan:
@@ -137,7 +141,7 @@ class KeymapSetChildSaveCollector:
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=pending,
-            **({"relocate_existing": True} if split_base_dir else {}),
+            **({"relocate_existing": True} if relocation is not None else {}),
         )
         rows = collect_child_save_rows(
             data=self._app.data,
@@ -148,7 +152,7 @@ class KeymapSetChildSaveCollector:
             split_base_dir=split_base_dir,
             save_plan=pending,
             migration_source_path=self._app.keymap_set_path,
-            **({"relocation": relocation, "relocate_existing": True} if split_base_dir else {}),
+            **({"relocation": relocation, "relocate_existing": True} if relocation is not None else {}),
         )
         return targets, rows
 
@@ -163,6 +167,7 @@ class KeymapSetChildSaveCollector:
             save_path=save_path,
             split_base_dir=split_base_dir,
             plan=plan,
+            relocation=relocation,
         )
         confirmed_plan = self._confirm_recalculated_overwrites(
             rows=rows,
@@ -188,6 +193,7 @@ class KeymapSetChildSaveCollector:
         save_path: str,
         split_base_dir: str,
         plan: SavePlan,
+        relocation: RelocationPlan | None = None,
     ) -> tuple[SavePlan, dict[tuple[str, str], str]]:
         targets = self._app.config_service.resolve_child_save_targets(
             self._app.data,
@@ -195,7 +201,7 @@ class KeymapSetChildSaveCollector:
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=plan,
-            **({"relocate_existing": True} if split_base_dir else {}),
+            **({"relocate_existing": True} if relocation is not None else {}),
         )
         return (
             self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
@@ -231,6 +237,7 @@ class KeymapSetChildSaveCollector:
                 plan, targets = self._rebuild_plan_with_targets(
                     rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
                     split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+                    relocation=relocation,
                 )
                 continue
             if not needed:
@@ -243,6 +250,7 @@ class KeymapSetChildSaveCollector:
             plan, targets = self._rebuild_plan_with_targets(
                 rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
                 split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+                relocation=relocation,
             )
         return None
 
@@ -349,6 +357,8 @@ class KeymapSetChildSaveCollector:
         save_path: str,
         split_base_dir: str,
         save_plan: SavePlan,
+        *,
+        relocation: RelocationPlan | None = None,
     ) -> bool:
         planned_targets = self._app.config_service.resolve_child_save_targets(
             self._app.data,
@@ -356,7 +366,7 @@ class KeymapSetChildSaveCollector:
             keymap_set_path=save_path,
             split_base_dir=split_base_dir,
             save_plan=save_plan,
-            **({"relocate_existing": True} if split_base_dir else {}),
+            **({"relocate_existing": True} if relocation is not None else {}),
         )
         current_target = targets[(CHILD_TRIGGER_SET, entry.key)]
         planned_target = planned_targets[(CHILD_TRIGGER_SET, entry.key)]

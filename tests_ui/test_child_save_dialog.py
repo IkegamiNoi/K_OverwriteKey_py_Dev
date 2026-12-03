@@ -369,7 +369,7 @@ class ChildSaveDialogFlowTest(unittest.TestCase):
 
     def _save(self, path):
         with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-            self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+            self.app.keymap_set_io, "ask_save_location", return_value="default"
         ), patch.object(tkinter.messagebox, "showinfo"):
             return self.app.keymap_set_io.save_keymap_set_to(
                 path, flash_message="保存しました。", show_success_dialog=False

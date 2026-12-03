@@ -4,31 +4,31 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-03T15:00:00
-phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_01 完了・コミット済）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
+last_updated: 2026-12-03T23:30:00
+phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_02 完了・コミット済）。主入力 = 暫定 68 v0.3（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83
 直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/idea-79-9e8c1e`（phase 89 の起票 = 706b5b3d・task_01 = 6f15f714）。push はユーザー
+last_commit_location: worktree `claude/idea-79-9e8c1e`（起票 = 706b5b3d・task_01 = 6f15f714・state = 5149738e・task_02 = 直近の task_02 コミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 89 task_01 完了（application: `child_save_location` の読み取り・書き出し・reviewer 採用）。次 = task_02（presentation: 問いかけの条件・区別・付け替えの値・書く記録）のタスク定義を `/task_new` で起票。**
+focus: **phase 89 task_02 完了（presentation: 問いかけは名前を付けて保存と記録なしの上書き保存だけ・付け替えは問いかけの nearby のときだけ・reviewer 採用）。次 = task_03（統合確認・Windows / macOS の目視・統合レビュー）。**
 mode: in_progress
 
 ## last_action
-ts: 2026-12-03T15:00:00
+ts: 2026-12-03T23:30:00
 who: main
 summary: |
-  task_01: codex-implementer が `config_service/child_save_location.py`（定数・normalize・read）・`ConfigService.read_child_save_location`・`save_runtime_data(child_save_location=)` → `build_keymap_set_payload` の受け渡し・`tests/test_child_save_location.py` を実装。
-  メイン修正: 対象外の `preview_child_payloads` の引数を戻す・`save_plan_execution.save_runtime_data` の引数漏れ・契約テストの `INTERNAL_MODULE_NAMES`・メソッド位置と import・read の default のテスト。
-  verifier: compileall clean / tests 2347 pass（skip 35・Mac）。reviewer 採用（任意の軽微 1 点を反映）。
+  task_02: codex-delegating-implementer（Sol + Luna サブ 2 を rollout で実測）が `config_io/save_location_decision.py`（`decide_save_location` 純関数）・`keymap_set_io.ask_save_location`（× / Esc = dismissed）・`save_keymap_set_to(save_as=)`・collector の付け替えの条件を `relocation is not None` へ・tests 1 新規・tests_ui 8 ファイル（置き換え + 新規の流れ 7 件）。
+  verifier: compileall clean / tests 2351 pass（skip 35）/ tests_ui 8 モジュール pass（Mac・モジュール指定）。reviewer 採用（任意 1 = 重複した正規化を削除・再確認 pass / 任意 2 は見送り）。
 result_files:
-  - keyseq/application/config_service/{child_save_location.py,__init__.py,save_plan_execution.py,split_payloads.py} / tests/{test_child_save_location.py,test_config_service_contracts.py} / instructions/phase/89_*/tasks/task_01_child_save_location_record.md
+  - keyseq/presentation/controllers/config_io/{save_location_decision.py,keymap_set_io.py,keymap_set_child_save_collection.py} / tests/test_save_location_decision.py / tests_ui 8 ファイル / instructions/phase/89_*/tasks/task_02_save_location_decision.md / .claude_data/state/decisions.md
 verified:
   compile: clean
-  tests: pass 2347（skip 35・Mac）
+  tests: pass 2351（skip 35・Mac）
+  tests_ui: 8 モジュール pass（save_nearby_relocation_rows / keymap_set_save_abort / keymap_set_history_record / child_save_dialog / app_ui_flows / orphan_sweep_flow / config_io_characterization_keymap_set_startup / config_io_characterization）
 
 ## next_action
-- `/task_new` で task_02（暫定 68 §4・§5・§8 の 1〜9）を起票。期待値を変える既存 tests_ui を `ファイル:行` で列挙し、`agent_selection.md` の目安で実装エージェントを選ぶ。書く値の決定では上書き保存で読んだ記録を渡し直す（渡さないとキーが消える）。
+- task_03 を `/task_new` で起票: verifier で tests / tests_ui（Mac はモジュール指定・基準線 `instructions/phase/75_mac_support/mac_test_baseline.md`）/ smoke・統合レビュー（deep-reviewer + codex-reviewer）・ユーザーの目視（暫定 68 §8 の 1〜9 を Windows / macOS で）。
 - push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
 
 ## blockers

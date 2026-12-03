@@ -927,8 +927,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             )
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(self.app.keymap_set_io._child_save, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
                 tkinter.messagebox,
                 "showinfo",
@@ -970,8 +970,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 side_effect=lambda value: value,
             ), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.child_save_dialog,
                 "ask_child_save_actions",
@@ -1020,8 +1020,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 side_effect=lambda value: value,
             ), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.child_save_dialog,
                 "ask_child_save_actions",
@@ -1183,8 +1183,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             plan = SavePlan(entries=(ChildSaveEntry(CHILD_TRIGGER_SET, "km1", ACTION_SAVE),))
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(self.app.keymap_set_io._child_save, "_collect_child_save_plan", return_value=(plan, "", False)), patch.object(
                 tkinter.messagebox,
                 "showinfo",
@@ -1270,8 +1270,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             )
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.keymap_set_io._child_save,
                 "_collect_child_save_plan",
@@ -1323,8 +1323,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             )
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
                 self.app.keymap_set_io,
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.keymap_set_io._child_save,
                 "_collect_child_save_plan",

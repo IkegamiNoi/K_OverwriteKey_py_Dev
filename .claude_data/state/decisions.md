@@ -674,3 +674,6 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【task_01】application の記録の読み書き（2026-12-03・メイン判断）
 - codex-implementer（Luna high・目安に当たらず）。Codex は引数を `save_plan_execution.save_runtime_data` ではなく対象外の `preview_child_payloads` に足していた → メインで戻して正しい経路へ通し、`tests/test_config_service_contracts.py` の `INTERNAL_MODULE_NAMES` に新モジュールを追加（契約テストの期待値の更新）。
 - 引数なしの再保存ではキーが消える（task_01 の仕様どおり）。上書き保存で記録を保つには task_02 が読んだ値を渡し直す（reviewer の参考指摘・task_02 の書く値の決定で扱う）。
+### 【task_02】presentation の判定と付け替えの値（2026-12-03・メイン判断）
+- codex-delegating-implementer（目安: テスト 8 ファイル・既存の期待値の変更）。**サブエージェントは実際に起動された**（`~/.codex/sessions/2026/12/03/` の rollout で Sol の主 1 + `thread_source: subagent` の Luna 2。既存テストの置き換えと新規の流れのテスト 7 件）。結果: verifier で一発 pass・reviewer 採用。
+- 問いかけの関数は `ask_save_location`（ask_choice の id を返す・× / Esc = `dismissed`）に置き換え、判定は純関数 `save_location_decision.decide_save_location` へ（`keymap_set_io.py` は 300 行超のため呼び出しだけ）。reviewer の任意指摘 1（呼び出し側の重複した正規化）は削除。任意指摘 2（新規テスト 2 の「移す子の行が無い」の検証が `allow_skip` 経由で弱い）は source_path 不変・新しい子の位置の検証で足りるため見送り。

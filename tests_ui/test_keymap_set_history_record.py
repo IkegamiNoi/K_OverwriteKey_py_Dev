@@ -223,7 +223,8 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
 
     def _prepare_save(self) -> None:
         self.app.paths.normalize_keymap_set_save_path.return_value = "normalized.json"
-        self._patch(self.io, "choose_split_base_dir_for_keymap_set", return_value="split")
+        self.app.paths.is_within_config_root.return_value = False
+        self._patch(self.io, "ask_save_location", return_value="nearby")
         self._patch(
             self.io._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False),
         )

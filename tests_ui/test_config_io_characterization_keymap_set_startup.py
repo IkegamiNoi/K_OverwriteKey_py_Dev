@@ -46,7 +46,7 @@ from keyseq.shared.i18n import fix_language, tr
 fix_language("ja")
 
 
-_SPLIT_BASE_DIR_CHOICE_KWARGS = {
+_SAVE_LOCATION_CHOICE_KWARGS = {
     "title": "保存先の確認",
     "message": (
         "構成セットが既定の保存先の外に保存されます。\n"
@@ -55,7 +55,7 @@ _SPLIT_BASE_DIR_CHOICE_KWARGS = {
     ),
     "choices": [("nearby", "構成セットと同じフォルダに保存"), ("default", "既定の保存先に保存")],
     "default": "nearby",
-    "cancel": "default",
+    "cancel": "dismissed",
     # 選ばずに消えたときは中止（暫定 65 §3.4）。
     "abort": "abort",
 }
@@ -312,7 +312,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         with patch.object(
             self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value
         ), patch.object(
-            _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+            _config_set_io(self.app), "ask_save_location", return_value="default"
         ), patch.object(
             tkinter.filedialog, "asksaveasfilename", return_value=path
         ) as ask, patch.object(
@@ -416,7 +416,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         calls = []
         # 空の fake data では dirty な子が無く、子保存ダイアログは対象外として保存後状態を固定する。
         with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda p: p), patch.object(
-            _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+            _config_set_io(self.app), "ask_save_location", return_value="default"
         ), patch.object(
             self.app.config_service, "save_runtime_data", return_value=({"saved": True}, {"payload": 1})
         ) as save_runtime, patch.object(
@@ -442,7 +442,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
     def test_save_keymap_set_to_no_success_dialog(self):
         # 空の fake data では dirty な子が無く、子保存ダイアログは対象外として成功通知だけを確認する。
         with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda p: p), patch.object(
-            _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+            _config_set_io(self.app), "ask_save_location", return_value="default"
         ), patch.object(
             self.app.config_service, "save_runtime_data", return_value=({}, {})
         ), patch.object(
@@ -487,8 +487,8 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                 return_value=new_keymap_set_path,
             ), patch.object(
                 _config_set_io(self.app),
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.paths,
                 "preferred_startup_path",
@@ -538,8 +538,8 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                 return_value=keymap_set_path,
             ), patch.object(
                 _config_set_io(self.app),
-                "choose_split_base_dir_for_keymap_set",
-                return_value="",
+                "ask_save_location",
+                return_value="default",
             ), patch.object(
                 self.app.paths,
                 "preferred_startup_path",
@@ -566,7 +566,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         calls = []
         # 空の fake data では dirty な子が無く、子保存ダイアログは対象外として失敗時の状態を固定する。
         with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda p: p), patch.object(
-            _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+            _config_set_io(self.app), "ask_save_location", return_value="default"
         ), patch.object(
             self.app.config_service, "save_runtime_data", side_effect=OSError("disk full")
         ), patch.object(self.app.dirty_tracker, "set_dirty") as set_dirty, self._record_flash(calls), patch.object(
@@ -580,36 +580,14 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         showerror.assert_called_once_with("保存失敗", "disk full")
         set_dirty.assert_not_called()
 
-    # ===================== A: choose_split_base_dir_for_keymap_set =====================
-    def test_choose_split_base_dir_within_config_root_returns_empty(self):
-        with patch.object(self.app.paths, "is_within_config_root", return_value=True), patch.object(
-            choice_dialog_module, "ask_choice"
-        ) as ask:
-            self.assertEqual(
-                _config_set_io(self.app).choose_split_base_dir_for_keymap_set("x.json"), ""
-            )
-            ask.assert_not_called()
-
-    def test_choose_split_base_dir_outside_nearby_returns_dir(self):
-        target = os.path.join(os.getcwd(), "sub", "x.json")
-        with patch.object(self.app.paths, "is_within_config_root", return_value=False), patch.object(
-            choice_dialog_module, "ask_choice", return_value="nearby"
-        ) as ask:
-            self.assertEqual(
-                _config_set_io(self.app).choose_split_base_dir_for_keymap_set(target),
-                os.path.dirname(os.path.abspath(target)),
-            )
-        ask.assert_called_once_with(self.app, **_SPLIT_BASE_DIR_CHOICE_KWARGS)
-
-    def test_choose_split_base_dir_outside_default_returns_empty(self):
-        # × / Esc も cancel の id（"default"）が返るため、この分岐に入る。
-        with patch.object(self.app.paths, "is_within_config_root", return_value=False), patch.object(
-            choice_dialog_module, "ask_choice", return_value="default"
-        ) as ask:
-            self.assertEqual(
-                _config_set_io(self.app).choose_split_base_dir_for_keymap_set("x.json"), ""
-            )
-        ask.assert_called_once_with(self.app, **_SPLIT_BASE_DIR_CHOICE_KWARGS)
+    # ===================== A: ask_save_location =====================
+    def test_ask_save_location_returns_choice_dialog_id(self):
+        for choice in ("nearby", "default", "dismissed", "abort"):
+            with self.subTest(choice=choice), patch.object(
+                choice_dialog_module, "ask_choice", return_value=choice
+            ) as ask:
+                self.assertEqual(_config_set_io(self.app).ask_save_location(), choice)
+            ask.assert_called_once_with(self.app, **_SAVE_LOCATION_CHOICE_KWARGS)
 
     # ===================== A: load_keymap_set_from =====================
     def test_load_keymap_set_from_confirm_false_early_return(self):
@@ -811,6 +789,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             selected_path,
             flash_message="別名保存しました。",
             show_success_dialog=False,
+            save_as=True,
         )
 
     def test_import_config_confirm_false_early_return(self):
@@ -1603,7 +1582,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             with patch.object(_config_set_io(self.app)._child_save, "_collect_child_save_plan", return_value=(SavePlan(), "", False)), patch.object(
                 self.app.paths, "normalize_keymap_set_save_path", return_value=keymap_set_path
             ), patch.object(
-                _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+                _config_set_io(self.app), "ask_save_location", return_value="default"
             ), patch.object(
                 self.app.paths, "preferred_startup_path", return_value=startup_path
             ), patch.object(self.app, "_set_flash_message"), patch.object(
@@ -1633,7 +1612,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         ), patch.object(
             self.app.paths, "normalize_keymap_set_save_path", return_value=path
         ), patch.object(
-            _config_set_io(self.app), "choose_split_base_dir_for_keymap_set", return_value=""
+            _config_set_io(self.app), "ask_save_location", return_value="default"
         ), patch.object(
             self.app.paths, "preferred_startup_path", return_value=startup_path
         ), patch.object(self.app, "_set_flash_message"):

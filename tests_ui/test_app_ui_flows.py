@@ -2283,7 +2283,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 ), patch.object(
                     self.app.paths, "normalize_keymap_set_save_path", return_value=save_path
                 ), patch.object(
-                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                    self.app.keymap_set_io, "ask_save_location", return_value="default"
                 ), patch.object(
                     self.app.config_service,
                     "save_runtime_data",
@@ -2320,7 +2320,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 ), patch.object(
                     self.app.paths, "normalize_keymap_set_save_path", return_value=save_path
                 ), patch.object(
-                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                    self.app.keymap_set_io, "ask_save_location", return_value="default"
                 ), patch.object(
                     self.app.config_service, "save_runtime_data", side_effect=OSError("disk full")
                 ), patch(
@@ -2353,7 +2353,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 ), patch.object(
                     self.app.paths, "normalize_keymap_set_save_path", return_value=save_path
                 ), patch.object(
-                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                    self.app.keymap_set_io, "ask_save_location", return_value="default"
                 ), patch.object(self.app.config_service, "save_runtime_data") as save_runtime, patch.object(
                     self.app, "_set_flash_message"
                 ):

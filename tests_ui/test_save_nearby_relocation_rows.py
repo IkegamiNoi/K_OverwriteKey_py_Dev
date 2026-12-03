@@ -217,7 +217,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             save_runtime = self.app.config_service.save_runtime_data
             resolve_relocation = self.app.config_service.resolve_relocation
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog,
                 "ask_child_save_actions",
@@ -252,7 +253,7 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 default_path = os.path.join(default_root, "user", "keymap_sets", "saved.json")
                 default_save_runtime = self.app.config_service.save_runtime_data
                 with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                    self.app.keymap_set_io, "ask_save_location", return_value="default"
                 ), patch.object(
                     self.app.config_service, "save_runtime_data", wraps=default_save_runtime
                 ) as default_save_spy, patch.object(
@@ -295,7 +296,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 }
 
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_alias
             ), patch.object(
@@ -371,7 +373,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
 
             save_runtime = self.app.config_service.save_runtime_data
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_first_as_and_save_rest
             ), patch.object(
@@ -401,9 +404,11 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
     def test_nearby_preset_copy_is_not_left_behind_when_relocation_validation_aborts(self):
         with tempfile.TemporaryDirectory() as root:
             self._make_data(root)
-            source_keymap = self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]
-            save_path = self.app.config_service._resolve_config_relative_path(source_keymap, root)
             split_base = os.path.join(root, "nearby")
+            save_path = os.path.join(split_base, "profile.json")
+            # The set would overwrite a child source even though its destination is nearby.
+            self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH] = save_path
+            self.app.config_service.repository.save_json(save_path, {"id": "map1", "mappings": {}})
             source_presets = os.path.join(root, "user", "hotkey_presets", "individual.json")
             Path(source_presets).parent.mkdir(parents=True, exist_ok=True)
             Path(source_presets).write_text('{"hotkey_presets": []}', encoding="utf-8")
@@ -417,7 +422,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             preview_payloads = self.app.config_service.preview_child_payloads
 
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions",
                 side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
@@ -465,7 +471,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             }
 
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_save_as
             ), patch.object(
@@ -512,7 +519,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
             resolve_relocation = self.app.config_service.resolve_relocation
             save_runtime = self.app.config_service.save_runtime_data
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions",
                 side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
@@ -543,7 +551,7 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 default_path = os.path.join(default_root, "outside", "saved.json")
                 default_save_runtime = self.app.config_service.save_runtime_data
                 with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                    self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=""
+                    self.app.keymap_set_io, "ask_save_location", return_value="default"
                 ), patch.object(
                     self.app.config_service, "resolve_relocation", wraps=resolve_relocation
                 ) as default_resolve_spy, patch.object(
@@ -614,7 +622,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
 
             save_runtime = self.app.config_service.save_runtime_data
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_alias
             ), patch.object(
@@ -681,7 +690,8 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
 
             recalculate = self.app.keymap_set_io._child_save._recalculate_for_trigger_target
             with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
-                self.app.keymap_set_io, "choose_split_base_dir_for_keymap_set", return_value=split_base
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ), patch.object(self.app.paths, "is_within_config_root", return_value=False
             ), patch.object(
                 self.app.child_save_dialog, "ask_child_save_actions", side_effect=choose_actions
             ), patch.object(
@@ -708,4 +718,253 @@ class SaveNearbyRelocationRowsTest(unittest.TestCase):
                 (CHILD_KEYMAP, "map2", self.app.config_service.canonical_path(target, root)),
             ])
             self.assertTrue(Path(save_path).is_file())
+
+    def test_save_as_nearby_records_child_save_location(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ) as ask_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency", return_value=ACTION_SAVE,
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False, save_as=True,
+                ))
+
+            ask_spy.assert_called_once_with()
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "nearby",
+            )
+
+    def test_recorded_nearby_overwrite_skips_prompt_and_keeps_existing_children(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "nearby"})
+            self.app.keymap_set_path = save_path
+            existing_source = self.app.config_service._resolve_config_relative_path(
+                str(self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]),
+                config_root,
+            )
+            self.app.data["keymaps"].append({
+                "id": "new-map", "label": "New Map", "mappings": {}, "triggers": [],
+            })
+            dialog_rows = []
+            read_record = self.app.config_service.read_child_save_location
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location"
+            ) as ask_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: (dialog_rows.extend(rows) or {
+                    (row.kind, row.key): (ACTION_SAVE, "") for row in rows
+                }),
+            ) as child_dialog_spy, patch.object(
+                self.app.config_service, "read_child_save_location", wraps=read_record
+            ) as read_spy, patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency", return_value=ACTION_SAVE,
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_not_called()
+            read_spy.assert_called_once_with(save_path)
+            child_dialog_spy.assert_called_once()
+            self.assertFalse(any(not row.allow_skip for row in dialog_rows))
+            self.assertEqual(
+                self.app.config_service._resolve_config_relative_path(
+                    str(self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]),
+                    config_root,
+                ),
+                existing_source,
+            )
+            new_source = self.app.config_service._resolve_config_relative_path(
+                str(self.app.data["keymaps"][1][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]),
+                config_root,
+            )
+            self.assertEqual(os.path.dirname(new_source), os.path.join(os.path.dirname(save_path), "keymaps"))
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "nearby",
+            )
+
+    def test_recorded_default_overwrite_skips_prompt_and_preserves_record(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "default"})
+            self.app.keymap_set_path = save_path
+            read_record = self.app.config_service.read_child_save_location
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location"
+            ) as ask_spy, patch.object(
+                self.app.config_service, "read_child_save_location", wraps=read_record
+            ) as read_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_not_called()
+            read_spy.assert_called_once_with(save_path)
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "default",
+            )
+
+    def test_unrecorded_overwrite_nearby_moves_existing_child_and_records_choice(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"legacy": True})
+            self.app.keymap_set_path = save_path
+            old_source = self.app.config_service._resolve_config_relative_path(
+                str(self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]),
+                config_root,
+            )
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ) as ask_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ), patch.object(
+                child_save_dialog_module.ChildSaveDialog,
+                "confirm_trigger_set_dependency", return_value=ACTION_SAVE,
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_called_once_with()
+            moved_source = self.app.config_service._resolve_config_relative_path(
+                str(self.app.data["keymaps"][0][self.app.config_service.INTERNAL_KEYMAP_SOURCE_PATH]),
+                config_root,
+            )
+            self.assertNotEqual(moved_source, old_source)
+            self.assertEqual(os.path.dirname(moved_source), os.path.join(os.path.dirname(save_path), "keymaps"))
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "nearby",
+            )
+
+    def test_dismissed_choice_preserves_or_omits_child_save_record(self) -> None:
+        for recorded in ("default", ""):
+            with self.subTest(recorded=recorded), tempfile.TemporaryDirectory() as root:
+                config_root = os.path.join(root, "config")
+                self._make_data(config_root)
+                self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+                self.app.paths.config_root = config_root
+                save_path = os.path.join(root, "outside", "profile.json")
+                initial_payload = {"child_save_location": recorded} if recorded else {"legacy": True}
+                self.app.config_service.repository.save_json(save_path, initial_payload)
+                if not recorded:
+                    self.app.keymap_set_path = save_path
+                save_runtime = self.app.config_service.save_runtime_data
+                with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                    self.app.keymap_set_io, "ask_save_location", return_value="dismissed"
+                ) as ask_spy, patch.object(
+                    self.app.child_save_dialog, "ask_child_save_actions",
+                    side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+                ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                    self.app, "_set_flash_message"
+                ), patch.object(
+                    self.app.config_service, "save_runtime_data", wraps=save_runtime
+                ) as save_spy:
+                    self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                        save_path, flash_message="saved", show_success_dialog=False,
+                        save_as=bool(recorded),
+                    ))
+
+                ask_spy.assert_called_once_with()
+                save_spy.assert_called_once()
+                self.assertEqual(save_spy.call_args.kwargs["split_base_dir"], "")
+                self.assertFalse(save_spy.call_args.kwargs.get("relocate_existing", False))
+                saved_payload = self.app.config_service.repository.load_json(save_path)
+                if recorded:
+                    self.assertEqual(saved_payload.get("child_save_location"), "default")
+                else:
+                    self.assertNotIn("child_save_location", saved_payload)
+
+    def test_in_config_root_save_skips_prompt_and_drops_existing_record(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(config_root, "user", "keymap_sets", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "nearby"})
+            self.app.keymap_set_path = save_path
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location"
+            ) as ask_spy, patch.object(
+                self.app.config_service, "read_child_save_location"
+            ) as read_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions",
+                side_effect=lambda rows: {(row.kind, row.key): (ACTION_SAVE, "") for row in rows},
+            ), patch.object(tkinter.messagebox, "showinfo"), patch.object(
+                self.app, "_set_flash_message"
+            ):
+                self.assertTrue(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False,
+                ))
+
+            ask_spy.assert_not_called()
+            read_spy.assert_not_called()
+            self.assertNotIn(
+                "child_save_location", self.app.config_service.repository.load_json(save_path),
+            )
+
+    def test_child_save_dialog_abort_keeps_existing_child_save_record(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            config_root = os.path.join(root, "config")
+            self._make_data(config_root)
+            self.addCleanup(setattr, self.app.paths, "config_root", self.app.paths.config_root)
+            self.app.paths.config_root = config_root
+            save_path = os.path.join(root, "outside", "profile.json")
+            self.app.config_service.repository.save_json(save_path, {"child_save_location": "default"})
+            self.app.keymap_set_path = save_path
+            with patch.object(self.app.paths, "normalize_keymap_set_save_path", side_effect=lambda value: value), patch.object(
+                self.app.keymap_set_io, "ask_save_location", return_value="nearby"
+            ) as ask_spy, patch.object(
+                self.app.child_save_dialog, "ask_child_save_actions", return_value=None
+            ) as child_dialog_spy, patch.object(self.app, "_set_flash_message"):
+                self.assertFalse(self.app.keymap_set_io.save_keymap_set_to(
+                    save_path, flash_message="saved", show_success_dialog=False, save_as=True,
+                ))
+
+            ask_spy.assert_called_once_with()
+            child_dialog_spy.assert_called_once()
+            self.assertEqual(
+                self.app.config_service.repository.load_json(save_path).get("child_save_location"),
+                "default",
+            )
 

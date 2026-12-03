@@ -33,20 +33,19 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
         )
         self.io = io_module.KeymapSetIo(self.app)
 
-    def test_location_choices_preserve_nearby_and_default_and_allow_abort(self):
-        cases = (("nearby", os.path.dirname(self.path)), ("default", ""), ("abort", None))
-        for choice, expected in cases:
+    def test_location_choices_return_ids_and_allow_abort(self):
+        for choice in ("nearby", "default", "dismissed", "abort"):
             with self.subTest(choice=choice), patch.object(
                 io_module.choice_dialog, "ask_choice", return_value=choice
             ) as ask:
-                result = self.io.choose_split_base_dir_for_keymap_set(self.path)
+                result = self.io.ask_save_location()
 
             ask.assert_called_once()
             kwargs = ask.call_args.kwargs
             self.assertEqual(kwargs["abort"], "abort")
             self.assertNotIn(kwargs["abort"], [choice_id for choice_id, _ in kwargs["choices"]])
-            self.assertEqual(kwargs["cancel"], "default")
-            self.assertEqual(result, expected)
+            self.assertEqual(kwargs["cancel"], "dismissed")
+            self.assertEqual(result, choice)
 
     def test_location_abort_prevents_save_and_only_notifies_living_app(self):
         for alive in (True, False):
@@ -84,7 +83,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
         confirm.return_value = DEPENDENCY_ABORTED
         parent_id = (CHILD_TRIGGER_SET, "parent")
         replacements = (
-            ("choose_split_base_dir_for_keymap_set", ""),
+            ("ask_save_location", "default"),
             ("_collect_rows_and_targets", ({}, [])),
             ("_build_plan", SavePlan()),
             ("_blocked_parents", {parent_id: ["child"]}),
@@ -93,7 +92,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
         )
         for name, result in replacements:
             patcher = patch.object(
-                self.io if name == "choose_split_base_dir_for_keymap_set" else self.io._child_save,
+                self.io if name == "ask_save_location" else self.io._child_save,
                 name, return_value=result,
             )
             patcher.start()
@@ -177,12 +176,12 @@ class KeymapSetSaveAbortQuitFlowTest(unittest.TestCase):
         timeout = self.root.after(2000, watchdog)
         self.root.after(0, self.flow.request_quit)
         with patch.object(modal, "close_with_original", side_effect=close):
-            result = self.io.choose_split_base_dir_for_keymap_set("outside/profile.json")
+            result = self.io.ask_save_location()
             deadline = time.monotonic() + 2
             while not self.root.on_close.called and time.monotonic() < deadline:
                 self.root.update()
         self.root.after_cancel(timeout)
-        self.assertIsNone(result)
+        self.assertEqual(result, "abort")
         self.assertEqual(len(closed), 1)
         window, marked = closed[0]
         self.assertTrue(marked)
