@@ -685,3 +685,12 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【task_03a】指摘 A〜C の修正（2026-12-04・メイン判断）
 - codex-delegating-implementer（サブ 1 は自己申告）。tests_ui の新規 2 件は setUp が `message_box._default_parent` を None にしているため `message_box_module` の showerror / showinfo を差し替える必要があった → メインで修正。偽 pass の確認: A 3 件・B 2 件は task_02 のコードで落ちる。reviewer 採用。
 - 参考指摘: `_reserve_existing_children` の引数 `relocate_existing` が未使用になった → task_04 の `/refactor_check` で扱う。条件 3 の spy が位置引数を見ない点は現状 keyword 渡しのため見送り。
+### 【task_03 目視・完了判定前レビュー】目視 OK / deep-reviewer 条件付き完了可（12 件）/ codex 敵対的 needs-attention（3 件 + next step）→ task_03b（2026-12-04・ユーザー判断「他は推奨で良い」）
+- 目視: Mac 1〜8・Windows 1〜5 とも問題なし（ユーザー報告）。
+- C1（high・macOS の大文字小文字だけ違う子が同じ実ファイルへ）: `canonical_path` の normcase は phase 89 前から同じ → idea_83 を起票。
+- C2（medium・記録 nearby の上書き保存で既定の領域の新しいシーケンスが既存の名前を先に取る）: idea_80 の追記（`split_base_dir` が空の保存）と同じ種類（領域に関わらず既存の子を予約するか）→ idea_80 へまとめる（ユーザー提案・メイン推奨で合意）。付け替えなしの保存は default と同じ挙動で、従来より悪化しない。
+- C3（Windows でのテストのパス区切り）・C4（記録が変わる保存の失敗テスト）・deep 3（未使用の引数）→ task_03b。
+- deep 1・2・6・8〜11 → task_04（昇格の書き方）/ 4・5・7 保留 / 12 除外。
+### 【task_03b】完了判定前レビューの指摘の修正（2026-12-04・メイン判断）
+- codex-implementer（Luna high・目安に当たらず）。verifier: tests 2356 pass（skip 35）・tests_ui `test_save_nearby_relocation_rows` 26 件 pass・偽 pass の確認（本体を子より先に書く一時変更で新しいテストが落ちる）OK。reviewer 完了可。
+- reviewer の任意指摘 1（新しいテストの `call.args[0] == save_path` が素の文字列比較）・2（空行 2 行）は見送り: `:1131` の JSON 全体の比較で二重に守られ、偽 pass の確認でも落ちることを実測済み。

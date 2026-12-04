@@ -44,3 +44,11 @@ phase 88 のフェーズ完了判定前の Codex 敵対的レビューの指摘 
 - `split_base_dir` が空の保存（既定の保存先・構成フォルダの中への保存）では、既存の子の source_path を先に予約しない（`split_payloads.py` の `_reserve_existing_children`）。
   そのため、新しい子が既定の領域の既存の子と同じファイル名を先に割り当てられ、既存の子が `_2` へずれることがある（以前からの挙動）。
   phase 89 では `split_base_dir` ありの保存だけ予約を常に行うよう直した（暫定 68 §4 v0.4）。残りの保存で予約を行うかを本 idea で決める。
+
+## 追記（2026-12-04・phase 89 フェーズ完了判定前の Codex 敵対的レビュー medium 1）
+
+- `split_base_dir` ありでも**付け替えの無い保存**（記録 nearby の上書き保存）では、既定の領域に残る親トリガーセットの新しいシーケンスは `config/user/sequences` に割り当てられるが、
+  予約は構成セットのフォルダの下の source_path だけ（`split_payloads.py` の `_reserve_existing_children` → `_reserve_sources` の `is_relocated_source`）。
+  そのため、既定の領域の既存の `X.json` より先に同名の新しい行を処理すると新しい行が `X.json` を取り、既存の行が `X_2.json` へずれる（`X.json` を共有する別の構成セットに新しい内容が見える）。
+- 上の追記（`split_base_dir` が空の保存）と同じ種類の問題（既存の子の source_path を割り当て先の領域に関わらず先に予約するか）なので、本 idea でまとめて決める（ユーザー判断 2026-12-04）。
+  受け入れ条件に「新しい行を先頭に置き、既定の領域の既存の子の内容と参照が保たれる」を含める。

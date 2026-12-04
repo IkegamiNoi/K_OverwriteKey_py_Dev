@@ -57,7 +57,7 @@ def build_split_save_payloads(service,
     used_trigger_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_TRIGGER_SET)
     used_sequence_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_SEQUENCE)
     reserved_triggers, reserved_sequences = _reserve_existing_children(
-        service, runtime, config_root, split_base_dir, relocate_existing,
+        service, runtime, config_root, split_base_dir,
     )
     used_trigger_paths.update(reserved_triggers)
     used_sequence_paths.update(reserved_sequences)
@@ -97,7 +97,6 @@ def _reserve_sources(
 
 def _reserve_existing_children(
     service: Any, runtime: dict[str, Any], config_root: str, split_base_dir: str,
-    relocate_existing: bool,
 ) -> tuple[set[str], set[str]]:
     if not split_base_dir:
         return set(), set()
