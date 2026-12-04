@@ -15,8 +15,8 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 89 完了・2026-12-04〕。次のフェーズは `/phase_start` で起票）。
-   次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 90**〔`instructions/phase/90_save_destination_check_covers_all_writes/phase.md`・主入力 = 暫定 69 v0.4〕）。
+   次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,7 +24,8 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜68）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 89 完了（task_04 = 正本反映・暫定 68 凍結・decisions_archive/89・idea_79 完了・refactor_check 不要・reviewer 採用・コミット済）。次のフェーズは未定（候補 = idea_80〜83 ほか・`/phase_start` で起票）。** ブランチ `claude/device-visual-inspection-084e62`（最新 = c1c98ed6・push はユーザー）。
+**phase 90 進行中（暫定 69 v0.4）。task_01 完了・コミット済（bed116e1）。task_02 は実装途中（未コミット）で、暫定 69 §5 の条項間の矛盾が見つかりユーザー判断待ち（下の「次アクション」先頭）。** worktree `claude/idea-80-explanation-d32a2a`（push はユーザー）。**ユーザーは不在モード（`session.md` の `presence`）。再開 = 戻った合図なので `presence` の行は消してよい。**
+**phase 90 は task の連続実行を許可済み**（task_01〜04 は実装 → 差分直読み → verifier → reviewer → `/task_commit` を確認なしに続ける。止まるのは task_05 の目視・仕様変更・設計に及ぶ指摘・Codex 不可）。
 直前フェーズ（phase 89）の要点: 構成フォルダの外の構成セットの保存場所の問いかけは**名前を付けて保存と記録の無い上書き保存だけ**。選んだ値を構成セット JSON の `child_save_location`（`nearby` / `default`）に記録し、上書き保存は問いかけずに従う（記録 nearby の上書き保存は既存の子を移さない）。記録は runtime に載せず保存の開始時にファイルから読む（`ConfigService.read_child_save_location`）。× / Esc = その回だけ default・記録は保つ。判定は `config_io/save_location_decision.py` の `decide_save_location`・問いかけは `KeymapSetIo.ask_save_location`（**テストの差し替えもこちら**）・`save_keymap_set_to(..., save_as=)`。`split_base_dir` ありの保存は既存の子の source_path を常に予約。正本 = `data_schema.md` §5.3「child_save_location」・§5.4 の保存場所の表・`data_schema/5_08_03_save_plan.md`・§5.8.10・`features.md` §4.6。判断・保留は `decisions_archive/89_save_location_prompt_only_on_save_as.md`。残りの idea = idea_75・76・78・80（予約の範囲・ずれの再確認）・81・82・83（大文字小文字だけ違う子）。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -57,8 +58,11 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次のフェーズの選択（ユーザー）。候補 = idea_80（保存先の検証と予約の範囲）・idea_81・idea_82・idea_83 ほか `instructions/backlog/INDEX.md`。
-- push はユーザー（ブランチ `claude/device-visual-inspection-084e62`）。
+- **【ユーザー判断待ち・最優先】暫定 69 §5 の条項間の矛盾**（詳細・選択肢・根拠の `ファイル:行` は `session.md` の next_action 先頭）:
+  §5 の「明示先の使用済みの印は消さない」（`instructions/history/69_save_destination_check_covers_all_writes.md:123`）のとおり実装した結果、既存の子 B の元のパスを A の別名保存先に選ぶと、上書き保存の B が黙って別のパスへずれて中止しない（トリガーセットは常に・キーマップは行の順序で）。§5 の帰結（`:109`・`:127-`）と §8-8（`:157`）は「B はずれず中止」。
+  **推奨 A** = 上書き保存する既存の子は自分の source_path を明示先の印より優先して取る → `destination_duplicate` で中止・§5 を v0.5 で限定。B = 現挙動を正として §5 の帰結・§8-8 を改訂。
+- 判断後: v0.5 → task_01 の追補（Codex）→ task_02 の残り（test_2・3 の引数の誤り = 公開の `ConfigService.preview_child_payloads` に `additional_destination_paths` は無い・test_6 を行の順序 2 通りへ）→ verifier → reviewer → `/task_commit` → task_03・04。
+- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a` は未 push）。
 
 ## 運用インフラ
 
@@ -134,7 +138,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 89_save_location_prompt_only_on_save_as / 88_save_nearby_relocates_children / 87_mac_dialog_menubar）。
+  （直近 3 件: 89_save_location_prompt_only_on_save_as / 88_save_nearby_relocates_children / 87_mac_dialog_menubar。phase 90 の判断は `decisions.md` 末尾の phase 90 節）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/
