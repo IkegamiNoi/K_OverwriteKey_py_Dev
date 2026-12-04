@@ -4,28 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-04T15:00:00
-phase: なし（phase 89 完了・2026-12-04）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84
+last_updated: 2026-12-05T01:40:00
+phase: instructions/phase/90_save_destination_check_covers_all_writes（起票済・タスク未着手）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
-last_commit_location: worktree `claude/device-visual-inspection-084e62`（task_03b = d9956fa7 の上に task_04）。push はユーザー
+last_commit_location: worktree `claude/device-visual-inspection-084e62`（task_04 = c1c98ed6・handoff 728f6ab4）。push はユーザー。phase 90 の起票は worktree `claude/idea-80-explanation-d32a2a` で未コミット
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 89 完了（task_04 = 正本反映・暫定 68 凍結・decisions_archive/89・idea_79 完了・refactor_check 不要・reviewer 採用・コミット済）。次のフェーズは未定（候補 = idea_80〜83 ほか・`/phase_start` で起票）。**
+focus: **phase 90 起票済（idea_80 = 保存の書き込み前検証の照合範囲と既存の子の予約の範囲・暫定 69 v0.4 ユーザー確定済・タスク 6 本は未起票）。次は task_01（予約）の起票の前に verifier で既存テストの現状を確認。**
 mode: idle
 
 ## last_action
-ts: 2026-12-04T15:00:00
+ts: 2026-12-05T01:40:00
 who: main
 summary: |
-  task_04: 正本へ昇格（`data_schema.md` §5.1・§5.3「child_save_location」・§5.4 の保存場所の表・§5.8 の一覧 / `data_schema/5_08_03_save_plan.md` の予約 / `5_08_10_nearby_relocation.md` の対象の限定と既知の制約 / `features.md` §4.6 / `codebase_map.md`）。
-  暫定 68 凍結・history/README・decisions_archive/89（phase 89 節を移動）・idea_79 → INDEX_done・deferred_tasks（deep 4・5・7）・current.md の完了記載。refactor_check 不要（verifier で M1〜M6）。reviewer 採用。
+  実施: Codex 敵対的レビューを再実行（needs-attention・5 件・裏取り済）→ ユーザー判断で 1・2・5 採用 / 3 → idea_84・4 → idea_85 → 暫定 69 v0.4（ユーザー確定済）。
+  `/phase_start`: phase.md 起票（task_01〜06）・current.md の先頭と次採番・backlog INDEX（idea_80 に phase リンク・idea_84・85 追加）・history/README（v0.4）・decisions.md に phase 90 節。
+  reviewer（整合確認限定）: 修正して採用（軽微 2 件 = task_05 に §8-11・読むファイルの行範囲）→ 反映済。
 result_files:
-  - instructions/common/spec_detail/{data_schema.md,data_schema/5_08_03_save_plan.md,data_schema/5_08_10_nearby_relocation.md,features.md} / instructions/common/codebase_map.md / instructions/history/{68_*.md,README.md} / instructions/backlog/{INDEX.md,INDEX_done.md,deferred_tasks.md} / instructions/phase/{current.md,89_*/tasks/task_04_*.md} / .claude_data/state/{decisions.md,decisions_archive/89_*.md}
+  - instructions/history/{69_save_destination_check_covers_all_writes.md,README.md} / instructions/phase/{current.md,90_save_destination_check_covers_all_writes/phase.md} / instructions/backlog/{INDEX.md,idea_84_*.md,idea_85_*.md} / .claude_data/state/decisions.md
 
 ## next_action
-- 次のフェーズの選択（ユーザー）。候補 = idea_80（保存先の検証と予約の範囲）・idea_81・idea_82・idea_83 ほか `instructions/backlog/INDEX.md`。
-- push はユーザー（ブランチ `claude/device-visual-inspection-084e62`）。
+- verifier で既存テストの現状を確認（`tests/test_per_keymap_bulk_save.py`・`tests/test_save_nearby_relocation.py`・`tests_ui/test_save_nearby_relocation_rows.py`〔Mac はモジュール指定〕・`tests/test_sample_install.py`。python は `../../../.venv/bin/python`）。
+- `/task_new` で `instructions/phase/90_save_destination_check_covers_all_writes/tasks/task_01_*.md`（暫定 69 §5 の予約・§8 の 9・10）を起票 → 期待値が変わる既存テストを `ファイル:行` で列挙 → `agent_selection.md` の目安で Codex 実装エージェントへ委任。
+- 起票の成果のコミットは `/task_commit` 相当でユーザー確認の上（未コミット）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

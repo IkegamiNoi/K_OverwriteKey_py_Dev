@@ -7,8 +7,11 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 89 完了・2026-12-04。次のフェーズは `/phase_start` で起票する）。
-  **次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84**（暫定 47 は idea_53 で保留中の番号）。
+- **アクティブなフェーズ = [phase 90](90_save_destination_check_covers_all_writes/phase.md)（保存の書き込み前検証の照合範囲と既存の子の予約の範囲・2026-12-05 起票）**。
+  構成セットの保存と個別保存で、書く先が他の書く先・書かない子の参照先と重なったら書き込み前に中止し、既存の子のファイル名を領域に関わらず子ごとに予約し、確認後のずれを付け替えの無い保存・個別保存でも再確認する。
+  確定 = 暫定 69 §2（§7 の 6 点は推奨案・Codex 敵対的レビューの 1・2・5 を採用・3・4 は [idea_84](../backlog/idea_84_individual_save_as_old_parent_path_protection.md)・[idea_85](../backlog/idea_85_json_write_unique_temp_file.md) へ分離）。
+  主入力 = [暫定 69](../history/69_save_destination_check_covers_all_writes.md)（v0.4・ユーザー確定済）/ 起票元 = [idea_80](../backlog/idea_80_save_destination_check_covers_all_writes.md) / 判断 = `.claude_data/state/decisions.md` の phase 90 節。番号対応: phase 90 / 暫定 69 / decisions 90。
+  **次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86**（暫定 47 は idea_53 で保留中の番号）。
 - 直近の一連の作業の領域（phase 89）= 構成フォルダの外の保存場所の選択を名前を付けて保存と記録の無い上書き保存だけにし、構成セット JSON の `child_save_location` の記録に従う（`config_service/child_save_location.py` の `read_child_save_location`・`split_payloads.py` の `build_keymap_set_payload` の書き出しと `_reserve_existing_children` の予約・`config_io/save_location_decision.py` の `decide_save_location`・`keymap_set_io.py` の `save_keymap_set_to(save_as=)` / `ask_save_location`・`keymap_set_child_save_collection.py` の付け替えの値・正本 `data_schema` §5.3・§5.4・§5.8.3・§5.8.10）。残件 = [idea_80](../backlog/idea_80_save_destination_check_covers_all_writes.md)（予約の範囲・ずれの再確認）・[idea_81](../backlog/idea_81_startup_write_failure_runtime_paths.md)・[idea_82](../backlog/idea_82_implicit_save_deferred_parent_refs.md)・[idea_83](../backlog/idea_83_case_insensitive_child_path_collision.md)・保留は [deferred_tasks](../backlog/deferred_tasks.md)・判断は [decisions_archive/89](../../.claude_data/state/decisions_archive/89_save_location_prompt_only_on_save_as.md)。
 - 直近の一連の作業の領域（phase 88）= nearby の保存で既存の子も構成セットのフォルダへ写して付け替える（`config_service/save_path_resolution.py` の `is_relocated_source` / `relocated_save_path`・`split_payloads.py` の移す子の予約と採番・`save_plan_execution.py` の `_validate_relocation_sources`〔realpath・samefile〕・`application/save_plan.py` の `RelocationPlan`・`config_io/keymap_set_io.py` の計算し直しの繰り返し・`child_save_rows.py` の `allow_skip`・正本 `data_schema` §5.8.10）。残件 = [idea_80](../backlog/idea_80_save_destination_check_covers_all_writes.md)・[idea_81](../backlog/idea_81_startup_write_failure_runtime_paths.md)・§5.8.10 の既知の制約
 - 直近の一連の作業の領域（phase 87）= macOS の付属の窓のメニュー（`presentation/window_menubar.py`〔`register` / `attach` / `after(0)` の付け直し〕・`views/menu_item_state.py`〔制限の間の項目・ガイド / FAQ の即時〕・`views/menu_bar.py` の `menu_exempt_items` / `_help_command`・`QuitFlowController.in_progress` / `on_state_changed`・`help_button.run_before_open`・正本 `features.md` §4.8「付属の窓のメニュー」「制限の間の項目」）。残件 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)（入力欄の取り消し）・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」・判断は [decisions_archive/87](../../.claude_data/state/decisions_archive/87_mac_dialog_menubar.md)。
@@ -22,10 +25,10 @@
 
 ## 次採番
 
-- **phase**: 次は **`90_<topic>`**・decisions も **90**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`69_<topic>`**（68 = idea_79・phase 89 で凍結済）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`91_<topic>`**・decisions も **91**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`70_<topic>`**（69 = idea_80・phase 90 の主入力）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`33_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_84`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_86`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 
