@@ -15,18 +15,17 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 89**〔`instructions/phase/89_save_location_prompt_only_on_save_as/phase.md`・主入力 = 暫定 68 v0.4〕）。
-   次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 83（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 89 完了・2026-12-04〕。次のフェーズは `/phase_start` で起票）。
+   次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜67）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜68）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 89 task_03a（統合レビューの指摘 A〜C の修正）完了（reviewer 採用・コミット済）。次 = ユーザーの目視（task_03 の手順 1〜8・Windows）→ フェーズ完了判定前レビュー → task_04。** ブランチ `claude/idea-79-9e8c1e`（最新 = 360fd6d9・push はユーザー）。
-phase 89 の要点（idea_79・暫定 68 v0.4）: 構成フォルダの外の構成セットの保存場所の問いかけは**名前を付けて保存と記録なしの上書き保存だけ**。選んだ値を構成セット JSON の `child_save_location`（`nearby` / `default`）に記録し、上書き保存はそれに従う（runtime に載せず保存の開始時にファイルから読む・`ConfigService.read_child_save_location`）。× / Esc = その回だけ default・記録は変えない。付け替え（phase 88）は問いかけで nearby を選んだ保存だけ（`relocation is not None` を全経路で共有）。判定は `config_io/save_location_decision.py` の `decide_save_location`・問いかけは `KeymapSetIo.ask_save_location`（**テストの差し替えもこちら**・旧 `choose_split_base_dir_for_keymap_set` は廃止）。`split_base_dir` ありの保存は既存の子のパスを常に予約（task_03a）。判断は `decisions.md` の phase 89 節。task_04 の持ち越し: §3 の「Import / Export に関わらない」の書き方（Import では知らないキーとして残る）・`codebase_map.md:71` の旧名・未使用の引数 `relocate_existing`（`_reserve_existing_children`）は `/refactor_check`。
-直前フェーズ（phase 88）の要点: 構成フォルダの外へ保存し「構成セットと同じフォルダに保存」（nearby）を選ぶと、source_path を持つ既存の子も `<構成セットのフォルダ>/keymaps|trigger_sets|sequences` へ写して参照を付け替える（元は残す・共有の子も写す）。移す子と直接の親は行に出て「保存しない」不可。元ファイルの保護（比較用表記 + realpath + samefile・構成セット本体と起動設定も照合）で中止。計算し直しの確認は確定するまで繰り返す（全保存共通）。正本 = `data_schema/5_08_10_nearby_relocation.md`。子ファイル保存の計画の収集は `config_io/keymap_set_child_save_collection.py`（`KeymapSetIo._child_save`・**テストの差し替えもこちら**）。判断・保留は `decisions_archive/88_save_nearby_relocates_children.md`。残りの idea = idea_75・76・78・79・80・81。
+**phase 89 完了（task_04 = 正本反映・暫定 68 凍結・decisions_archive/89・idea_79 完了・refactor_check 不要・reviewer 採用・コミット済）。次のフェーズは未定（候補 = idea_80〜83 ほか・`/phase_start` で起票）。** ブランチ `claude/device-visual-inspection-084e62`（最新 = c1c98ed6・push はユーザー）。
+直前フェーズ（phase 89）の要点: 構成フォルダの外の構成セットの保存場所の問いかけは**名前を付けて保存と記録の無い上書き保存だけ**。選んだ値を構成セット JSON の `child_save_location`（`nearby` / `default`）に記録し、上書き保存は問いかけずに従う（記録 nearby の上書き保存は既存の子を移さない）。記録は runtime に載せず保存の開始時にファイルから読む（`ConfigService.read_child_save_location`）。× / Esc = その回だけ default・記録は保つ。判定は `config_io/save_location_decision.py` の `decide_save_location`・問いかけは `KeymapSetIo.ask_save_location`（**テストの差し替えもこちら**）・`save_keymap_set_to(..., save_as=)`。`split_base_dir` ありの保存は既存の子の source_path を常に予約。正本 = `data_schema.md` §5.3「child_save_location」・§5.4 の保存場所の表・`data_schema/5_08_03_save_plan.md`・§5.8.10・`features.md` §4.6。判断・保留は `decisions_archive/89_save_location_prompt_only_on_save_as.md`。残りの idea = idea_75・76・78・80（予約の範囲・ずれの再確認）・81・82・83（大文字小文字だけ違う子）。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
 
@@ -40,7 +39,7 @@ phase 89 の要点（idea_79・暫定 68 v0.4）: 構成フォルダの外の構
 ```
 Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで走らせない**（`mac_test_baseline.md` の手順でモジュールごと）。
 直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
-**Mac（phase 89 task_03・2026-12-03）**: compile clean / tests 2351（task_03a 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
+**Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 **Mac（phase 88 完了時・2026-12-02）**: tests 2343・skip 35 / tests_ui は phase 88 の対象 12 モジュール中 11 pass（`test_keymap_set_history_flow` の 1 件はフォーカスの期待で phase 88 前から失敗・ほかに `test_action_dialog_control` 5・`test_dialog_initial_focus` 1・`test_preset_manager_range_drag` 1 も既存）/ smoke pass。
 **Mac（phase 87 完了時・2026-11-30・`../../../.venv/bin/python`・Homebrew 3.13 + Tk 9.1.0）**: compile clean / tests 2324 件・失敗 0・skip 35 / tests_ui はモジュールごと（task_04 で 87 本中 81 pass・揺れ 4 本は再実行で pass・退行 2 本は task_04a で解消。task_04b で help / modal 系など 16 モジュール pass）/ smoke pass。**Mac の窓の不具合は実際の App で本物のクリック（Quartz の CGEventPost）を送る probe で実測する**（プログラムからの呼び出しでは再現しないことが多い・scratchpad の probe は消える）。**画面のロック中は `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
 **件数が減ったら退行を疑う**（tests: 2065〔phase 75 task_08b〕→ 2219〔task_15・Windows〕→ 2267〔phase 76〕→ 2278〔phase 77〕→ 2279〔phase 79 task_01〕→ 2282〔phase 80〕 / tests_ui: 1270 → 1300〔phase 75〕→ 1316〔phase 76〕→ 1319〔phase 78〕→ 1330〔phase 80〕）。
@@ -58,9 +57,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- ユーザーの目視の結果を受ける（`instructions/phase/89_save_location_prompt_only_on_save_as/tasks/task_03_integration_and_visual.md` の 1〜8・Windows は 1〜5）。不成立なら止めて相談・修正は枝番タスク。
-- 目視の後: フェーズ完了判定前レビュー（`deep-reviewer` + `codex-adversarial-reviewer`）→ task_04（正本 `features.md` §4.6・`data_schema.md` §5.1・§5.3/§5.4・:198・`5_08_10_nearby_relocation.md`・`codebase_map.md` への昇格・暫定 68 の凍結・`decisions_archive/89_save_location_prompt_only_on_save_as.md`・current.md・idea_79 を INDEX_done へ・`/refactor_check`）。
-- push はユーザー（ブランチ `claude/idea-79-9e8c1e`）。
+- 次のフェーズの選択（ユーザー）。候補 = idea_80（保存先の検証と予約の範囲）・idea_81・idea_82・idea_83 ほか `instructions/backlog/INDEX.md`。
+- push はユーザー（ブランチ `claude/device-visual-inspection-084e62`）。
 
 ## 運用インフラ
 
@@ -136,7 +134,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 88_save_nearby_relocates_children / 87_mac_dialog_menubar / 86_mac_grid_editor_panel_buttons）。
+  （直近 3 件: 89_save_location_prompt_only_on_save_as / 88_save_nearby_relocates_children / 87_mac_dialog_menubar）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/
