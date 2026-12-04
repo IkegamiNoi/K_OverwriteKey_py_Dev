@@ -4,27 +4,27 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-04T12:00:00
-phase: instructions/phase/89_save_location_prompt_only_on_save_as（task_03 の統合確認・統合レビュー済 → task_03a・目視 OK・完了判定前レビュー・task_03b 完了 → 次 task_04）。主入力 = 暫定 68 v0.4（ユーザー確定済）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84
-直前の完了フェーズ = **phase 88**（`decisions_archive/88_save_nearby_relocates_children.md`）
-last_commit_location: worktree `claude/device-visual-inspection-084e62`（task_03a = 360fd6d9 の上に task_03b）。push はユーザー
+last_updated: 2026-12-04T15:00:00
+phase: なし（phase 89 完了・2026-12-04）。次採番 = phase 90 / 暫定 69 / decisions 90 / 提案書 33 / idea 84
+直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
+last_commit_location: worktree `claude/device-visual-inspection-084e62`（task_03b = d9956fa7 の上に task_04）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 89 task_03b（完了判定前レビューの指摘 C3・C4・deep 3 の修正）完了（verifier pass・reviewer 完了可・コミット済）。C1 → idea_83 起票・C2 → idea_80 へ追記。次 = task_04（正本反映・凍結・decisions_archive/89・idea_79 完了・/refactor_check）。**
-mode: in_progress
+focus: **phase 89 完了（task_04 = 正本反映・暫定 68 凍結・decisions_archive/89・idea_79 完了・refactor_check 不要・reviewer 採用・コミット済）。次のフェーズは未定（候補 = idea_80〜83 ほか・`/phase_start` で起票）。**
+mode: idle
 
 ## last_action
-ts: 2026-12-04T12:00:00
+ts: 2026-12-04T15:00:00
 who: main
 summary: |
-  task_03: 目視 OK（ユーザー報告・Mac 1〜8・Windows 1〜5）。完了判定前レビュー: deep-reviewer 条件付き完了可（12 件）・codex 敵対的 needs-attention（3 件 + next step）→ ユーザー判断: C1 → idea_83 起票・C2 → idea_80 へ追記（同種）・他は推奨（C3・C4・deep 3 → task_03b / deep 1・2・6・8〜11 → task_04 / 4・5・7 保留 / 12 除外）。
-  task_03b: codex-implementer（split_payloads.py の未使用引数の削除・予約テスト 3 件のパス比較を canonical_path に・tests_ui に記録が変わる保存の失敗テスト 1 件）。verifier: tests 2356 pass・tests_ui 26 件 pass・偽 pass の確認 OK。reviewer 完了可（任意 2 件は見送り）。
+  task_04: 正本へ昇格（`data_schema.md` §5.1・§5.3「child_save_location」・§5.4 の保存場所の表・§5.8 の一覧 / `data_schema/5_08_03_save_plan.md` の予約 / `5_08_10_nearby_relocation.md` の対象の限定と既知の制約 / `features.md` §4.6 / `codebase_map.md`）。
+  暫定 68 凍結・history/README・decisions_archive/89（phase 89 節を移動）・idea_79 → INDEX_done・deferred_tasks（deep 4・5・7）・current.md の完了記載。refactor_check 不要（verifier で M1〜M6）。reviewer 採用。
 result_files:
-  - keyseq/application/config_service/split_payloads.py / tests/test_save_nearby_relocation.py / tests_ui/test_save_nearby_relocation_rows.py / instructions/backlog/{INDEX.md,idea_80_*.md,idea_83_*.md} / instructions/phase/89_*/{phase.md,tasks/task_03_*.md,tasks/task_03b_*.md} / instructions/phase/current.md / .claude_data/state/decisions.md
+  - instructions/common/spec_detail/{data_schema.md,data_schema/5_08_03_save_plan.md,data_schema/5_08_10_nearby_relocation.md,features.md} / instructions/common/codebase_map.md / instructions/history/{68_*.md,README.md} / instructions/backlog/{INDEX.md,INDEX_done.md,deferred_tasks.md} / instructions/phase/{current.md,89_*/tasks/task_04_*.md} / .claude_data/state/{decisions.md,decisions_archive/89_*.md}
 
 ## next_action
-- task_04（deep-reviewer の昇格の指摘 1・2・6・8〜11 を吸収・正本反映・D の §3 の書き方・codebase_map の旧名・凍結・decisions_archive/89・idea_79 完了・/refactor_check）。
+- 次のフェーズの選択（ユーザー）。候補 = idea_80（保存先の検証と予約の範囲）・idea_81・idea_82・idea_83 ほか `instructions/backlog/INDEX.md`。
 - push はユーザー（ブランチ `claude/device-visual-inspection-084e62`）。
 
 ## blockers

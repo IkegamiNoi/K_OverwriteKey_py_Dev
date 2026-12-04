@@ -102,6 +102,8 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - **phase 34 統合レビューの保留**: L-1 移行先キーマップと一覧を共有する別キーマップを個別保存すると移行先も一緒に書かれる（「移行先は必ず保存」の副作用・害なし）/
   L-7 「保存しない」共有メンバーの予想パスが一括保存の親参照に入る（安全側・掃除で除去）（phase 34 由来）
 - `infrastructure/input_gateway.py` が 408 行に増え、送信（keyboard・拡張キー・テンキーの `SendInput`）・OS のリピート設定の取得・前面判定・名前の検査の責務が 1 ファイルに並ぶ。`_send_extended_event` と `_send_numpad_event` の `is_replaying` の退避が同型（2 個目）。次に送信系を足すときに送信の補助を別モジュールへ分けるかを再判定（phase 54 の /refactor_check・境界事例として不要に倒した）
+- phase 89 の完了判定前レビューの保留: deep 4（`presentation/controllers/config_io/keymap_set_io.py` の `save_keymap_set_to` で変数 `recorded` を読んだ記録と履歴の記録の結果の 2 つの意味で付け直す・害なし）/
+  deep 7（暗黙の保存〔`confirm_save_if_dirty`・キーボード配列の変更〕で記録に従うことの自動テストなし・`save_keymap_set` を通る構造と目視で担保）。`save_keymap_set_to` は 118 行（phase 89 で +12）で、次に触るときに分割を再判定（phase 89 由来）
 
 ### 定数・直値の重複（M6 の境界）
 
@@ -109,6 +111,8 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   `ensure_config_compatibility` の内部キー 3 種）。内部キー名の文字列直値も同ファイル内で各 3 回（`_trigger_set_*` は phase 34 task_09 で定数化済・`_keymap_source_path` / `_sequence_source_path` は直値のまま）。
   提案書 [12](../modified_proposal/12_refactor_action_and_internal_key_type_coercion.md) は**見送り**（効果小・同一ファイル内で近接）。
   **同型がさらに増えたら** `_coerce_label_if_present(dst, src, key)` への集約を再判定（phase 30 由来）
+- 保存場所の記録の値 `"nearby"` / `"default"`（phase 89・deep 5 で保留）: `application/config_service/child_save_location.py` の `CHILD_SAVE_LOCATION_*` と `presentation/controllers/config_io/save_location_decision.py` の `SAVE_LOCATION_*` に同値の定義が 2 つ。
+  `keymap_set_io.py` の `ask_save_location` の `choices` / `default` も直値のまま（phase 88 からの行）。presentation から application の定数を import して 1 か所にまとめる（依存方向は保てる）。次にこの値を触るときに直す
 
 - 履歴ファイル名の語幹が 2 箇所に直値（`config_service/__init__.py:27` の
   `KEYMAP_SET_HISTORY_RELATIVE_PATH = "keymap_set_history.json"` と

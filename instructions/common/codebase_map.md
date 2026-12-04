@@ -68,7 +68,8 @@ keyseq/presentation/
     ui_vars.py                 # UiVars: View / コントローラ間で共有する Tk 変数ホルダー（ステータスの表示用 / 全文用を保持）
     controllers/               # 種類別フォルダ
         config_io/             # 構成セット・個別JSONの保存/読込を7クラスへ分割（所有者フォルダ・計画04）
-            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`choose_split_base_dir_for_keymap_set` は `str | None`（構成フォルダの外への保存で保存場所の選択が選ばずに消えたら `None` = 中止・`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。nearby では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す
+            keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`save_keymap_set_to(..., save_as=False)`（名前を付けて保存は `save_as=True`）は保存の開始時に `ConfigService.read_child_save_location` で記録を 1 回読み、`save_location_decision.decide_save_location` で問いかけの要否・`split_base_dir`・付け替えの有無・書く記録を決める（phase 89）。問いかけ `ask_save_location` は `ask_choice` の id（`nearby` / `default` / × / Esc = `dismissed` / 選ばずに消えた = `abort`）を返し、`abort` は中止（`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。付け替える保存（問いかけで nearby）では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す
+            save_location_decision.py  # decide_save_location（純関数・phase 89）: 構成フォルダの中か・名前を付けて保存か・読んだ記録・問いかけの関数から `SaveLocationDecision`（`split_base_dir` / `relocate` / `record`）か中止の `None` を返す（`data_schema` §5.4 の表）
             keymap_set_child_save_collection.py  # KeymapSetChildSaveCollector（`KeymapSetIo._child_save`）: 構成セットの保存の子ファイル保存の計画の収集（`_collect_child_save_plan`）・計算し直し・依存の確認（phase 88 task_05_refactor で keymap_set_io.py から移動・提案書 32）。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
@@ -519,7 +520,7 @@ View が App へウィジェット参照を生やす逆流（`app.hook_toggle_bt
 
 ### ConfigService（`application/config_service/` パッケージ）
 
-**単一ファイルではなくパッケージ**（計画05 項目 1 で分割・挙動不変）。責務ごとに 17 ファイル:
+**単一ファイルではなくパッケージ**（計画05 項目 1 で分割・挙動不変）。責務ごとに 19 ファイル:
 
 | ファイル | 責務 |
 |---|---|
@@ -528,7 +529,9 @@ View が App へウィジェット参照を生やす逆流（`app.hook_toggle_bt
 | `child_file_io.py` | **出力シーケンス/トリガーセットファイル単体の読み書き**（phase 36 で `__init__.py` から切り出し）。`ConfigService` の `load_sequence_file` / `save_sequence_file` / `load_trigger_set_file` / `save_trigger_set_file` は同シグネチャの 1 行委譲（presentation が呼び、テストが `patch.object` で差し替えるため） |
 | `contracts.py` | **公開面**（phase 12 で新設）。**判定名・理由コード・結果型（dataclass）の唯一の定義**（定数 34 / 型 9）。**`config_service` 内の他モジュールを import しない**（依存は実装モジュール → `contracts` の一方向）。**presentation はこのモジュールと `ConfigService` の委譲メソッドだけを見る**（`spec_detail/architecture.md` §3.2）。実装モジュール側は `from . import contracts` + `contracts.NAME` で参照する（`from .contracts import NAME` は名前が再束縛され逆戻り防止テストが書けないため不可）。**内部表現（`QUARANTINE_DIR_NAME` / `UNIT_ID_PATTERN` / `ENTRY_*` / `CANDIDATE_DIRS`）はここへ置かない** |
 | `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定）。`relocate_existing=True`（nearby の付け替え・`data_schema` §5.8.10）では `_validate_relocation_sources` が移す子の元ファイルと書く先（子・構成セット本体・起動設定・`additional_destination_paths`）を比較用表記・realpath・samefile で照合し、重なれば `SavePlanError`（`relocation_source_overwrite`）。`preview_child_payloads` は書かずに同じ検証を通す（個別プリセットの複製の前に使う） |
-| `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス） |
+| `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス）。`split_base_dir` ありの保存では付け替えの有無に関わらず構成セットのフォルダの下の既存の子の source_path を先に予約する（`_reserve_existing_children`・phase 89）。`build_keymap_set_payload` は渡された `child_save_location` を空でなければ書く |
+| `sample_install.py` | **初回のサンプルのインストール**（phase 77）。`install_sample` が `config/user/` へ見本の構成セットと子を保存計画つきで書く（`save_runtime_data` を直接呼ぶ・構成フォルダの中）。既存の子との衝突の確認（`_find_conflicting_children`）・`check_sample_complete` |
+| `child_save_location.py` | **構成セットの保存場所の記録の読み取り**（phase 89・`data_schema` §5.3 `child_save_location`）。`read_child_save_location`（通常のファイルでない・読めない・`RecursionError`・不正な値は `""` = 未記録）・`normalize_child_save_location`。`ConfigService.read_child_save_location` は 1 行委譲。runtime には載せない |
 | `save_path_resolution.py` | 保存先の解決と既定命名（`slugify_file_stem` の実体・一意パス採番）。nearby の付け替えでは `is_relocated_source`（source のフォルダが移す先と違うか）・`relocated_save_path`（移す先 + 元のファイル名・使用済みなら `<stem>_N.json`） |
 | `split_loading.py` | split 構成の読込（構成セット→キーマップ/トリガーセット/出力シーケンスの再構成） |
 | `hotkey_presets_files.py` | **プリセットのファイル解決と読込**（提案書 14 で `split_loading.py` から切り出し・phase 36 task_09）。全体 / 個別のプリセットファイルの場所の解決・読込・構成セット専用プリセットの保存先・上書き確認・出所の表示。`ConfigService` のプリセット系メソッドと `split_loading` / `orphan_scan` から呼ぶ。`split_loading` / `__init__` を import しない |
