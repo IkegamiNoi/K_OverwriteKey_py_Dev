@@ -4,29 +4,33 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T08:00:00
+last_updated: 2026-12-05T09:00:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01・01b・02 完了）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_01b + task_02 をまとめてコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02・03・04・04b 完了・コミット済。次は task_05（統合確認・Windows / macOS の実機目視はユーザー）。連続実行の許可は task_04 までのため、task_05 の進め方をユーザーに確認中。**
+focus: **phase 90 進行中（暫定 69 v0.5）。task_01〜04b 完了・コミット済（59ea508f）。task_05 = 統合の検証は pass（tests 2385・tests_ui 88/89 OK〔test_preset_manager_range_drag の 1 件は phase 90 前からの失敗〕・smoke OK）、統合レビューの指摘の採否をユーザーに確認中。目視は修正の後。**
 mode: blocked
 
 ## last_action
-ts: 2026-12-05T08:00:00
+ts: 2026-12-05T09:00:00
 who: main
 summary: |
-  task_04b: codex-delegating-implementer（Sol・Luna をテスト草案に使用）で `individual_save_recheck.py`・keymap_file_io / trigger_set_file_io の配線と再確認・新規 tests_ui/test_individual_save_recheck.py。main が tests_ui/test_config_io_characterization.py の保存スタブに `reservation_runtime=None` を追加（期待値不変）。
-  reviewer: 修正して採用（中 1 件: `retarget_rows` が移行したトリガーセットの行に migration_parent_path を渡さず share_state が旧来と食い違いうる）→ codex-implementer で「ずれない行は元の行のまま・ずれて作り直す移行行には keymap_set_path を渡す」+ テスト 1 件。
-  verifier（修正後）: compileall clean・新規 6 件・tests_ui 4 モジュール（54 / 69 / 19 / 45）・tests 2385 件 OK。
-verified: compile=clean / tests=pass 2385 / tests_ui 個別保存の関連モジュール=pass
+  task_05 起票。verifier: compileall clean・tests 2385 OK・tests_ui 89 モジュール中 88 OK（除外 4 は mac_test_baseline どおり）・失敗 1 = tests_ui.test_preset_manager_range_drag の test_escape_closes_dialog_when_not_dragging（728f6ab4 でも同じ失敗 = 以前から・mac_test_baseline に未記載）・smoke OK。
+  deep-reviewer = 条件付き完了可（中 3・低 4）/ codex-reviewer = P1 1・P2 3。主張は main がコードで裏取り済。
 
 ## next_action
-- **【ユーザー確認】task_05 の進め方**: 統合確認（verifier で tests・tests_ui〔Mac はモジュール指定〕・smoke・§8-11 の既存テスト）と統合レビュー（deep-reviewer + codex-reviewer）を先に進め、Windows / macOS の実機目視の依頼で止まる。
-- task_05 の後は task_06（正本反映・暫定 69 の凍結・decisions_archive/90・idea_80 完了・/refactor_check）。
-- 参考（任意の改善・未実施）: task_04 reviewer = application の非公開関数の公開名化・`_individual_sequence_reservations` に normalized を渡す・keymap_ids=set() の意図のコメント / task_04b reviewer = SHARE_SOLE・seen・置き換え経路の専用テスト。task_06 の /refactor_check で扱うか判断。
+- **【ユーザー判断待ち】統合レビューの指摘の採否**（推奨 = 下の A〜E を採用し task_05a で修正・暫定 69 を v0.6 へ）:
+  - A（codex P1・データ消失）: 「キーマップを保存」の依存の親の判定（`keymap_file_io._save_required_trigger_sets`・application `_validate_keymap_save_plan`）が絞り込み後の runtime だけで計算 → 予約で出力シーケンスが `_2` へ移っても親トリガーセットが SKIP のまま・再読込で編集が消える。`find_dependency_blocked_parents`（save_plan_execution.py:429）に reservation_runtime を通す。
+  - B（codex P2・deep 2）: トリガーセットを保存の書き込みで明示先を先に使用済みにしない（child_file_io・used_paths 未指定）→ プレビューと採番がずれて理由の分からない中止。`_used_save_as_paths` を渡す。
+  - C（codex P2・deep 3・仕様判断）: 個別保存の一覧外の行の判定が仮の保存先の実在のまま（順序依存・変更の無い共有相手が黙って別ファイルへ書かれる）→ §3.6 を個別保存にも適用（`original_paths` を渡す）。
+  - D（deep 1・仕様判断）: 付け替えの無い保存で、トリガーセットの保存先変更による従来の通知（ja.json:458「トリガーセットの保存先が変わったため…」）まで消えた（暫定 69 §1 の前提の誤り・main の起票ミス）→ 通知を消すのは §4 で新しく入った経路だけ・§1/§4 の文言を直す。
+  - E（deep 4・低）: トリガーセットを保存の予約で短い行識別子と合成キーが重なりうる（`X::2`）→ 同じファイルなので一緒に直す。
+  - F（codex P2・低・以前から）: 予約が子の種類ごとで、種類をまたぐ採番の衝突は照合での中止になる → idea_86 として起票（本フェーズ外）。
+  - G（deep 5〜7・低）: 非公開関数の越境・再確認の判定の並立・キーマップの明示先の事前印 → task_06 の /refactor_check で判断。
+- 採否の後: v0.6 → task_05a（修正）→ verifier → reviewer → 実機目視（task_05 の目視の手順）→ 完了判定前レビュー（deep-reviewer + Codex 敵対的）→ task_06。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers

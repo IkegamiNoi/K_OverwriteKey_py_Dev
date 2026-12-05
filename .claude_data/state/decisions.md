@@ -682,3 +682,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - task_04 の分割（2026-12-05・main 判断）: 個別保存は application（予約と照合に全体 runtime・トリガーセットを保存の照合と予約）と presentation（配線と確認後のずれの再確認）にまたがり量が多いため、task_04（application）と task_04b（presentation）に分けた（phase.md 更新）。
 - task_04 完了（2026-12-05）: codex-delegating-implementer（Sol・**Luna のサブエージェントを使用**〔テスト作成と静的確認・自己申告〕）。verifier = tests 2385 件 OK・新規 6 件。reviewer = 採用（任意の改善 4 件は task_04b で扱うか判断）。
 - task_04b 完了（2026-12-05）: codex-delegating-implementer（Sol・**Luna をテスト草案に使用**・自己申告）。reviewer = 修正して採用（中 1 件 = 移行したトリガーセットの行の共有状態の判定が旧来と食い違いうる → codex-implementer で修正・テスト 1 件追加）。verifier = tests 2385 件・tests_ui 関連モジュール OK。既存テストの変更 = tests_ui/test_config_io_characterization.py の保存スタブに引数を 1 つ追加のみ（期待値不変）。
+- task_05 統合の検証・統合レビュー（2026-12-05）: verifier pass（tests_ui の test_preset_manager_range_drag 1 件は 728f6ab4 でも失敗 = 以前から）。deep-reviewer 条件付き完了可 / codex-reviewer P1 1・P2 3。指摘 A〜G の採否はユーザー判断待ち（session.md の next_action）。deep 1 は暫定 69 §1 の前提（通知の文言）の誤り = main の起票時の監査ミス。
