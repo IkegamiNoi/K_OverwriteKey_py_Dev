@@ -423,11 +423,13 @@ class ConfigService:
     def find_dependency_blocked_parents(self, data: Any, *, config_root: str,
         keymap_set_path: str, split_base_dir: str = "", save_plan: SavePlan,
         relocate_existing: bool = False,
+        reservation_runtime: dict[str, Any] | None = None,
     ) -> dict[tuple[str, str], list[str]]:
         return save_plan_execution.find_dependency_blocked_parents(
             self, data, config_root=config_root, keymap_set_path=keymap_set_path,
             split_base_dir=split_base_dir, save_plan=save_plan,
             relocate_existing=relocate_existing,
+            reservation_runtime=reservation_runtime,
         )
 
     def read_parent_refs(self, path: str) -> list[str] | None:

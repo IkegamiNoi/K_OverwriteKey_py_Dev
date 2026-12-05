@@ -5,7 +5,10 @@ from typing import Any
 
 from keyseq.shared.i18n import tr
 
-from keyseq.application.save_plan import CHILD_SEQUENCE, SavePlan, compose_sequence_key, sequence_row_token, sequence_rows
+from keyseq.application.save_plan import (
+    CHILD_SEQUENCE, SEQUENCE_KEY_SEPARATOR, SavePlan, compose_sequence_key,
+    sequence_row_token, sequence_rows,
+)
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
 
@@ -104,6 +107,9 @@ def save_trigger_set_file(
         parent_ref=parent_ref,
         additional_parent_refs=parent_refs,
         save_plan=save_plan or SavePlan(),
+        used_paths=split_payloads._used_save_as_paths(
+            service, save_plan or SavePlan(), config_root, CHILD_SEQUENCE,
+        ),
         reserved_sources=_individual_sequence_reservations(
             service, data, config_root, save_plan or SavePlan(),
         ),
@@ -169,8 +175,10 @@ def _individual_sequence_reservations(
     for owner, group, rows in iter_trigger_sets(data):
         active = any(str(member["id"]) in active_ids for member in group)
         for row, key, occurrence in sequence_rows(rows):
+            # Row tokens contain at most one separator; outside owners start with two.
             child_id = (sequence_row_token(key, occurrence) if active
-                        else compose_sequence_key(str(owner["id"]), key, occurrence))
+                        else SEQUENCE_KEY_SEPARATOR * 2
+                        + compose_sequence_key(str(owner["id"]), key, occurrence))
             items.append((child_id, row))
             if active:
                 sequence_ids.add(child_id)

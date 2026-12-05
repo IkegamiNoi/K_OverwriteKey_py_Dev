@@ -429,6 +429,7 @@ def find_dependency_blocked_sequences(service,
 def find_dependency_blocked_parents(service, data: Any, *, config_root: str,
     keymap_set_path: str, split_base_dir: str = "", save_plan: SavePlan,
     relocate_existing: bool = False,
+    reservation_runtime: dict[str, Any] | None = None,
 ) -> dict[tuple[str, str], list[str]]:
     """子の保存先変更によって保存が必要になる、SKIP 指定の直接の親。"""
     payloads = split_payloads.build_split_save_payloads(
@@ -438,6 +439,7 @@ def find_dependency_blocked_parents(service, data: Any, *, config_root: str,
         keymap_set_name_path=keymap_set_path, legacy_path="",
         split_base_dir=split_base_dir, save_plan=save_plan,
         relocate_existing=relocate_existing,
+        reservation_runtime=reservation_runtime,
     )
     blocked: dict[tuple[str, str], list[str]] = {}
     for key in sequence_keys_requiring_trigger_set_save(service, save_plan, payloads):

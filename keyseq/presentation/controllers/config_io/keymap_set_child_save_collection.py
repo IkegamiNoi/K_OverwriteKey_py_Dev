@@ -44,15 +44,16 @@ class KeymapSetChildSaveCollector:
                 return None, "", False
             plan = self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=pending, relocation=relocation)
             recalculation_notice = ""
-            if self._relocation_targets_changed(
-                rows, save_path, split_base_dir, plan, relocation=relocation,
-            ) or any(
+            trigger_target_changed = any(
                 entry.kind == CHILD_TRIGGER_SET
                 and self._trigger_target_changed(
                     entry, targets, save_path, split_base_dir, plan, relocation=relocation,
                 )
                 for entry in plan.entries
-            ):
+            )
+            if self._relocation_targets_changed(
+                rows, save_path, split_base_dir, plan, relocation=relocation,
+            ) or trigger_target_changed:
                 recalculated = self._recalculate_for_trigger_target(
                     rows=rows,
                     choices=choices,
@@ -61,6 +62,7 @@ class KeymapSetChildSaveCollector:
                     split_base_dir=split_base_dir,
                     plan=plan,
                     relocation=relocation,
+                    trigger_target_changed=trigger_target_changed,
                 )
                 if recalculated is None:
                     return None, "", False
@@ -94,19 +96,21 @@ class KeymapSetChildSaveCollector:
                 replacement = ChildSaveEntry(*parent_id, action, target)
                 plan = SavePlan(entries=tuple(replacement if (entry.kind, entry.key) == parent_id else entry for entry in plan.entries))
                 choices = {**choices, parent_id: (action, target)}
-                if self._relocation_targets_changed(
-                    rows, save_path, split_base_dir, plan, relocation=relocation,
-                    comparison_targets=targets,
-                ) or (
+                trigger_target_changed = (
                     parent_id[0] == CHILD_TRIGGER_SET and self._trigger_target_changed(
                         replacement, targets, save_path, split_base_dir, plan,
                         relocation=relocation,
                     )
-                ):
+                )
+                if self._relocation_targets_changed(
+                    rows, save_path, split_base_dir, plan, relocation=relocation,
+                    comparison_targets=targets,
+                ) or trigger_target_changed:
                     recalculated = self._recalculate_for_trigger_target(
                         rows=rows, choices=choices, confirmed=plan, plan=plan,
                         save_path=save_path, split_base_dir=split_base_dir,
                         relocation=relocation,
+                        trigger_target_changed=trigger_target_changed,
                     )
                     if recalculated is None:
                         return None, "", False
@@ -184,6 +188,7 @@ class KeymapSetChildSaveCollector:
     def _recalculate_for_trigger_target(
         self, *, rows, choices, confirmed, plan, save_path: str, split_base_dir: str,
         relocation: RelocationPlan | None = None,
+        trigger_target_changed: bool = False,
     ):
         plan, targets = self._rebuild_plan_with_targets(
             rows=rows,
@@ -206,7 +211,9 @@ class KeymapSetChildSaveCollector:
         if confirmed_plan is None:
             return None
         plan, choices, targets = confirmed_plan
-        notice = self._recalculation_notice(rows, targets) if relocation is not None else ""
+        notice = self._recalculation_notice(rows, targets) if (
+            relocation is not None or trigger_target_changed
+        ) else ""
         return plan, targets, choices, notice
 
     def _rebuild_plan_with_targets(

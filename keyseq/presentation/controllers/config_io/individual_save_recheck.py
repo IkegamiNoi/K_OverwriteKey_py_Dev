@@ -19,6 +19,28 @@ def resolve_targets(app, data: dict, plan: SavePlan) -> dict:
     )
 
 
+def original_source_paths(app, data: dict) -> dict[tuple[str, str], str]:
+    service = app.config_service
+    sources = [
+        ((CHILD_KEYMAP, normalize_identifier(str(item["id"]))),
+         item.get(service.INTERNAL_KEYMAP_SOURCE_PATH))
+        for item in data.get("keymaps", [])
+    ]
+    for owner, _, triggers in iter_trigger_sets(data):
+        owner_id = str(owner["id"])
+        sources.append(((CHILD_TRIGGER_SET, owner_id),
+                        owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH)))
+        sources.extend(
+            ((CHILD_SEQUENCE, compose_sequence_key(owner_id, key, occurrence)),
+             trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH))
+            for trigger, key, occurrence in sequence_rows(triggers)
+        )
+    return {
+        child_id: service.resolve_config_path(str(source), app.config_root)
+        for child_id, source in sources if source
+    }
+
+
 def _source_ids(app, data: dict) -> set[tuple[str, str]]:
     service = app.config_service
     result = set()

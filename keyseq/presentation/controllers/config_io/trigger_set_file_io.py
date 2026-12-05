@@ -26,7 +26,7 @@ from keyseq.shared.i18n import tr
 from keyseq.presentation.controllers.config_io.child_save_rows import collect_child_save_rows
 from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
 from keyseq.presentation.controllers.config_io.individual_save_recheck import (
-    confirm_recalculated_overwrites, resolve_targets, retarget_rows,
+    confirm_recalculated_overwrites, original_source_paths, resolve_targets, retarget_rows,
 )
 from keyseq.presentation.controllers.config_io.save_target_snapshot import (
     SAVE_TARGET_CHANGED_MESSAGE,
@@ -175,6 +175,7 @@ class TriggerSetFileIo:
             self._app, scoped_data, rows, self._composite_choices(owner_id, choices),
             lambda selected: build_save_plan(
                 data=scoped_data, rows=rows, choices=selected, targets=targets, confirmed=confirmed,
+                original_paths=original_source_paths(self._app, scoped_data),
             ),
             lambda needed: self._confirm_sequence_overwrites(owner_id, needed),
         )

@@ -24,7 +24,7 @@ from keyseq.domain.keymap_triggers import (
 from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
 from keyseq.presentation.controllers.config_io.child_save_rows import collect_child_save_rows
 from keyseq.presentation.controllers.config_io.individual_save_recheck import (
-    confirm_recalculated_overwrites, resolve_targets, retarget_rows,
+    confirm_recalculated_overwrites, original_source_paths, resolve_targets, retarget_rows,
 )
 
 
@@ -157,6 +157,7 @@ class KeymapFileIo:
         def rebuild(selected):
             plan = build_save_plan(
                 data=runtime_data, rows=rows, choices=selected, targets=targets, confirmed=initial,
+                original_paths=original_source_paths(self._app, runtime_data),
             )
             return self._save_required_trigger_sets(runtime_data, plan, rows)
 
@@ -194,6 +195,7 @@ class KeymapFileIo:
             config_root=self._app.config_root,
             keymap_set_path=self._app.keymap_set_path or "",
             save_plan=save_plan,
+            reservation_runtime=self._app.data,
         )
         row_ids = {(row.kind, row.key) for row in rows}
         entries = list(save_plan.entries)
