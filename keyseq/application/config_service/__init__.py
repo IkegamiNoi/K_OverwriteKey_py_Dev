@@ -224,6 +224,7 @@ class ConfigService:
         config_root: str = "",
         runtime_data: dict[str, Any] | None = None,
         save_plan: SavePlan | None = None,
+        reservation_runtime: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         if runtime_data is not None and save_plan is not None:
             return keymap_save_plan.save_keymap_with_plan(self,
@@ -233,6 +234,7 @@ class ConfigService:
                 parent_ref=parent_ref,
                 config_root=config_root,
                 save_plan=save_plan,
+                reservation_runtime=reservation_runtime,
             )
         return self._save_keymap_payload(path, keymap, parent_ref=parent_ref, config_root=config_root)
 
@@ -391,12 +393,14 @@ class ConfigService:
         split_base_dir: str = "",
         save_plan: SavePlan | None = None,
         relocate_existing: bool = False,
+        reservation_runtime: dict[str, Any] | None = None,
     ) -> dict[tuple[str, str], str]:
         """ACTION_SAVE 時の子ファイル保存先を、書き込まずに解決する。"""
         return save_plan_execution.resolve_child_save_targets(
             self, data, config_root=config_root, keymap_set_path=keymap_set_path,
             split_base_dir=split_base_dir, save_plan=save_plan,
             relocate_existing=relocate_existing,
+            reservation_runtime=reservation_runtime,
         )
 
     def find_dependency_blocked_sequences(

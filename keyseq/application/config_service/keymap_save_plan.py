@@ -31,17 +31,20 @@ def save_keymap_with_plan(
     parent_ref: str,
     config_root: str,
     save_plan: SavePlan,
+    reservation_runtime: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     resolved_path = service._resolve_config_relative_path(path, config_root)
     root = os.path.abspath(config_root)
     payloads = _build_keymap_save_payloads(
         service, runtime_data, parent_ref=parent_ref, config_root=root, save_plan=save_plan,
+        reservation_runtime=reservation_runtime,
     )
     _validate_requested_keymap_target(
         service, keymap, resolved_path, payloads, config_root=root,
     )
     _validate_keymap_save_plan(
         service, runtime_data, payloads, config_root=root, parent_ref=parent_ref, save_plan=save_plan,
+        reservation_runtime=reservation_runtime,
     )
     _write_keymap_save_payloads(service, payloads)
     _apply_keymap_save_payloads(service, runtime_data, payloads, config_root=root)
@@ -75,11 +78,13 @@ def _build_keymap_save_payloads(
     parent_ref: str,
     config_root: str,
     save_plan: SavePlan,
+    reservation_runtime: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     return split_payloads.build_split_save_payloads(
         service, runtime_data, config_root=config_root, startup_data=None,
         keymap_set_path=parent_ref, keymap_set_name_path=parent_ref,
         legacy_path="", split_base_dir="", save_plan=save_plan,
+        reservation_runtime=reservation_runtime,
     )
 
 
@@ -91,6 +96,7 @@ def _validate_keymap_save_plan(
     config_root: str,
     parent_ref: str,
     save_plan: SavePlan,
+    reservation_runtime: dict[str, Any] | None = None,
 ) -> None:
     blocked = save_plan_execution.find_dependency_blocked_parents(
         service, runtime_data, config_root=config_root,
@@ -101,6 +107,11 @@ def _validate_keymap_save_plan(
         raise SavePlanError(tr("application.keymap_save_plan.trigger_set_save_required"))
     save_plan_execution.validate_save_plan(
         service, save_plan, runtime_data, payloads, config_root=config_root,
+        additional_unsaved_source_paths=save_plan_execution.outside_child_source_paths(
+            service, reservation_runtime, keymap_ids={str(item["id"]) for item in payloads["keymaps"]},
+            trigger_set_ids={str(item["id"]) for item in runtime_data.get("keymaps", [])
+                             if isinstance(item, dict)},
+        ) if reservation_runtime is not None else (),
     )
 
 

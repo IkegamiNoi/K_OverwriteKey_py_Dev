@@ -5,11 +5,11 @@ from typing import Any
 
 from keyseq.shared.i18n import tr
 
-from keyseq.application.save_plan import SavePlan, sequence_row_token, sequence_rows
+from keyseq.application.save_plan import CHILD_SEQUENCE, SavePlan, compose_sequence_key, sequence_row_token, sequence_rows
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
-from keyseq.domain.keymap_triggers import get_active_triggers, trigger_set_members
+from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
 
-from . import split_loading, split_payloads
+from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
 
 
 def load_sequence_file(
@@ -96,16 +96,7 @@ def save_trigger_set_file(
     save_plan: SavePlan | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     resolved_path = service._resolve_config_relative_path(path, config_root)
-    normalized = ensure_config_compatibility(data, profile=service.default_profile)
-    raw_triggers = get_active_triggers(data)
-    normalized_triggers = get_active_triggers(normalized)
-    for raw_trigger, trigger in zip(
-        (item for item in raw_triggers if isinstance(item, dict)),
-        normalized_triggers,
-    ):
-        sequence_parent_refs = service._normalize_parent_refs(raw_trigger.get(service.INTERNAL_SEQUENCE_PARENT_REFS))
-        if sequence_parent_refs is not None:
-            trigger[service.INTERNAL_SEQUENCE_PARENT_REFS] = sequence_parent_refs
+    normalized = _normalize_trigger_set_save_runtime(service, data)
     trigger_payload, sequence_items = split_payloads.build_trigger_set_payloads(service,
         normalized,
         config_root=os.path.abspath(config_root),
@@ -113,13 +104,36 @@ def save_trigger_set_file(
         parent_ref=parent_ref,
         additional_parent_refs=parent_refs,
         save_plan=save_plan or SavePlan(),
+        reserved_sources=_individual_sequence_reservations(
+            service, data, config_root, save_plan or SavePlan(),
+        ),
     )
+    _validate_trigger_set_destinations(service, data, resolved_path, sequence_items, config_root)
     for item in sequence_items:
         if item["skip"]:
             continue
         service.repository.save_json(str(item["resolved_path"]), item["payload"])
     service.repository.save_json(resolved_path, trigger_payload)
+    return _saved_trigger_set_result(service, data, normalized, trigger_payload, sequence_items)
 
+
+def _normalize_trigger_set_save_runtime(service, data: dict[str, Any]) -> dict[str, Any]:
+    normalized = ensure_config_compatibility(data, profile=service.default_profile)
+    raw_triggers = get_active_triggers(data)
+    normalized_triggers = get_active_triggers(normalized)
+    for raw_trigger, trigger in zip(
+        (item for item in raw_triggers if isinstance(item, dict)), normalized_triggers,
+    ):
+        sequence_parent_refs = service._normalize_parent_refs(raw_trigger.get(service.INTERNAL_SEQUENCE_PARENT_REFS))
+        if sequence_parent_refs is not None:
+            trigger[service.INTERNAL_SEQUENCE_PARENT_REFS] = sequence_parent_refs
+    return normalized
+
+
+def _saved_trigger_set_result(
+    service, data: dict[str, Any], normalized: dict[str, Any],
+    trigger_payload: dict[str, Any], sequence_items: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     triggers = safe_deepcopy(get_active_triggers(normalized))
     by_key = {
         item["key"]: item
@@ -143,3 +157,39 @@ def save_trigger_set_file(
                 trigger_payload[service.PARENT_REFS_KEY]
             )
     return triggers, trigger_payload
+
+
+def _individual_sequence_reservations(
+    service, data: dict[str, Any], config_root: str, save_plan: SavePlan,
+) -> save_path_resolution.PathReservations:
+    members = trigger_set_members(data)
+    active_ids = {str(member["id"]) for member in members}
+    items: list[tuple[str, dict[str, Any]]] = []
+    sequence_ids: set[str] = set()
+    for owner, group, rows in iter_trigger_sets(data):
+        active = any(str(member["id"]) in active_ids for member in group)
+        for row, key, occurrence in sequence_rows(rows):
+            child_id = (sequence_row_token(key, occurrence) if active
+                        else compose_sequence_key(str(owner["id"]), key, occurrence))
+            items.append((child_id, row))
+            if active:
+                sequence_ids.add(child_id)
+    return split_payloads._reserve_sources(
+        service, items, service.INTERNAL_SEQUENCE_SOURCE_PATH, "", config_root,
+        save_plan, CHILD_SEQUENCE, False, active_ids=sequence_ids,
+    )
+
+
+def _validate_trigger_set_destinations(
+    service, data: dict[str, Any], resolved_path: str,
+    sequence_items: list[dict[str, Any]], config_root: str,
+) -> None:
+    active_ids = {str(member["id"]) for member in trigger_set_members(data)}
+    outside_sources = save_plan_execution.outside_child_source_paths(
+        service, data, keymap_ids=set(), trigger_set_ids=active_ids,
+    )
+    save_plan_execution._validate_destination_overlaps(
+        service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
+        config_root, additional_destination_paths=(resolved_path,),
+        additional_unsaved_source_paths=outside_sources,
+    )

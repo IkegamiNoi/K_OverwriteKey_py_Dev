@@ -358,6 +358,7 @@ def resolve_child_save_targets(service,
     split_base_dir: str = "",
     save_plan: SavePlan | None = None,
     relocate_existing: bool = False,
+    reservation_runtime: dict[str, Any] | None = None,
 ) -> dict[tuple[str, str], str]:
     """ACTION_SAVE 時の子ファイル保存先を、書き込まずに解決する。"""
     runtime = normalize_save_runtime(data, profile=service.default_profile)
@@ -378,6 +379,7 @@ def resolve_child_save_targets(service,
         split_base_dir=resolved_split_base_dir,
         save_plan=save_plan or SavePlan(),
         relocate_existing=relocate_existing,
+        reservation_runtime=reservation_runtime,
     )
 
     targets = {
@@ -488,6 +490,7 @@ def validate_save_plan(service,
     *,
     config_root: str,
     additional_destination_paths: tuple[str, ...] = (),
+    additional_unsaved_source_paths: tuple[str, ...] = (),
 ) -> None:
     keymap_ids = {
         normalize_identifier(item.get("id", ""))
@@ -528,7 +531,8 @@ def validate_save_plan(service,
                 ) from exc
 
     _validate_destination_overlaps(
-        service, payloads, config_root, additional_destination_paths
+        service, payloads, config_root, additional_destination_paths,
+        additional_unsaved_source_paths,
     )
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
@@ -543,6 +547,7 @@ def validate_save_plan(service,
 def _validate_destination_overlaps(
     service, payloads: dict[str, Any], config_root: str,
     additional_destination_paths: tuple[str, ...] = (),
+    additional_unsaved_source_paths: tuple[str, ...] = (),
 ) -> None:
     children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
     destinations = [
@@ -555,7 +560,8 @@ def _validate_destination_overlaps(
     skipped_sources = [
         item["source_path"] for item in children
         if item["skip"] and item.get("source_path")
-    ]
+    ] + [service._resolve_config_relative_path(path, config_root)
+         for path in additional_unsaved_source_paths]
     for path in destinations:
         if any(_paths_refer_to_same_file(service, path, source, config_root)
                for source in moved_sources):
@@ -575,6 +581,23 @@ def _validate_destination_overlaps(
             raise SavePlanError(tr(
                 "application.save_plan_execution.destination_duplicate", path=path,
             ))
+
+
+def outside_child_source_paths(
+    service, runtime: dict[str, Any], *,
+    keymap_ids: set[str], trigger_set_ids: set[str],
+) -> tuple[str, ...]:
+    """保存対象の外にいる子の元パスを、共有一覧は一度だけ集める。"""
+    paths = [str(item.get(service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
+             for item in runtime.get("keymaps", []) if isinstance(item, dict)
+             and str(item.get("id") or "") not in keymap_ids]
+    for owner, members, rows in iter_trigger_sets(runtime):
+        if any(str(member["id"]) in trigger_set_ids for member in members):
+            continue
+        paths.append(str(owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or "").strip())
+        paths.extend(str(row.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
+                     for row, _, _ in sequence_rows(rows))
+    return tuple(path for path in paths if path)
 
 
 def _paths_refer_to_same_file(service, left: str, right: str, config_root: str) -> bool:

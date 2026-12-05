@@ -4,30 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T05:00:00
+last_updated: 2026-12-05T06:00:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01・01b・02 完了）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_01b + task_02 をまとめてコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02 完了・コミット済（52589192）。task_03 完了・コミット済。次は task_04（個別保存・§5.1）。**
+focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02・03・04 完了・コミット済。次は task_04b（個別保存の presentation 側）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-05T05:00:00
+ts: 2026-12-05T06:00:00
 who: main
 summary: |
-  task_03 起票 → codex-delegating-implementer（Sol・サブエージェント不使用）で `child_save_plan.build_save_plan(original_paths=)`・`_original_source_paths`・`_relocation_targets_changed` の早期 return 削除（relocate_existing=relocation is not None）・付け替えの無い保存の再計算の通知を空に・新規 tests_ui/test_save_unlisted_rows_and_recheck.py。
-  verifier: compileall clean・tests 2379 OK・tests_ui の関連 10 モジュールのうち test_keymap_set_save_abort が 2 失敗・新規テストが保存場所のダイアログで停止。
-  main の修正（テストのみ・期待値不変）: test_keymap_set_save_abort の差し替え一覧に `_relocation_targets_changed` を追加（スタブに config_root が無い）/ 新規テストで `paths.is_within_config_root` を差し替え・正規化の label を比較から外す → 2 モジュール 8 件 OK。
-verified: compile=clean / tests=pass 2379 / tests_ui 関連モジュール=pass（main の再実行分を含む）
+  task_04 の起票前に codex-explorer で調査（トリガーセットを保存 = application `child_file_io.save_trigger_set_file`・照合も予約も無し / キーマップを保存は絞り込み後の runtime だけで予約と照合）→ main が裏取り。
+  task_04 を application 側（task_04）と presentation 側（task_04b）に分割し phase.md を更新。task_04 を codex-delegating-implementer（Sol・Luna をテスト作成と静的確認に使用）で実装: `reservation_runtime` 引数（公開の save_keymap_file・resolve_child_save_targets）・`outside_child_source_paths`・`additional_unsaved_source_paths`・トリガーセットを保存の予約と照合・新規 tests/test_individual_save_reservation.py。
+  reviewer へ見てほしい点: child_file_io が他モジュールの非公開関数（`_reserve_sources`・`_validate_destination_overlaps`）を呼ぶ。
 result_files:
-  - keyseq/presentation/controllers/config_io/{child_save_plan,keymap_set_child_save_collection}.py / tests_ui/test_save_unlisted_rows_and_recheck.py / tests_ui/test_keymap_set_save_abort.py / instructions/phase/90_*/tasks/task_03_unlisted_rows_and_recheck.md
-  reviewer: 採用（参考のみ: 8a で上書き確認が呼ばれないことの assert が無い・付け替えの無い保存で解決が 1 回増える）。
+  - keyseq/application/config_service/{__init__,child_file_io,keymap_save_plan,save_plan_execution,split_payloads}.py / tests/test_individual_save_reservation.py / instructions/phase/90_*/（phase.md・tasks/task_04_individual_save_reservation_and_check.md）
+  verifier: compileall clean・新規 6 件・関連 104 件・tests 2385 件 OK・tests_ui 2 モジュール OK。reviewer: 採用（任意: 非公開関数 `_reserve_sources`・`_validate_destination_overlaps` の公開名化 / `_individual_sequence_reservations` に normalized を渡す / keymap_ids=set() の意図のコメント / テストの効いていない SAVE_AS エントリの整理）。
 
 ## next_action
-- 続けて task_04（個別保存・暫定 69 §5.1）を `/task_new` で起票 → 実装 → verifier → reviewer → `/task_commit`。task_05 は実機目視（ユーザー）で止まる。
+- task_04b（presentation: 個別保存 2 経路へ `reservation_runtime` を渡す配線と確認後のずれの再確認・§8-8b）を `/task_new` で起票（task_04 の reviewer の任意指摘のうち公開名化・normalized を渡す・コメントを含めるかを判断）→ 実装 → verifier → reviewer → `/task_commit`。task_05 は実機目視（ユーザー）で止まる。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers
