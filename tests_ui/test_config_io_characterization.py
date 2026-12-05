@@ -335,7 +335,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
         )
 
     def _sequence_save_patches(self, save_calls):
-        def fake_save(path, trigger, *, parent_ref="", config_root=""):
+        def fake_save(path, trigger, *, parent_ref="", config_root="", runtime_data=None, keymap_set_path=""):
             save_calls.append((path, trigger))
             return {}
         return (

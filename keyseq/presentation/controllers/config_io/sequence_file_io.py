@@ -64,6 +64,8 @@ class SequenceFileIo:
                 trigger,
                 parent_ref=self._app.dirty_tracker.trigger_set_source_path,
                 config_root=self._app.config_root,
+                runtime_data=self._app.data,
+                keymap_set_path=self._app.keymap_set_path or "",
             )
             trigger.update(sequence)
             source_path_changed = (

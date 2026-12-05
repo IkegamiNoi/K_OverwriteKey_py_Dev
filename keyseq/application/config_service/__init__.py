@@ -305,8 +305,13 @@ class ConfigService:
         *,
         parent_ref: str = "",
         config_root: str = "",
+        runtime_data: dict[str, Any] | None = None,
+        keymap_set_path: str = "",
     ) -> dict[str, Any]:
-        return child_file_io.save_sequence_file(self, path, trigger, parent_ref=parent_ref, config_root=config_root)
+        return child_file_io.save_sequence_file(
+            self, path, trigger, parent_ref=parent_ref, config_root=config_root,
+            runtime_data=runtime_data, keymap_set_path=keymap_set_path,
+        )
 
     def load_trigger_set_file(
         self,

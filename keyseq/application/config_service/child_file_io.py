@@ -46,6 +46,8 @@ def save_sequence_file(
     *,
     parent_ref: str = "",
     config_root: str = "",
+    runtime_data: dict[str, Any] | None = None,
+    keymap_set_path: str = "",
 ) -> dict[str, Any]:
     resolved_path = service._resolve_config_relative_path(path, config_root)
     stored_path = (
@@ -59,6 +61,10 @@ def save_sequence_file(
         config_root=config_root,
         target_path=resolved_path,
     )
+    if runtime_data is not None:
+        _validate_sequence_destination(
+            service, trigger, resolved_path, runtime_data, config_root, keymap_set_path,
+        )
     service.repository.save_json(resolved_path, payload)
     sequence = service._normalize_sequence_payload(payload)
     if service.PARENT_REFS_KEY in payload:
@@ -67,6 +73,30 @@ def save_sequence_file(
     sequence[service.INTERNAL_SEQUENCE_IMPORTED] = False
     sequence[service.INTERNAL_SEQUENCE_DIRTY] = False
     return sequence
+
+
+def _validate_sequence_destination(
+    service, trigger: dict[str, Any], resolved_path: str,
+    runtime_data: dict[str, Any], config_root: str, keymap_set_path: str,
+) -> None:
+    own_source = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
+    sources = save_plan_execution.outside_child_source_paths(
+        service, runtime_data, keymap_ids=set(), trigger_set_ids=set(),
+    )
+    sources = tuple(path for path in sources if not own_source or not save_plan_execution._paths_refer_to_same_file(
+        service, service._resolve_config_relative_path(path, config_root),
+        service._resolve_config_relative_path(own_source, config_root), config_root,
+    ))
+    additional = tuple(path for path in (
+        service._resolve_config_relative_path(keymap_set_path, config_root) if keymap_set_path else "",
+        service._startup_entry_path(config_root),
+    ) if path)
+    save_plan_execution._validate_destination_overlaps(
+        service, {"keymaps": [], "trigger_sets": [], "sequences": [{
+            "resolved_path": resolved_path, "skip": False,
+        }]}, config_root, additional_destination_paths=additional,
+        additional_unsaved_source_paths=sources,
+    )
 
 
 def load_trigger_set_file(
