@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-06T03:20:00
-phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.4 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
+phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.5 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正

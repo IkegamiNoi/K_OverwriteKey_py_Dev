@@ -15,8 +15,8 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**〔phase 90 完了・2026-12-05〕。次のフェーズは `/phase_start` で起票）。
-   次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 91**〔`instructions/phase/91_default_folder_kind_confirm/phase.md`・主入力 = 暫定 70 v0.5〕）。
+   次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,9 +24,10 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜69）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 90 完了（2026-12-05・task_06 = 正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・/refactor_check 推奨 → 提案書 33 を task_06_refactor で実施済・コミット済）。次のフェーズは未定（`/phase_start` で起票）。** worktree `claude/idea-80-explanation-d32a2a`（最新 = bf832fb2・push はユーザー）。
-直前フェーズ（phase 90）の要点: 保存の書き込み前に、書く先 W（書く子・構成セット本体・起動設定・`keymap_set_history.json`・複製するプリセット）と残す参照先 K（書かない子・移す子の元ファイル・親を書かない別名保存の子の旧パス）を照合し、重なれば何も書かずに中止（理由の順 = `relocation_source_overwrite` → `destination_overlaps_unsaved_child` → `destination_duplicate`・照合は `save_plan_execution._validate_destination_overlaps` 1 本）。既存の子の source_path は全保存で絞り込み前の runtime から子ごとに予約（`config_service/child_path_reservation.py`・入れ物は `save_path_resolution.PathReservations`）。確認後のずれは付け替えの無い保存・一覧外の自動保存の行・個別保存でも上書き確認へ。個別保存 3 経路（キーマップ・トリガーセット・出力シーケンス）も照合（アプリのファイルは `save_plan_execution.app_file_destinations`・個別保存の共通部は `config_io/individual_save_recheck.py`）。正本 = `data_schema/5_08_03`・`5_08_05`・`5_08_07`・`5_08_10`。判断は `decisions_archive/90_save_destination_check_covers_all_writes.md`。残りの idea = idea_81・82・83・84（個別の別名保存の後の旧パス）・85（固定名の一時ファイル）・86（種類をまたぐ予約）。
-**Mac の tests_ui の既知の失敗**: `test_preset_manager_range_drag.test_escape_closes_dialog_when_not_dragging`（phase 90 の前から・mac_test_baseline に未記載）。
+**phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。task_01〜04・task_05a 完了・コミット済（統合テスト = 新しい失敗なし・統合レビューの指摘を暫定 70 v0.5 R6〜R8 で反映）。残り = task_05 の実機目視（ユーザー）→ task_06（正本反映）。** worktree `claude/quirky-davinci-8f8124`（最新 = f45d5e72・push はユーザー）。
+phase 91 の要点: 保存先を選ぶファイル選択（E1 構成セットの名前を付けて保存・E2 Export・E3a〜E3d 子の別名保存・E4〜E6 個別の名前を付けて保存・E7 衝突からの名前を付けて保存）の直後に、選んだフォルダの種類を判定して確認する。判定 = `ConfigPaths.classify_save_destination`（位置だけ・`user/` の 7 つ + 基準の構成セットの横の 3 つ・アプリの設定フォルダ〔config_root 直下・user/ 直下・quarantine/ の下すべて・E2 だけ旧 settings/〕・起動設定のファイル）と `needs_kind_confirmation`。確認 = `config_io/destination_kind_confirm.py`（`ask_save_destination` は save / cancel / abort・`confirm_save_destination` は bool）。キャンセル = その入口のファイル選択のキャンセルと同じ。選ばずに消えたら中止（E3b は `DEPENDENCY_ABORTED`）。基準の構成セット = 構成セットの保存中の E3 は保存先（`ChildSaveDialog.base_keymap_set_path`）・ほかは開いている構成セット。facade に `ConfigService.quarantine_root` を追加（presentation は config_service の内部モジュールを import できない契約）。判断は decisions.md の「phase 91」節。idea_86（種類をまたぐ予約）は未着手のまま。
+直前の完了フェーズ（phase 90）: 保存の書き込み前の照合（W・K）と既存の子の予約。判断は `decisions_archive/90_save_destination_check_covers_all_writes.md`。
+**Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
 
@@ -39,7 +40,7 @@
 ../../../.venv/Scripts/python.exe -m tests.smoke_app
 ```
 Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで走らせない**（`mac_test_baseline.md` の手順でモジュールごと）。
-**Mac（phase 90 完了時・2026-12-05）**: compile clean / tests 2405・skip 35 / 保存系 tests_ui 18 本 pass / smoke pass。
+**Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知）/ smoke pass。task_05a 後も関連 12 モジュール pass。
 直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
 **Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 **Mac（phase 88 完了時・2026-12-02）**: tests 2343・skip 35 / tests_ui は phase 88 の対象 12 モジュール中 11 pass（`test_keymap_set_history_flow` の 1 件はフォーカスの期待で phase 88 前から失敗・ほかに `test_action_dialog_control` 5・`test_dialog_initial_focus` 1・`test_preset_manager_range_drag` 1 も既存）/ smoke pass。
@@ -59,9 +60,10 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次のフェーズの選択（ユーザー）。候補 = idea_81（起動設定の書き込み失敗）・idea_84・idea_85・idea_86 ほか `instructions/backlog/INDEX.md`。
-- 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
-- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a` は未 push）。
+- **実機目視（ユーザー・Windows / macOS）**: `instructions/phase/91_default_folder_kind_confirm/tasks/task_05_integration_check.md` の目視項目 1〜7 + 起動設定（`config/config.json`）をキーマップの名前を付けて保存で選んだときの文言。結果を受けて task_05 を完了とし task_06 へ。
+- task_06: 正本反映（暫定 70 §9・E2 の基準の明記・ui_terms にキーレイアウト）・暫定 70 凍結・decisions_archive/91・current.md 完了記載・/refactor_check（候補 = 同じパスの判定の application との共用）。
+- 任意: Mac の tests_ui の既知の失敗 4 モジュールを mac_test_baseline へ記載するか。
+- push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
 
 ## 運用インフラ
 
@@ -71,6 +73,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 - **`.gitignore` は追跡ファイルだけを根拠にしない**。確認は `git check-ignore -v`。
 
 ## 注意事項・blockers
+- **【phase 91】task の連続実行を許可済み（ユーザー 2026-12-05）**: 止まるのは目視・仕様変更・設計に及ぶ指摘・Codex 不可。**Mock の app（`app.paths` が Mock）で保存の入口を通す既存テストは `app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)` を setUp に足す**（無いと本物の確認ダイアログを作って落ちる）。Codex（Luna 単独）は App を通す統合テストを書き切れないことがある → 骨組みを渡すか delegating。
 - **【phase 76】Codex はテストを書き漏らす・既存テストの途中に新しいテストを差し込む・タスク定義の一部を落とす・本番の経路を通らない浅いテストを書くことがある**（task_01・03・04・07 で実測）。依頼文に「既存テストの途中に差し込まない」を書き、差分を直読みしてから verifier へ。実効値の 1 か所 = `keyseq/application/counter_values.py`（`CounterValues` は書き込みの通し番号を持つ・`state.counters` への書き込みは `__setitem__` / `pop` に限る。`update` 等を足すなら番号を進める）。
 - **【phase 78】tests_ui の fake root（素の `tk.Tk` + SimpleNamespace）で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する**（`test_action_dialog_key_hold.py` / `labels.py` の setUp と同じ形。無いと AttributeError）。
 - 文言カタログ = `keyseq/shared/i18n/`（`tr(key, /, **params)`・`tr_in`・選んだ言語 → en → ja → キー）・`locales/ja.json`（正）/ `en.json`
