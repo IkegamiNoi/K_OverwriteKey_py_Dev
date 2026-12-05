@@ -522,6 +522,9 @@ class ConfigService:
             protected_paths=protected_paths,
         )
 
+    def quarantine_root(self, config_root: str) -> str:
+        return quarantine.quarantine_root(config_root)
+
     def list_quarantine_units(self, *, config_root: str) -> Any:
         return quarantine_manage.list_quarantine_units(self, config_root=config_root)
 

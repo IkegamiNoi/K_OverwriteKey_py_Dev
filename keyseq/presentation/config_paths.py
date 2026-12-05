@@ -2,6 +2,44 @@ from __future__ import annotations
 
 import os
 import re
+from dataclasses import dataclass
+
+FOLDER_KIND_KEYMAP_SET = "keymap_set"
+FOLDER_KIND_KEYMAP = "keymap"
+FOLDER_KIND_TRIGGER_SET = "trigger_set"
+FOLDER_KIND_SEQUENCE = "sequence"
+FOLDER_KIND_PROFILE_PRESET = "profile_preset"
+FOLDER_KIND_SHARED_PRESET = "shared_preset"
+FOLDER_KIND_KEYLAYOUT = "keylayout"
+FOLDER_KIND_EXPORT = "export"
+
+
+@dataclass(frozen=True)
+class SaveDestinationKind:
+    app_folder: bool
+    kinds: tuple[str, ...]
+    startup_file: bool
+
+
+def _same_path(service, left: str, right: str, config_root: str) -> bool:
+    if service.canonical_path(left, config_root) == service.canonical_path(right, config_root):
+        return True
+    if service.canonical_path(os.path.realpath(left), config_root) == service.canonical_path(
+        os.path.realpath(right), config_root
+    ):
+        return True
+    try:
+        return os.path.samefile(left, right)
+    except OSError:
+        return False
+
+
+def needs_kind_confirmation(result: SaveDestinationKind, saving_kind: str) -> bool:
+    if result.app_folder:
+        return True
+    if not result.kinds:
+        return False
+    return saving_kind not in result.kinds
 
 
 class ConfigPaths:
@@ -21,6 +59,65 @@ class ConfigPaths:
 
     def preferred_keymap_sets_dir(self) -> str:
         return os.path.dirname(self.preferred_keymap_set_path())
+
+    def classify_save_destination(
+        self, path: str, *, base_keymap_set_path: str = "", include_legacy_settings: bool = False
+    ) -> SaveDestinationKind:
+        if not path:
+            return SaveDestinationKind(False, (), False)
+        parent = os.path.dirname(os.path.abspath(path))
+        folders = (
+            (self.preferred_keymap_sets_dir(), FOLDER_KIND_KEYMAP_SET),
+            (self.preferred_keymaps_dir(), FOLDER_KIND_KEYMAP),
+            (self.preferred_trigger_sets_dir(), FOLDER_KIND_TRIGGER_SET),
+            (self.preferred_sequences_dir(), FOLDER_KIND_SEQUENCE),
+            (os.path.join(self.config_root, "user", "hotkey_presets"), FOLDER_KIND_PROFILE_PRESET),
+            (os.path.join(self.config_root, "user", "hotkey_presets", "global"), FOLDER_KIND_SHARED_PRESET),
+            (self.resolve_keylayout_dir(), FOLDER_KIND_KEYLAYOUT),
+        )
+        kinds = [kind for folder, kind in folders if _same_path(self._config_service, parent, folder, self.config_root)]
+        if base_keymap_set_path:
+            for kind in self._base_set_kinds(parent, base_keymap_set_path):
+                if kind not in kinds:
+                    kinds.append(kind)
+        in_quarantine = self._is_within_quarantine(parent)
+        app_folder = any(_same_path(self._config_service, parent, root, self.config_root) for root in (self.config_root, self.user_root))
+        app_folder = app_folder or in_quarantine
+        if include_legacy_settings:
+            app_folder = app_folder or _same_path(self._config_service, parent, self.legacy_settings_dir(), self.config_root)
+        startup_file = _same_path(self._config_service, path, self.resolve_startup_path(), self.config_root)
+        return SaveDestinationKind(app_folder, tuple(kinds), startup_file)
+
+    def _base_set_kinds(self, parent: str, base_keymap_set_path: str) -> list[str]:
+        base = self.resolve_keymap_set_path(base_keymap_set_path)
+        base_dir = os.path.dirname(os.path.abspath(base))
+        return [
+            kind
+            for dirname, kind in (
+                ("keymaps", FOLDER_KIND_KEYMAP),
+                ("trigger_sets", FOLDER_KIND_TRIGGER_SET),
+                ("sequences", FOLDER_KIND_SEQUENCE),
+            )
+            if _same_path(
+                self._config_service,
+                parent,
+                os.path.join(base_dir, dirname),
+                self.config_root,
+            )
+        ]
+
+    def _is_within_quarantine(self, folder: str) -> bool:
+        quarantine = self._config_service.quarantine_root(self.config_root)
+        for start in (folder, os.path.realpath(folder)):
+            cursor = start
+            while True:
+                if _same_path(self._config_service, cursor, quarantine, self.config_root):
+                    return True
+                ancestor = os.path.dirname(cursor)
+                if ancestor == cursor:
+                    break
+                cursor = ancestor
+        return False
 
     def preferred_keymaps_dir(self) -> str:
         return os.path.join(self.config_root, "user", "keymaps")

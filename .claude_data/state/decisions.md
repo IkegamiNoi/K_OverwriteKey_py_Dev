@@ -674,3 +674,10 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - §6 Q1〜Q4 = **提案どおり採用**（位置だけで判定 / キャンセル = ファイル選択のキャンセル / Export も対象 / アプリの設定フォルダはどの種類でも確認）→ v0.3。
 - Codex 敵対的レビュー（needs-attention・5 件）= **推奨どおり採用** R1〜R5（quarantine の下すべて / 基準はこの保存の構成セット / 複数一致の規則 / Export で起動設定の文言・旧 settings は Export だけ / 受け入れ条件の補強）→ v0.4 ユーザー確定。
 - phase.md 整合チェック（reviewer）= **修正して採用**（受け入れ条件 7 を task_04 へ割当）。
+
+### task の連続実行（2026-12-05・ユーザー）
+- task_01 以降の連続実行を許可。止まるのは目視（task_05）・仕様変更・設計に及ぶ指摘・Codex 不可のとき。
+
+### task_01（2026-12-05）
+- 実装 = codex-implementer（量の目安に当たらない）。reviewer = **採用**（軽微 2 点を反映）。
+- **修正して採用（メイン判断）**: presentation が `config_service.quarantine` を直接 import して契約テスト R2 に違反 → facade `ConfigService.quarantine_root` の委譲を 1 つ追加（application の変更はこの 1 つだけ・task 定義に追補）。

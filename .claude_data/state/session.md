@@ -4,39 +4,39 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T22:30:00
+last_updated: 2026-12-05T23:10:00
 phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.4 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 起票済（2026-12-05・種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。暫定 70 v0.4 ユーザー確定・phase.md 整合チェック済。次は task_01（判定関数）の `/task_new` 起票。**
+focus: **phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認）。task_01（判定関数 `ConfigPaths.classify_save_destination`・`needs_kind_confirmation`）完了・コミット済。次は task_02（確認ダイアログと文言・E1・E2）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-05T22:30:00
+ts: 2026-12-05T23:10:00
 who: main
 summary: |
-  idea_86 の解説 → ユーザー要望で暫定 70（違う種類の既定のフォルダへ保存するときの確認）を起票。deep-reviewer 修正して採用 → v0.2・Q1〜Q4 提案どおり → v0.3・Codex 敵対的レビュー 5 件を推奨どおり反映 → v0.4 ユーザー確定。
-  /phase_start で phase 91（task_01〜06）を起票・reviewer 整合チェック = 修正して採用（受け入れ条件 7 を task_04 へ）。current.md・history/README・decisions.md を更新。
+  task_01 完了: codex-implementer（Luna high・単独）で `config_paths.py` に判定関数・`tests/test_config_paths_folder_kind.py`（12 件）。
+  メインでテスト 1 行修正（keylayout の旧位置のテストが user/keylayout を作っていた）・契約テスト R2 違反のため facade `ConfigService.quarantine_root` の委譲を追加（task 定義を追補）。
+  reviewer 採用（軽微 2 点 = 関数の切り出し・quarantine のリンクの祖先 → Codex で修正）。verifier: tests 全体 Ran 2415 pass。
 result_files:
-  - instructions/history/70_default_folder_kind_confirm.md
-  - instructions/phase/91_default_folder_kind_confirm/phase.md
-  - instructions/phase/current.md
-  - instructions/history/README.md
-  - .claude_data/state/decisions.md
+  - keyseq/presentation/config_paths.py
+  - keyseq/application/config_service/__init__.py
+  - tests/test_config_paths_folder_kind.py
+  - instructions/phase/91_default_folder_kind_confirm/tasks/task_01_folder_kind_judgement.md
 
 ## next_action
-- `/task_new` で `instructions/phase/91_default_folder_kind_confirm/tasks/task_01_*.md` を起票（暫定 70 §3: 判定関数を `keyseq/presentation/config_paths.py` の `ConfigPaths` へ・tests/ の単体テスト §7 の 3〜6・11・13）→ `codex-implementer`（量の目安に当たらない見込み）へ委任 → verifier → reviewer → `/task_commit`。
-- 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
-- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a`・`claude/quirky-davinci-8f8124` とも未 push）。
+- `/task_new` で task_02（暫定 70 §4: 確認ダイアログ〔`choice_dialog.ask_choice` をモジュール経由〕・文言と表示名〔ja/en・ui_terms〕・起動設定の文言・E1〔`keymap_set_io.save_as` のファイル選択の直後・保存場所の問いかけより前〕・E2〔Export・`include_legacy_settings=True`〕）を起票 → Codex → verifier（tests_ui はモジュール指定）→ reviewer → `/task_commit`。
+- push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
 - **【解消・2026-11-22】Codex の書き込み実行（2026-10-14 以降の不具合）**: ユーザーが `~/.codex/config.toml` の `[windows] sandbox` を `elevated` に戻し、Codex 0.171.0 で書き込みのテスト OK（`setup refresh ... errors=[]`）。再発したら `unelevated` に変えて回避（ユーザー操作・常駐の broker〔`app-server-broker.mjs`〕と app-server を止めないと効かない）
 
 ## resume_hints
+- **【phase 91】task の連続実行を許可済み（ユーザー 2026-12-05）**: task_01〜04 は起票 → 実装 → 差分直読み → verifier → reviewer → `/task_commit` を確認なしに続ける。止まるのは task_05 の目視・仕様変更・設計に及ぶ指摘・Codex 不可。
 - **【phase 91】確認の判定は 1 関数（`ConfigPaths`）・ダイアログは `choice_dialog.ask_choice` をモジュール経由**。基準の構成セットは入口が渡す（構成セット保存中の E3 は保存先 `save_path`・個別保存は開いている構成セット）。キャンセルは各入口のファイル選択のキャンセルと同じ値を返す（暫定 70 §1 の表）。
 - **ユーザーへの提示は日本語で行う**（2026-09-16 指示）。
 - **phase 78 の要点**: hotkey のアクションの OK は `action_dialog.py` の `on_ok` で `accepts_key_name`（他方 OS の修飾キー・phase 75 の文言）→ `self.parent.validate_hotkey`（`App.validate_hotkey` → `HotkeyService.validate`）→ 正規化値を保存。tests_ui の fake root で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する（`test_action_dialog_key_hold.py` / `labels.py` の setUp）。
