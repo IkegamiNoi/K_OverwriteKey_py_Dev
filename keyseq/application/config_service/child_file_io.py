@@ -97,6 +97,7 @@ def save_trigger_set_file(
     parent_ref: str = "",
     parent_refs: list[str] | None = None,
     save_plan: SavePlan | None = None,
+    keymap_set_path: str = "",
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     resolved_path = service._resolve_config_relative_path(path, config_root)
     normalized = _normalize_trigger_set_save_runtime(service, data)
@@ -114,7 +115,7 @@ def save_trigger_set_file(
             service, data, config_root, save_plan or SavePlan(),
         ),
     )
-    _validate_trigger_set_destinations(service, data, resolved_path, sequence_items, config_root)
+    _validate_trigger_set_destinations(service, data, resolved_path, sequence_items, config_root, keymap_set_path)
     for item in sequence_items:
         if item["skip"]:
             continue
@@ -190,7 +191,7 @@ def _individual_sequence_reservations(
 
 def _validate_trigger_set_destinations(
     service, data: dict[str, Any], resolved_path: str,
-    sequence_items: list[dict[str, Any]], config_root: str,
+    sequence_items: list[dict[str, Any]], config_root: str, keymap_set_path: str = "",
 ) -> None:
     active_ids = {str(member["id"]) for member in trigger_set_members(data)}
     outside_sources = save_plan_execution.outside_child_source_paths(
@@ -198,6 +199,8 @@ def _validate_trigger_set_destinations(
     )
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
-        config_root, additional_destination_paths=(resolved_path,),
+        config_root, additional_destination_paths=(resolved_path,
+            *((service._resolve_config_relative_path(keymap_set_path, config_root),) if keymap_set_path else ()),
+            service._startup_entry_path(config_root)),
         additional_unsaved_source_paths=outside_sources,
     )

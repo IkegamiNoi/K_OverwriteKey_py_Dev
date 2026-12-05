@@ -4,26 +4,26 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T12:00:00
-phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05a 完了・task_05 の目視待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 87
+last_updated: 2026-12-05T14:00:00
+phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05b 完了・task_05 の目視の残り待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 88
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
-last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05a をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05b をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.6）。task_01〜05a 完了・コミット済。task_05 の残り = 実機目視（ユーザー・macOS と Windows）→ 完了判定前レビュー（deep-reviewer + Codex 敵対的）→ task_06。**
+focus: **phase 90 進行中（暫定 69 v0.7）。task_01〜05b 完了・コミット済。macOS の目視は手順 2 以外 OK（手順 2 の穴は task_05b で修正済み）。残り = 手順 2 の再確認（個別保存の経路）と Windows の目視 → 完了判定前レビュー → task_06。**
 mode: blocked
 
 ## last_action
-ts: 2026-12-05T12:00:00
+ts: 2026-12-05T14:00:00
 who: main
 summary: |
-  統合レビューの指摘 A〜E をユーザーが推奨どおり採用 → 暫定 69 v0.6・idea_86（F）起票・task_05a 起票と実装（codex-delegating-implementer）。
-  verifier: compileall clean・新規 8 件・関連 tests_ui 15 モジュール pass・tests 2388 OK。reviewer = 完了可（参考のみ）。
+  macOS の目視で、個別保存（キーマップを名前を付けて保存）が開いている構成セット本体を上書きできると判明。ユーザー判断 A → 暫定 69 v0.7・task_05b（個別保存の W に構成セット本体と startup）・idea_87（個別の出力シーケンスの保存）。
+  verifier/main: 新規 4 件・tests 2392 OK・関連 tests_ui 7 モジュール pass。reviewer = 完了可。
 
 ## next_action
-- **【ユーザー作業待ち】実機目視**: `instructions/phase/90_save_destination_check_covers_all_writes/tasks/task_05_integration_and_visual.md` の「目視の手順」1〜8（macOS）と Windows の 1〜4・6。結果の報告を待つ。
-- 目視の後: 完了判定前レビュー（deep-reviewer + codex-adversarial-reviewer・範囲 728f6ab4..HEAD）→ 指摘の採否（ユーザー）→ task_06（正本反映・暫定 69 凍結・decisions_archive/90・idea_80 完了・/refactor_check〔G を判断〕）。
+- **【ユーザー作業待ち】目視の残り**: ① macOS で手順 2 を個別保存の経路で再確認（キーマップを名前を付けて保存・トリガーセットを名前を付けて保存で構成セット本体の JSON を選ぶ → 「子ファイルの保存先が重複しています」で中止・何も書かれない）② Windows の手順 1〜4・6（`tasks/task_05_integration_and_visual.md`）。
+- 目視の後: 完了判定前レビュー（deep-reviewer + codex-adversarial-reviewer・範囲 728f6ab4..HEAD）→ 指摘の採否（ユーザー）→ task_06（正本反映・暫定 69 凍結・decisions_archive/90・idea_80 完了・/refactor_check〔G と task_05b の参考指摘を判断〕）。
 - 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
 - push はユーザー（ブランチは未 push）。
 

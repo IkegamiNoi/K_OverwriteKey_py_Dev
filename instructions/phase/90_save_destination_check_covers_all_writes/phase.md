@@ -56,6 +56,7 @@ JSON スキーマ変更なし。文言キー 1 つ追加（`ja.json` / `en.json`
 - task_04b: task_04 の presentation 側（2026-12-05 に task_04 から分割・量が多いため）: キーマップを保存・トリガーセットを保存へ絞り込み前の runtime を渡す配線と、両方での確認後のずれの再確認（§5.1・§8-8b）とテスト
 - task_05: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕/ smoke）・暫定 69 §8 の 11（phase 88・89 の既存テストが通る・期待値の変更が §8 の範囲）の確認・Windows / macOS の目視（ユーザー）・統合レビュー
 - task_05a: 統合レビューの指摘 A〜E の修正（暫定 69 v0.6 §3.6・§4・§5.1・依存の親の予約・書き込みの採番・予約の識別子・個別保存の一覧外の行・通知の条件）
+- task_05b: 実機目視（macOS）で見つかった穴の修正: 個別保存（キーマップ・トリガーセット）の照合で、開いている構成セット本体と startup を W に加える（暫定 69 v0.7 §5.1・8f）
 - task_06: 正本反映（暫定 69 §10 の `data_schema` 4 ファイル・必要なら `codebase_map.md` への昇格・暫定 69 の凍結と `instructions/history/README.md` の 69 の行の更新）・`decisions_archive/90_save_destination_check_covers_all_writes.md`・current.md の完了記載・`backlog/INDEX.md` の idea_80 の行を完了にして `INDEX_done.md` へ移す・`/refactor_check`
 
 ## レビュー方針

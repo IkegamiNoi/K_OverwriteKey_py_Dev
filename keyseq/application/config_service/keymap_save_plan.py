@@ -107,6 +107,12 @@ def _validate_keymap_save_plan(
         raise SavePlanError(tr("application.keymap_save_plan.trigger_set_save_required"))
     save_plan_execution.validate_save_plan(
         service, save_plan, runtime_data, payloads, config_root=config_root,
+        additional_destination_paths=tuple(
+            path for path in (
+                service._resolve_config_relative_path(parent_ref, config_root) if parent_ref else "",
+                service._startup_entry_path(config_root),
+            ) if path
+        ),
         additional_unsaved_source_paths=save_plan_execution.outside_child_source_paths(
             service, reservation_runtime, keymap_ids={str(item["id"]) for item in payloads["keymaps"]},
             trigger_set_ids={str(item["id"]) for item in runtime_data.get("keymaps", [])

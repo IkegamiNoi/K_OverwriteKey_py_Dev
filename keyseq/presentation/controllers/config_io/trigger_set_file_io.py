@@ -109,6 +109,7 @@ class TriggerSetFileIo:
         triggers, _payload = self._app.config_service.save_trigger_set_file(
             path, self._app.data, config_root=self._app.config_root,
             parent_ref=parent_path, parent_refs=parent_refs, save_plan=save_plan,
+            keymap_set_path=self._app.keymap_set_path or "",
         )
         self._apply_saved_trigger_set(triggers, path)
         source_path_changed = self._path_changed(previous_path, path)

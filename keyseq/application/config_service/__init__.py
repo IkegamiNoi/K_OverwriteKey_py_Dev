@@ -326,8 +326,9 @@ class ConfigService:
         parent_ref: str = "",
         parent_refs: list[str] | None = None,
         save_plan: SavePlan | None = None,
+        keymap_set_path: str = "",
     ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-        return child_file_io.save_trigger_set_file(self, path, data, config_root=config_root, parent_ref=parent_ref, parent_refs=parent_refs, save_plan=save_plan)
+        return child_file_io.save_trigger_set_file(self, path, data, config_root=config_root, parent_ref=parent_ref, parent_refs=parent_refs, save_plan=save_plan, keymap_set_path=keymap_set_path)
 
     def save_runtime_data(
         self,
