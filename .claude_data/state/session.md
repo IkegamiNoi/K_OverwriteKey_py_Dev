@@ -4,27 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T16:00:00
+last_updated: 2026-12-05T17:00:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05c 完了・task_05 の目視の残り待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 88
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05c をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.8）。task_01〜05c 完了・コミット済。macOS の目視は手順 2 のキーマップ・トリガーセットの個別保存まで OK。残り = 出力シーケンスの別名保存の再確認（macOS）と Windows の目視 → 完了判定前レビュー → task_06。**
+focus: **phase 90 進行中（暫定 69 v0.8）。task_01〜05c 完了・コミット済。実機目視（macOS・Windows）完了。完了判定前レビュー（deep = 条件付き / Codex 敵対的 = needs-attention）の指摘の採否をユーザーに確認中。**
 mode: blocked
 
 ## last_action
-ts: 2026-12-05T16:00:00
+ts: 2026-12-05T17:00:00
 who: main
 summary: |
-  macOS の再確認で出力シーケンスの個別の別名保存が構成セット本体・キーマップ・トリガーセットを上書きできると判明。ユーザー判断（推奨案）→ idea_87 取り込み・暫定 69 v0.8・task_05c（W = 保存先 + 構成セット本体 + startup / K = runtime 全体の子・自分の元ファイルを除く）。
-  verifier: tests 2396 OK・修正を外すと新規テストが落ちる。reviewer = 採用。
+  目視完了（トリガーセットへの上書きは参照されていないファイル = 範囲外・Windows 問題なし）。完了判定前レビュー 2 本を実施し、主張を main がコードで裏取り済。
 
 ## next_action
-- **【ユーザー作業待ち】目視の残り**: ① macOS で出力シーケンスを名前を付けて保存し、保存先に構成セット本体の JSON（「子ファイルの保存先が重複しています」）・キーマップ / トリガーセット / 他の出力シーケンスのファイル（「この保存で書かない子が使っているファイル…」）を選ぶ → 中止・何も書かれない。自分のファイルへの上書き保存は通る。② Windows の手順 1〜4・6 と、上の ① と task_05b の個別保存の確認（`tasks/task_05_integration_and_visual.md`）。
-- 目視の後: 完了判定前レビュー（deep-reviewer + codex-adversarial-reviewer・範囲 728f6ab4..HEAD）→ 指摘の採否（ユーザー）→ task_06（正本反映〔§5.8.7 に個別保存 3 経路の照合〕・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 を完了・/refactor_check〔G と task_05b・05c の参考指摘を判断〕）。
-- 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
+- **【ユーザー判断待ち】完了判定前レビューの採否**（推奨 = 暫定 69 v0.9 で task_05d〔application〕・task_05e〔presentation〕に分けて修正）:
+  - task_05d: Codex 1（high・構成セットの保存で親を保存しない別名保存の子の旧パスを K へ）・Codex 3（high・`keymap_set_history.json` を W へ・phase 90 前から）・Codex 4 / deep 9（キーマップの明示先を常に先に使用済み・split_payloads.py:383）・deep 1（keymap_save_plan.py:101 の find_dependency_blocked_parents に reservation_runtime）
+  - task_05e: Codex 2（high・一覧外の自動保存の行も再確認の対象・keymap_set_child_save_collection.py:319-）・deep 2（出力シーケンスの別名保存の中止でラベルを戻す・sequence_file_io.py:50-54）
+  - task_06 で直す: deep 6（phase.md:16 の版・暫定 69 の §3.5→3.6→3.4 の順・§10 の漏れ）・deep 7（§5.8.7 に個別保存 3 経路・startup の非対称・優先順位・§3.6・通知の条件・既知の制約の idea_80 部分の削除）・deep 8（codebase_map を必須に）
+  - 保留: deep 3（照合が引数次第 → 正本に注記）・deep 4・5（テスト範囲の参考）・deep 10（識別子の書き方 → /refactor_check）
+- 採否の後: 修正 → verifier → reviewer → task_06（正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・/refactor_check）。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers
