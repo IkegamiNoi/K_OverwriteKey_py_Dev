@@ -1,6 +1,8 @@
 import os
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
+from keyseq.presentation.config_paths import FOLDER_KIND_SEQUENCE
+from keyseq.presentation.controllers.config_io import destination_kind_confirm
 
 from keyseq.shared.i18n import tr
 
@@ -21,7 +23,9 @@ class SequenceFileIo:
         if not source_path:
             label = str(trigger.get("label") or trigger.get("key") or "sequence").strip()
             suggested = self._app.paths.suggest_json_path(self._app.paths.preferred_sequences_dir(), label, "sequence")
-            source_path = self._app.io_dialogs.choose_save_path_with_collision(title=tr("config_io.sequence.save_title"), suggested_path=suggested)
+            source_path = self._app.io_dialogs.choose_save_path_with_collision(
+                title=tr("config_io.sequence.save_title"), suggested_path=suggested, kind=FOLDER_KIND_SEQUENCE,
+            )
             if not source_path:
                 return False
         return self.save_sequence_to_path(trigger, source_path)
@@ -46,6 +50,10 @@ class SequenceFileIo:
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         )
         if not path:
+            return False
+        if not destination_kind_confirm.confirm_save_destination(
+            self._app, path, FOLDER_KIND_SEQUENCE, base_keymap_set_path=self._app.keymap_set_path,
+        ):
             return False
         previous_label = trigger.get("label")
         try:

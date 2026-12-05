@@ -22,6 +22,7 @@ from keyseq.application.save_plan import (
 from keyseq.presentation import app as app_module
 from keyseq.presentation import message_box as message_box_module
 from keyseq.presentation import modal as modal_module
+from keyseq.presentation.config_paths import FOLDER_KIND_KEYMAP
 from keyseq.presentation.controllers.config_io import child_save_dialog as child_save_dialog_module
 from keyseq.presentation.controllers.config_io import choice_dialog as choice_dialog_module
 from keyseq.shared.i18n import fix_language
@@ -477,6 +478,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                     _dialog_io(self.app).choose_save_path_with_collision(
                         title="保存",
                         suggested_path=suggested,
+                        kind=FOLDER_KIND_KEYMAP,
                     ),
                     suggested,
                 )
@@ -495,6 +497,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                     _dialog_io(self.app).choose_save_path_with_collision(
                         title="保存",
                         suggested_path=suggested,
+                        kind=FOLDER_KIND_KEYMAP,
                     ),
                     suggested,
                 )
@@ -510,6 +513,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                     _dialog_io(self.app).choose_save_path_with_collision(
                         title="保存",
                         suggested_path=suggested,
+                        kind=FOLDER_KIND_KEYMAP,
                     ),
                     chosen,
                 )
@@ -527,6 +531,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                     _dialog_io(self.app).choose_save_path_with_collision(
                         title="保存",
                         suggested_path=suggested,
+                        kind=FOLDER_KIND_KEYMAP,
                     ),
                     "",
                 )

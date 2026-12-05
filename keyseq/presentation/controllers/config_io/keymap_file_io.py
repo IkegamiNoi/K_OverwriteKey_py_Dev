@@ -1,6 +1,8 @@
 import os
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
+from keyseq.presentation.config_paths import FOLDER_KIND_KEYMAP
+from keyseq.presentation.controllers.config_io import destination_kind_confirm
 
 from keyseq.application.save_plan import (
     ACTION_SAVE,
@@ -56,7 +58,7 @@ class KeymapFileIo:
                 self._app.paths.preferred_keymaps_dir(), label, "keymap"
             )
             source_path = self._app.io_dialogs.choose_save_path_with_collision(
-                title=tr("config_io.keymap.save_title"), suggested_path=suggested
+                title=tr("config_io.keymap.save_title"), suggested_path=suggested, kind=FOLDER_KIND_KEYMAP
             )
             if not source_path:
                 return False
@@ -81,6 +83,10 @@ class KeymapFileIo:
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         )
         if not path:
+            return False
+        if not destination_kind_confirm.confirm_save_destination(
+            self._app, path, FOLDER_KIND_KEYMAP, base_keymap_set_path=self._app.keymap_set_path,
+        ):
             return False
         previous_label = keymap.get("label")
         try:

@@ -2,6 +2,8 @@ import os
 from dataclasses import replace
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
+from keyseq.presentation.config_paths import FOLDER_KIND_TRIGGER_SET
+from keyseq.presentation.controllers.config_io import destination_kind_confirm
 
 from keyseq.application.save_plan import (
     ACTION_SAVE_AS,
@@ -49,7 +51,9 @@ class TriggerSetFileIo:
                 self._default_trigger_set_stem(),
                 "trigger_set",
             )
-            path = self._app.io_dialogs.choose_save_path_with_collision(title=tr("config_io.trigger_set.save_title"), suggested_path=suggested)
+            path = self._app.io_dialogs.choose_save_path_with_collision(
+                title=tr("config_io.trigger_set.save_title"), suggested_path=suggested, kind=FOLDER_KIND_TRIGGER_SET,
+            )
             if not path:
                 return False
         return self.save_trigger_set_to_path(path, save_target=save_target)
@@ -70,6 +74,10 @@ class TriggerSetFileIo:
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         )
         if not path:
+            return False
+        if not destination_kind_confirm.confirm_save_destination(
+            self._app, path, FOLDER_KIND_TRIGGER_SET, base_keymap_set_path=self._app.keymap_set_path,
+        ):
             return False
         return self.save_trigger_set_to_path(path, save_target=save_target)
 

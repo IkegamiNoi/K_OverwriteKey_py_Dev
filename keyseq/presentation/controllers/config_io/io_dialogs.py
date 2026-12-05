@@ -2,7 +2,7 @@ import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from keyseq.presentation.controllers.config_io import choice_dialog
+from keyseq.presentation.controllers.config_io import choice_dialog, destination_kind_confirm
 from keyseq.presentation.modal import grab_modal
 from keyseq.shared.i18n import tr
 
@@ -11,7 +11,7 @@ class IoDialogs:
     def __init__(self, app) -> None:
         self._app = app
 
-    def choose_save_path_with_collision(self, *, title: str, suggested_path: str) -> str:
+    def choose_save_path_with_collision(self, *, title: str, suggested_path: str, kind: str) -> str:
         path = suggested_path
         if os.path.exists(path):
             choice = choice_dialog.ask_choice(
@@ -39,6 +39,10 @@ class IoDialogs:
                     defaultextension=".json",
                     filetypes=[("JSON", "*.json"), ("All", "*.*")],
                 )
+                if path and not destination_kind_confirm.confirm_save_destination(
+                    self._app, path, kind, base_keymap_set_path=self._app.keymap_set_path,
+                ):
+                    return ""
         return path or ""
 
     def ask_link_label_to_filename(self, *, title: str, path: str) -> bool:

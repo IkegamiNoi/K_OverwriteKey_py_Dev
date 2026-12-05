@@ -685,3 +685,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### task_02（2026-12-06）
 - 実装 = codex-implementer。1 回目の差分で E2 の確認が読込 `import_config` に入っていた → 差し戻しで `export_config` へ。統合テストは骨組みを渡して追加。reviewer = **採用**（軽微: i18n のキーの並び → メインで整列）。
 - **修正して採用（メイン）**: 既存 `tests_ui/test_keymap_set_history_record.py` は Mock の app のため新しい確認が本物の Toplevel を作って落ちた → setUp で判定を「既定のフォルダでない」に差し替え（期待値不変）。
+
+### task_03（2026-12-06）
+- 実装 = codex-delegating-implementer（テストのファイル数で目安に当たりうるため・task_02 で Luna がテストを書き切れなかった）。サブエージェント = 使用ありと自己申告（新規テストの作成を分担。rollout の実測はしていない）。結果 = 1 回で完了・修正なし。
+- reviewer = **採用**。任意 2 点（E7 の save 側の正常系・同じ種類の E7）は判定が E4〜E6 と共通関数で押さえてあるため採らない。
