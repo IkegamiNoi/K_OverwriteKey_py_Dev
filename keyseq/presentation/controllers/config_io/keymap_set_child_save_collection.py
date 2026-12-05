@@ -35,6 +35,16 @@ class KeymapSetChildSaveCollector:
     def _collect_child_save_plan(
         self, save_path: str, split_base_dir: str, relocation: RelocationPlan | None = None,
     ) -> tuple[SavePlan | None, str, bool]:
+        # 構成セットの保存中の子の別名保存は、この保存の構成セットの横のフォルダで判定する（暫定 70 R2）。
+        self._app.child_save_dialog.base_keymap_set_path = save_path
+        try:
+            return self._collect_child_save_plan_with_base(save_path, split_base_dir, relocation)
+        finally:
+            self._app.child_save_dialog.base_keymap_set_path = ""
+
+    def _collect_child_save_plan_with_base(
+        self, save_path: str, split_base_dir: str, relocation: RelocationPlan | None,
+    ) -> tuple[SavePlan | None, str, bool]:
         pending = SavePlan()
         while True:
             targets, rows = self._collect_rows_and_targets(

@@ -5,9 +5,15 @@ import tkinter as tk
 from typing import Callable, Sequence
 from tkinter import filedialog, font, ttk
 
-from keyseq.application.save_plan import ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP
+from keyseq.application.save_plan import (
+    ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP,
+    CHILD_KEYMAP, CHILD_TRIGGER_SET, CHILD_SEQUENCE,
+)
 from keyseq.presentation import modal
-from keyseq.presentation.controllers.config_io import choice_dialog
+from keyseq.presentation.config_paths import (
+    FOLDER_KIND_KEYMAP, FOLDER_KIND_TRIGGER_SET, FOLDER_KIND_SEQUENCE,
+)
+from keyseq.presentation.controllers.config_io import choice_dialog, destination_kind_confirm
 from keyseq.presentation.controllers.config_io.child_save_rows import ChildSaveRow
 from keyseq.presentation.controllers.config_io.child_save_columns import CELL_GAP, HEADING_KEYS, size_action_dialog
 from keyseq.presentation.child_kind_labels import kind_label as _kind_label
@@ -19,12 +25,18 @@ from keyseq.shared.i18n import tr
 
 
 DEPENDENCY_ABORTED = "aborted"
+_FOLDER_KIND_BY_CHILD_KIND = {
+    CHILD_KEYMAP: FOLDER_KIND_KEYMAP,
+    CHILD_TRIGGER_SET: FOLDER_KIND_TRIGGER_SET,
+    CHILD_SEQUENCE: FOLDER_KIND_SEQUENCE,
+}
 
 
 class ChildSaveDialog:
     def __init__(self, app) -> None:
         self._app = app
         self.trigger_set_save_as_path = ""
+        self.base_keymap_set_path = ""
 
     def ask_child_save_actions(
         self, rows: Sequence[ChildSaveRow]
@@ -317,10 +329,9 @@ class ChildSaveDialog:
         finally:
             self._app.hook.resume_hook_after_dialog()
 
-    @staticmethod
-    def _ask_save_as_path(row: ChildSaveRow) -> str:
+    def _ask_save_as_path(self, row: ChildSaveRow) -> str:
         kind_name = _kind_label(row.kind)
-        return filedialog.asksaveasfilename(
+        path = filedialog.asksaveasfilename(
             title=tr(
                 "config_io.child_save.save_as.title",
                 kind=kind_name,
@@ -330,6 +341,12 @@ class ChildSaveDialog:
             defaultextension=".json",
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         ) or ""
+        if path and not destination_kind_confirm.confirm_save_destination(
+            self._app, path, _FOLDER_KIND_BY_CHILD_KIND[row.kind],
+            base_keymap_set_path=self.base_keymap_set_path or self._app.keymap_set_path,
+        ):
+            return ""
+        return path
 
 
 def _ellipsize(text: str, limit: int) -> str:

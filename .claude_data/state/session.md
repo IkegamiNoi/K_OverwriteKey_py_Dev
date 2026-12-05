@@ -4,33 +4,31 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-06T00:50:00
+last_updated: 2026-12-06T01:40:00
 phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.4 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認）。task_01〜03（判定関数・確認ダイアログと E1・E2・個別保存 E4〜E7）完了・コミット済。次は task_04（子の別名保存 E3a〜E3d）。**
+focus: **phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認）。task_01〜04 完了・コミット済（判定関数・確認ダイアログと E1・E2・個別保存 E4〜E7・子の別名保存 E3a〜E3d）。次は task_05（統合確認・目視はユーザー）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-06T00:50:00
+ts: 2026-12-06T01:40:00
 who: main
 summary: |
-  task_03 完了: codex-delegating-implementer（Sol medium・サブエージェント使用ありと自己申告・新規テストを分担）で E4〜E6 の名前を付けて保存と E7（`choose_save_path_with_collision` に必須の `kind`）に確認を組み込み・新規 tests_ui/test_individual_save_destination_kind.py（7 件）・既存 test_config_io_characterization の直接呼び出し 4 か所に kind。
-  reviewer 採用（任意 2 点 = E7 の save 側の正常系・同じ種類の E7 のテスト → 採らない）。verifier: tests 全体 pass・tests_ui 関連 7 モジュール pass。
+  task_04 完了: codex-delegating-implementer（Sol medium・サブエージェント使用ありと自己申告）で `ChildSaveDialog._ask_save_as_path` をインスタンスメソッド化して確認・`base_keymap_set_path`・新規 tests_ui/test_child_save_as_destination_kind.py（6 件）。
+  メイン: Codex が `_collect_child_save_plan` の本体を丸ごと字下げしたため、薄い包み（基準を入れて try/finally で戻す）+ 本体を `_collect_child_save_plan_with_base` へ移す形に直した（本体は HEAD と同一・reviewer 確認済）。
+  reviewer 採用。verifier: tests 全体 pass・tests_ui 18 モジュール pass（既存 8 ファイル含む・差し替えの追加は不要だった）。
 result_files:
-  - keyseq/presentation/controllers/config_io/io_dialogs.py
-  - keyseq/presentation/controllers/config_io/keymap_file_io.py
-  - keyseq/presentation/controllers/config_io/trigger_set_file_io.py
-  - keyseq/presentation/controllers/config_io/sequence_file_io.py
-  - tests_ui/test_individual_save_destination_kind.py
-  - tests_ui/test_config_io_characterization.py
-  - instructions/phase/91_default_folder_kind_confirm/tasks/task_03_individual_save_entries.md
+  - keyseq/presentation/controllers/config_io/child_save_dialog.py
+  - keyseq/presentation/controllers/config_io/keymap_set_child_save_collection.py
+  - tests_ui/test_child_save_as_destination_kind.py
+  - instructions/phase/91_default_folder_kind_confirm/tasks/task_04_child_save_as_entries.md
 
 ## next_action
-- `/task_new` で task_04（暫定 70 §4: `ChildSaveDialog._ask_save_as_path` をインスタンスメソッドへ・基準の構成セットの受け渡し〔構成セット保存中は保存先 save_path・個別保存は開いている構成セット〕・E3a〜E3d・確認を出さない保存の網羅テスト §7-7・既存 tests_ui 8 ファイルの確認 §7-10・§7 の 1・12・15）を起票 → Codex → verifier → reviewer → `/task_commit`。その後 task_05（統合確認・目視はユーザー）で止まる。
+- task_05（統合確認）: `/task_new` で起票 → verifier（tests 全体・tests_ui をモジュール指定で関連分）→ 統合レビュー（`deep-reviewer` + `codex-reviewer`）→ **Windows / macOS の目視（ユーザー）** で止まる。
 - push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
 
 ## blockers
