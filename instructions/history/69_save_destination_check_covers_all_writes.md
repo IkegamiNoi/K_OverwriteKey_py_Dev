@@ -1,7 +1,6 @@
 # 暫定仕様 69: 保存の書き込み前検証の照合範囲と既存の子の予約の範囲（save_destination_check_covers_all_writes）
 
-> 状態: **未凍結・v0.9・主入力・ユーザー確定済・実装着手可**（v0.2 = 起票時 deep-reviewer の反映 / v0.3 = §7 の確定 / v0.4 = Codex 敵対的レビューの反映 / v0.5 = §5 の使用済みの印の条項と帰結の食い違いの解消 / v0.6 = task_05 の統合レビューの反映 / v0.7 = 実機目視で見つかった個別保存の構成セット本体の上書きの対処 / v0.8 = 個別の出力シーケンスの保存の照合 / v0.9 = 完了判定前レビューの反映・ユーザー 2026-12-05）。本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。
-> フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-05・正本反映済）**。正本（`instructions/common/spec_detail/data_schema/5_08_03_save_plan.md`・`5_08_05_confirm_dialog.md`・`5_08_07_individual_save.md`・`5_08_10_nearby_relocation.md`）が最新。本書は経緯記録として凍結（最終版 v0.9。v0.2 = 起票時 deep-reviewer / v0.3 = §7 の確定 / v0.4 = Codex 敵対的レビュー / v0.5 = §5 の食い違いの解消 / v0.6 = 統合レビュー / v0.7・v0.8 = 実機目視で見つかった個別保存の穴 / v0.9 = 完了判定前レビュー）。
 > 起票元: [idea_80](../backlog/idea_80_save_destination_check_covers_all_writes.md)（phase 88 の Codex 敵対的レビューの指摘 3・4 / 暫定 68 の敵対的レビュー 2 / phase 89 task_03 の codex-reviewer P2・フェーズ完了判定前の Codex 敵対的レビュー medium 1）。phase 90 の主入力。
 
 ---
@@ -103,6 +102,12 @@ payload を組み立てた後、最初の書き込みの前に 2 つの集合を
 - 書く子の保存先 = 自分の source_path（上書き保存）は、自分が K に入らないので衝突しない（**ただし同じ source_path を共有する書かない子がいる場合は §3.5**）。
 - 書かない子どうしが同じ source_path を共有する場合（K の中の重複）は中止しない（書かないため）。
 
+### §3.4 文言
+
+- **案 A（採用・§2-5）**: 書かない子との重なりに新しいキー（例: `destination_overlaps_unsaved_child`「この保存で書かない子が使っているファイル {path} へ保存しようとしています」）。
+  W の中の重複は既存の `destination_duplicate` を流用（子 ↔ 構成セット本体も同じ）。移す子の元ファイルは既存の `relocation_source_overwrite`。
+- 案 B（不採用）: すべて `destination_duplicate` へ流用（保存しない子が原因と伝わらない）。
+
 ### §3.5 書く子と書かない子が同じ source_path を共有する場合（出力シーケンスで起こる）
 
 読込時の source_path は行ごとに付くので、同じ `sequence_path` を指す出力シーケンスの行が複数ありうる。現状は行の順序で結果が変わる
@@ -120,12 +125,6 @@ payload を組み立てた後、最初の書き込みの前に 2 つの集合を
   source_path を持たない行・移す子の行は従来どおり（§5.8.3・§5.8.10）。
 - **個別保存（キーマップを保存・トリガーセットを保存）にも同じ判定を使う**（v0.6・統合レビュー C）。個別保存には移す子が無いので、source_path を持つ一覧外の行はすべて元の source_path の実在で決める。
 - この判定で「保存しない」になった行は §3.1 の K に入り、§5 で予約を外さない。
-
-### §3.4 文言
-
-- **案 A（採用・§2-5）**: 書かない子との重なりに新しいキー（例: `destination_overlaps_unsaved_child`「この保存で書かない子が使っているファイル {path} へ保存しようとしています」）。
-  W の中の重複は既存の `destination_duplicate` を流用（子 ↔ 構成セット本体も同じ）。移す子の元ファイルは既存の `relocation_source_overwrite`。
-- 案 B（不採用）: すべて `destination_duplicate` へ流用（保存しない子が原因と伝わらない）。
 
 ## §4 確認した保存先と最終の書き込み先のずれ（問題 2）
 
@@ -234,7 +233,7 @@ payload を組み立てた後、最初の書き込みの前に 2 つの集合を
   - `5_08_07_individual_save.md`（個別保存の照合・予約の範囲）
   - `5_08_10_nearby_relocation.md`（`:34-35` の再確認の限定を外す・`:39` の予約・`:41-46` の書き込み前の検証を §3 へ・既知の制約の `:61-62` と `:66` の idea_80 の部分を削る〔`:67` の idea_81 は残す〕）
 - 文言: `ui_terms.md` に従い `ja.json` / `en.json` の両方へ新しいキー（§3.4 案 A の 1 キー）
-- 実装: `save_plan_execution.py`（`validate_save_plan` / `_validate_relocation_sources`）・`split_payloads.py`（`_reserve_existing_children` / `_reserve_sources` / `_release_reserved_source` / `build_keymap_payloads` / `build_trigger_set_payloads`）・
+- 実装（実際に触ったもの・phase 90 末）: application = `save_plan_execution.py`（`validate_save_plan` / `_validate_destination_overlaps` / `_save_as_sources_with_unsaved_parents` / `outside_child_source_paths`）・`save_path_resolution.py`（`PathReservations`）・`keymap_save_plan.py`・`child_file_io.py`（`save_trigger_set_file` / `save_sequence_file`）・`__init__.py` の公開面 / presentation = `individual_save_recheck.py`（新規）・`sequence_file_io.py`・`keymap_file_io.py`・`trigger_set_file_io.py`・`child_save_plan.py`・`keymap_set_child_save_collection.py`。以下は起票時の予定: `save_plan_execution.py`（`validate_save_plan` / `_validate_relocation_sources`）・`split_payloads.py`（`_reserve_existing_children` / `_reserve_sources` / `_release_reserved_source` / `build_keymap_payloads` / `build_trigger_set_payloads`）・
   `keymap_save_plan.py`・`keymap_file_io.py`（絞り込み前の runtime を渡す）・`child_file_io.py`（§5.1）・`trigger_set_file_io.py`（§5.1 の再確認）・`child_save_plan.py`（§3.6）・`keymap_set_child_save_collection.py`（`_relocation_targets_changed`・通知）
 - テスト: 期待値が変わる可能性のあるもの = `tests/test_per_keymap_bulk_save.py`・`tests/test_save_nearby_relocation.py`・`tests_ui/test_save_nearby_relocation_rows.py`・`tests/test_sample_install.py` ほか（件数は未確認。タスク起票前に verifier で現状を確認する）
 - `codebase_map.md` の該当節
@@ -259,3 +258,4 @@ payload を組み立てた後、最初の書き込みの前に 2 つの集合を
 - v0.7（2026-12-05）: 実機目視（macOS）で見つかった、個別保存で構成セット本体を上書きできる穴を対処（ユーザー確定・案 A）。個別保存の W に構成セット本体と startup を加える（§5.1）・受け入れ条件 8f。個別の出力シーケンスの保存は idea_87 へ（§9）。
 - v0.8（2026-12-05）: 個別の出力シーケンスの保存の照合を取り込み（idea_87・ユーザー確定・推奨案）。§5.1・受け入れ条件 8g。自分の元ファイルへの上書きは共有相手がいても止めない。
 - v0.9（2026-12-05）: 完了判定前レビューを反映（ユーザー確定・推奨どおり）。親を書かない別名保存の子の旧パスを K へ・履歴ファイルを W へ（§3.1・§5.1）・一覧外の行も再確認（§4）・キーマップの明示先を常に先に使用済み（§5）・application の依存の親の予約・中止時のラベルの戻し（§5.1）・受け入れ条件 8h〜8k。
+- 凍結（2026-12-05・phase 90 task_06）: 正本へ昇格。§3.4 を §3.5 の前へ移し（節の順序の整理）、§10 に実際に触った実装ファイルを足した（deep-reviewer 指摘 6）。

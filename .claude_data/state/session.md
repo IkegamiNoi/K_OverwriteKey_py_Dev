@@ -4,25 +4,25 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T18:30:00
-phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05c 完了・task_05 の目視の残り待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 88
+last_updated: 2026-12-05T19:00:00
+phase: instructions/phase/90_save_destination_check_covers_all_writes（task_06 の文書作業済・reviewer の整合確認待ち・未コミット）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
-last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05c をコミット）。push はユーザー
+last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05e をコミット・21798bfa）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.9）。task_01〜05e 完了・コミット済。task_05 の完了条件（統合の検証・統合レビュー・目視・完了判定前レビューの採否と修正）を満たした。次 = task_06（正本反映）。**
-mode: pending_review
+focus: **phase 90 完了（task_06 = 正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・reviewer 完了可・コミット済）。/refactor_check = 推奨 → 提案書 33 はユーザー判断待ち。**
+mode: blocked
 
 ## last_action
-ts: 2026-12-05T18:30:00
+ts: 2026-12-05T19:00:00
 who: main
 summary: |
-  task_05e を reviewer 再レビュー完了可・verifier 全件 pass（tests 2405・tests_ui 18 本・smoke）でコミット。task_05d・05e の新しい挙動（親を書かない別名保存の子の旧パス・履歴ファイル・一覧外の行の再確認・ラベルの戻し）は実機目視していない。
+  ユーザー「task_06 へ進めて」→ task_06 起票・正本反映・台帳更新。/refactor_check: verifier 計測で M1（split_payloads.py 713 行・+153）・M3（個別保存の「アプリのファイル」のタプル 3 + 1 か所）→ 推奨・提案書 33（予約の 5 関数を child_path_reservation.py へ・タプルを 1 関数へ）・項目にしなかったものは deferred_tasks「保存先の照合・予約（phase 90 由来）」。
 
 ## next_action
-- **ユーザー確認**: task_06 へ進むか（任意で task_05d・05e の挙動の目視）。
-- task_06: task_06 のタスク定義を起票 → 正本反映（暫定 69 §10 の data_schema 5_08_03/05/07/10・deep 7 の (a)〜(g)・deep 3 の注記〔照合は呼び出し側が runtime を渡したときに効く〕）・deep 6 の文書修正（phase.md:16 の版・暫定 69 の §3.5→3.6→3.4 の順・§10 の実装ファイル漏れ）・codebase_map 必須（deep 8: individual_save_recheck.py・outside_child_source_paths・PathReservations・save_sequence_file の照合）・暫定 69 凍結・history README・decisions_archive/90・current.md の完了記載・idea_80 と idea_87 を INDEX_done へ・/refactor_check（G・deep 10・task_05b〜05e の参考指摘）。
+- task_06 はコミット済（reviewer 完了可・軽微な 3 点は main が反映）。
+- **ユーザー判断**: 提案書 33 を (a) phase 90 の task_06_refactor として実施 / (b) 次フェーズ前の独立ミニフェーズ / (c) 保留。
 - 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
 - push はユーザー（ブランチは未 push）。
 

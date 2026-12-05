@@ -136,6 +136,14 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   （phase 31 で 1 箇所追加）。うち 2 箇所は直前に index を 0 へ戻し、phase 31 の 1 箇所は**意図して戻さない**（不正な行に残す）。
   共通部は既存メソッド 2 つの呼び出しのみのため `/refactor_check` は**不要**と判定。停止時の後処理が増えたら集約を再判定（phase 31 由来）
 
+### 保存先の照合・予約（phase 90 由来・/refactor_check で項目にしなかったもの）
+
+- 再確認のループ（`config_io/individual_save_recheck.confirm_recalculated_overwrites` と `keymap_set_child_save_collection._confirm_recalculated_overwrites`）・元パスの収集（`original_source_paths` と `_original_source_paths`）がそれぞれ 2 か所で同じ形（M3 の 2 箇所・3 か所目が出たら共通化）。個別保存側は `rebuild` の閉包が呼び出し元の `rows` のその場の書き換えに依存している（暗黙の依存・`rebuild(selected, rows)` の形が候補）
+- `child_save_plan.build_child_rows` が `child_save_rows` の私的な `_append_keymap_save_rows` / `_append_trigger_set_save_rows` を呼ぶ（公開の行の組み立て関数を設ける候補）
+- キーマップの識別子の書き方の揺れ（`keymap_set_child_save_collection._original_source_paths` は `str(item["id"])`・`individual_save_recheck.original_source_paths` は `normalize_identifier`）
+- `save_plan_execution._save_as_sources_with_unsaved_parents`: 別名保存の保存先が自分の旧パスで親を書かないと中止する（安全側の誤検知の余地・直すなら挙動の変更）
+- `child_file_io` の K の絞り込み（`_validate_sequence_destination`）と `_validate_trigger_set_destinations` のタプル展開が 1 行に詰まっている（提案書 33 の項目 2 を実施すれば一部解消）
+
 ### デッドコード・据え置き（実害なし）
 
 - `InputGateway.register_key_hook` の未使用は

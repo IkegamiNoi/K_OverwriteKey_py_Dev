@@ -13,7 +13,7 @@
 JSON スキーマ変更なし。文言キー 1 つ追加（`ja.json` / `en.json`）**。
 
 - 起票元: [idea_80](../../backlog/idea_80_save_destination_check_covers_all_writes.md)（2026-12-02・phase 88〜89 の Codex / deep レビューの指摘の集約）。
-- 主入力（暫定仕様）: [69_save_destination_check_covers_all_writes.md](../../history/69_save_destination_check_covers_all_writes.md)（v0.4・ユーザー確定済 2026-12-05）
+- 主入力（暫定仕様）: [69_save_destination_check_covers_all_writes.md](../../history/69_save_destination_check_covers_all_writes.md)（v0.4 でユーザー確定 2026-12-05 → 最終 v0.9・2026-12-05 に凍結）
 - モード: **暫定仕様先行モード**（決める事項が多く探索的・正本 `data_schema` §5.8.3・§5.8.5・§5.8.7・§5.8.10 に跨るため）。番号対応: phase 90 / 暫定 69 / decisions 90。
 
 ## 確定（ユーザー 2026-12-04〜05）

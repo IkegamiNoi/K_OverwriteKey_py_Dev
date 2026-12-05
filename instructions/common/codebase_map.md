@@ -70,18 +70,19 @@ keyseq/presentation/
         config_io/             # 構成セット・個別JSONの保存/読込を7クラスへ分割（所有者フォルダ・計画04）
             keymap_set_io.py   # KeymapSetIo: 構成セット+ 専用ヘルパ。`save_keymap_set_to(..., save_as=False)`（名前を付けて保存は `save_as=True`）は保存の開始時に `ConfigService.read_child_save_location` で記録を 1 回読み、`save_location_decision.decide_save_location` で問いかけの要否・`split_base_dir`・付け替えの有無・書く記録を決める（phase 89）。問いかけ `ask_save_location` は `ask_choice` の id（`nearby` / `default` / × / Esc = `dismissed` / 選ばずに消えた = `abort`）を返し、`abort` は中止（`save_keymap_set_to` は書き込まずに `False`。依存の確認の `DEPENDENCY_ABORTED` も同じく中止・phase 85）。付け替える保存（問いかけで nearby）では保存の開始時に `ConfigService.resolve_relocation` で `RelocationPlan`（`application/save_plan.py`・`moved` = 移す子 / `required_parents` = 直接の親）を 1 回だけ作り、行の組み立て（`child_save_rows`・`allow_skip=False`）と計算し直しへ渡す
             save_location_decision.py  # decide_save_location（純関数・phase 89）: 構成フォルダの中か・名前を付けて保存か・読んだ記録・問いかけの関数から `SaveLocationDecision`（`split_base_dir` / `relocate` / `record`）か中止の `None` を返す（`data_schema` §5.4 の表）
-            keymap_set_child_save_collection.py  # KeymapSetChildSaveCollector（`KeymapSetIo._child_save`）: 構成セットの保存の子ファイル保存の計画の収集（`_collect_child_save_plan`）・計算し直し・依存の確認（phase 88 task_05_refactor で keymap_set_io.py から移動・提案書 32）。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）
+            keymap_set_child_save_collection.py  # KeymapSetChildSaveCollector（`KeymapSetIo._child_save`）: 構成セットの保存の子ファイル保存の計画の収集（`_collect_child_save_plan`）・計算し直し・依存の確認（phase 88 task_05_refactor で keymap_set_io.py から移動・提案書 32）。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）。phase 90: 付け替えの無い保存でも同じ `relocate_existing` で照合し、一覧に出ない「保存」の子が既存ファイルへ書くとき（`_unlisted_overwrite_rows`）も確認へ回す。`_original_source_paths` で一覧外の行を元の source_path の実在で判定する。通知は付け替えかトリガーセットの保存先の変化で再計算に入ったときだけ
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
             io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）
             choice_dialog.py   # ask_choice: 操作名をボタンに表示する選択式モーダルダイアログ（上書き / 別名保存… / キャンセル等）。`abort=` を渡すと結果の初期値が「中止」になり、終了の流れが閉じた窓は ✕ でも `abort` を返す（phase 85）
-            keymap_file_io.py  # KeymapFileIo: キーマップ個別 JSON
+            keymap_file_io.py  # KeymapFileIo: キーマップ個別 JSON（phase 90: 絞り込み前の `app.data` を `reservation_runtime` として渡し、依存の親の判定も同じ予約で）
+            individual_save_recheck.py  # 個別保存（キーマップ・トリガーセット）の共通部（phase 90）: `resolve_targets`（絞り込み前の予約で最終の保存先）・`retarget_rows`・`original_source_paths`（一覧外の行の元パス）・`confirm_recalculated_overwrites`（表示からずれた行・一覧外の行の上書き確認。`rebuild` の閉包は呼び出し元の `rows` をその場で伸ばすことに依存）
             trigger_set_file_io.py  # TriggerSetFileIo: トリガーセット個別 JSON
-            sequence_file_io.py     # SequenceFileIo: 出力シーケンス個別 JSON
+            sequence_file_io.py     # SequenceFileIo: 出力シーケンス個別 JSON（phase 90: runtime 全体と構成セットのパスを渡して書き込み前の照合・別名保存の中止でラベルを戻す）
             child_save_rows.py      # 子ファイルの共有状況判定と行モデル（判定名 / 表示文言 / 既定アクション）
             child_save_dialog.py    # ChildSaveDialog: 子一覧 / 依存確認 / 再計算先の上書き確認（共有 hover_tooltip を使用）。依存の確認が選ばずに消えたら `DEPENDENCY_ABORTED`（phase 85）
             child_save_columns.py   # ChildSaveColumns: 子一覧の列幅（保存先パスだけ weight）・見出しの境界 3 つのドラッグ・開いたときの大きさと最小の大きさ（phase 44）
-            child_save_plan.py      # 行の選択・確定エントリ・既定規則から保存計画を組み立てる
+            child_save_plan.py      # 行の選択・確定エントリ・既定規則から保存計画を組み立てる（`original_paths` があれば一覧外の行を元の source_path の実在で判定・phase 90）。`build_child_rows` は一覧外の子の確認用の行を一覧と同じ作りで組む
             save_target_snapshot.py # 保存の対象のトリガー一覧の実体と行の並びの固定（capture_all / capture_active）と書き込み直前の照合（snapshot_matches）（phase 43）
             reference_cleanup_io.py # ReferenceCleanupIo: 参照元の掃除のフロー（保存確認→検査→確認→除去→通知）
             orphan_sweep_io.py      # OrphanSweepIo: 未使用ファイルの整理のフロー（保存確認→走査→候補一覧→確認→退避→通知）+ 走査先設定の保存（→ StartupIo）
@@ -341,7 +342,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
       `child_save_columns.py` が見出し・一覧共通の列幅・最小サイズと見出しの3境界のドラッグを担当し、保存先パスだけ weight=1 で幅の変化を受け持つ。
       対象名の上限は OPENING_WIDTH（960px）基準の一覧幅の3割。最小幅が画面を超えるときは対象名・共有状況・種別の順に縮める（操作列は固定、各列の最小幅でも収まらない場合は受容）。
     - child_save_plan.py: 一覧の選択 > 確定エントリ > 既定規則（保存先に実体があれば保存しない /
-      無ければ保存）の優先順位で `SavePlan` を組み立てる
+      無ければ保存。source_path を持つ移さない子は元の source_path の実在で・phase 90）の優先順位で `SavePlan` を組み立てる
     - **カスケードが書くのは startup / 構成セット / トリガーセット / 出力シーケンス / キーマップ**。
       **プリセットは書かない**（§5.10.3。書き手は `HotkeyPresetsIo` の 1 本）
     - KeymapSetIo が上記を束ね、`config_service.save_runtime_data` へ計画を渡す。
@@ -525,11 +526,11 @@ View が App へウィジェット参照を生やす逆流（`app.hook_toggle_bt
 | ファイル | 責務 |
 |---|---|
 | `__init__.py` | **`ConfigService` 本体**。公開面 / パス基盤（`canonical_path` / `is_path_within` / `to_config_relative_or_absolute`）/ 起動時ロード / 個別キーマップの読込と計画なし保存 / 出力シーケンスの正規化 / プリセットの委譲 / `_parent_refs` 操作 |
-| `keymap_save_plan.py` | **個別キーマップの保存計画一式**（phase 36 で `__init__.py` から切り出し）。入口 `save_keymap_with_plan(service, ...)`（`ConfigService.save_keymap_file` から呼ぶ）。保存先の検証・payload の書込み・保存後の未保存フラグの解除と保留分の印 |
-| `child_file_io.py` | **出力シーケンス/トリガーセットファイル単体の読み書き**（phase 36 で `__init__.py` から切り出し）。`ConfigService` の `load_sequence_file` / `save_sequence_file` / `load_trigger_set_file` / `save_trigger_set_file` は同シグネチャの 1 行委譲（presentation が呼び、テストが `patch.object` で差し替えるため） |
+| `keymap_save_plan.py` | **個別キーマップの保存計画一式**（phase 36 で `__init__.py` から切り出し）。入口 `save_keymap_with_plan(service, ...)`（`ConfigService.save_keymap_file` から呼ぶ）。保存先の検証・payload の書込み・保存後の未保存フラグの解除と保留分の印。phase 90: `reservation_runtime` で予約・依存の親・K を絞り込み前で計算し、W に構成セット本体・起動設定・履歴を加える |
+| `child_file_io.py` | **出力シーケンス/トリガーセットファイル単体の読み書き**（phase 36 で `__init__.py` から切り出し）。`ConfigService` の `load_sequence_file` / `save_sequence_file` / `load_trigger_set_file` / `save_trigger_set_file` は同シグネチャの 1 行委譲（presentation が呼び、テストが `patch.object` で差し替えるため）。phase 90: `save_trigger_set_file` は runtime 全体から予約（`_individual_sequence_reservations`）と照合（`_validate_trigger_set_destinations`）を作ってから書く。`save_sequence_file` は `runtime_data` を渡されたときだけ照合する（`_validate_sequence_destination`・自分の元ファイルは K から除く） |
 | `contracts.py` | **公開面**（phase 12 で新設）。**判定名・理由コード・結果型（dataclass）の唯一の定義**（定数 34 / 型 9）。**`config_service` 内の他モジュールを import しない**（依存は実装モジュール → `contracts` の一方向）。**presentation はこのモジュールと `ConfigService` の委譲メソッドだけを見る**（`spec_detail/architecture.md` §3.2）。実装モジュール側は `from . import contracts` + `contracts.NAME` で参照する（`from .contracts import NAME` は名前が再束縛され逆戻り防止テストが書けないため不可）。**内部表現（`QUARANTINE_DIR_NAME` / `UNIT_ID_PATTERN` / `ENTRY_*` / `CANDIDATE_DIRS`）はここへ置かない** |
-| `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定）。`relocate_existing=True`（nearby の付け替え・`data_schema` §5.8.10）では `_validate_relocation_sources` が移す子の元ファイルと書く先（子・構成セット本体・起動設定・`additional_destination_paths`）を比較用表記・realpath・samefile で照合し、重なれば `SavePlanError`（`relocation_source_overwrite`）。`preview_child_payloads` は書かずに同じ検証を通す（個別プリセットの複製の前に使う） |
-| `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス）。`split_base_dir` ありの保存では付け替えの有無に関わらず構成セットのフォルダの下の既存の子の source_path を先に予約する（`_reserve_existing_children`・phase 89）。`build_keymap_set_payload` は渡された `child_save_location` を空でなければ書く |
+| `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定）。`relocate_existing=True`（nearby の付け替え・`data_schema` §5.8.10）では `_validate_relocation_sources` が移す子の元ファイルと書く先（子・構成セット本体・起動設定・`additional_destination_paths`）を比較用表記・realpath・samefile で照合し、重なれば `SavePlanError`（`relocation_source_overwrite`）。`preview_child_payloads` は書かずに同じ検証を通す（個別プリセットの複製の前に使う）。phase 90: 書き込み前の照合は `_validate_destination_overlaps` 1 本（W = 書く子・`additional_destination_paths`〔構成セット本体・起動設定・履歴・プリセット〕/ K = 書かない子・移す子の元ファイル・`additional_unsaved_source_paths`・親を書かない別名保存の子の旧パス〔`_save_as_sources_with_unsaved_parents`〕。理由は元ファイル → 書かない子 → W の重複の順）。`outside_child_source_paths` は絞り込みの外の子の source_path を集める。`resolve_child_save_targets` / `find_dependency_blocked_parents` は `reservation_runtime` で絞り込み前の予約を使える |
+| `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス）。すべての構成セットの保存で、`reservation_runtime`（無ければ渡された runtime）の既存の子の source_path を子ごとに先に予約する（`_reserve_existing_children` / `_reserve_sources`・`PathReservations`〔持ち主・上書き保存の持ち主・明示先の印 `explicit_only_paths`〕・phase 89 → 90）。別名保存の明示先は 3 種とも採番の前に使用済みにする。`build_keymap_set_payload` は渡された `child_save_location` を空でなければ書く |
 | `sample_install.py` | **初回のサンプルのインストール**（phase 77）。`install_sample` が `config/user/` へ見本の構成セットと子を保存計画つきで書く（`save_runtime_data` を直接呼ぶ・構成フォルダの中）。既存の子との衝突の確認（`_find_conflicting_children`）・`check_sample_complete` |
 | `child_save_location.py` | **構成セットの保存場所の記録の読み取り**（phase 89・`data_schema` §5.3 `child_save_location`）。`read_child_save_location`（通常のファイルでない・読めない・`RecursionError`・不正な値は `""` = 未記録）・`normalize_child_save_location`。`ConfigService.read_child_save_location` は 1 行委譲。runtime には載せない |
 | `save_path_resolution.py` | 保存先の解決と既定命名（`slugify_file_stem` の実体・一意パス採番）。nearby の付け替えでは `is_relocated_source`（source のフォルダが移す先と違うか）・`relocated_save_path`（移す先 + 元のファイル名・使用済みなら `<stem>_N.json`） |
