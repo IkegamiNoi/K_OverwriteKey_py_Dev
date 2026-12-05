@@ -303,13 +303,14 @@ class ChildPathReservationTest(unittest.TestCase):
                     numbered: {"actions": second["actions"]}}
         self.save_and_assert_payloads(data, expected)
 
-    def test_explicit_save_as_keeps_used_mark_when_reserved_owner_is_processed(self):
+    def test_explicit_save_as_keeps_used_mark_for_numbered_child(self):
         data = self.make_runtime()
         self.set_default_trigger_source(data["keymaps"][0])
         triggers = data["keymaps"][0]["triggers"]
         reserved_owner = triggers[0]
         source = self.path("config", "user", "sequences", "X.json")
-        self.set_sequence_source(reserved_owner, source)
+        reserved_owner.pop(self.service.INTERNAL_SEQUENCE_SOURCE_PATH, None)
+        reserved_owner["label"] = "X"
         alias = {"key": "f2", "label": "alias", "actions": [
             {"type": "text", "value": "explicit alias"},
         ]}
@@ -354,6 +355,61 @@ class ChildPathReservationTest(unittest.TestCase):
             numbered: {"actions": new_sequence["actions"]},
         }, plan=plan)
         self.assert_source_path(saved["keymaps"][0]["triggers"][0][self.service.INTERNAL_SEQUENCE_SOURCE_PATH], other_path)
+
+    def test_overwrite_keeps_own_source_despite_explicit_destination(self):
+        source_keys = {
+            CHILD_KEYMAP: self.service.INTERNAL_KEYMAP_SOURCE_PATH,
+            CHILD_TRIGGER_SET: self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH,
+            CHILD_SEQUENCE: self.service.INTERNAL_SEQUENCE_SOURCE_PATH,
+        }
+        for kind, source_key in source_keys.items():
+            for alias_first in (True, False):
+                with self.subTest(kind=kind, alias_first=alias_first):
+                    data = self.make_runtime(("a", "b"))
+                    owner = data["keymaps"][1]
+                    child = owner["triggers"][0] if kind == CHILD_SEQUENCE else owner
+                    source = child[source_key]
+                    alias_key = compose_sequence_key("a", "f1") if kind == CHILD_SEQUENCE else "a"
+                    owner_key = compose_sequence_key("b", "f1") if kind == CHILD_SEQUENCE else "b"
+                    if not alias_first:
+                        data["keymaps"].reverse()
+                    plan = SavePlan((ChildSaveEntry(kind, alias_key, ACTION_SAVE_AS, source),))
+
+                    targets = self.service.resolve_child_save_targets(
+                        data, config_root=self.root, keymap_set_path=self.keymap_set_path,
+                        save_plan=plan,
+                    )
+
+                    self.assertEqual(targets[(kind, alias_key)], source)
+                    self.assertEqual(targets[(kind, owner_key)], source)
+
+    def test_explicit_destination_does_not_restore_consumed_source_mark(self):
+        source_keys = {
+            CHILD_KEYMAP: self.service.INTERNAL_KEYMAP_SOURCE_PATH,
+            CHILD_TRIGGER_SET: self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH,
+            CHILD_SEQUENCE: self.service.INTERNAL_SEQUENCE_SOURCE_PATH,
+        }
+        for kind, source_key in source_keys.items():
+            with self.subTest(kind=kind):
+                data = self.make_runtime(("b", "a", "c"))
+                first, _, last = data["keymaps"]
+                if kind == CHILD_SEQUENCE:
+                    first, last = first["triggers"][0], last["triggers"][0]
+                source = first[source_key]
+                last[source_key] = source
+                alias_key = compose_sequence_key("a", "f1") if kind == CHILD_SEQUENCE else "a"
+                first_key = compose_sequence_key("b", "f1") if kind == CHILD_SEQUENCE else "b"
+                last_key = compose_sequence_key("c", "f1") if kind == CHILD_SEQUENCE else "c"
+                plan = SavePlan((ChildSaveEntry(kind, alias_key, ACTION_SAVE_AS, source),))
+
+                targets = self.service.resolve_child_save_targets(
+                    data, config_root=self.root, keymap_set_path=self.keymap_set_path,
+                    save_plan=plan,
+                )
+
+                self.assertEqual(targets[(kind, first_key)], source)
+                self.assertEqual(targets[(kind, alias_key)], source)
+                self.assertNotEqual(targets[(kind, last_key)], source)
 
 
 if __name__ == "__main__":

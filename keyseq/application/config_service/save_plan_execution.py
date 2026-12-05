@@ -527,16 +527,9 @@ def validate_save_plan(service,
                     tr("application.save_plan_execution.mkdir_failed", kind=entry.kind, key=entry.key)
                 ) from exc
 
-    destinations: set[str] = set()
-    for item in (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"]):
-        if item["skip"]:
-            continue
-        canonical = service.canonical_path(item["resolved_path"], config_root)
-        if canonical in destinations:
-            raise SavePlanError(tr("application.save_plan_execution.destination_duplicate", path=item['resolved_path']))
-        destinations.add(canonical)
-    _validate_relocation_sources(service, payloads, config_root,
-        additional_destination_paths=additional_destination_paths)
+    _validate_destination_overlaps(
+        service, payloads, config_root, additional_destination_paths
+    )
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
         raise SavePlanError(tr("application.save_plan_execution.keymap_save_required", key=blocked_sets[0]))
@@ -547,18 +540,41 @@ def validate_save_plan(service,
             tr("application.save_plan_execution.trigger_set_save_required", key=blocked_keys[0])
         )
 
-def _validate_relocation_sources(service, payloads: dict[str, Any], config_root: str, *,
+def _validate_destination_overlaps(
+    service, payloads: dict[str, Any], config_root: str,
     additional_destination_paths: tuple[str, ...] = (),
 ) -> None:
     children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
-    sources = [
+    destinations = [
+        item["resolved_path"] for item in children if not item["skip"]
+    ] + list(additional_destination_paths)
+    moved_sources = [
         item["source_path"]
         for item in children if item.get("relocated") and item.get("source_path")
     ]
-    destinations = [item["resolved_path"] for item in children if not item["skip"]]
-    for path in (*destinations, *additional_destination_paths):
-        if any(_paths_refer_to_same_file(service, path, source, config_root) for source in sources):
-            raise SavePlanError(tr("application.save_plan_execution.relocation_source_overwrite", path=path))
+    skipped_sources = [
+        item["source_path"] for item in children
+        if item["skip"] and item.get("source_path")
+    ]
+    for path in destinations:
+        if any(_paths_refer_to_same_file(service, path, source, config_root)
+               for source in moved_sources):
+            raise SavePlanError(tr(
+                "application.save_plan_execution.relocation_source_overwrite", path=path,
+            ))
+    for path in destinations:
+        if any(_paths_refer_to_same_file(service, path, source, config_root)
+               for source in skipped_sources):
+            raise SavePlanError(tr(
+                "application.save_plan_execution.destination_overlaps_unsaved_child",
+                path=path,
+            ))
+    for index, path in enumerate(destinations):
+        if any(_paths_refer_to_same_file(service, path, other, config_root)
+               for other in destinations[:index]):
+            raise SavePlanError(tr(
+                "application.save_plan_execution.destination_duplicate", path=path,
+            ))
 
 
 def _paths_refer_to_same_file(service, left: str, right: str, config_root: str) -> bool:

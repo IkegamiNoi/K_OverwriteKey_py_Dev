@@ -4,35 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T02:10:00
-phase: instructions/phase/90_save_destination_check_covers_all_writes（起票済・タスク未着手）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
+last_updated: 2026-12-05T04:00:00
+phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01・01b・02 完了）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
-last_commit_location: worktree `claude/device-visual-inspection-084e62`（task_04 = c1c98ed6・handoff 728f6ab4）。push はユーザー。phase 90 の起票は worktree `claude/idea-80-explanation-d32a2a` で未コミット
+last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_01b + task_02 をまとめてコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-presence: away（戻る予定 未定）
-focus: **phase 90 進行中（暫定 69 v0.4）。task_01 完了・コミット済（bed116e1）。task_02 は実装途中（未コミット）で、暫定 69 §5 の条項間の矛盾が見つかりユーザー判断待ち（下の next_action 先頭）。**
-mode: blocked
+focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02 完了・コミット済。次は task_03（一覧外の行の判定と付け替えの無い保存の再確認）。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-05T02:10:00
+ts: 2026-12-05T04:00:00
 who: main
 summary: |
-  task_02（W・K の照合と文言）: 本体 `save_plan_execution._validate_destination_overlaps` と文言キー `destination_overlaps_unsaved_child`（ja/en）は codex-implementer が実装・main が差分を確認。新規テスト `tests/test_save_destination_overlap.py` は codex-implementer（1〜8・4〜7 が空）→ codex-delegating-implementer（Sol・Luna 不使用）で 4〜7 を書き直し。
-  実行: 12 件中 2 件 error（test_2・3 が公開の `ConfigService.preview_child_payloads` に無い引数 `additional_destination_paths` を渡している = テスト側の誤り・未修正）。
-  発見（仕様の矛盾・spec_change_workflow の B）: 既存の子 B の source_path を A の別名保存先に選ぶと、B（上書き保存）が §5 の帰結・§8-8 に反して黙って別のパスへずれ中止しない（トリガーセットは行の順序に関わらず・キーマップは a→b の順だけ）。再現 = /private/tmp/claude-501/s/926140407934/scratchpad/order_check.py（消える可能性あり）。
+  ユーザー判断「A（推奨）で直す」→ 暫定 69 v0.5（上書き保存する既存の子は明示先の印より自分の source_path を優先）・decisions 記録・task_01b 起票。
+  task_01b: codex-delegating-implementer（Sol・サブエージェント不使用）で `explicit_only_paths`・`mark_used_path`・`can_use_source_path`。英訳されたコメントを main が日本語へ戻した。既存テスト 1 件の対象を新しい子へ差し替え（v0.5 で無くなる挙動に依存していたため）。
+  task_02 の残り: codex-implementer で test_2・3（モジュールの preview を直接呼ぶ）・test_6（2 種 × 順序 2 × 上書き/書かない）を修正。
+  verifier: compileall clean・新規 23 件・既存 22/42/17/26 件・tests 2379 件 OK（skipped 35）・order_check 4 通りとも中止。reviewer: 採用（参考 3 件 = W の重複照合が O(n²)・関数の docstring・テスト差し替えの妥当性）。
+verified: compile=clean / tests=pass 2379 / tests_ui.test_save_nearby_relocation_rows=pass 26
 result_files:
-  - keyseq/application/config_service/save_plan_execution.py / keyseq/shared/i18n/locales/{ja,en}.json / tests/test_save_destination_overlap.py / instructions/phase/90_*/tasks/task_02_write_target_overlap_check.md（すべて未コミット）
+  - keyseq/application/config_service/{save_path_resolution,split_payloads,save_plan_execution}.py / keyseq/shared/i18n/locales/{ja,en}.json / tests/test_child_path_reservation.py / tests/test_save_destination_overlap.py / instructions/history/69_*.md / instructions/phase/90_*/（phase.md・task_01b・task_02）
 
 ## next_action
-- **【ユーザー判断待ち・最優先】暫定 69 §5 の条項間の矛盾**:
-  - 内容: §5 の「予約を外すとき、別名保存先として先に入れた使用済みの印は消さない」（`instructions/history/69_save_destination_check_covers_all_writes.md:123`）を task_01 がそのとおり実装した結果、既存の子 B の元のパスを A の別名保存先に選ぶと、上書き保存の B は自分の元のパスを取れず採番で `config/user/.../b.json` へずれ、中止しない。§5 の帰結（`:127-`・`:109`）と受け入れ条件 §8-8（`:157`）は「B はずれず中止」。
-  - 実装の該当: 明示先を先に使用済みへ入れる `split_payloads.py:57-58`（トリガーセット・出力シーケンス）・`:353`（キーマップは付け替え時のみ）・`:313`（キーマップの明示先を処理時に追加 → 行の順序で結果が変わる）・判定 `save_path_resolution.py:18` の `can_use_path`。
-  - 選択肢:
-    - **A（推奨）**: 上書き保存する既存の子は、**自分の source_path を、他の子の明示先の使用済みの印より優先して取る**（ずれない）。結果として W の重複（`destination_duplicate`）で中止する。§5 の「印は消さない」は「新しい子・移す子・別名保存の子の採番に対して」と限定して書き直す（v0.5）。上書き保存どうしの共有（先の子が取り後の子がずれる）は変えない。修正 = task_01 のコードの追補（`can_use_path` か明示先の印の扱い）+ task_01 / task_02 のテスト（行の順序 2 通り・キーマップ / トリガーセット / 出力シーケンス）。根拠: §5 の帰結・§8-8 が明記・phase 89 の nearby の保存ではこの場面は中止だった（deep-reviewer の指摘 2）・ずれると B の新しいファイルが黙って作られ A が B の元のファイルを上書きする。
-    - B: 現在の挙動を正とし、B は採番でずれる（中止しない）。§5 の帰結・§8-8・§4 を改訂し、ずれは task_03 の再確認（既存ファイルへのずれのときだけ確認）に任せる。ただし A が B の元ファイルを黙って上書きし、他の構成セットが B の元ファイルを共有していると中身が変わる。
-  - 判断後: v0.5 に反映（decisions に記録）→ task_01 の追補（codex 実装エージェント）→ task_02 の残り（test_2・3 の引数の誤りの修正・test_6 を行の順序 2 通りへ）→ verifier → reviewer → task_01 追補と task_02 の `/task_commit` → task_03・04 を連続実行。
+- task_03 のタスク定義を `/task_new` で起票（phase.md の task_03 行・暫定 69 §3.6・§4）→ 実装エージェント → 差分の直読み → verifier → reviewer → `/task_commit`。続けて task_04。task_05 は実機目視（ユーザー）で止まる。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers

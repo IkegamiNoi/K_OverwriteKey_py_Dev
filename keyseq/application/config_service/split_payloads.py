@@ -89,6 +89,7 @@ def _reserve_sources(
     relocate_existing: bool,
 ) -> save_path_resolution.PathReservations:
     reserved = save_path_resolution.PathReservations()
+    reserved.explicit_only_paths.update(_used_save_as_paths(service, save_plan, config_root, kind))
     for child_id, item in items:
         source = str(item.get(source_key) or "").strip()
         if not source:
@@ -310,15 +311,18 @@ def _resolve_keymap_payload_path(
     if action == ACTION_SAVE_AS or (action == ACTION_SKIP and source):
         path = target_path if action == ACTION_SAVE_AS else source
         stored = service.to_config_relative_or_absolute(service._resolve_config_relative_path(path, config_root), config_root)
-        used_paths.add(service.canonical_path(stored, config_root))
+        save_path_resolution.mark_used_path(
+            service.canonical_path(stored, config_root), used_paths, reserved,
+            explicit=action == ACTION_SAVE_AS,
+        )
         return stored
     if relocated:
         return save_path_resolution.relocated_save_path(service, source, keymaps_dir, used_paths, config_root, reserved, child_id)
     if source:
         stored = service.to_config_relative_or_absolute(service._resolve_config_relative_path(source, config_root), config_root)
         canonical = service.canonical_path(stored, config_root)
-        if save_path_resolution.can_use_path(canonical, used_paths, reserved, child_id):
-            used_paths.add(canonical)
+        if save_path_resolution.can_use_source_path(canonical, used_paths, reserved, child_id):
+            save_path_resolution.mark_used_path(canonical, used_paths, reserved)
             return stored
     base_name = save_path_resolution.resolve_keymap_file_base_name(service, keymap, keymap_set_name_path)
     if keymaps_dir and not source:
@@ -458,7 +462,10 @@ def build_trigger_set_payloads(service,
                 config_root,
             )
         resolved_sequence_path = service._resolve_config_relative_path(sequence_path, config_root)
-        used_paths.add(service.canonical_path(resolved_sequence_path, config_root))
+        save_path_resolution.mark_used_path(
+            service.canonical_path(resolved_sequence_path, config_root), used_paths,
+            reserved_sources, explicit=action == ACTION_SAVE_AS,
+        )
         stored_sequence_path = service.to_config_relative_or_absolute(resolved_sequence_path, config_root)
         source_path = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
         resolved_source_path = (
