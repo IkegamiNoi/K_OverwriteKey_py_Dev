@@ -23,6 +23,9 @@ from keyseq.domain.keymap_triggers import (
 )
 from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
 from keyseq.presentation.controllers.config_io.child_save_rows import collect_child_save_rows
+from keyseq.presentation.controllers.config_io.individual_save_recheck import (
+    confirm_recalculated_overwrites, resolve_targets, retarget_rows,
+)
 
 
 class KeymapFileIo:
@@ -129,6 +132,7 @@ class KeymapFileIo:
             config_root=self._app.config_root,
             runtime_data=runtime_data,
             save_plan=save_plan,
+            reservation_runtime=self._app.data,
         )
 
     def _scope_for_keymap(self, keymap: dict) -> dict:
@@ -142,20 +146,21 @@ class KeymapFileIo:
         self, runtime_data: dict, keymap: dict, path: str,
     ) -> SavePlan | None:
         initial = self._initial_keymap_save_plan(runtime_data, keymap, path)
-        targets = self._app.config_service.resolve_child_save_targets(
-            runtime_data,
-            config_root=self._app.config_root,
-            keymap_set_path=self._app.keymap_set_path,
-            save_plan=initial,
+        targets = resolve_targets(self._app, runtime_data, initial)
+        rows = retarget_rows(
+            self._app, runtime_data, self._keymap_child_rows(runtime_data, initial), targets,
         )
-        rows = self._keymap_child_rows(runtime_data, initial)
         choices = {} if not rows else self._app.child_save_dialog.ask_child_save_actions(rows)
         if choices is None:
             return None
-        plan = build_save_plan(
-            data=runtime_data, rows=rows, choices=choices, targets=targets, confirmed=initial,
-        )
-        return self._save_required_trigger_sets(runtime_data, plan, rows)
+
+        def rebuild(selected):
+            plan = build_save_plan(
+                data=runtime_data, rows=rows, choices=selected, targets=targets, confirmed=initial,
+            )
+            return self._save_required_trigger_sets(runtime_data, plan, rows)
+
+        return confirm_recalculated_overwrites(self._app, runtime_data, rows, choices, rebuild)
 
     def _initial_keymap_save_plan(self, runtime_data: dict, keymap: dict, path: str) -> SavePlan:
         key = normalize_identifier(str(keymap.get("id") or ""))

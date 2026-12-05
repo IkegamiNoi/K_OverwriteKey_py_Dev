@@ -308,7 +308,8 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
     # 実 save_X_to_path を走らせ、save_calls に保存呼び出しを記録して「どのパスへ保存したか」を固定する。
     def _keymap_save_patches(self, save_calls):
         def fake_save(
-            path, keymap, *, parent_ref="", config_root="", runtime_data=None, save_plan=None
+            path, keymap, *, parent_ref="", config_root="", runtime_data=None, save_plan=None,
+            reservation_runtime=None,
         ):
             save_calls.append((path, keymap))
             # triggers の実体を保つ保存経路なので、同じ runtime 要素を返す。

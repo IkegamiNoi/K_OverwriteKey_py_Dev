@@ -4,8 +4,6 @@ from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
 
 from keyseq.application.save_plan import (
-    ACTION_SAVE,
-    ACTION_SKIP,
     ACTION_SAVE_AS,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
@@ -13,6 +11,8 @@ from keyseq.application.save_plan import (
     SavePlan,
     split_sequence_key,
     sequence_row_token,
+    compose_sequence_key,
+    split_sequence_row_token,
 )
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
@@ -24,6 +24,10 @@ from keyseq.domain.keymap_triggers import (
 from keyseq.domain.config import normalize_identifier
 from keyseq.shared.i18n import tr
 from keyseq.presentation.controllers.config_io.child_save_rows import collect_child_save_rows
+from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
+from keyseq.presentation.controllers.config_io.individual_save_recheck import (
+    confirm_recalculated_overwrites, resolve_targets, retarget_rows,
+)
 from keyseq.presentation.controllers.config_io.save_target_snapshot import (
     SAVE_TARGET_CHANGED_MESSAGE,
     SaveTargetSnapshot,
@@ -159,42 +163,53 @@ class TriggerSetFileIo:
         if not owner_id:
             return SavePlan()
         scoped_data = {**self._app.data, "keymaps": [owner], "active_keymap_id": owner_id}
-        confirmed = SavePlan(
-            entries=(
-                ChildSaveEntry(CHILD_TRIGGER_SET, owner_id, ACTION_SAVE_AS, path),
-            )
+        confirmed = SavePlan(entries=(ChildSaveEntry(CHILD_TRIGGER_SET, owner_id, ACTION_SAVE_AS, path),))
+        targets = resolve_targets(self._app, scoped_data, confirmed)
+        rows = self._sequence_save_rows(scoped_data, confirmed, targets)
+        choices = {} if not rows else self._app.child_save_dialog.ask_child_save_actions(
+            self._token_rows(rows),
         )
-        targets = self._app.config_service.resolve_child_save_targets(
-            scoped_data,
-            config_root=self._app.config_root,
-            keymap_set_path=self._app.keymap_set_path,
-            save_plan=confirmed,
-        )
-        rows = [
-            replace(row, key=sequence_row_token(*split_sequence_key(row.key)[1:]))
-            for row in collect_child_save_rows(
-                data=scoped_data,
-                dirty_tracker=self._app.dirty_tracker,
-                config_service=self._app.config_service,
-                config_root=self._app.config_root,
-                keymap_set_path=self._app.keymap_set_path,
-                save_plan=confirmed,
-            )
-            if row.kind == CHILD_SEQUENCE and split_sequence_key(row.key)[0] == owner_id
-        ]
-        choices = {} if not rows else self._app.child_save_dialog.ask_child_save_actions(rows)
         if choices is None:
             return None
-        entries = []
-        for (kind, key), target in targets.items():
-            if kind != CHILD_SEQUENCE or split_sequence_key(key)[0] != owner_id:
-                continue
-            trigger_key = sequence_row_token(*split_sequence_key(key)[1:])
-            action, destination = choices.get(
-                (kind, trigger_key), (ACTION_SKIP if os.path.exists(target) else ACTION_SAVE, ""),
-            )
-            entries.append(ChildSaveEntry(kind, trigger_key, action, destination))
-        return SavePlan(entries=tuple(entries))
+        plan = confirm_recalculated_overwrites(
+            self._app, scoped_data, rows, self._composite_choices(owner_id, choices),
+            lambda selected: build_save_plan(
+                data=scoped_data, rows=rows, choices=selected, targets=targets, confirmed=confirmed,
+            ),
+            lambda needed: self._confirm_sequence_overwrites(owner_id, needed),
+        )
+        if plan is None:
+            return None
+        return SavePlan(entries=tuple(
+            replace(entry, key=sequence_row_token(*split_sequence_key(entry.key)[1:]))
+            for entry in plan.entries if entry.kind == CHILD_SEQUENCE
+        ))
+
+    def _sequence_save_rows(self, data: dict, plan: SavePlan, targets: dict) -> list:
+        rows = collect_child_save_rows(
+            data=data, dirty_tracker=self._app.dirty_tracker,
+            config_service=self._app.config_service, config_root=self._app.config_root,
+            keymap_set_path=self._app.keymap_set_path, save_plan=plan,
+        )
+        return retarget_rows(
+            self._app, data, [row for row in rows if row.kind == CHILD_SEQUENCE], targets,
+        )
+
+    @staticmethod
+    def _token_rows(rows: list) -> list:
+        return [replace(row, key=sequence_row_token(*split_sequence_key(row.key)[1:]))
+                for row in rows]
+
+    @staticmethod
+    def _composite_choices(owner_id: str, choices: dict) -> dict:
+        return {(kind, compose_sequence_key(owner_id, *split_sequence_row_token(key))): value
+                for (kind, key), value in choices.items()}
+
+    def _confirm_sequence_overwrites(self, owner_id: str, rows: list) -> dict | None:
+        replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(
+            self._token_rows(rows),
+        )
+        return None if replacements is None else self._composite_choices(owner_id, replacements)
 
     def _default_trigger_set_stem(self) -> str:
         owner = trigger_set_owner(self._app.data)

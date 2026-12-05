@@ -4,29 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T06:00:00
+last_updated: 2026-12-05T08:00:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01・01b・02 完了）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_01b + task_02 をまとめてコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02・03・04 完了・コミット済。次は task_04b（個別保存の presentation 側）。**
-mode: implementing
+focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02・03・04・04b 完了・コミット済。次は task_05（統合確認・Windows / macOS の実機目視はユーザー）。連続実行の許可は task_04 までのため、task_05 の進め方をユーザーに確認中。**
+mode: blocked
 
 ## last_action
-ts: 2026-12-05T06:00:00
+ts: 2026-12-05T08:00:00
 who: main
 summary: |
-  task_04 の起票前に codex-explorer で調査（トリガーセットを保存 = application `child_file_io.save_trigger_set_file`・照合も予約も無し / キーマップを保存は絞り込み後の runtime だけで予約と照合）→ main が裏取り。
-  task_04 を application 側（task_04）と presentation 側（task_04b）に分割し phase.md を更新。task_04 を codex-delegating-implementer（Sol・Luna をテスト作成と静的確認に使用）で実装: `reservation_runtime` 引数（公開の save_keymap_file・resolve_child_save_targets）・`outside_child_source_paths`・`additional_unsaved_source_paths`・トリガーセットを保存の予約と照合・新規 tests/test_individual_save_reservation.py。
-  reviewer へ見てほしい点: child_file_io が他モジュールの非公開関数（`_reserve_sources`・`_validate_destination_overlaps`）を呼ぶ。
-result_files:
-  - keyseq/application/config_service/{__init__,child_file_io,keymap_save_plan,save_plan_execution,split_payloads}.py / tests/test_individual_save_reservation.py / instructions/phase/90_*/（phase.md・tasks/task_04_individual_save_reservation_and_check.md）
-  verifier: compileall clean・新規 6 件・関連 104 件・tests 2385 件 OK・tests_ui 2 モジュール OK。reviewer: 採用（任意: 非公開関数 `_reserve_sources`・`_validate_destination_overlaps` の公開名化 / `_individual_sequence_reservations` に normalized を渡す / keymap_ids=set() の意図のコメント / テストの効いていない SAVE_AS エントリの整理）。
+  task_04b: codex-delegating-implementer（Sol・Luna をテスト草案に使用）で `individual_save_recheck.py`・keymap_file_io / trigger_set_file_io の配線と再確認・新規 tests_ui/test_individual_save_recheck.py。main が tests_ui/test_config_io_characterization.py の保存スタブに `reservation_runtime=None` を追加（期待値不変）。
+  reviewer: 修正して採用（中 1 件: `retarget_rows` が移行したトリガーセットの行に migration_parent_path を渡さず share_state が旧来と食い違いうる）→ codex-implementer で「ずれない行は元の行のまま・ずれて作り直す移行行には keymap_set_path を渡す」+ テスト 1 件。
+  verifier（修正後）: compileall clean・新規 6 件・tests_ui 4 モジュール（54 / 69 / 19 / 45）・tests 2385 件 OK。
+verified: compile=clean / tests=pass 2385 / tests_ui 個別保存の関連モジュール=pass
 
 ## next_action
-- task_04b（presentation: 個別保存 2 経路へ `reservation_runtime` を渡す配線と確認後のずれの再確認・§8-8b）を `/task_new` で起票（task_04 の reviewer の任意指摘のうち公開名化・normalized を渡す・コメントを含めるかを判断）→ 実装 → verifier → reviewer → `/task_commit`。task_05 は実機目視（ユーザー）で止まる。
+- **【ユーザー確認】task_05 の進め方**: 統合確認（verifier で tests・tests_ui〔Mac はモジュール指定〕・smoke・§8-11 の既存テスト）と統合レビュー（deep-reviewer + codex-reviewer）を先に進め、Windows / macOS の実機目視の依頼で止まる。
+- task_05 の後は task_06（正本反映・暫定 69 の凍結・decisions_archive/90・idea_80 完了・/refactor_check）。
+- 参考（任意の改善・未実施）: task_04 reviewer = application の非公開関数の公開名化・`_individual_sequence_reservations` に normalized を渡す・keymap_ids=set() の意図のコメント / task_04b reviewer = SHARE_SOLE・seen・置き換え経路の専用テスト。task_06 の /refactor_check で扱うか判断。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers
