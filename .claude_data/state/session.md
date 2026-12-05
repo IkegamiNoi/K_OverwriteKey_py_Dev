@@ -4,30 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T04:00:00
+last_updated: 2026-12-05T05:00:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01・01b・02 完了）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 86
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_01b + task_02 をまとめてコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02 完了・コミット済。次は task_03（一覧外の行の判定と付け替えの無い保存の再確認）。**
+focus: **phase 90 進行中（暫定 69 v0.5）。task_01・01b・02 完了・コミット済（52589192）。task_03 完了・コミット済。次は task_04（個別保存・§5.1）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-05T04:00:00
+ts: 2026-12-05T05:00:00
 who: main
 summary: |
-  ユーザー判断「A（推奨）で直す」→ 暫定 69 v0.5（上書き保存する既存の子は明示先の印より自分の source_path を優先）・decisions 記録・task_01b 起票。
-  task_01b: codex-delegating-implementer（Sol・サブエージェント不使用）で `explicit_only_paths`・`mark_used_path`・`can_use_source_path`。英訳されたコメントを main が日本語へ戻した。既存テスト 1 件の対象を新しい子へ差し替え（v0.5 で無くなる挙動に依存していたため）。
-  task_02 の残り: codex-implementer で test_2・3（モジュールの preview を直接呼ぶ）・test_6（2 種 × 順序 2 × 上書き/書かない）を修正。
-  verifier: compileall clean・新規 23 件・既存 22/42/17/26 件・tests 2379 件 OK（skipped 35）・order_check 4 通りとも中止。reviewer: 採用（参考 3 件 = W の重複照合が O(n²)・関数の docstring・テスト差し替えの妥当性）。
-verified: compile=clean / tests=pass 2379 / tests_ui.test_save_nearby_relocation_rows=pass 26
+  task_03 起票 → codex-delegating-implementer（Sol・サブエージェント不使用）で `child_save_plan.build_save_plan(original_paths=)`・`_original_source_paths`・`_relocation_targets_changed` の早期 return 削除（relocate_existing=relocation is not None）・付け替えの無い保存の再計算の通知を空に・新規 tests_ui/test_save_unlisted_rows_and_recheck.py。
+  verifier: compileall clean・tests 2379 OK・tests_ui の関連 10 モジュールのうち test_keymap_set_save_abort が 2 失敗・新規テストが保存場所のダイアログで停止。
+  main の修正（テストのみ・期待値不変）: test_keymap_set_save_abort の差し替え一覧に `_relocation_targets_changed` を追加（スタブに config_root が無い）/ 新規テストで `paths.is_within_config_root` を差し替え・正規化の label を比較から外す → 2 モジュール 8 件 OK。
+verified: compile=clean / tests=pass 2379 / tests_ui 関連モジュール=pass（main の再実行分を含む）
 result_files:
-  - keyseq/application/config_service/{save_path_resolution,split_payloads,save_plan_execution}.py / keyseq/shared/i18n/locales/{ja,en}.json / tests/test_child_path_reservation.py / tests/test_save_destination_overlap.py / instructions/history/69_*.md / instructions/phase/90_*/（phase.md・task_01b・task_02）
+  - keyseq/presentation/controllers/config_io/{child_save_plan,keymap_set_child_save_collection}.py / tests_ui/test_save_unlisted_rows_and_recheck.py / tests_ui/test_keymap_set_save_abort.py / instructions/phase/90_*/tasks/task_03_unlisted_rows_and_recheck.md
+  reviewer: 採用（参考のみ: 8a で上書き確認が呼ばれないことの assert が無い・付け替えの無い保存で解決が 1 回増える）。
 
 ## next_action
-- task_03 のタスク定義を `/task_new` で起票（phase.md の task_03 行・暫定 69 §3.6・§4）→ 実装エージェント → 差分の直読み → verifier → reviewer → `/task_commit`。続けて task_04。task_05 は実機目視（ユーザー）で止まる。
+- 続けて task_04（個別保存・暫定 69 §5.1）を `/task_new` で起票 → 実装 → verifier → reviewer → `/task_commit`。task_05 は実機目視（ユーザー）で止まる。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers

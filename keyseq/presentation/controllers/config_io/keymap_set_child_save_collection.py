@@ -42,7 +42,7 @@ class KeymapSetChildSaveCollector:
             choices = {} if not rows else self._app.child_save_dialog.ask_child_save_actions(rows)
             if choices is None:
                 return None, "", False
-            plan = self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=pending)
+            plan = self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=pending, relocation=relocation)
             recalculation_notice = ""
             if self._relocation_targets_changed(
                 rows, save_path, split_base_dir, plan, relocation=relocation,
@@ -122,14 +122,39 @@ class KeymapSetChildSaveCollector:
             **({"relocate_existing": True} if relocation is not None else {}),
         )
 
-    def _build_plan(self, *, rows, choices, targets, confirmed) -> SavePlan:
+    def _build_plan(
+        self, *, rows, choices, targets, confirmed, relocation: RelocationPlan | None = None,
+    ) -> SavePlan:
         return build_save_plan(
             data=self._app.data,
             rows=rows,
             choices=choices,
             targets=targets,
             confirmed=confirmed,
+            original_paths=self._original_source_paths(relocation),
         )
+
+    def _original_source_paths(
+        self, relocation: RelocationPlan | None,
+    ) -> dict[tuple[str, str], str]:
+        service = self._app.config_service
+        sources = [
+            ((CHILD_KEYMAP, str(item["id"])), item.get(service.INTERNAL_KEYMAP_SOURCE_PATH))
+            for item in self._app.data.get("keymaps", [])
+        ]
+        for owner, _, triggers in iter_trigger_sets(self._app.data):
+            owner_id = str(owner["id"])
+            sources.append(((CHILD_TRIGGER_SET, owner_id), owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH)))
+            sources.extend(
+                ((CHILD_SEQUENCE, compose_sequence_key(owner_id, key, occurrence)),
+                 trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH))
+                for trigger, key, occurrence in sequence_rows(triggers)
+            )
+        return {
+            child_id: service.resolve_config_path(str(source), self._app.config_root)
+            for child_id, source in sources
+            if source and not (relocation is not None and child_id in relocation.moved)
+        }
 
     def _collect_rows_and_targets(
         self, save_path: str, split_base_dir: str, pending: SavePlan,
@@ -181,7 +206,7 @@ class KeymapSetChildSaveCollector:
         if confirmed_plan is None:
             return None
         plan, choices, targets = confirmed_plan
-        notice = self._recalculation_notice(rows, targets)
+        notice = self._recalculation_notice(rows, targets) if relocation is not None else ""
         return plan, targets, choices, notice
 
     def _rebuild_plan_with_targets(
@@ -204,7 +229,7 @@ class KeymapSetChildSaveCollector:
             **({"relocate_existing": True} if relocation is not None else {}),
         )
         return (
-            self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+            self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
             targets,
         )
 
@@ -236,12 +261,12 @@ class KeymapSetChildSaveCollector:
             if save_as_rows:
                 plan, targets = self._rebuild_plan_with_targets(
                     rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
-                    split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+                    split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
                     relocation=relocation,
                 )
                 continue
             if not needed:
-                return self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed), choices, targets
+                return self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation), choices, targets
             seen.update((row.kind, row.key, self._app.config_service.canonical_path(row.target_path, self._app.config_root)) for row in needed)
             replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(needed)
             if replacements is None:
@@ -249,7 +274,7 @@ class KeymapSetChildSaveCollector:
             choices = {**choices, **replacements}
             plan, targets = self._rebuild_plan_with_targets(
                 rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
-                split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed),
+                split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
                 relocation=relocation,
             )
         return None
@@ -334,13 +359,11 @@ class KeymapSetChildSaveCollector:
     def _relocation_targets_changed(self, rows, save_path, split_base_dir, plan, *,
         relocation: RelocationPlan | None = None, comparison_targets=None,
     ) -> bool:
-        if relocation is None:
-            return False
         service = self._app.config_service
         targets = service.resolve_child_save_targets(
             self._app.data, config_root=self._app.config_root,
             keymap_set_path=save_path, split_base_dir=split_base_dir,
-            save_plan=plan, relocate_existing=True,
+            save_plan=plan, relocate_existing=relocation is not None,
         )
         return any(
             (entry := plan.entry_for(row.kind, row.key)) is not None and entry.action == ACTION_SAVE

@@ -32,20 +32,21 @@ def build_save_plan(
     choices: Mapping[ChildId, Choice],
     targets: Mapping[ChildId, str],
     confirmed: SavePlan | None = None,
+    original_paths: Mapping[ChildId, str] | None = None,
 ) -> SavePlan:
     """一覧選択、確定済み操作、未変更既定の優先順で保存計画を作る。"""
     choices_by_child = _choices_by_child(rows, choices)
     entries = [
-        _entry_for(CHILD_KEYMAP, key, choices_by_child, targets, confirmed)
+        _entry_for(CHILD_KEYMAP, key, choices_by_child, targets, confirmed, original_paths)
         for key in _keymap_ids(data)
     ]
     entries.extend(
-        _entry_for(CHILD_TRIGGER_SET, str(owner["id"]), choices_by_child, targets, confirmed)
+        _entry_for(CHILD_TRIGGER_SET, str(owner["id"]), choices_by_child, targets, confirmed, original_paths)
         for owner, _, _ in iter_trigger_sets(data)
         if (CHILD_TRIGGER_SET, str(owner["id"])) in targets
     )
     entries.extend(
-        _entry_for(CHILD_SEQUENCE, key, choices_by_child, targets, confirmed)
+        _entry_for(CHILD_SEQUENCE, key, choices_by_child, targets, confirmed, original_paths)
         for key in _sequence_keys(data)
     )
     legacy = data.get("_legacy_trigger_set", {})
@@ -84,6 +85,7 @@ def _entry_for(
     choices: Mapping[ChildId, Choice],
     targets: Mapping[ChildId, str],
     confirmed: SavePlan | None,
+    original_paths: Mapping[ChildId, str] | None,
 ) -> ChildSaveEntry:
     child_id = (kind, key)
     choice = choices.get(child_id)
@@ -93,7 +95,8 @@ def _entry_for(
     confirmed_entry = confirmed.entry_for(kind, key) if confirmed is not None else None
     if confirmed_entry is not None:
         return confirmed_entry
-    action = ACTION_SKIP if os.path.exists(targets[child_id]) else ACTION_SAVE
+    original_path = (original_paths or {}).get(child_id, targets[child_id])
+    action = ACTION_SKIP if os.path.exists(original_path) else ACTION_SAVE
     return ChildSaveEntry(kind, key, action)
 
 

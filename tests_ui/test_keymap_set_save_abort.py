@@ -86,6 +86,7 @@ class KeymapSetSaveAbortTest(unittest.TestCase):
             ("ask_save_location", "default"),
             ("_collect_rows_and_targets", ({}, [])),
             ("_build_plan", SavePlan()),
+            ("_relocation_targets_changed", False),
             ("_blocked_parents", {parent_id: ["child"]}),
             ("_dependency_parent_row", SimpleNamespace(share_state=SHARE_SHARED)),
             ("_blocked_labels", ["child"]),
