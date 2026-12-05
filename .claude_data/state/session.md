@@ -4,10 +4,10 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T19:00:00
+last_updated: 2026-12-05T20:00:00
 phase: なし（phase 90 完了・2026-12-05）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
-last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05e をコミット・21798bfa）。push はユーザー
+last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_06_refactor をコミット・52100b29）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
