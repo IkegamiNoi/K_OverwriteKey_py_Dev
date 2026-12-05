@@ -9,6 +9,7 @@ from unittest.mock import Mock, call, patch
 from keyseq.application.config_service import ConfigService
 from keyseq.application.save_plan import SavePlan
 from keyseq.presentation import app as app_module
+from keyseq.presentation.config_paths import SaveDestinationKind
 from keyseq.presentation.controllers.config_io import keymap_set_io, startup_io
 from keyseq.presentation.controllers.config_io.keymap_set_history_io import KeymapSetHistoryIo
 from keyseq.shared.i18n import fix_language
@@ -26,6 +27,8 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
         self.app._startup_settings = {}
         self.app.data = {"keymaps": [], "triggers": []}
         self.app.config_service = ConfigService(Mock())
+        # 保存先のフォルダの種類の確認（phase 91）は既定のフォルダでない扱いにする（確認を出さない）。
+        self.app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)
         self.io = keymap_set_io.KeymapSetIo(self.app)
         self.app.keymap_set_io = self.io
         self.app.startup_io = startup_io.StartupIo(self.app)

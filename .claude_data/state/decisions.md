@@ -681,3 +681,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### task_01（2026-12-05）
 - 実装 = codex-implementer（量の目安に当たらない）。reviewer = **採用**（軽微 2 点を反映）。
 - **修正して採用（メイン判断）**: presentation が `config_service.quarantine` を直接 import して契約テスト R2 に違反 → facade `ConfigService.quarantine_root` の委譲を 1 つ追加（application の変更はこの 1 つだけ・task 定義に追補）。
+
+### task_02（2026-12-06）
+- 実装 = codex-implementer。1 回目の差分で E2 の確認が読込 `import_config` に入っていた → 差し戻しで `export_config` へ。統合テストは骨組みを渡して追加。reviewer = **採用**（軽微: i18n のキーの並び → メインで整列）。
+- **修正して採用（メイン）**: 既存 `tests_ui/test_keymap_set_history_record.py` は Mock の app のため新しい確認が本物の Toplevel を作って落ちた → setUp で判定を「既定のフォルダでない」に差し替え（期待値不変）。

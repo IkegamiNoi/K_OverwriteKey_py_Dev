@@ -14,6 +14,8 @@ from keyseq.application.save_plan import (
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets
 from keyseq.domain.config import normalize_identifier
 from keyseq.presentation.controllers.config_io import choice_dialog
+from keyseq.presentation.controllers.config_io import destination_kind_confirm
+from keyseq.presentation.config_paths import FOLDER_KIND_EXPORT, FOLDER_KIND_KEYMAP_SET
 from keyseq.presentation.controllers.config_io.keymap_set_child_save_collection import KeymapSetChildSaveCollector
 from keyseq.presentation.controllers.config_io.save_location_decision import (
     SAVE_LOCATION_ABORT,
@@ -114,6 +116,10 @@ class KeymapSetIo:
             filetypes=[("JSON", "*.json"), ("All", "*.*")]
         )
         if not path:
+            return False
+        if not destination_kind_confirm.confirm_save_destination(
+            self._app, path, FOLDER_KIND_KEYMAP_SET, base_keymap_set_path=self._app.keymap_set_path
+        ):
             return False
         return self.save_keymap_set_to(
             path,
@@ -367,6 +373,11 @@ class KeymapSetIo:
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         )
         if not path:
+            return
+        if not destination_kind_confirm.confirm_save_destination(
+            self._app, path, FOLDER_KIND_EXPORT, base_keymap_set_path=self._app.keymap_set_path,
+            include_legacy_settings=True,
+        ):
             return
         try:
             self._app.config_service.export_runtime_data(path, self._app.data)
