@@ -7,6 +7,7 @@ from keyseq.application.save_plan import (
 )
 from keyseq.domain.config import normalize_identifier
 from keyseq.domain.keymap_triggers import iter_trigger_sets
+from keyseq.presentation.controllers.config_io.child_save_plan import build_child_rows
 from keyseq.presentation.controllers.config_io.child_save_rows import (
     SHARE_SOLE, ChildSaveRow, build_row,
 )
@@ -105,8 +106,29 @@ def _needed_rows(app, data: dict, rows: list, plan: SavePlan, targets: dict, see
                 and os.path.exists(target)
                 and (*child_id, canonical(target)) not in seen):
             changed.append(row)
-    return [row for row in retarget_rows(app, data, changed, targets)
-            if row.share_state != SHARE_SOLE]
+    changed_rows = retarget_rows(app, data, changed, targets)
+    changed_rows += _unlisted_overwrite_rows(app, data, rows, plan, targets, seen)
+    return [row for row in changed_rows if row.share_state != SHARE_SOLE]
+
+
+def _unlisted_overwrite_rows(app, data, rows, plan, targets, seen) -> list:
+    def canonical(path):
+        return app.config_service.canonical_path(path, app.config_root)
+
+    listed = {(row.kind, row.key) for row in rows}
+    child_ids = {(entry.kind, entry.key) for entry in plan.entries
+                 if entry.action == ACTION_SAVE and (entry.kind, entry.key) not in listed}
+    candidates = build_child_rows(
+        data, child_ids, targets, config_service=app.config_service,
+        config_root=app.config_root, keymap_set_path=app.keymap_set_path,
+    )
+    sources = original_source_paths(app, data)
+    return [
+        row for row in candidates if os.path.exists(row.target_path)
+        and ((row.kind, row.key) not in sources
+             or canonical(sources[(row.kind, row.key)]) != canonical(row.target_path))
+        and (row.kind, row.key, canonical(row.target_path)) not in seen
+    ]
 
 
 def confirm_recalculated_overwrites(
@@ -114,10 +136,13 @@ def confirm_recalculated_overwrites(
     confirm: Callable[[list], dict | None] | None = None,
 ) -> SavePlan | None:
     seen: set[tuple[str, str, str]] = set()
-    for _ in range(len(rows) + 1):
-        plan = rebuild(choices)
+    plan = rebuild(choices)
+    plan_rows = rows if isinstance(rows, list) else list(rows)
+    row_ids = {(row.kind, row.key) for row in rows}
+    row_ids.update((entry.kind, entry.key) for entry in plan.entries)
+    for _ in range(len(row_ids) + 1):
         targets = resolve_targets(app, data, plan)
-        needed = _needed_rows(app, data, rows, plan, targets, seen)
+        needed = _needed_rows(app, data, plan_rows, plan, targets, seen)
         if not needed:
             return plan
         seen.update((row.kind, row.key, app.config_service.canonical_path(
@@ -126,4 +151,7 @@ def confirm_recalculated_overwrites(
         if replacements is None:
             return None
         choices = {**choices, **replacements}
+        known = {(row.kind, row.key) for row in plan_rows}
+        plan_rows.extend(row for row in needed if (row.kind, row.key) not in known)
+        plan = rebuild(choices)
     return None

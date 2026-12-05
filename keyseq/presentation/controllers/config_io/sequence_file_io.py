@@ -47,12 +47,16 @@ class SequenceFileIo:
         )
         if not path:
             return False
+        previous_label = trigger.get("label")
         try:
             if self._app.io_dialogs.ask_link_label_to_filename(title=tr("config_io.sequence.link_name_title"), path=path):
                 trigger["label"] = self._app.paths.filename_stem(path)
         except RuntimeError:
             return False
-        return self.save_sequence_to_path(trigger, path)
+        saved = self.save_sequence_to_path(trigger, path)
+        if not saved:
+            trigger["label"] = previous_label
+        return saved
 
     def save_sequence_to_path(self, trigger: dict, path: str) -> bool:
         try:

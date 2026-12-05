@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from copy import deepcopy
 from typing import Any, Mapping, Sequence
 
 from keyseq.application.save_plan import (
@@ -11,18 +12,49 @@ from keyseq.application.save_plan import (
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
     ChildSaveEntry,
+    RelocationPlan,
     SavePlan,
     SavePlanError,
     compose_sequence_key,
     sequence_rows,
 )
-from keyseq.domain.keymap_triggers import iter_trigger_sets
+from keyseq.domain.keymap_triggers import INTERNAL_TRIGGER_SET_DIRTY, iter_trigger_sets
 from keyseq.domain.config import normalize_identifier
+from keyseq.presentation.controllers.config_io.child_save_rows import (
+    ChildSaveRow, _append_keymap_save_rows, _append_trigger_set_save_rows,
+)
 from keyseq.shared.i18n import tr
 
 
 Choice = tuple[str, str]
 ChildId = tuple[str, str]
+
+
+def build_child_rows(
+    data: dict[str, Any], child_ids: set[ChildId],
+    targets: Mapping[ChildId, str], *, config_service, config_root: str,
+    keymap_set_path: str, relocation: RelocationPlan | None = None,
+) -> list[ChildSaveRow]:
+    """Build requested rows using list formatting without changing runtime dirtiness."""
+    if not child_ids:
+        return []
+    row_data = deepcopy(data)
+    for keymap in row_data.get("keymaps", []):
+        keymap[config_service.INTERNAL_KEYMAP_DIRTY] = True
+    for owner, _, triggers in iter_trigger_sets(row_data):
+        owner[INTERNAL_TRIGGER_SET_DIRTY] = True
+        for trigger, _, _ in sequence_rows(triggers):
+            trigger[config_service.INTERNAL_SEQUENCE_DIRTY] = True
+    result = []
+    parent = config_service.to_config_relative_or_absolute(keymap_set_path, config_root)
+    _append_keymap_save_rows(
+        result, row_data, targets, "", parent, config_service, config_root, relocation,
+    )
+    _append_trigger_set_save_rows(
+        result, row_data, targets, "", "", keymap_set_path,
+        config_service, config_root, relocation,
+    )
+    return [row for row in result if (row.kind, row.key) in child_ids]
 
 
 def build_save_plan(

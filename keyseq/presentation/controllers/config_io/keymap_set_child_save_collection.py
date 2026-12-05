@@ -16,7 +16,9 @@ from keyseq.application.save_plan import (
 )
 from keyseq.domain.keymap_triggers import iter_trigger_sets, trigger_set_members
 from keyseq.presentation.controllers.config_io.child_save_dialog import DEPENDENCY_ABORTED
-from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
+from keyseq.presentation.controllers.config_io.child_save_plan import (
+    build_child_rows, build_save_plan,
+)
 from keyseq.presentation.controllers.config_io.child_save_rows import (
     SHARE_NEW,
     SHARE_SOLE,
@@ -252,39 +254,66 @@ class KeymapSetChildSaveCollector:
         split_base_dir: str = "",
     ) -> tuple[SavePlan, dict, dict] | None:
         seen = set()
-        for _ in range(len(rows) + 1):
+        plan = self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation)
+        row_ids = {(row.kind, row.key) for row in rows}
+        plan_rows = list(rows)
+        row_ids.update((entry.kind, entry.key) for entry in plan.entries)
+        for _ in range(len(row_ids) + 1):
             recalculated_rows = self._recalculated_existing_rows(
-                rows, choices, targets, save_path, confirmed, relocation=relocation
+                plan_rows, choices, targets, save_path, confirmed, relocation=relocation
             )
-            needed = [row for row in self._recalculated_overwrite_rows(recalculated_rows, choices, confirmed)
+            candidates = self._recalculated_overwrite_rows(recalculated_rows, choices, confirmed)
+            candidates += self._unlisted_overwrite_rows(plan_rows, plan, targets, save_path, relocation)
+            needed = [row for row in candidates
                       if (row.kind, row.key, self._app.config_service.canonical_path(
                           row.target_path, self._app.config_root)) not in seen]
             save_as_rows = self._defaulted_save_as_rows(recalculated_rows, choices, confirmed)
-            for row in save_as_rows:
-                target_path = self._app.child_save_dialog._ask_save_as_path(row)
-                if not target_path:
-                    return None
-                choices = {**choices, (row.kind, row.key): (ACTION_SAVE_AS, target_path)}
             if save_as_rows:
-                plan, targets = self._rebuild_plan_with_targets(
-                    rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
-                    split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
-                    relocation=relocation,
-                )
-                continue
-            if not needed:
-                return self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation), choices, targets
-            seen.update((row.kind, row.key, self._app.config_service.canonical_path(row.target_path, self._app.config_root)) for row in needed)
-            replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(needed)
+                replacements = self._recalculated_save_as_choices(save_as_rows)
+            elif not needed:
+                return self._build_plan(rows=plan_rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation), choices, targets
+            else:
+                seen.update((row.kind, row.key, self._app.config_service.canonical_path(row.target_path, self._app.config_root)) for row in needed)
+                replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(needed)
+                known = {(row.kind, row.key) for row in plan_rows}
+                plan_rows.extend(row for row in needed if (row.kind, row.key) not in known)
             if replacements is None:
                 return None
             choices = {**choices, **replacements}
             plan, targets = self._rebuild_plan_with_targets(
-                rows=rows, choices=choices, confirmed=confirmed, save_path=save_path,
-                split_base_dir=split_base_dir, plan=self._build_plan(rows=rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
+                rows=plan_rows, choices=choices, confirmed=confirmed, save_path=save_path,
+                split_base_dir=split_base_dir, plan=self._build_plan(rows=plan_rows, choices=choices, targets=targets, confirmed=confirmed, relocation=relocation),
                 relocation=relocation,
             )
         return None
+
+    def _recalculated_save_as_choices(self, rows) -> dict | None:
+        choices = {}
+        for row in rows:
+            target_path = self._app.child_save_dialog._ask_save_as_path(row)
+            if not target_path:
+                return None
+            choices[(row.kind, row.key)] = (ACTION_SAVE_AS, target_path)
+        return choices
+
+    def _unlisted_overwrite_rows(self, rows, plan, targets, save_path, relocation):
+        service = self._app.config_service
+        sources = self._original_source_paths(relocation)
+        listed = {(row.kind, row.key) for row in rows}
+        child_ids = {(entry.kind, entry.key) for entry in plan.entries
+                     if entry.action == ACTION_SAVE and (entry.kind, entry.key) not in listed}
+        candidates = build_child_rows(
+            self._app.data, child_ids, targets, config_service=service,
+            config_root=self._app.config_root, keymap_set_path=save_path,
+            relocation=relocation,
+        )
+        return [
+            row for row in candidates
+            if os.path.exists(row.target_path) and row.share_state != SHARE_SOLE
+            and ((row.kind, row.key) not in sources or service.canonical_path(
+                sources[(row.kind, row.key)], self._app.config_root,
+            ) != service.canonical_path(row.target_path, self._app.config_root))
+        ]
 
     def _defaulted_save_as_rows(self, rows, choices, confirmed):
         return [
@@ -372,7 +401,9 @@ class KeymapSetChildSaveCollector:
             keymap_set_path=save_path, split_base_dir=split_base_dir,
             save_plan=plan, relocate_existing=relocation is not None,
         )
-        return any(
+        return bool(self._unlisted_overwrite_rows(
+            rows, plan, targets, save_path, relocation,
+        )) or any(
             (entry := plan.entry_for(row.kind, row.key)) is not None and entry.action == ACTION_SAVE
             and service.canonical_path(
                 (comparison_targets or {}).get((row.kind, row.key), row.target_path), self._app.config_root

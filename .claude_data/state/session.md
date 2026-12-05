@@ -4,25 +4,26 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T18:00:00
+last_updated: 2026-12-05T18:30:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05c 完了・task_05 の目視の残り待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 88
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05c をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.9）。task_01〜05d 完了・コミット済（4484c5ff）。task_05e = reviewer「修正要」（save_as の行と一覧外の行が同じ反復で action_missing）→ codex-implementer で修正中（未コミット）。**
-mode: implementing
+focus: **phase 90 進行中（暫定 69 v0.9）。task_01〜05e 完了・コミット済。task_05 の完了条件（統合の検証・統合レビュー・目視・完了判定前レビューの採否と修正）を満たした。次 = task_06（正本反映）。**
+mode: pending_review
 
 ## last_action
-ts: 2026-12-05T18:00:00
+ts: 2026-12-05T18:30:00
 who: main
 summary: |
-  task_05d を reviewer 完了可でコミット（4484c5ff）。task_05e の reviewer 指摘 1（keymap_set_child_save_collection._confirm_recalculated_overwrites の plan_rows.extend を確認した枝だけへ）・2（構成セット側は list(rows) で複製・individual_save_recheck は rebuild の閉包が rows を参照するので変えない）とテスト 1 件を codex-implementer へ依頼中。
+  task_05e を reviewer 再レビュー完了可・verifier 全件 pass（tests 2405・tests_ui 18 本・smoke）でコミット。task_05d・05e の新しい挙動（親を書かない別名保存の子の旧パス・履歴ファイル・一覧外の行の再確認・ラベルの戻し）は実機目視していない。
 
 ## next_action
-- 修正の結果を直読み → verifier（tests_ui.test_final_review_presentation_fixes・test_child_save_dialog・test_save_unlisted_rows_and_recheck ほか保存系 tests_ui）→ reviewer 再レビュー → task_05e をコミット（decisions に結果を追記）。
-- その後 task_06（正本反映〔deep 7 の (a)〜(g)・deep 3 の注記〕・deep 6 の文書修正・codebase_map 必須〔deep 8〕・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 を完了・/refactor_check〔G・deep 10・task_05b〜05e の参考〕）。
+- **ユーザー確認**: task_06 へ進むか（任意で task_05d・05e の挙動の目視）。
+- task_06: task_06 のタスク定義を起票 → 正本反映（暫定 69 §10 の data_schema 5_08_03/05/07/10・deep 7 の (a)〜(g)・deep 3 の注記〔照合は呼び出し側が runtime を渡したときに効く〕）・deep 6 の文書修正（phase.md:16 の版・暫定 69 の §3.5→3.6→3.4 の順・§10 の実装ファイル漏れ）・codebase_map 必須（deep 8: individual_save_recheck.py・outside_child_source_paths・PathReservations・save_sequence_file の照合）・暫定 69 凍結・history README・decisions_archive/90・current.md の完了記載・idea_80 と idea_87 を INDEX_done へ・/refactor_check（G・deep 10・task_05b〜05e の参考指摘）。
+- 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers
