@@ -12,7 +12,7 @@ from keyseq.application.save_plan import (
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
 
-from . import keymap_set_history, save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import child_path_reservation, save_path_resolution, save_plan_execution, split_loading, split_payloads
 
 
 def load_sequence_file(
@@ -87,11 +87,7 @@ def _validate_sequence_destination(
         service, service._resolve_config_relative_path(path, config_root),
         service._resolve_config_relative_path(own_source, config_root), config_root,
     ))
-    additional = tuple(path for path in (
-        service._resolve_config_relative_path(keymap_set_path, config_root) if keymap_set_path else "",
-        service._startup_entry_path(config_root),
-        keymap_set_history.history_absolute_path(service, config_root=config_root),
-    ) if path)
+    additional = save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": [{
             "resolved_path": resolved_path, "skip": False,
@@ -139,7 +135,7 @@ def save_trigger_set_file(
         parent_ref=parent_ref,
         additional_parent_refs=parent_refs,
         save_plan=save_plan or SavePlan(),
-        used_paths=split_payloads._used_save_as_paths(
+        used_paths=child_path_reservation.used_save_as_paths(
             service, save_plan or SavePlan(), config_root, CHILD_SEQUENCE,
         ),
         reserved_sources=_individual_sequence_reservations(
@@ -214,7 +210,7 @@ def _individual_sequence_reservations(
             items.append((child_id, row))
             if active:
                 sequence_ids.add(child_id)
-    return split_payloads._reserve_sources(
+    return child_path_reservation.reserve_sources(
         service, items, service.INTERNAL_SEQUENCE_SOURCE_PATH, "", config_root,
         save_plan, CHILD_SEQUENCE, False, active_ids=sequence_ids,
     )
@@ -231,8 +227,6 @@ def _validate_trigger_set_destinations(
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
         config_root, additional_destination_paths=(resolved_path,
-            *((service._resolve_config_relative_path(keymap_set_path, config_root),) if keymap_set_path else ()),
-            service._startup_entry_path(config_root),
-            keymap_set_history.history_absolute_path(service, config_root=config_root)),
+            *save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)),
         additional_unsaved_source_paths=outside_sources,
     )

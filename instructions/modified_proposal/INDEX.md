@@ -29,6 +29,6 @@
   **30 = phase 84 由来・実施済＝phase 84 task_05_refactor**（2026-11-26）〔一時メッセージ欄の書き込みを `App._show_flash_area` に一本化（一時メッセージ、無ければ下敷き）〕
   **31 = phase 85 由来・実施済＝phase 85 task_05_refactor**（2026-11-29）〔`presentation/modal.py`（604 行・+121 = M1）の最小化の預かりと復元を `presentation/modal/` の別モジュールへ分ける。状態の置き場所とテストの patch の直しが要る〕 → [31_refactor_close_only_innermost_modal.md](31_refactor_close_only_innermost_modal.md) /
   **32 = phase 88 由来・実施済＝phase 88 task_05_refactor**（2026-12-02・パッケージ化せず兄弟モジュール `keymap_set_child_save_collection.py` に変更〔テストがモジュールの属性を差し替えるため〕・886 → 476 / 428 行）〔[32_refactor_keymap_set_child_save_collection.md](32_refactor_keymap_set_child_save_collection.md)・`config_io/keymap_set_io.py`（886 行・M1 境界 + 責務 3 つ以上）の子ファイル保存の計画の収集・計算し直し・依存の確認〔約 425 行〕を `config_io/keymap_set_io/` の別クラスへ・挙動不変〕。
-  **33 = phase 90 由来・ユーザー判断待ち**（2026-12-05）〔[33_refactor_child_path_reservation.md](33_refactor_child_path_reservation.md)・`split_payloads.py`（713 行・+153 = M1）の予約の 5 関数を `config_service/child_path_reservation.py` へ・個別保存の「アプリのファイル」のタプル 3 か所（M3）を 1 関数へ・挙動不変〕。
+  **33 = phase 90 由来・実施済＝phase 90 task_06_refactor**（2026-12-05）〔[33_refactor_child_path_reservation.md](33_refactor_child_path_reservation.md)・`split_payloads.py`（713 行・+153 = M1）の予約の 5 関数を `config_service/child_path_reservation.py` へ・個別保存の「アプリのファイル」のタプル 3 か所（M3）を 1 関数へ・挙動不変〕。
   次採番は **`34_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
   規範は `.claude/skills/spec_split/SKILL.md`。**提案書 09 とは別物**）。

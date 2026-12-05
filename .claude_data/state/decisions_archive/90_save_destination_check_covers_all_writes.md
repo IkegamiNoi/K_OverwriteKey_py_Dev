@@ -35,6 +35,7 @@
 
 ### 完了（2026-12-05・task_06）
 - 正本へ昇格（5_08_03・05・07・10・INDEX・codebase_map）・暫定 69 を凍結（§3.4 の位置と §10 の実装ファイルを整理・deep 6）・idea_80 と idea_87 を完了。
-- /refactor_check: **推奨**（M1 = `split_payloads.py` 713 行・+153 / M3 = 個別保存の「アプリのファイル」のタプル 3 か所 + 構成セットの保存 1 か所）→ [提案書 33](../../../instructions/modified_proposal/33_refactor_child_path_reservation.md)（予約の 5 関数を `child_path_reservation.py` へ・タプルを 1 関数へ）・ユーザー判断待ち。項目にしなかったものは `deferred_tasks.md`「保存先の照合・予約（phase 90 由来）」。
+- /refactor_check: **推奨**（M1 = `split_payloads.py` 713 行・+153 / M3 = 個別保存の「アプリのファイル」のタプル 3 か所 + 構成セットの保存 1 か所）→ [提案書 33](../../../instructions/modified_proposal/33_refactor_child_path_reservation.md)（予約の 5 関数を `child_path_reservation.py` へ・タプルを 1 関数へ）・task_06_refactor で実施済。項目にしなかったものは `deferred_tasks.md`「保存先の照合・予約（phase 90 由来）」。
 - 残る既知: tests_ui.test_preset_manager_range_drag の `test_escape_closes_dialog_when_not_dragging` は phase 90 の前から Mac で失敗（mac_test_baseline に未記載）。
 - task_06 の reviewer（整合確認）= 完了可。軽微な 3 点（5_08_07 に起動設定を常に W に入れる非対称と出力シーケンスの K の理由キー・5_08_03 にプリセットの複製前の照合と採番のずれの再確認・提案書 33 の行番号）は main が直した。
+- 提案書 33 の実施（2026-12-05・ユーザー「phase 90 内で実施」）= task_06_refactor: codex-delegating-implementer（Sol・サブエージェント不使用）。予約の 5 関数を `config_service/child_path_reservation.py` へ（公開名 4 つ）・個別保存の「アプリのファイル」を `save_plan_execution.app_file_destinations` へ。`tests/test_config_service_contracts.py:15` の `INTERNAL_MODULE_NAMES`（内部モジュールの登録簿）に新しいモジュールを追加（main）。verifier: tests 2405・関連 tests 8 本・保存系 tests_ui 8 本・smoke pass・`split_payloads.py` 713 → 627 行。reviewer = 採用。

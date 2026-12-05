@@ -27,6 +27,14 @@ from keyseq.domain.default_profile import DefaultProfile, WINDOWS_DEFAULT_PROFIL
 from . import keymap_set_history, split_payloads
 
 
+def app_file_destinations(service, config_root: str, keymap_set_path: str) -> tuple[str, ...]:
+    return tuple(path for path in (
+        service._resolve_config_relative_path(keymap_set_path, config_root) if keymap_set_path else "",
+        service._startup_entry_path(config_root),
+        keymap_set_history.history_absolute_path(service, config_root=config_root),
+    ) if path)
+
+
 def normalize_save_runtime(
     data: Any, *, profile: DefaultProfile = WINDOWS_DEFAULT_PROFILE,
 ) -> dict[str, Any]:

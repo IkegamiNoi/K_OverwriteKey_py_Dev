@@ -5,26 +5,25 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-05T19:00:00
-phase: instructions/phase/90_save_destination_check_covers_all_writes（task_06 の文書作業済・reviewer の整合確認待ち・未コミット）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88
-直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
+phase: なし（phase 90 完了・2026-12-05）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88
+直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05e をコミット・21798bfa）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 完了（task_06 = 正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・reviewer 完了可・コミット済）。/refactor_check = 推奨 → 提案書 33 はユーザー判断待ち。**
-mode: blocked
+focus: **phase 90 完了（2026-12-05・task_06 = 正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・/refactor_check 推奨 → 提案書 33 を task_06_refactor で実施済・コミット済）。次のフェーズは未定（`/phase_start` で起票）。**
+mode: idle
 
 ## last_action
-ts: 2026-12-05T19:00:00
+ts: 2026-12-05T20:00:00
 who: main
 summary: |
-  ユーザー「task_06 へ進めて」→ task_06 起票・正本反映・台帳更新。/refactor_check: verifier 計測で M1（split_payloads.py 713 行・+153）・M3（個別保存の「アプリのファイル」のタプル 3 + 1 か所）→ 推奨・提案書 33（予約の 5 関数を child_path_reservation.py へ・タプルを 1 関数へ）・項目にしなかったものは deferred_tasks「保存先の照合・予約（phase 90 由来）」。
+  ユーザー「phase 90 内で実施」→ task_06_refactor（予約の 5 関数を child_path_reservation.py へ・app_file_destinations）。verifier pass（契約テストの登録簿に新モジュールを追加）・reviewer 採用・コミット。
 
 ## next_action
-- task_06 はコミット済（reviewer 完了可・軽微な 3 点は main が反映）。
-- **ユーザー判断**: 提案書 33 を (a) phase 90 の task_06_refactor として実施 / (b) 次フェーズ前の独立ミニフェーズ / (c) 保留。
+- 次のフェーズの選択（ユーザー）。候補 = idea_81（起動設定の書き込み失敗）・idea_84（個別の別名保存の後の旧パス）・idea_85（固定名の一時ファイル）・idea_86（種類をまたぐ予約）ほか `instructions/backlog/INDEX.md`。
 - 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
-- push はユーザー（ブランチは未 push）。
+- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a`・未 push）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

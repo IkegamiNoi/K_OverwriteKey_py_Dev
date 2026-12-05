@@ -17,7 +17,7 @@ from keyseq.domain.config import (
     safe_deepcopy,
 )
 from keyseq.domain import sequence_control
-from . import save_path_resolution
+from . import child_path_reservation, save_path_resolution
 from .child_save_location import CHILD_SAVE_LOCATION_KEY, normalize_child_save_location
 
 
@@ -56,9 +56,9 @@ def build_split_save_payloads(service,
     )
     trigger_sets = []
     sequence_payloads = []
-    used_trigger_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_TRIGGER_SET)
-    used_sequence_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_SEQUENCE)
-    reserved_triggers, reserved_sequences = _reserve_existing_children(
+    used_trigger_paths = child_path_reservation.used_save_as_paths(service, save_plan, config_root, CHILD_TRIGGER_SET)
+    used_sequence_paths = child_path_reservation.used_save_as_paths(service, save_plan, config_root, CHILD_SEQUENCE)
+    reserved_triggers, reserved_sequences = child_path_reservation.reserve_existing_children(
         service, reservation_runtime if reservation_runtime is not None else runtime,
         config_root, split_base_dir, save_plan, relocate_existing, target_runtime=runtime,
     )
@@ -83,92 +83,6 @@ def build_split_save_payloads(service,
         "trigger_sets": trigger_sets,
         "keymaps": serialized_keymaps,
         "sequences": sequence_payloads,
-    }
-
-
-def _reserve_sources(
-    service: Any, items: list[tuple[str, dict[str, Any]]], source_key: str,
-    directory: str, config_root: str, save_plan: SavePlan, kind: str,
-    relocate_existing: bool,
-    active_ids: set[str] | None = None,
-) -> save_path_resolution.PathReservations:
-    reserved = save_path_resolution.PathReservations()
-    reserved.explicit_only_paths.update(_used_save_as_paths(service, save_plan, config_root, kind))
-    for child_id, item in items:
-        source = str(item.get(source_key) or "").strip()
-        if not source:
-            continue
-        path = service._resolve_config_relative_path(source, config_root)
-        canonical = service.canonical_path(path, config_root)
-        reserved.setdefault(canonical, set()).add(child_id)
-        entry = save_plan.entry_for(kind, child_id)
-        relocated = relocate_existing and save_path_resolution.is_relocated_source(
-            service, source, directory, config_root,
-        )
-        if (not relocated and (active_ids is None or child_id in active_ids)
-                and (entry is None or entry.action == ACTION_SAVE)):
-            reserved.overwrite_owners.setdefault(canonical, set()).add(child_id)
-    return reserved
-
-
-def _reserve_existing_children(
-    service: Any, runtime: dict[str, Any], config_root: str, split_base_dir: str,
-    save_plan: SavePlan, relocate_existing: bool,
-    target_runtime: dict[str, Any] | None = None,
-) -> tuple[save_path_resolution.PathReservations, save_path_resolution.PathReservations]:
-    groups, active_ids = _reservation_groups(runtime, target_runtime)
-    triggers = _reserve_sources(
-        service, [(key, owner) for key, owner, _ in groups], service.INTERNAL_TRIGGER_SET_SOURCE_PATH,
-        os.path.join(split_base_dir, "trigger_sets") if split_base_dir else "", config_root,
-        save_plan, CHILD_TRIGGER_SET, relocate_existing, active_ids,
-    )
-    sequences = _reserve_sources(
-        service, [(compose_sequence_key(owner_id, key, occurrence), row)
-                  for owner_id, _, rows in groups for row, key, occurrence in sequence_rows(rows)],
-        service.INTERNAL_SEQUENCE_SOURCE_PATH,
-        os.path.join(split_base_dir, "sequences") if split_base_dir else "", config_root,
-        save_plan, CHILD_SEQUENCE, relocate_existing,
-        {compose_sequence_key(owner_id, key, occurrence)
-         for owner_id, _, rows in groups if owner_id in active_ids
-         for _, key, occurrence in sequence_rows(rows)},
-    )
-    return triggers, sequences
-
-
-def _reservation_groups(
-    runtime: dict[str, Any], target_runtime: dict[str, Any] | None,
-) -> tuple[list[tuple[str, dict[str, Any], list]], set[str]]:
-    targets = list(iter_trigger_sets(target_runtime if target_runtime is not None else runtime))
-    owners = {str(member["id"]): str(owner["id"])
-              for owner, members, _ in targets for member in members}
-    groups = []
-    for owner, members, rows in iter_trigger_sets(runtime):
-        key = next((owners[str(member["id"])] for member in members
-                    if str(member["id"]) in owners), str(owner["id"]))
-        groups.append((key, owner, rows))
-    return groups, set(owners.values())
-
-
-def _release_reserved_source(
-    service: Any, source: str, config_root: str,
-    reserved: save_path_resolution.PathReservations, child_id: str,
-) -> None:
-    if not source:
-        return
-    canonical = service.canonical_path(service._resolve_config_relative_path(source, config_root), config_root)
-    reserved.get(canonical, set()).discard(child_id)
-
-
-def _used_save_as_paths(
-    service: Any,
-    save_plan: SavePlan,
-    config_root: str,
-    child_kind: str,
-) -> set[str]:
-    return {
-        service.canonical_path(entry.target_path, config_root)
-        for entry in save_plan.entries
-        if entry.kind == child_kind and entry.action == ACTION_SAVE_AS and entry.target_path
     }
 
 
@@ -252,7 +166,7 @@ def _resolve_trigger_set_payload_path(
     directory = os.path.join(split_base_dir, "trigger_sets") if split_base_dir else ""
     relocated = relocate_existing and save_path_resolution.is_relocated_source(service, source, directory, config_root)
     if action == ACTION_SAVE and not relocated and reserved is not None:
-        _release_reserved_source(service, source, config_root, reserved, key)
+        child_path_reservation.release_reserved_source(service, source, config_root, reserved, key)
     if action == ACTION_SKIP and source and reserved is not None:
         return service._resolve_config_relative_path(source, config_root)
     return save_path_resolution.resolve_trigger_set_save_path(
@@ -371,7 +285,7 @@ def build_keymap_payloads(service,
         return []
 
     resolved_paths: list[dict[str, Any]] = []
-    reserved = _reserve_sources(
+    reserved = child_path_reservation.reserve_sources(
         service, [(normalize_identifier(item.get("id", "")), item)
                   for item in (reservation_runtime if reservation_runtime is not None else runtime).get("keymaps", [])
                   if isinstance(item, dict)],
@@ -379,7 +293,7 @@ def build_keymap_payloads(service,
         save_plan, CHILD_KEYMAP, relocate_existing,
         {normalize_identifier(item.get("id", "")) for item in keymaps if isinstance(item, dict)},
     )
-    used_relative_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_KEYMAP)
+    used_relative_paths = child_path_reservation.used_save_as_paths(service, save_plan, config_root, CHILD_KEYMAP)
     for keymap in keymaps:
         if not isinstance(keymap, dict):
             continue
@@ -393,7 +307,7 @@ def build_keymap_payloads(service,
         entry = save_plan.entry_for(CHILD_KEYMAP, keymap_id)
         action = entry.action if entry is not None else ACTION_SAVE
         if action == ACTION_SAVE and not relocated:
-            _release_reserved_source(service, stored_path, config_root, reserved, keymap_id)
+            child_path_reservation.release_reserved_source(service, stored_path, config_root, reserved, keymap_id)
         relative_path = _resolve_keymap_payload_path(
             service, keymap, config_root=config_root, keymaps_dir=keymaps_dir,
             keymap_set_name_path=keymap_set_name_path, action=action,
@@ -468,7 +382,7 @@ def build_trigger_set_payloads(service,
         entry = save_plan.entry_for(CHILD_SEQUENCE, plan_key)
         action = entry.action if entry is not None else ACTION_SAVE
         if action == ACTION_SAVE and not relocated and reserved_sources is not None:
-            _release_reserved_source(service, source, config_root, reserved_sources, plan_key)
+            child_path_reservation.release_reserved_source(service, source, config_root, reserved_sources, plan_key)
         sequence_path = ""
         if action == ACTION_SKIP and source and reserved_sources is not None:
             sequence_path = service.to_config_relative_or_absolute(

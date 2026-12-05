@@ -61,6 +61,7 @@ JSON スキーマ変更なし。文言キー 1 つ追加（`ja.json` / `en.json`
 - task_05d: 完了判定前レビューの application の修正（暫定 69 v0.9）: 親を書かない別名保存の子の旧パスを K へ・履歴ファイルを W へ・キーマップの明示先を常に先に使用済み・依存の親の検証に予約
 - task_05e: 完了判定前レビューの presentation の修正（暫定 69 v0.9）: 一覧外の自動保存の行も再確認・出力シーケンスの別名保存の中止でラベルを戻す
 - task_06: 正本反映（暫定 69 §10 の `data_schema` 4 ファイル・必要なら `codebase_map.md` への昇格・暫定 69 の凍結と `instructions/history/README.md` の 69 の行の更新）・`decisions_archive/90_save_destination_check_covers_all_writes.md`・current.md の完了記載・`backlog/INDEX.md` の idea_80 の行を完了にして `INDEX_done.md` へ移す・`/refactor_check`
+- task_06_refactor: 提案書 33 の実施（ユーザー判断 2026-12-05）: 予約の 5 関数を `config_service/child_path_reservation.py` へ・個別保存の「アプリのファイル」のタプルを `save_plan_execution.app_file_destinations` へ・挙動不変
 
 ## レビュー方針
 

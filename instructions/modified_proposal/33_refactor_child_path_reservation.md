@@ -1,6 +1,6 @@
 # 33_refactor_child_path_reservation
 
-phase 90 の `/refactor_check` で起票した（2026-12-05）。**挙動は変えない**。状態: **ユーザー判断待ち**。
+phase 90 の `/refactor_check` で起票した（2026-12-05）。**挙動は変えない**。状態: **実施済（phase 90 task_06_refactor・2026-12-05）**（ユーザー判断 2026-12-05「phase 90 内で実施」）。
 
 ## 判定の根拠
 
