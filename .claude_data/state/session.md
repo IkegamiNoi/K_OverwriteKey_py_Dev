@@ -4,33 +4,40 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T20:00:00
-phase: なし（phase 90 完了・2026-12-05）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 34 / idea 88
+last_updated: 2026-12-05T22:30:00
+phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.4 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
-last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_06_refactor をコミット・52100b29）。push はユーザー
+last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 完了（2026-12-05・task_06 = 正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・/refactor_check 推奨 → 提案書 33 を task_06_refactor で実施済・コミット済）。次のフェーズは未定（`/phase_start` で起票）。**
-mode: idle
+focus: **phase 91 起票済（2026-12-05・種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。暫定 70 v0.4 ユーザー確定・phase.md 整合チェック済。次は task_01（判定関数）の `/task_new` 起票。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-05T20:00:00
+ts: 2026-12-05T22:30:00
 who: main
 summary: |
-  ユーザー「phase 90 内で実施」→ task_06_refactor（予約の 5 関数を child_path_reservation.py へ・app_file_destinations）。verifier pass（契約テストの登録簿に新モジュールを追加）・reviewer 採用・コミット。
+  idea_86 の解説 → ユーザー要望で暫定 70（違う種類の既定のフォルダへ保存するときの確認）を起票。deep-reviewer 修正して採用 → v0.2・Q1〜Q4 提案どおり → v0.3・Codex 敵対的レビュー 5 件を推奨どおり反映 → v0.4 ユーザー確定。
+  /phase_start で phase 91（task_01〜06）を起票・reviewer 整合チェック = 修正して採用（受け入れ条件 7 を task_04 へ）。current.md・history/README・decisions.md を更新。
+result_files:
+  - instructions/history/70_default_folder_kind_confirm.md
+  - instructions/phase/91_default_folder_kind_confirm/phase.md
+  - instructions/phase/current.md
+  - instructions/history/README.md
+  - .claude_data/state/decisions.md
 
 ## next_action
-- 次のフェーズの選択（ユーザー）。候補 = idea_81（起動設定の書き込み失敗）・idea_84（個別の別名保存の後の旧パス）・idea_85（固定名の一時ファイル）・idea_86（種類をまたぐ予約）ほか `instructions/backlog/INDEX.md`。
+- `/task_new` で `instructions/phase/91_default_folder_kind_confirm/tasks/task_01_*.md` を起票（暫定 70 §3: 判定関数を `keyseq/presentation/config_paths.py` の `ConfigPaths` へ・tests/ の単体テスト §7 の 3〜6・11・13）→ `codex-implementer`（量の目安に当たらない見込み）へ委任 → verifier → reviewer → `/task_commit`。
 - 任意: tests_ui.test_preset_manager_range_drag の失敗（phase 90 前から）を mac_test_baseline へ記載するか。
-- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a`・未 push）。
+- push はユーザー（ブランチ `claude/idea-80-explanation-d32a2a`・`claude/quirky-davinci-8f8124` とも未 push）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
 - **【解消・2026-11-22】Codex の書き込み実行（2026-10-14 以降の不具合）**: ユーザーが `~/.codex/config.toml` の `[windows] sandbox` を `elevated` に戻し、Codex 0.171.0 で書き込みのテスト OK（`setup refresh ... errors=[]`）。再発したら `unelevated` に変えて回避（ユーザー操作・常駐の broker〔`app-server-broker.mjs`〕と app-server を止めないと効かない）
 
 ## resume_hints
-- **【phase 90】task の連続実行を許可済み（ユーザー 2026-12-05）**: task_01〜04 は実装 → 差分直読み → verifier → reviewer → `/task_commit` を確認なしに続ける。止まるのは task_05 の目視・仕様変更・設計に及ぶ指摘・Codex 不可（decisions.md の phase 90 節）。
+- **【phase 91】確認の判定は 1 関数（`ConfigPaths`）・ダイアログは `choice_dialog.ask_choice` をモジュール経由**。基準の構成セットは入口が渡す（構成セット保存中の E3 は保存先 `save_path`・個別保存は開いている構成セット）。キャンセルは各入口のファイル選択のキャンセルと同じ値を返す（暫定 70 §1 の表）。
 - **ユーザーへの提示は日本語で行う**（2026-09-16 指示）。
 - **phase 78 の要点**: hotkey のアクションの OK は `action_dialog.py` の `on_ok` で `accepts_key_name`（他方 OS の修飾キー・phase 75 の文言）→ `self.parent.validate_hotkey`（`App.validate_hotkey` → `HotkeyService.validate`）→ 正規化値を保存。tests_ui の fake root で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する（`test_action_dialog_key_hold.py` / `labels.py` の setUp）。
 - **phase 77 の要点**: 初回のサンプルは `config/user/`（`sample_install.SAMPLE_DIR = "user"`）。構成セットが無いときは `_find_conflicting_children` が `save_plan_execution.preview_child_payloads` と既存の子を照合（lexists・sort_keys の json 文字列比較）。旧 `config/sample/` は書かない・孤児の掃除の経路 5 で参照だけ残す。symlink のテストは Windows の特権不足で skip（Mac で一度流すと確証）。
