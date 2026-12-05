@@ -37,6 +37,7 @@ class ChildSaveDialog:
         self._app = app
         self.trigger_set_save_as_path = ""
         self.base_keymap_set_path = ""
+        self.save_as_aborted = False
 
     def ask_child_save_actions(
         self, rows: Sequence[ChildSaveRow]
@@ -260,7 +261,10 @@ class ChildSaveDialog:
             if action == ACTION_SAVE_AS:
                 self.trigger_set_save_as_path = self._ask_save_as_path(trigger_set_row)
                 if not self.trigger_set_save_as_path:
-                    cancel()
+                    if self.save_as_aborted:
+                        dialog.destroy()
+                    else:
+                        cancel()
                     return
             result["action"] = action
             dialog.destroy()
@@ -330,6 +334,7 @@ class ChildSaveDialog:
             self._app.hook.resume_hook_after_dialog()
 
     def _ask_save_as_path(self, row: ChildSaveRow) -> str:
+        self.save_as_aborted = False
         kind_name = _kind_label(row.kind)
         path = filedialog.asksaveasfilename(
             title=tr(
@@ -341,12 +346,14 @@ class ChildSaveDialog:
             defaultextension=".json",
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         ) or ""
-        if path and not destination_kind_confirm.confirm_save_destination(
+        if not path:
+            return ""
+        choice = destination_kind_confirm.ask_save_destination(
             self._app, path, _FOLDER_KIND_BY_CHILD_KIND[row.kind],
             base_keymap_set_path=self.base_keymap_set_path or self._app.keymap_set_path,
-        ):
-            return ""
-        return path
+        )
+        self.save_as_aborted = choice == destination_kind_confirm.SAVE_DESTINATION_ABORT
+        return path if choice == destination_kind_confirm.SAVE_DESTINATION_SAVE else ""
 
 
 def _ellipsize(text: str, limit: int) -> str:

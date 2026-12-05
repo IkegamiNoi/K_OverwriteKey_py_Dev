@@ -436,6 +436,7 @@
   "config_io.destination_kind.kind_folder": "The selected folder\n\n{folder}\n\nis the save location for {kinds}. Save the {saving} here?",
   "config_io.destination_kind.kind_separator": ", ",
   "config_io.destination_kind.save": "Save Here",
+  "config_io.destination_kind.startup_only": "The selected file\n\n{path}\n\nis the startup settings. Replacing it changes the settings used at the next launch. Save the {saving} here?",
   "config_io.destination_kind.startup_file": "This file is the startup settings. Replacing it changes the settings used at the next launch.",
   "config_io.destination_kind.title": "Confirm Save Folder",
   "config_io.hotkey_presets.adopt_existing": "Load existing",

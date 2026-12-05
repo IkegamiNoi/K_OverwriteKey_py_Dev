@@ -4,31 +4,34 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-06T01:40:00
+last_updated: 2026-12-06T03:20:00
 phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.4 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認）。task_01〜04 完了・コミット済（判定関数・確認ダイアログと E1・E2・個別保存 E4〜E7・子の別名保存 E3a〜E3d）。次は task_05（統合確認・目視はユーザー）。**
-mode: implementing
+focus: **phase 91 進行中。task_01〜04・task_05a 完了・コミット済（統合テスト = 新しい失敗なし・統合レビューの指摘を v0.5 R6〜R8 で反映）。残り = task_05 の実機目視（ユーザー）→ task_06（正本反映）。**
+mode: pending_review
 
 ## last_action
-ts: 2026-12-06T01:40:00
+ts: 2026-12-06T03:20:00
 who: main
 summary: |
-  task_04 完了: codex-delegating-implementer（Sol medium・サブエージェント使用ありと自己申告）で `ChildSaveDialog._ask_save_as_path` をインスタンスメソッド化して確認・`base_keymap_set_path`・新規 tests_ui/test_child_save_as_destination_kind.py（6 件）。
-  メイン: Codex が `_collect_child_save_plan` の本体を丸ごと字下げしたため、薄い包み（基準を入れて try/finally で戻す）+ 本体を `_collect_child_save_plan_with_base` へ移す形に直した（本体は HEAD と同一・reviewer 確認済）。
-  reviewer 採用。verifier: tests 全体 pass・tests_ui 18 モジュール pass（既存 8 ファイル含む・差し替えの追加は不要だった）。
+  task_05a 完了: codex-delegating-implementer（Sol medium・サブエージェント Luna high で新規テスト）で R7（起動設定そのものなら必ず確認・startup_only の文言）・R8（`ask_save_destination` の 3 値・E3b は中止で DEPENDENCY_ABORTED）・新規 tests_ui/test_destination_kind_review_fixes.py（7 件）。
+  reviewer 採用（必須の指摘なし）。verifier: tests 2415 pass・tests_ui 関連 12 モジュール pass。
 result_files:
+  - keyseq/presentation/config_paths.py
+  - keyseq/presentation/controllers/config_io/destination_kind_confirm.py
   - keyseq/presentation/controllers/config_io/child_save_dialog.py
-  - keyseq/presentation/controllers/config_io/keymap_set_child_save_collection.py
-  - tests_ui/test_child_save_as_destination_kind.py
-  - instructions/phase/91_default_folder_kind_confirm/tasks/task_04_child_save_as_entries.md
+  - keyseq/shared/i18n/locales/ja.json
+  - keyseq/shared/i18n/locales/en.json
+  - tests_ui/test_destination_kind_review_fixes.py
 
 ## next_action
-- task_05（統合確認）: `/task_new` で起票 → verifier（tests 全体・tests_ui をモジュール指定で関連分）→ 統合レビュー（`deep-reviewer` + `codex-reviewer`）→ **Windows / macOS の目視（ユーザー）** で止まる。
+- **実機目視（ユーザー・Windows / macOS）**: `instructions/phase/91_default_folder_kind_confirm/tasks/task_05_integration_check.md` の目視項目 1〜7 + 起動設定（`config/config.json`）をキーマップの名前を付けて保存で選んだときの文言。結果を受けて task_05 を完了とし task_06 へ。
+- task_06: 正本反映（暫定 70 §9・E2 の基準の明記・ui_terms にキーレイアウト）・暫定 70 凍結・decisions_archive/91・current.md 完了記載・/refactor_check（候補 = 同じパスの判定の application との共用）。
+- 任意: Mac の tests_ui のフォーカス系 3 モジュールと preset_manager_range_drag の失敗（phase 91 前から）を mac_test_baseline へ記載するか。
 - push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
 
 ## blockers

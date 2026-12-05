@@ -693,3 +693,10 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### task_04（2026-12-06）
 - 実装 = codex-delegating-implementer（サブエージェント = 使用ありと自己申告・新規テストを分担・1 回で完了）。reviewer = **採用**。
 - **修正して採用（メイン）**: `_collect_child_save_plan` の本体の丸ごと字下げ（差分が大きい）→ 薄い包み + `_collect_child_save_plan_with_base` に直した（挙動不変）。基準をダイアログのインスタンスに持たせる持ち方は既存の `trigger_set_save_as_path` に合わせた（再入は無い）。
+
+### task_05 統合確認（2026-12-06・ユーザー = 推奨どおり）
+- 統合テスト: tests 2415 pass・smoke OK・tests_ui の失敗 4 モジュールは phase 91 前（f38114f7）でも同じ（無関係）。
+- deep-reviewer = 修正して採用 / codex-reviewer = P2・P3。採否: テスト不足 1〜3 = **採用**（task_05a）/ 起動設定の文言はどの入口でも = **採用**（R6・仕様側を改める）/ P2 起動設定そのものなら必ず確認 = **採用**（R7）/ P3 選ばずに消えたら中止 = **採用**（R8）/ E2 の基準の明記 = **採用**（task_06）/ 同じパスの判定の共用 = **保留**（refactor_check）/ 基準をインスタンスに持つ・パスの組み立ての混在 = **除外**。
+
+### task_05a（2026-12-06）
+- 実装 = codex-delegating-implementer（サブエージェント = Luna high で新規テストと自己申告・1 回で完了）。reviewer = **採用**。

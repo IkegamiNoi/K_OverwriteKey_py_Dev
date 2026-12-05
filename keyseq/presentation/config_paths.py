@@ -35,6 +35,8 @@ def _same_path(service, left: str, right: str, config_root: str) -> bool:
 
 
 def needs_kind_confirmation(result: SaveDestinationKind, saving_kind: str) -> bool:
+    if result.startup_file:
+        return True
     if result.app_folder:
         return True
     if not result.kinds:
