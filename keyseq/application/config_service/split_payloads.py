@@ -379,9 +379,7 @@ def build_keymap_payloads(service,
         save_plan, CHILD_KEYMAP, relocate_existing,
         {normalize_identifier(item.get("id", "")) for item in keymaps if isinstance(item, dict)},
     )
-    used_relative_paths: set[str] = set()
-    if relocate_existing and keymaps_dir:
-        used_relative_paths.update(_used_save_as_paths(service, save_plan, config_root, CHILD_KEYMAP))
+    used_relative_paths = _used_save_as_paths(service, save_plan, config_root, CHILD_KEYMAP)
     for keymap in keymaps:
         if not isinstance(keymap, dict):
             continue

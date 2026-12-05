@@ -24,7 +24,7 @@ from keyseq.domain.keymap_triggers import iter_trigger_sets
 from keyseq.domain.config import ensure_config_compatibility, normalize_identifier, normalize_key_name, safe_deepcopy
 from keyseq.domain.default_profile import DefaultProfile, WINDOWS_DEFAULT_PROFILE
 
-from . import split_payloads
+from . import keymap_set_history, split_payloads
 
 
 def normalize_save_runtime(
@@ -106,7 +106,11 @@ def _build_and_validate_runtime_payloads(
         relocate_existing=relocate_existing,
         child_save_location=child_save_location,
     )
-    destinations = (resolved_keymap_set_path, *additional_destination_paths)
+    destinations = (
+        resolved_keymap_set_path,
+        keymap_set_history.history_absolute_path(service, config_root=resolved_config_root),
+        *additional_destination_paths,
+    )
     if write_startup_entry:
         destinations += (service._startup_entry_path(resolved_config_root),)
     validate_save_plan(
@@ -534,7 +538,7 @@ def validate_save_plan(service,
 
     _validate_destination_overlaps(
         service, payloads, config_root, additional_destination_paths,
-        additional_unsaved_source_paths,
+        additional_unsaved_source_paths + _save_as_sources_with_unsaved_parents(payloads),
     )
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
@@ -545,6 +549,23 @@ def validate_save_plan(service,
         raise SavePlanError(
             tr("application.save_plan_execution.trigger_set_save_required", key=blocked_keys[0])
         )
+
+
+def _save_as_sources_with_unsaved_parents(payloads: dict[str, Any]) -> tuple[str, ...]:
+    written_keymaps = {item["id"] for item in payloads["keymaps"] if not item["skip"]}
+    written_trigger_sets = {item["key"] for item in payloads["trigger_sets"] if not item["skip"]}
+    sources = [
+        item["source_path"] for item in payloads["trigger_sets"]
+        if item.get("action") == ACTION_SAVE_AS and item.get("source_path")
+        and any(parent_id not in written_keymaps for parent_id in item["parent_ids"])
+    ]
+    sources.extend(
+        item["source_path"] for item in payloads["sequences"]
+        if item.get("action") == ACTION_SAVE_AS and item.get("source_path")
+        and split_sequence_key(item["key"])[0] not in written_trigger_sets
+    )
+    return tuple(sources)
+
 
 def _validate_destination_overlaps(
     service, payloads: dict[str, Any], config_root: str,

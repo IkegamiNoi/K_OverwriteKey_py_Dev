@@ -19,7 +19,7 @@ from keyseq.domain.keymap_triggers import (
     trigger_set_members,
 )
 
-from . import save_plan_execution, split_payloads
+from . import keymap_set_history, save_plan_execution, split_payloads
 
 
 def save_keymap_with_plan(
@@ -102,6 +102,7 @@ def _validate_keymap_save_plan(
         service, runtime_data, config_root=config_root,
         keymap_set_path=parent_ref or service._default_keymap_set_path(config_root),
         save_plan=save_plan,
+        reservation_runtime=reservation_runtime,
     )
     if any(kind == CHILD_TRIGGER_SET for kind, _ in blocked):
         raise SavePlanError(tr("application.keymap_save_plan.trigger_set_save_required"))
@@ -111,6 +112,7 @@ def _validate_keymap_save_plan(
             path for path in (
                 service._resolve_config_relative_path(parent_ref, config_root) if parent_ref else "",
                 service._startup_entry_path(config_root),
+                keymap_set_history.history_absolute_path(service, config_root=config_root),
             ) if path
         ),
         additional_unsaved_source_paths=save_plan_execution.outside_child_source_paths(

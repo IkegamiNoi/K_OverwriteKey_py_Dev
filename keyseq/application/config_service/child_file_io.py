@@ -12,7 +12,7 @@ from keyseq.application.save_plan import (
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
 
-from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import keymap_set_history, save_path_resolution, save_plan_execution, split_loading, split_payloads
 
 
 def load_sequence_file(
@@ -90,6 +90,7 @@ def _validate_sequence_destination(
     additional = tuple(path for path in (
         service._resolve_config_relative_path(keymap_set_path, config_root) if keymap_set_path else "",
         service._startup_entry_path(config_root),
+        keymap_set_history.history_absolute_path(service, config_root=config_root),
     ) if path)
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": [{
@@ -231,6 +232,7 @@ def _validate_trigger_set_destinations(
         service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
         config_root, additional_destination_paths=(resolved_path,
             *((service._resolve_config_relative_path(keymap_set_path, config_root),) if keymap_set_path else ()),
-            service._startup_entry_path(config_root)),
+            service._startup_entry_path(config_root),
+            keymap_set_history.history_absolute_path(service, config_root=config_root)),
         additional_unsaved_source_paths=outside_sources,
     )

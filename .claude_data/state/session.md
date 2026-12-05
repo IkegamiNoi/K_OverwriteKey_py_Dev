@@ -4,29 +4,26 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-05T17:00:00
+last_updated: 2026-12-05T17:30:00
 phase: instructions/phase/90_save_destination_check_covers_all_writes（task_01〜05c 完了・task_05 の目視の残り待ち）。次採番 = phase 91 / 暫定 70 / decisions 91 / 提案書 33 / idea 88
 直前の完了フェーズ = **phase 89**（`decisions_archive/89_save_location_prompt_only_on_save_as.md`）
 last_commit_location: worktree `claude/idea-80-explanation-d32a2a`（task_05c をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 90 進行中（暫定 69 v0.8）。task_01〜05c 完了・コミット済。実機目視（macOS・Windows）完了。完了判定前レビュー（deep = 条件付き / Codex 敵対的 = needs-attention）の指摘の採否をユーザーに確認中。**
-mode: blocked
+focus: **phase 90 進行中（暫定 69 v0.9）。task_01〜05c 完了・コミット済。完了判定前レビューの指摘を推奨どおり採用（ユーザー 2026-12-05）→ task_05d（application）を Codex で実装中、task_05e（presentation）はその後。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-05T17:00:00
+ts: 2026-12-05T17:30:00
 who: main
 summary: |
-  目視完了（トリガーセットへの上書きは参照されていないファイル = 範囲外・Windows 問題なし）。完了判定前レビュー 2 本を実施し、主張を main がコードで裏取り済。
+  task_05d（application）・task_05e（presentation）を Codex（delegating・どちらも Luna をテスト作成に使用と自己申告）で実装（未コミット）。verifier: tests 2405 中 1 件失敗（新規 test_final_review_application_fixes:376 の場面が衝突しない = テストの組み方の誤り）・tests_ui は test_child_save_dialog:1511（sole）が退行（05e の child_save_plan._choices_by_child を dict(choices) にしたのが原因・元に戻すと通ることを main が確認）。
+  修正を codex-implementer へ依頼中（_choices_by_child を戻し、一覧外の再確認の行を build_save_plan の rows へ渡す・置き換えのテストを 1 件追加・05d のテストの場面を直す）。
 
 ## next_action
-- **【ユーザー判断待ち】完了判定前レビューの採否**（推奨 = 暫定 69 v0.9 で task_05d〔application〕・task_05e〔presentation〕に分けて修正）:
-  - task_05d: Codex 1（high・構成セットの保存で親を保存しない別名保存の子の旧パスを K へ）・Codex 3（high・`keymap_set_history.json` を W へ・phase 90 前から）・Codex 4 / deep 9（キーマップの明示先を常に先に使用済み・split_payloads.py:383）・deep 1（keymap_save_plan.py:101 の find_dependency_blocked_parents に reservation_runtime）
-  - task_05e: Codex 2（high・一覧外の自動保存の行も再確認の対象・keymap_set_child_save_collection.py:319-）・deep 2（出力シーケンスの別名保存の中止でラベルを戻す・sequence_file_io.py:50-54）
-  - task_06 で直す: deep 6（phase.md:16 の版・暫定 69 の §3.5→3.6→3.4 の順・§10 の漏れ）・deep 7（§5.8.7 に個別保存 3 経路・startup の非対称・優先順位・§3.6・通知の条件・既知の制約の idea_80 部分の削除）・deep 8（codebase_map を必須に）
-  - 保留: deep 3（照合が引数次第 → 正本に注記）・deep 4・5（テスト範囲の参考）・deep 10（識別子の書き方 → /refactor_check）
-- 採否の後: 修正 → verifier → reviewer → task_06（正本反映・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 完了・/refactor_check）。
+- 修正の結果を受け取り差分を直読み → verifier（同じ範囲を再実測）→ reviewer（task_05d・05e を別々に）→ /task_commit（05d と 05e を別コミット）。decisions.md に完了判定前レビューの採否と 05d/05e の結果を追記。
+- その後 task_06（正本反映〔deep 7 の (a)〜(g)・deep 3 の注記〕・deep 6 の文書修正・codebase_map 必須〔deep 8〕・暫定 69 凍結・decisions_archive/90・idea_80 と idea_87 を完了・/refactor_check〔G・deep 10・task_05b/05c/05e の参考〕）。
 - push はユーザー（ブランチは未 push）。
 
 ## blockers
