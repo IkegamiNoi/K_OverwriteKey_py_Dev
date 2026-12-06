@@ -9,12 +9,12 @@ from keyseq.application.config_service import ConfigService
 from keyseq.application.config_service import child_path_reservation
 from keyseq.application.save_plan import (
     ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP, CHILD_KEYMAP, CHILD_SEQUENCE,
-    CHILD_TRIGGER_SET, ChildSaveEntry, SavePlan, compose_sequence_key,
+    CHILD_TRIGGER_SET, ChildSaveEntry, SavePlan, SavePlanError, compose_sequence_key,
     sequence_row_token, sequence_rows, split_sequence_row_token,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
 from keyseq.presentation.controllers.config_io.child_save_plan import build_save_plan
-from keyseq.shared.i18n import fix_language
+from keyseq.shared.i18n import fix_language, tr
 
 
 class TriggerSetIndividualSaveCrossKindTest(unittest.TestCase):
@@ -294,3 +294,53 @@ class TriggerSetIndividualSaveCrossKindTest(unittest.TestCase):
         self.assertEqual(writes.call_count, 2)
         self.assertEqual(self.repo.load_json(destination), payload)
         self.assertEqual(len(saved), 1)
+
+    def test_raw_non_string_keymap_source_blocks_sequence_destination(self):
+        data = self.runtime()
+        protected = self.path("user", "sequences", "protected.json")
+        self.repo.save_json(protected, {"keep": "original"})
+        data["keymaps"].append({
+            "id": 23, "triggers": [],
+            self.service.INTERNAL_KEYMAP_SOURCE_PATH: protected,
+        })
+        destination = self.path("user", "trigger_sets", "renamed.json")
+        plan = SavePlan(entries=(ChildSaveEntry(
+            CHILD_SEQUENCE, "f1", ACTION_SAVE_AS, protected,
+        ),))
+        with patch.object(self.repo, "save_json", wraps=self.repo.save_json) as writes:
+            with self.assertRaises(SavePlanError) as ctx:
+                self.service.save_trigger_set_file(
+                    destination, data, config_root=self.root, save_plan=plan,
+                    keymap_set_path=self.set_path,
+                )
+        self.assertIn(
+            tr("application.save_plan_execution.destination_overlaps_unsaved_child", path=protected),
+            str(ctx.exception),
+        )
+        self.assertEqual(self.repo.load_json(protected), {"keep": "original"})
+        writes.assert_not_called()
+
+    def test_raw_non_string_keymap_trigger_set_source_blocks_sequence_destination(self):
+        data = self.runtime()
+        protected = self.path("user", "trigger_sets", "protected.json")
+        self.repo.save_json(protected, {"keep": "original trigger set"})
+        data["keymaps"].append({
+            "id": 23, "triggers": [{"key": "f2", "actions": []}],
+            self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH: protected,
+        })
+        destination = self.path("user", "trigger_sets", "renamed.json")
+        plan = SavePlan(entries=(ChildSaveEntry(
+            CHILD_SEQUENCE, "f1", ACTION_SAVE_AS, protected,
+        ),))
+        with patch.object(self.repo, "save_json", wraps=self.repo.save_json) as writes:
+            with self.assertRaises(SavePlanError) as ctx:
+                self.service.save_trigger_set_file(
+                    destination, data, config_root=self.root, save_plan=plan,
+                    keymap_set_path=self.set_path,
+                )
+        self.assertIn(
+            tr("application.save_plan_execution.destination_overlaps_unsaved_child", path=protected),
+            str(ctx.exception),
+        )
+        self.assertEqual(self.repo.load_json(protected), {"keep": "original trigger set"})
+        writes.assert_not_called()

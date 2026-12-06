@@ -12,7 +12,7 @@ from keyseq.application.save_plan import (
     compose_sequence_key, sequence_row_token, sequence_rows, split_sequence_key,
     split_sequence_row_token,
 )
-from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
+from keyseq.domain.config import ensure_config_compatibility, normalize_identifier, safe_deepcopy
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members, trigger_set_owner
 
 from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
@@ -155,7 +155,9 @@ def save_trigger_set_file(
         {**item, "key": sequence_row_token(*split_sequence_key(item["key"])[1:])}
         for item in sequence_items
     ]
-    _validate_trigger_set_destinations(service, normalized, resolved_path, sequence_items, config_root, keymap_set_path)
+    _validate_trigger_set_destinations(
+        service, normalized, data, resolved_path, sequence_items, config_root, keymap_set_path,
+    )
     for item in sequence_items:
         if item["skip"]:
             continue
@@ -239,16 +241,29 @@ def _trigger_set_save_reservations(
 
 
 def _validate_trigger_set_destinations(
-    service, data: dict[str, Any], resolved_path: str,
+    service, data: dict[str, Any], raw_data: dict[str, Any], resolved_path: str,
     sequence_items: list[dict[str, Any]], config_root: str, keymap_set_path: str = "",
 ) -> None:
     active_ids = {str(member["id"]) for member in trigger_set_members(data)}
     outside_sources = save_plan_execution.outside_child_source_paths(
         service, data, keymap_ids=set(), trigger_set_ids=active_ids,
     )
+    owner_ids = {normalize_identifier(member["id"]) for member in trigger_set_members(data)}
+    raw_keymaps = raw_data.get("keymaps", [])
+    raw_active_ids = {
+        str(item["id"])
+        for item in raw_keymaps
+        if isinstance(raw_keymaps, list)
+        and isinstance(item, dict)
+        and isinstance(item.get("id"), str)
+        and normalize_identifier(item["id"]) in owner_ids
+    } if isinstance(raw_keymaps, list) else set()
+    raw_sources = save_plan_execution.outside_child_source_paths(
+        service, raw_data, keymap_ids=set(), trigger_set_ids=raw_active_ids,
+    ) if isinstance(raw_keymaps, list) else ()
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
         config_root, additional_destination_paths=(resolved_path,
             *save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)),
-        additional_unsaved_source_paths=outside_sources,
+        additional_unsaved_source_paths=(*outside_sources, *raw_sources),
     )

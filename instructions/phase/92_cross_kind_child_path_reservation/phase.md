@@ -55,6 +55,7 @@
 4. task_04: 統合テスト（verifier・tests_ui のずれ確認〔§5.8.5〕の期待値への影響の確認を含む）・統合レビュー（deep-reviewer + codex-reviewer）
 4a. task_04a: 統合レビューの指摘の反映（D1 = 書き込み側に持ち主のキーマップの項目を補う〔暫定 71 v0.6 §3.4〕・C1〜C3・テストの補強）
 5. task_05: 正本反映（§5.8.3 = 予約の範囲・「同じ種類の」他の子 / §5.8.7 = 予約と明示先を 3 種へ・保存先の一致の定義・R1 の K・R6 / §5.8.10 = 文言確認 / codebase_map）・暫定 71 の凍結（history/README.md の行更新を含む）・decisions_archive/92・current.md の完了記載・idea_86 の完了（INDEX_done へ）・`/refactor_check`
+5a. task_05a: フェーズ完了判定前の Codex 敵対的レビューの指摘 1（task_04a で入った退行）の修正 = トリガーセットの個別保存の照合の K に生の入力の子の source_path も入れる
 
 ## レビュー方針
 
