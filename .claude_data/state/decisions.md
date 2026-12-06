@@ -700,3 +700,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 
 ### task_05a（2026-12-06）
 - 実装 = codex-delegating-implementer（サブエージェント = Luna high で新規テストと自己申告・1 回で完了）。reviewer = **採用**。
+- 実機目視（2026-12-06・ユーザー）= 目視 1〜7 と起動設定の文言とも問題なし → **task_05 完了**。目視中の要望（Export の専用フォルダ・既定のファイル名 = 構成セット名 + export）は phase 91 の範囲外として [idea_88](../../instructions/backlog/idea_88_export_dedicated_folder_and_filename.md) へ分けた。

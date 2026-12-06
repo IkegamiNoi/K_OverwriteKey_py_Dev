@@ -16,7 +16,7 @@
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
 2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 91**〔`instructions/phase/91_default_folder_kind_confirm/phase.md`・主入力 = 暫定 70 v0.5〕）。
-   次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88（暫定 47 は idea_53 で保留中の番号）
+   次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 89（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,7 +24,7 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜69）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。task_01〜04・task_05a 完了・コミット済（統合テスト = 新しい失敗なし・統合レビューの指摘を暫定 70 v0.5 R6〜R8 で反映）。残り = task_05 の実機目視（ユーザー）→ task_06（正本反映）。** worktree `claude/quirky-davinci-8f8124`（最新 = f45d5e72・push はユーザー）。
+**phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。task_01〜05・task_05a 完了（task_05 の実機目視 OK 2026-12-06）（統合テスト = 新しい失敗なし・統合レビューの指摘を暫定 70 v0.5 R6〜R8 で反映）。残り = task_06（正本反映）。目視中の要望（Export の専用フォルダ・ファイル名）は idea_88 へ。** worktree `claude/quirky-davinci-8f8124`（最新 = f45d5e72・push はユーザー）。
 phase 91 の要点: 保存先を選ぶファイル選択（E1 構成セットの名前を付けて保存・E2 Export・E3a〜E3d 子の別名保存・E4〜E6 個別の名前を付けて保存・E7 衝突からの名前を付けて保存）の直後に、選んだフォルダの種類を判定して確認する。判定 = `ConfigPaths.classify_save_destination`（位置だけ・`user/` の 7 つ + 基準の構成セットの横の 3 つ・アプリの設定フォルダ〔config_root 直下・user/ 直下・quarantine/ の下すべて・E2 だけ旧 settings/〕・起動設定のファイル）と `needs_kind_confirmation`。確認 = `config_io/destination_kind_confirm.py`（`ask_save_destination` は save / cancel / abort・`confirm_save_destination` は bool）。キャンセル = その入口のファイル選択のキャンセルと同じ。選ばずに消えたら中止（E3b は `DEPENDENCY_ABORTED`）。基準の構成セット = 構成セットの保存中の E3 は保存先（`ChildSaveDialog.base_keymap_set_path`）・ほかは開いている構成セット。facade に `ConfigService.quarantine_root` を追加（presentation は config_service の内部モジュールを import できない契約）。判断は decisions.md の「phase 91」節。idea_86（種類をまたぐ予約）は未着手のまま。
 直前の完了フェーズ（phase 90）: 保存の書き込み前の照合（W・K）と既存の子の予約。判断は `decisions_archive/90_save_destination_check_covers_all_writes.md`。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
@@ -60,7 +60,6 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- **実機目視（ユーザー・Windows / macOS）**: `instructions/phase/91_default_folder_kind_confirm/tasks/task_05_integration_check.md` の目視項目 1〜7 + 起動設定（`config/config.json`）をキーマップの名前を付けて保存で選んだときの文言。結果を受けて task_05 を完了とし task_06 へ。
 - task_06: 正本反映（暫定 70 §9・E2 の基準の明記・ui_terms にキーレイアウト）・暫定 70 凍結・decisions_archive/91・current.md 完了記載・/refactor_check（候補 = 同じパスの判定の application との共用）。
 - 任意: Mac の tests_ui の既知の失敗 4 モジュールを mac_test_baseline へ記載するか。
 - push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。

@@ -5,13 +5,13 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-06T03:20:00
-phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.5 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 88
+phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.5 = 主入力・ユーザー確定済）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 89
 直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
 last_commit_location: worktree `claude/quirky-davinci-8f8124`（phase 91 起票をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中。task_01〜04・task_05a 完了・コミット済（統合テスト = 新しい失敗なし・統合レビューの指摘を v0.5 R6〜R8 で反映）。残り = task_05 の実機目視（ユーザー）→ task_06（正本反映）。**
+focus: **phase 91 進行中。task_01〜05・task_05a 完了（task_05 の実機目視 OK 2026-12-06）（統合テスト = 新しい失敗なし・統合レビューの指摘を v0.5 R6〜R8 で反映）。残り = task_06（正本反映）。目視中の要望（Export の専用フォルダ・ファイル名）は idea_88 へ。**
 mode: pending_review
 
 ## last_action
@@ -29,7 +29,6 @@ result_files:
   - tests_ui/test_destination_kind_review_fixes.py
 
 ## next_action
-- **実機目視（ユーザー・Windows / macOS）**: `instructions/phase/91_default_folder_kind_confirm/tasks/task_05_integration_check.md` の目視項目 1〜7 + 起動設定（`config/config.json`）をキーマップの名前を付けて保存で選んだときの文言。結果を受けて task_05 を完了とし task_06 へ。
 - task_06: 正本反映（暫定 70 §9・E2 の基準の明記・ui_terms にキーレイアウト）・暫定 70 凍結・decisions_archive/91・current.md 完了記載・/refactor_check（候補 = 同じパスの判定の application との共用）。
 - 任意: Mac の tests_ui のフォーカス系 3 モジュールと preset_manager_range_drag の失敗（phase 91 前から）を mac_test_baseline へ記載するか。
 - push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
