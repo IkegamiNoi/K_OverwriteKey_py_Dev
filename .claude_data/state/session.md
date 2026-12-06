@@ -11,28 +11,21 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（phase 91 task_06 
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 92 進行中。task_01〜03・task_04a 完了・task_04 の統合テスト pass。残り = task_04 の実機目視（ユーザー）→ task_05（正本反映）。**
-mode: pending_review
+focus: **phase 92 進行中。task_01〜04a 完了（実機目視 OK）。次 = task_05（正本反映）。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-06T18:00:00
-who: main
+ts: 2026-12-06T19:00:00
+who: user
 summary: |
-  task_04（統合確認）: verifier = tests 2438・tests_ui 96 モジュール 1480 件・新しい失敗なし。deep-reviewer（修正して採用）・codex-reviewer（3 件）→ ユーザー判断で推奨どおり task_04a へ（D4 除外・D5 は /refactor_check へ保留）。暫定 71 v0.6（§3.4 に D1・C1〜C3）。
-  task_04a 完了: 書き込み側に持ち主のキーマップの項目を表示側と同じ規則で補う・予約と照合に正規化後の runtime・文字列でない ID を飛ばす・テストの補強（test_07 はメインが作り直し）。verifier: tests 2444 pass・tests_ui 3 モジュール 18 pass・smoke OK。reviewer 採用。
+  task_04 の実機目視（macOS）1〜4 とも OK。目視 3 は 1 回目に構成セットで使われていないファイルを使っていた（照合の対象外で上書きは想定どおり）→ 使われているファイルでやり直して中止を確認。task_04 完了。
 result_files:
-  - keyseq/application/config_service/child_file_io.py
-  - keyseq/application/config_service/child_path_reservation.py
-  - tests/test_trigger_set_individual_save_cross_kind.py
-  - tests/test_cross_kind_child_path_reservation.py
-  - instructions/history/71_cross_kind_child_path_reservation.md
-  - instructions/phase/92_cross_kind_child_path_reservation/tasks/task_04_integration_check.md
-  - instructions/phase/92_cross_kind_child_path_reservation/tasks/task_04a_integration_review_fixes.md
-verified: compile clean / tests pass 2444 / tests_ui 3 modules pass 18（統合時は 96 モジュール 1480 pass）/ smoke OK
+  - instructions/phase/current.md
+  - .claude_data/state/decisions.md
 
 ## next_action
-- ユーザーの実機目視 1〜4（`instructions/phase/92_cross_kind_child_path_reservation/tasks/task_04_integration_check.md` の目視項目）の結果を待つ。OK なら task_04 完了 → `/task_new` で task_05（正本反映: §5.8.3・§5.8.7・§5.8.10 の文言確認・codebase_map・暫定 71 の凍結・decisions_archive/92・current.md の完了記載・idea_86 を INDEX_done へ・/refactor_check）。
-- task_05 で決める残件: 書き込み側の持ち主のキーマップの補完に「移行済みの旧トリガーセットの持ち主は SKIP を SAVE に上書き」（`child_save_plan.py:84-92`）の規則が無い点の扱い（正本に既知の制約として書く / 写す）。D5（元パスの集め方の重複）は /refactor_check で。
+- `/task_new` で task_05（正本反映）を起票: 暫定 71 §7 のとおり正本 `data_schema/5_08_03_save_plan.md`（予約の範囲・「同じ種類の」他の子）・`5_08_07_individual_save.md`（予約と明示先を 3 種へ・保存先の一致の定義・持ち主のキーマップの項目の補完〔v0.6〕・R1 の K・R6）・`5_08_10` の文言確認・`codebase_map.md` を更新 → 暫定 71 の凍結（history/README.md）→ decisions_archive/92 → current.md の完了記載（次採番 phase 93）→ idea_86 を INDEX_done へ → `/refactor_check`（D5 = 元パスの集め方の重複を判定に入れる）。
+- task_05 で決める残件: 書き込み側の持ち主のキーマップの補完に「移行済みの旧トリガーセットの持ち主は SKIP を SAVE に上書き」（`child_save_plan.py:84-92`）の規則が無い点（正本に既知の制約として書くか・写すか → ユーザーに確認）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

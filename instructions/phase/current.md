@@ -9,7 +9,7 @@
 
 - **アクティブなフェーズ = [phase 92](92_cross_kind_child_path_reservation/phase.md)**（子の保存先の予約を種類をまたいで持つ・2026-12-06 起票）。
   主入力 = [暫定 71](../history/71_cross_kind_child_path_reservation.md)（v0.5・ユーザー確定済）・起票元 = [idea_86](../backlog/idea_86_cross_kind_child_path_reservation.md)（案 1）。番号対応: phase 92 / 暫定 71 / decisions 92。
-  進捗: task_01（予約・印の統合）・task_02（トリガーセットの個別保存・R6）・task_03（出力シーケンスの個別保存の照合 R1）完了 2026-12-06。task_04 の統合テスト pass・統合レビューの指摘を task_04a で反映済み（暫定 71 v0.6）。残り = task_04 の実機目視（ユーザー）→ task_05（正本反映）。
+  進捗: task_01（予約・印の統合）・task_02（トリガーセットの個別保存・R6）・task_03（出力シーケンスの個別保存の照合 R1）完了 2026-12-06。task_04（統合確認・実機目視 OK 2026-12-06）・task_04a（統合レビューの指摘の反映・暫定 71 v0.6）完了。次 = task_05（正本反映）。
   確定: 3 種の予約・印を 1 つにまとめ識別子を `(種類, キー)` に / 種類の違う子が同じ source_path を持つときは黙って動かさず今の照合で判定（案 A）/ 出力シーケンスの個別保存の照合の穴 R1 も直す / ディスク上の親の古い参照（R2 ほか）は idea_84 へ戻す。
 - 直近の一連の作業の領域（phase 91）= 保存先を選ぶファイル選択での確認（全 7 入口・判定 `config_paths.classify_save_destination` + `needs_kind_confirmation`・確認 `config_io/destination_kind_confirm.py`・正本 `data_schema` §5.8.11）と Export の既定の保存先 `config/user/exports/`・日時入りの初期のファイル名。残件 = [idea_86](../backlog/idea_86_cross_kind_child_path_reservation.md)・[deferred_tasks](../backlog/deferred_tasks.md)「保存先のフォルダの種類の確認」・判断は [decisions_archive/91](../../.claude_data/state/decisions_archive/91_default_folder_kind_confirm.md)。
   **次採番 = phase 93 / 暫定 72 / decisions 93 / 提案書 35 / idea 89**（暫定 47 は idea_53 で保留中の番号）。
