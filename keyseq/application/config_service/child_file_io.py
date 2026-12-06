@@ -135,9 +135,6 @@ def save_trigger_set_file(
         parent_ref=parent_ref,
         additional_parent_refs=parent_refs,
         save_plan=save_plan or SavePlan(),
-        used_paths=child_path_reservation.used_save_as_paths(
-            service, save_plan or SavePlan(), config_root, CHILD_SEQUENCE,
-        ),
         reserved_sources=_individual_sequence_reservations(
             service, data, config_root, save_plan or SavePlan(),
         ),

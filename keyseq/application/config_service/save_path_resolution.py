@@ -7,42 +7,51 @@ from typing import Any
 from keyseq.application.save_plan import ACTION_SAVE_AS, CHILD_TRIGGER_SET, SavePlan
 
 
-class PathReservations(dict[str, set[str]]):
-    """未処理の子の予約と、同じ元パスを順番に上書きできる子と、別名保存の明示先だけが付けた使用済みの印を保持する。"""
+ChildRef = tuple[str, str]
+
+
+class PathReservations(dict[str, set[ChildRef]]):
+    """全種類の子の予約と、種類を区別した使用済みの印を保持する。"""
 
     def __init__(self) -> None:
         super().__init__()
-        self.overwrite_owners: dict[str, set[str]] = {}
-        self.explicit_only_paths: set[str] = set()
+        self.overwrite_owners: dict[str, set[ChildRef]] = {}
+        # 印は種類ごとに保持し、元パスの判定では同じ種類の印だけを見る。
+        self.used_paths: dict[str, set[str]] = {}
+        self.explicit_only_paths: dict[str, set[str]] = {}
 
 
-def mark_used_path(path: str, used_paths: set[str],
-    reserved: PathReservations | None = None, *, explicit: bool = False,
+def mark_used_path(path: str, reserved: PathReservations, kind: str,
+    *, explicit: bool = False,
 ) -> None:
-    if reserved is not None:
-        if not explicit:
-            reserved.explicit_only_paths.discard(path)
-        elif path not in used_paths:
-            reserved.explicit_only_paths.add(path)
-    used_paths.add(path)
+    used = reserved.used_paths.setdefault(path, set())
+    if not explicit:
+        reserved.explicit_only_paths.get(path, set()).discard(kind)
+    elif kind not in used:
+        reserved.explicit_only_paths.setdefault(path, set()).add(kind)
+    used.add(kind)
 
 
-def can_use_source_path(path: str, used_paths: set[str],
-    reserved: PathReservations | None = None, child_id: str = "",
+def can_use_source_path(path: str, reserved: PathReservations, child_id: ChildRef,
 ) -> bool:
-    if reserved is not None and child_id in reserved.overwrite_owners.get(path, set()):
-        used_paths = used_paths - reserved.explicit_only_paths
-    return can_use_path(path, used_paths, reserved, child_id)
+    """他の種類との元パス共有は採番で動かさず、書き込み前の照合に任せる。"""
+    kind = child_id[0]
+    owners = {owner for owner in reserved.get(path, set()) if owner[0] == kind}
+    overwriters = {owner for owner in reserved.overwrite_owners.get(path, set()) if owner[0] == kind}
+    used = kind in reserved.used_paths.get(path, set())
+    if child_id in overwriters:
+        used = used and kind not in reserved.explicit_only_paths.get(path, set())
+    competing = owners - (overwriters if child_id in overwriters else {child_id})
+    return not used and not competing
 
 
-def can_use_path(path: str, used_paths: set[str],
-    reserved: PathReservations | None = None, child_id: str = "",
+def can_use_path(path: str, reserved: PathReservations, child_id: ChildRef,
 ) -> bool:
-    owners = reserved.get(path, set()) if reserved is not None else set()
-    overwriters = reserved.overwrite_owners.get(path, set()) if reserved is not None else set()
+    owners = reserved.get(path, set())
+    overwriters = {owner for owner in reserved.overwrite_owners.get(path, set()) if owner[0] == child_id[0]}
     # 同じ元ファイルへの上書き保存どうしだけは、先に処理する子が使える。
     competing = owners - (overwriters if child_id in overwriters else {child_id})
-    return path not in used_paths and not competing
+    return not reserved.used_paths.get(path) and not competing
 
 
 def is_relocated_source(service, source_path: str, directory: str, config_root: str) -> bool:
@@ -53,8 +62,7 @@ def is_relocated_source(service, source_path: str, directory: str, config_root: 
 
 
 def relocated_save_path(service, source_path: str, directory: str,
-    used_paths: set[str], config_root: str,
-    reserved: PathReservations | None = None, child_id: str = "",
+    config_root: str, reserved: PathReservations, child_id: ChildRef,
 ) -> str:
     source = service._resolve_config_relative_path(source_path, config_root)
     filename = os.path.basename(source)
@@ -63,8 +71,8 @@ def relocated_save_path(service, source_path: str, directory: str,
     while True:
         candidate = os.path.join(directory, filename if index == 1 else f"{stem}_{index}.json")
         canonical = service.canonical_path(candidate, config_root)
-        if can_use_path(canonical, used_paths, reserved, child_id):
-            mark_used_path(canonical, used_paths, reserved)
+        if can_use_path(canonical, reserved, child_id):
+            mark_used_path(canonical, reserved, child_id[0])
             return service.to_config_relative_or_absolute(candidate, config_root)
         index += 1
 
@@ -77,30 +85,29 @@ def resolve_trigger_set_save_path(
     keymap_set_path: str,
     split_base_dir: str,
     save_plan: SavePlan,
-    used_paths: set[str],
+    reserved: PathReservations, child_id: ChildRef,
     relocate_existing: bool = False,
-    reserved: PathReservations | None = None, child_id: str = "",
 ) -> str:
     entry = save_plan.entry_for(CHILD_TRIGGER_SET, str(keymap["id"]))
     explicit = entry.target_path if entry is not None and entry.action == ACTION_SAVE_AS else ""
     source_path = str(keymap.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or "").strip()
     directory = os.path.join(split_base_dir, "trigger_sets") if split_base_dir else ""
     if not explicit and relocate_existing and is_relocated_source(service, source_path, directory, config_root):
-        stored = relocated_save_path(service, source_path, directory, used_paths, config_root, reserved, child_id)
+        stored = relocated_save_path(service, source_path, directory, config_root, reserved, child_id)
         return service._resolve_config_relative_path(stored, config_root)
     candidate = explicit or source_path
     if candidate:
         resolved = service._resolve_config_relative_path(candidate, config_root)
         canonical = service.canonical_path(resolved, config_root)
-        if explicit or can_use_source_path(canonical, used_paths, reserved, child_id):
-            mark_used_path(canonical, used_paths, reserved, explicit=bool(explicit))
+        if explicit or can_use_source_path(canonical, reserved, child_id):
+            mark_used_path(canonical, reserved, child_id[0], explicit=bool(explicit))
             return resolved
     default = default_trigger_set_path(
         service, keymap_set_path, config_root=config_root, split_base_dir=split_base_dir,
     )
     stored = allocate_unique_absolute_path(
         service, os.path.dirname(default), os.path.splitext(os.path.basename(default))[0],
-        "trigger_set", used_paths, config_root, reserved, child_id,
+        "trigger_set", config_root, reserved, child_id,
     )
     return service._resolve_config_relative_path(stored, config_root)
 
@@ -111,19 +118,18 @@ def resolve_sequence_save_path(
     config_root: str,
     trigger_set_path: str,
     sequences_dir: str,
-    used_paths: set[str],
+    reserved: PathReservations, child_id: ChildRef,
     relocate_existing: bool = False,
-    reserved: PathReservations | None = None, child_id: str = "",
 ) -> str:
     source_path = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
     if relocate_existing and is_relocated_source(service, source_path, sequences_dir, config_root):
-        return relocated_save_path(service, source_path, sequences_dir, used_paths, config_root, reserved, child_id)
+        return relocated_save_path(service, source_path, sequences_dir, config_root, reserved, child_id)
     if source_path:
         resolved_source_path = service._resolve_config_relative_path(source_path, config_root)
         stored_source_path = service.to_config_relative_or_absolute(resolved_source_path, config_root)
         collision_key = service.canonical_path(stored_source_path, config_root)
-        if can_use_source_path(collision_key, used_paths, reserved, child_id):
-            mark_used_path(collision_key, used_paths, reserved)
+        if can_use_source_path(collision_key, reserved, child_id):
+            mark_used_path(collision_key, reserved, child_id[0])
             return stored_source_path
 
     base_name = resolve_sequence_file_base_name(service, trigger)
@@ -133,13 +139,12 @@ def resolve_sequence_save_path(
             service.SEQUENCES_RELATIVE_DIR,
             base_name,
             "sequence",
-            used_paths,
             config_root,
             reserved, child_id,
         )
 
     sequence_dir = sequences_dir or os.path.join(os.path.dirname(os.path.abspath(trigger_set_path)), "sequences")
-    return allocate_unique_absolute_path(service, sequence_dir, base_name, "sequence", used_paths, config_root, reserved, child_id)
+    return allocate_unique_absolute_path(service, sequence_dir, base_name, "sequence", config_root, reserved, child_id)
 
 
 def resolve_sequence_file_base_name(service, trigger: dict[str, Any]) -> str:
@@ -163,9 +168,8 @@ def allocate_unique_relative_path(
     relative_dir: str,
     base_name: str,
     fallback: str,
-    used_paths: set[str],
     config_root: str,
-    reserved: PathReservations | None = None, child_id: str = "",
+    reserved: PathReservations, child_id: ChildRef,
 ) -> str:
     stem = slugify_file_stem(base_name) or fallback
     index = 1
@@ -174,8 +178,8 @@ def allocate_unique_relative_path(
         candidate = os.path.join(relative_dir, f"{stem}{suffix}.json")
         stored_candidate = service._normalize_path_separators(candidate)
         collision_key = service.canonical_path(stored_candidate, config_root)
-        if can_use_path(collision_key, used_paths, reserved, child_id):
-            mark_used_path(collision_key, used_paths, reserved)
+        if can_use_path(collision_key, reserved, child_id):
+            mark_used_path(collision_key, reserved, child_id[0])
             return stored_candidate
         index += 1
 
@@ -185,9 +189,8 @@ def allocate_unique_absolute_path(
     directory: str,
     base_name: str,
     fallback: str,
-    used_paths: set[str],
     config_root: str,
-    reserved: PathReservations | None = None, child_id: str = "",
+    reserved: PathReservations, child_id: ChildRef,
 ) -> str:
     stem = slugify_file_stem(base_name) or fallback
     index = 1
@@ -196,8 +199,8 @@ def allocate_unique_absolute_path(
         candidate = os.path.join(directory, f"{stem}{suffix}.json")
         stored = service.to_config_relative_or_absolute(candidate, config_root)
         collision_key = service.canonical_path(stored, config_root)
-        if can_use_path(collision_key, used_paths, reserved, child_id):
-            mark_used_path(collision_key, used_paths, reserved)
+        if can_use_path(collision_key, reserved, child_id):
+            mark_used_path(collision_key, reserved, child_id[0])
             return stored
         index += 1
 
@@ -237,13 +240,12 @@ def resolve_keymap_file_base_name(
 def allocate_unique_keymap_path(
     service,
     base_name: str,
-    used_relative_paths: set[str],
     config_root: str,
-    reserved: PathReservations | None = None, child_id: str = "",
+    reserved: PathReservations, child_id: ChildRef,
 ) -> str:
     return allocate_unique_relative_path(
         service, service.KEYMAPS_RELATIVE_DIR, base_name, "keymap",
-        used_relative_paths, config_root, reserved, child_id,
+        config_root, reserved, child_id,
     )
 
 

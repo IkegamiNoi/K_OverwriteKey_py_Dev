@@ -11,28 +11,26 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（phase 91 task_06 
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 92 起票済（idea_86 を案 1 で・暫定 71 v0.5 確定）。task_01 未着手（タスク定義の起票から）。**
+focus: **phase 92 進行中。task_01（予約・印の統合）完了。次 = task_02（トリガーセットの個別保存・§3.4・R6）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-06T12:00:00
+ts: 2026-12-06T13:30:00
 who: main
 summary: |
-  実施: idea_86 の解説 → 暫定 71 起票（v0.1）→ deep-reviewer（修正して採用）→ Codex 敵対的 3 回（v0.3・v0.4・v0.5）→ phase 92 起票・reviewer 整合チェック（修正して採用・軽微 6 件反映）。
-  ユーザー判断: 案 1 のまま / 案 A（種類の違う子が同じ source_path → 黙って動かさず今の照合で判定）/ R1 を含める / R2・R5・R7・R8 は idea_84 へ戻す / v0.5 で確定。decisions.md に記録。
-  層: application（予約・採番・個別保存の照合）+ presentation は R6 の再確認の行の絞り込みのみ。
+  task_01 完了: `PathReservations` を 3 種共有・識別子 `(種類, キー)`・印は種類別（`used_paths` / `explicit_only_paths` = パス → 種類の集合）。`can_use_source_path` は同種のみ・`can_use_path` は全種類。`build_split_save_payloads` の先頭で予約を 1 つ作る。
+  実装 = codex-delegating-implementer（自己申告でサブエージェント使用）。テストの組み立て 1 行をメイン修正。verifier: tests 2430 pass（skip 35）・smoke OK。reviewer 採用（任意指摘 2 件 = test_05 が例外の型だけ / test_01 の古いコメント）。
 result_files:
-  - instructions/history/71_cross_kind_child_path_reservation.md
-  - instructions/phase/92_cross_kind_child_path_reservation/phase.md
-  - instructions/phase/current.md
-  - instructions/history/README.md
-  - instructions/backlog/INDEX.md
-  - instructions/backlog/idea_84_individual_save_as_old_parent_path_protection.md
-  - .claude_data/state/decisions.md
+  - keyseq/application/config_service/save_path_resolution.py
+  - keyseq/application/config_service/child_path_reservation.py
+  - keyseq/application/config_service/split_payloads.py
+  - keyseq/application/config_service/child_file_io.py
+  - tests/test_cross_kind_child_path_reservation.py
+  - instructions/phase/92_cross_kind_child_path_reservation/tasks/task_01_unified_reservations.md
+verified: compile clean / tests pass 2430 / smoke OK / tests_ui not_run
 
 ## next_action
-- 起票をコミット（`/task_commit` の作法・対象 = 上の result_files）。
-- `/task_new` で `instructions/phase/92_cross_kind_child_path_reservation/tasks/task_01_*.md` を起票（暫定 71 §3.1〜§3.3・受け入れ条件 1〜3・6〜8・11）。量の目安（`agent_selection.md`）で実装エージェントを選ぶ（本体 3 ファイル + テスト複数 → 要判定）。
+- `/task_new` で task_02 を起票（暫定 71 §3.4: トリガーセットの個別保存〔`child_file_io.py` の `_individual_sequence_reservations` を 3 種へ・3 種の明示先・保存先の一致〕と R6〔`individual_save_recheck.py` / `trigger_set_file_io.py` の再確認からキーマップの行を外す〕・受け入れ条件 4・5・10）→ Codex 実装 → verifier（tests + 該当 tests_ui をモジュール指定）→ reviewer。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
