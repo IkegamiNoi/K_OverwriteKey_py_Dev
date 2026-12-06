@@ -706,3 +706,6 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - ユーザー判断: フォルダ = `user/exports/` を起動時に作る / 初期のファイル名 = `<stem>_export_<YYYYMMDD_HHMM>.json`（推奨の日時なしではなく日時入り）/ exports を §3 の判定に加える / phase 91 の task_05b で行い task_06 でまとめて正本へ反映。→ 暫定 70 v0.6 §10。
 - Codex 敵対的レビュー（needs-attention・4 件）→ ユーザー = 推奨どおり: R9 フォルダ作成の失敗を局所化 = **採用** / R10 E2 の分岐を作らず共通の判定 = **採用** / R11 exports の構成セットが整理で走査されない = **修正して採用**（既知の制約として明記・文言は変えない）/ R12 stem を 100 文字で切る = **採用（簡略化）**。事実の主張（`app.py:131`・`save_plan_execution.py:183`・`needs_kind_confirmation` の順・`orphan_scan.py:104-115`・`json_repository.py:17` の `.tmp`）はメインで裏取り済。
 - ユーザーが暫定 70 v0.6 を確定（2026-12-06）→ task_05b 実装へ。
+
+### task_05b（2026-12-06）
+- 実装 = codex-delegating-implementer（Sol medium・サブエージェント = 使用なし〔自己申告〕・1 回で完了）。差分直読み = タスク定義どおり。verifier: tests 2424 pass（+9）・関連 tests_ui 7 モジュール pass・smoke OK。reviewer = **採用**（必須の指摘なし）。

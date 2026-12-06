@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 from typing import Any
@@ -45,6 +46,7 @@ class ConfigService:
     )
     KEYMAPS_RELATIVE_DIR = os.path.join("user", "keymaps")
     SEQUENCES_RELATIVE_DIR = os.path.join("user", "sequences")
+    EXPORTS_RELATIVE_DIR = os.path.join("user", "exports")
     LEGACY_CONFIG_RELATIVE_PATH = os.path.join("user", "config.json")
     INTERNAL_KEYMAP_SOURCE_PATH = "_keymap_source_path"
     INTERNAL_KEYMAP_IMPORTED = "_keymap_imported"
@@ -616,6 +618,11 @@ class ConfigService:
             exist_ok=True,
         )
         os.makedirs(os.path.join(config_root, "user", "sequences"), exist_ok=True)
+        exports_dir = os.path.join(config_root, self.EXPORTS_RELATIVE_DIR)
+        try:
+            os.makedirs(exports_dir, exist_ok=True)
+        except OSError as exc:
+            logging.getLogger(__name__).warning("Could not create exports directory %s: %s", exports_dir, exc)
 
     def apply_global_hook_key_defaults(
         self,

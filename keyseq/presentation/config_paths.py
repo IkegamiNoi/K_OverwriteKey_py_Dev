@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
+from datetime import datetime
 
 FOLDER_KIND_KEYMAP_SET = "keymap_set"
 FOLDER_KIND_KEYMAP = "keymap"
@@ -73,6 +74,7 @@ class ConfigPaths:
             (self.preferred_keymaps_dir(), FOLDER_KIND_KEYMAP),
             (self.preferred_trigger_sets_dir(), FOLDER_KIND_TRIGGER_SET),
             (self.preferred_sequences_dir(), FOLDER_KIND_SEQUENCE),
+            (self.preferred_exports_dir(), FOLDER_KIND_EXPORT),
             (os.path.join(self.config_root, "user", "hotkey_presets"), FOLDER_KIND_PROFILE_PRESET),
             (os.path.join(self.config_root, "user", "hotkey_presets", "global"), FOLDER_KIND_SHARED_PRESET),
             (self.resolve_keylayout_dir(), FOLDER_KIND_KEYLAYOUT),
@@ -129,6 +131,9 @@ class ConfigPaths:
 
     def preferred_sequences_dir(self) -> str:
         return os.path.join(self.config_root, "user", "sequences")
+
+    def preferred_exports_dir(self) -> str:
+        return os.path.join(self.config_root, "user", "exports")
 
     def legacy_settings_dir(self) -> str:
         return os.path.join(self.base_dir, "settings")
@@ -189,6 +194,16 @@ class ConfigPaths:
         if os.path.isdir(preferred_dir):
             return preferred_dir
         return self.config_root
+
+    def suggest_export_dialog_dir(self) -> str:
+        exports_dir = self.preferred_exports_dir()
+        if os.path.isdir(exports_dir):
+            return exports_dir
+        return self.user_root if os.path.isdir(self.user_root) else self.base_dir
+
+    def suggest_export_filename(self, current_keymap_set_path: str, now: datetime) -> str:
+        stem = (self.filename_stem(current_keymap_set_path) or "keymap_set")[:100]
+        return f"{stem}_export_{now.strftime('%Y%m%d_%H%M')}.json"
 
     def to_config_relative_or_absolute(self, path: str) -> str:
         return self._config_service.to_config_relative_or_absolute(path, self.config_root)

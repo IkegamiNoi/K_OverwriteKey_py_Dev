@@ -11,26 +11,26 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（最新 = 2ceb4e0b
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中。task_01〜05・task_05a 完了。idea_88（Export の専用フォルダと日時入りのファイル名）を task_05b として追加し、暫定 70 v0.6 §10 を起票・Codex 敵対的レビュー反映済（R9〜R12）。v0.6 ユーザー確定済 → task_05b 実装中 → task_06（正本反映）。**
+focus: **phase 91 進行中。task_01〜05・task_05a・task_05b 完了（task_05b = Export の既定の保存先 user/exports/・日時入りの初期のファイル名・exports を判定へ）。残り = task_06（正本反映）。**
 mode: pending_review
 
 ## last_action
-ts: 2026-12-06T05:00:00
+ts: 2026-12-06T06:00:00
 who: main
 summary: |
-  ユーザー判断: idea_88 を phase 91 の task_05b で先に行う。フォルダ = `user/exports/` を起動時に作る / 初期のファイル名 = `<stem>_export_<YYYYMMDD_HHMM>.json` / exports を §3 の判定に加える。
-  暫定 70 v0.6 §10 を起票 → codex-adversarial-reviewer = needs-attention 4 件 → ユーザー = 推奨どおり（R9 作成失敗の局所化・R10 共通の判定に任せる・R11 整理で走査されない制約を明記のみ・R12 stem を 100 文字で切る）。事実の主張はメインで裏取り済。
-  task_05b のタスク定義を起票・phase.md に追加・idea_88 を着手に・decisions に記録（未コミット）。
+  task_05b 完了: codex-delegating-implementer（サブエージェント使用なし）で application の `ensure_split_config_dirs`（exports だけ OSError を warning で続ける）・presentation の `ConfigPaths`（exports を判定へ・初期フォルダ・初期のファイル名）・`export_config`。新規テスト tests/ 9 件・tests_ui/ 3 件。
+  verifier: tests 2424 pass・関連 tests_ui 7 モジュール pass・smoke OK。reviewer = 採用。層をまたぐ変更 = application（フォルダ作成）+ presentation。
 result_files:
-  - instructions/history/70_default_folder_kind_confirm.md
-  - instructions/phase/91_default_folder_kind_confirm/tasks/task_05b_export_default_destination.md
-  - instructions/phase/91_default_folder_kind_confirm/phase.md
-  - instructions/backlog/INDEX.md
-  - .claude_data/state/decisions.md
+  - keyseq/application/config_service/__init__.py
+  - keyseq/presentation/config_paths.py
+  - keyseq/presentation/app.py
+  - keyseq/presentation/controllers/config_io/keymap_set_io.py
+  - tests/test_export_default_destination.py
+  - tests_ui/test_export_default_destination.py
 
 ## next_action
-- ユーザーが暫定 70 v0.6（§10・R9〜R12）を確定したら、ヘッダの状態を「v0.6・ユーザー確定済」に直してコミット → `codex-delegating-implementer` に `instructions/phase/91_default_folder_kind_confirm/tasks/task_05b_export_default_destination.md` の実装を依頼（application の `ensure_split_config_dirs` を含む 2 層・テスト 3 ファイル。既存の期待値の変更 = `tests/test_config_service.py:2970-2990`。テストの実行は依頼しない）→ 差分直読み → verifier（tests・tests_ui の新規と destination_kind 系）→ reviewer → `/task_commit`。
-- task_06: 正本反映（暫定 70 §9。§10 分 = `data_schema.md:141`・§5.8.9・`features.md:523`）・暫定 70 凍結・decisions_archive/91・idea_88 を INDEX_done へ・current.md 完了記載・/refactor_check。
+- 任意: ユーザーの実機目視（Export… を開くと初期フォルダが config/user/exports・ファイル名が <構成セット名>_export_<日時>.json）。
+- task_06: 正本反映（暫定 70 §9。§10 分 = `data_schema.md:141`・§5.8.9・`features.md:523`・codebase_map の ConfigPaths）・暫定 70 凍結・decisions_archive/91・idea_88 を INDEX_done へ・current.md 完了記載・/refactor_check。
 - push はユーザー。
 
 ## blockers

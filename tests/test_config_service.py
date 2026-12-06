@@ -2985,6 +2985,7 @@ class EnsureSplitConfigDirsTest(unittest.TestCase):
                 os.path.join("user", "hotkey_presets"),
                 os.path.join("user", "hotkey_presets", "global"),
                 os.path.join("user", "sequences"),
+                os.path.join("user", "exports"),
             ):
                 self.assertTrue(os.path.isdir(os.path.join(root, relative_path)))
 

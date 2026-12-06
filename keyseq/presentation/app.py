@@ -4,6 +4,7 @@ import logging
 import threading
 import time
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 import tkinter as tk
 from typing import Callable
@@ -824,6 +825,12 @@ class App(tk.Tk):
 
     def suggest_keymap_set_dialog_dir(self) -> str:
         return self.paths.suggest_keymap_set_dialog_dir(str(getattr(self, "keymap_set_path", "") or ""))
+
+    def suggest_export_dialog_dir(self) -> str:
+        return self.paths.suggest_export_dialog_dir()
+
+    def suggest_export_filename(self, now: datetime) -> str:
+        return self.paths.suggest_export_filename(str(getattr(self, "keymap_set_path", "") or ""), now)
 
 
     def keymap_set_file_stem(self) -> str:

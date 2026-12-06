@@ -94,6 +94,8 @@ class KeymapSetIoDestinationKindTest(unittest.TestCase):
             _set_flash_message=Mock(),
             suggest_keymap_set_dialog_path=lambda: "",
             suggest_keymap_set_dialog_dir=lambda: self.config_root,
+            suggest_export_dialog_dir=paths.suggest_export_dialog_dir,
+            suggest_export_filename=lambda now: paths.suggest_export_filename(self.app.keymap_set_path, now),
         )
         self.io = KeymapSetIo(self.app)
 

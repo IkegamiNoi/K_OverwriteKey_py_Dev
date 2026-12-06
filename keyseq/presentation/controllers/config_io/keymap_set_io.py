@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation import modal
@@ -33,6 +34,10 @@ from keyseq.shared.i18n import tr
 DEFAULT_KEYMAP_SET_FILENAME = "keymap_set.json"
 KEYMAP_SET_LOAD_OK = "ok"
 KEYMAP_SET_LOAD_FAILED = "failed"
+
+
+def _now() -> datetime:
+    return datetime.now()
 
 
 class KeymapSetIo:
@@ -367,8 +372,8 @@ class KeymapSetIo:
     def export_config(self):
         path = filedialog.asksaveasfilename(
             title="Export",
-            initialdir=self._app.user_root if os.path.isdir(self._app.user_root) else self._app.base_dir,
-            initialfile="config.json",
+            initialdir=self._app.suggest_export_dialog_dir(),
+            initialfile=self._app.suggest_export_filename(_now()),
             defaultextension=".json",
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
         )
