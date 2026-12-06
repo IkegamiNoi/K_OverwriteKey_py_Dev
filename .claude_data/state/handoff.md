@@ -15,18 +15,17 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 91**〔`instructions/phase/91_default_folder_kind_confirm/phase.md`・主入力 = 暫定 70 v0.5〕）。
-   次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 89（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 92 完了 2026-12-06・次フェーズ未確定）。
+   次採番 = phase 93 / 暫定 72 / decisions 93 / 提案書 35 / idea 89（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜69）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜71）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 91 進行中（種類の違う既定のフォルダへ保存するときの確認・presentation のみ）。task_01〜05・task_05a 完了（task_05 の実機目視 OK 2026-12-06）（統合テスト = 新しい失敗なし・統合レビューの指摘を暫定 70 v0.5 R6〜R8 で反映）。残り = task_06（正本反映）。目視中の要望（Export の専用フォルダ・ファイル名）は idea_88 へ。** worktree `claude/quirky-davinci-8f8124`（最新 = f45d5e72・push はユーザー）。
-phase 91 の要点: 保存先を選ぶファイル選択（E1 構成セットの名前を付けて保存・E2 Export・E3a〜E3d 子の別名保存・E4〜E6 個別の名前を付けて保存・E7 衝突からの名前を付けて保存）の直後に、選んだフォルダの種類を判定して確認する。判定 = `ConfigPaths.classify_save_destination`（位置だけ・`user/` の 7 つ + 基準の構成セットの横の 3 つ・アプリの設定フォルダ〔config_root 直下・user/ 直下・quarantine/ の下すべて・E2 だけ旧 settings/〕・起動設定のファイル）と `needs_kind_confirmation`。確認 = `config_io/destination_kind_confirm.py`（`ask_save_destination` は save / cancel / abort・`confirm_save_destination` は bool）。キャンセル = その入口のファイル選択のキャンセルと同じ。選ばずに消えたら中止（E3b は `DEPENDENCY_ABORTED`）。基準の構成セット = 構成セットの保存中の E3 は保存先（`ChildSaveDialog.base_keymap_set_path`）・ほかは開いている構成セット。facade に `ConfigService.quarantine_root` を追加（presentation は config_service の内部モジュールを import できない契約）。判断は decisions.md の「phase 91」節。idea_86（種類をまたぐ予約）は未着手のまま。
-直前の完了フェーズ（phase 90）: 保存の書き込み前の照合（W・K）と既存の子の予約。判断は `decisions_archive/90_save_destination_check_covers_all_writes.md`。
+**phase 92 完了（task_05 = 正本反映・task_05a = 完了判定前のレビューの退行の修正）。次フェーズ未確定。** worktree `claude/laughing-kilby-9b180b`（最新 = c038cc88・push はユーザー）。
+phase 92 の要点（子の保存先の予約を種類をまたいで持つ・idea_86 案 1）: `save_path_resolution.PathReservations` は 1 回の保存で 3 種（キーマップ・トリガーセット・出力シーケンス）が共有し、子は `ChildRef = (種類, キー)`、使用済みの印は種類つき（`used_paths` / `explicit_only_paths` = パス → 種類の集合）。`can_use_source_path`（上書き保存の子の source_path）は同じ種類だけ・`can_use_path`（採番）は全種類。予約は `split_payloads.prepare_split_keymaps` が最初に 1 つ作る（`build_split_save_payloads` とトリガーセットの個別保存の書き込み側が共用）。トリガーセットの個別保存は書き込み側を表示側と同じ計算に（持ち主のキーマップの項目の補完・予約と照合は正規化後の runtime・照合の K には生の入力の子の元パスも入れる）。R6 = `trigger_set_file_io.py` で再確認と計画の組み立てに渡す行を出力シーケンスの行だけに。R1 = 出力シーケンスの個別保存の照合で K から外すのは出力シーケンスの参照だけ。正本 = `data_schema/5_08_03`・`5_08_07`・`5_08_11`・`codebase_map.md`。判断は `decisions_archive/92_cross_kind_child_path_reservation.md`。残件 = idea_84（ディスク上の親の古い参照・R2・R5・R7・R8 を追記）・idea_85（一時ファイル名の固定）・§5.8.7 の既知の制約（移行直後の持ち主のキーマップ）。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -40,7 +39,8 @@ phase 91 の要点: 保存先を選ぶファイル選択（E1 構成セットの
 ../../../.venv/Scripts/python.exe -m tests.smoke_app
 ```
 Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで走らせない**（`mac_test_baseline.md` の手順でモジュールごと）。
-**Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知）/ smoke pass。task_05a 後も関連 12 モジュール pass。
+**Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
+**Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
 直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
 **Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 **Mac（phase 88 完了時・2026-12-02）**: tests 2343・skip 35 / tests_ui は phase 88 の対象 12 モジュール中 11 pass（`test_keymap_set_history_flow` の 1 件はフォーカスの期待で phase 88 前から失敗・ほかに `test_action_dialog_control` 5・`test_dialog_initial_focus` 1・`test_preset_manager_range_drag` 1 も既存）/ smoke pass。
@@ -60,9 +60,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- task_06: 正本反映（暫定 70 §9・E2 の基準の明記・ui_terms にキーレイアウト）・暫定 70 凍結・decisions_archive/91・current.md 完了記載・/refactor_check（候補 = 同じパスの判定の application との共用）。
-- 任意: Mac の tests_ui の既知の失敗 4 モジュールを mac_test_baseline へ記載するか。
-- push はユーザー（`claude/quirky-davinci-8f8124` 未 push）。
+- 次フェーズの方針をユーザーに確認（候補 = idea_84〔ディスク上の親の古い参照〕・idea_85〔JSON の書き込みの一時ファイル名〕・idea_39 ほか `instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
+- push はユーザー（`claude/laughing-kilby-9b180b` 未 push）。
 
 ## 運用インフラ
 
@@ -72,7 +71,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 - **`.gitignore` は追跡ファイルだけを根拠にしない**。確認は `git check-ignore -v`。
 
 ## 注意事項・blockers
-- **【phase 91】task の連続実行を許可済み（ユーザー 2026-12-05）**: 止まるのは目視・仕様変更・設計に及ぶ指摘・Codex 不可。**Mock の app（`app.paths` が Mock）で保存の入口を通す既存テストは `app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)` を setUp に足す**（無いと本物の確認ダイアログを作って落ちる）。Codex（Luna 単独）は App を通す統合テストを書き切れないことがある → 骨組みを渡すか delegating。
+- **【phase 92】Codex は新しいテストの組み立てを誤りやすかった**（範囲外の状況を作る・本番を通らない・文言キーの文字列を探す・修正を外しても通る）。テストは**修正を一時的に外して落ちるか**（変異検査）で確かめる。実機目視の手順は「開いている構成セットで使われているファイル」など前提まで書く。
+- **【phase 91】Mock の app（`app.paths` が Mock）で保存の入口を通す既存テストは `app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)` を setUp に足す**（無いと本物の確認ダイアログを作って落ちる）。Codex（Luna 単独）は App を通す統合テストを書き切れないことがある → 骨組みを渡すか delegating。
 - **【phase 76】Codex はテストを書き漏らす・既存テストの途中に新しいテストを差し込む・タスク定義の一部を落とす・本番の経路を通らない浅いテストを書くことがある**（task_01・03・04・07 で実測）。依頼文に「既存テストの途中に差し込まない」を書き、差分を直読みしてから verifier へ。実効値の 1 か所 = `keyseq/application/counter_values.py`（`CounterValues` は書き込みの通し番号を持つ・`state.counters` への書き込みは `__setitem__` / `pop` に限る。`update` 等を足すなら番号を進める）。
 - **【phase 78】tests_ui の fake root（素の `tk.Tk` + SimpleNamespace）で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する**（`test_action_dialog_key_hold.py` / `labels.py` の setUp と同じ形。無いと AttributeError）。
 - 文言カタログ = `keyseq/shared/i18n/`（`tr(key, /, **params)`・`tr_in`・選んだ言語 → en → ja → キー）・`locales/ja.json`（正）/ `en.json`
@@ -139,7 +139,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 90_save_destination_check_covers_all_writes / 89_save_location_prompt_only_on_save_as / 88_save_nearby_relocates_children）。
+  （直近 3 件: 92_cross_kind_child_path_reservation / 91_default_folder_kind_confirm / 90_save_destination_check_covers_all_writes）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/
