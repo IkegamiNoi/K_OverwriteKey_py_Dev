@@ -11,7 +11,7 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（最新 = 2ceb4e0b
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中。task_01〜05・task_05a・task_05b 完了（task_05b = Export の既定の保存先 user/exports/・日時入りの初期のファイル名・exports を判定へ）。残り = task_06（正本反映）。**
+focus: **phase 91 進行中。task_01〜05・task_05a・task_05b 完了・実機目視 OK（task_05b = Export の既定の保存先 user/exports/・日時入りの初期のファイル名・exports を判定へ）。残り = task_06（正本反映）。**
 mode: pending_review
 
 ## last_action
@@ -29,7 +29,6 @@ result_files:
   - tests_ui/test_export_default_destination.py
 
 ## next_action
-- 任意: ユーザーの実機目視（Export… を開くと初期フォルダが config/user/exports・ファイル名が <構成セット名>_export_<日時>.json）。
 - task_06: 正本反映（暫定 70 §9。§10 分 = `data_schema.md:141`・§5.8.9・`features.md:523`・codebase_map の ConfigPaths）・暫定 70 凍結・decisions_archive/91・idea_88 を INDEX_done へ・current.md 完了記載・/refactor_check。
 - push はユーザー。
 
