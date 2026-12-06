@@ -1,7 +1,7 @@
 # 暫定仕様 70: 種類の違う既定のフォルダへ保存するときの確認（default_folder_kind_confirm）
 
-> 状態: **未凍結・v0.6・主入力・ユーザー確定済（2026-12-06。§10 は Codex 敵対的レビュー〔needs-attention・4 件〕を推奨どおり反映〔R9〜R12〕）**（v0.1 起票 → v0.2 = 起票時 deep-reviewer「修正して採用」の反映 → v0.3 = §6 Q1〜Q4 をユーザーが提案どおり確定 → v0.4 = Codex 敵対的レビュー〔needs-attention・5 件〕を推奨どおり反映〔§2 R1〜R5〕 → v0.5 = task_05 の統合レビュー〔deep-reviewer・codex-reviewer〕を推奨どおり反映〔§2 R6〜R8〕 → v0.6 = task_05 の実機目視で出た要望〔idea_88〕を §10 に追加）。
-> 本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-06・正本反映済 → `data_schema/5_08_11_default_folder_kind_confirm.md` ほか・最終 v0.6）**（v0.6 = ユーザー確定済 2026-12-06。§10 は Codex 敵対的レビュー〔needs-attention・4 件〕を推奨どおり反映〔R9〜R12〕）**（v0.1 起票 → v0.2 = 起票時 deep-reviewer「修正して採用」の反映 → v0.3 = §6 Q1〜Q4 をユーザーが提案どおり確定 → v0.4 = Codex 敵対的レビュー〔needs-attention・5 件〕を推奨どおり反映〔§2 R1〜R5〕 → v0.5 = task_05 の統合レビュー〔deep-reviewer・codex-reviewer〕を推奨どおり反映〔§2 R6〜R8〕 → v0.6 = task_05 の実機目視で出た要望〔idea_88〕を §10 に追加）。
+> **凍結済**。本書の条項を実装の根拠に引かない（正本 `instructions/common/spec_detail/` が正）。
 > 起票元: ユーザー要望（2026-12-05・idea_86 の解説の中で）。idea は起票しない（ユーザー判断 2026-12-05）。
 > [phase 91](../phase/91_default_folder_kind_confirm/phase.md) の主入力。番号対応: phase 91 / 暫定 70 / decisions 91。
 

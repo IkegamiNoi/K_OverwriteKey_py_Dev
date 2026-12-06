@@ -138,8 +138,8 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
 
 * 構成セットの既定の保存先は**フォルダ `config/user/keymap_sets/`** とする。
   固定ファイル（`default.json`）を既定の保存ターゲットにしない
-* 起動時に `config/user/{keymap_sets,keymaps,trigger_sets,hotkey_presets,hotkey_presets/global,sequences}`
-  を作成する（`hotkey_presets/global/` は共通プリセット専用の予約フォルダ。§5.10.1）。
+* 起動時に `config/user/{keymap_sets,keymaps,trigger_sets,hotkey_presets,hotkey_presets/global,sequences,exports}`
+  を作成する（`hotkey_presets/global/` は共通プリセット専用の予約フォルダ。§5.10.1。`exports/` は Export の既定の保存先で、作れなくても理由をログに残して続ける・§5.8.11・phase 91）。
   **退避先フォルダ `config/quarantine/` はこのリストに含めない**（§5.8.9 の遅延作成。
   退避を 1 度も実行していない環境に作らない）。
   **読み込み履歴 `config/keymap_set_history.json` も作らない**（§5.12.4 の遅延作成。
@@ -389,6 +389,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
 - [5.8.8 runtime データを新規化・置換する入口](data_schema/5_08_08_runtime_entry_points.md) — 全体既定を供給する入口台帳（E1〜E5 / L1〜L3 / P1）
 - [5.8.9 未使用ファイルの整理（検出 → 退避 → 復元 → 削除）](data_schema/5_08_09_orphan_sweep.md) — どの構成セットからも参照されない子を検出し、可逆な退避を経て削除する保守機能
 - [5.8.10 構成セットと同じフォルダへの付け替え](data_schema/5_08_10_nearby_relocation.md) — 構成フォルダの外で、問いかけを出した保存で「構成セットと同じフォルダに保存」を選んだとき、既存の子を写して参照を付け替える規則と元ファイルの保護（phase 88・対象の限定は phase 89）
+- [5.8.11 保存先のフォルダの種類の確認](data_schema/5_08_11_default_folder_kind_confirm.md) — ファイル選択で選んだ保存先が保存する種類と違う種類の既定のフォルダ・アプリの設定フォルダ・起動設定のファイルなら確認する規則、Export の既定の保存先とファイル名（phase 91）
 
 ### 5.9 hook キーの全体既定と個別指定
 

@@ -73,7 +73,8 @@ keyseq/presentation/
             keymap_set_child_save_collection.py  # KeymapSetChildSaveCollector（`KeymapSetIo._child_save`）: 構成セットの保存の子ファイル保存の計画の収集（`_collect_child_save_plan`）・計算し直し・依存の確認（phase 88 task_05_refactor で keymap_set_io.py から移動・提案書 32）。`_relocation_targets_changed` で保存先がずれた行を計算し直しへ回し、`_confirm_recalculated_overwrites` は確認が要る行が無くなるまで計算し直しを繰り返す（確認済みの「行 × 保存先」は聞き直さない・上限は行の数 + 1・phase 88）。phase 90: 付け替えの無い保存でも同じ `relocate_existing` で照合し、一覧に出ない「保存」の子が既存ファイルへ書くとき（`_unlisted_overwrite_rows`）も確認へ回す。`_original_source_paths` で一覧外の行を元の source_path の実在で判定する。通知は付け替えかトリガーセットの保存先の変化で再計算に入ったときだけ
             startup_io.py      # StartupIo: 起動設定（startup.json）read/write
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
-            io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）
+            io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）。衝突からの「名前を付けて保存」は保存する種類を受け取り、保存先のフォルダの種類の確認を通す（phase 91）
+            destination_kind_confirm.py  # 保存先のフォルダの種類の確認（phase 91・`data_schema.md` §5.8.11）: `ask_save_destination`（save / cancel / abort）と `confirm_save_destination`（bool）。判定は `ConfigPaths`、ダイアログは `choice_dialog.ask_choice` をモジュール経由で呼ぶ。全 7 入口（構成セット・Export・子の別名保存・個別の名前を付けて保存・衝突）がファイル選択の直後に呼ぶ
             choice_dialog.py   # ask_choice: 操作名をボタンに表示する選択式モーダルダイアログ（上書き / 別名保存… / キャンセル等）。`abort=` を渡すと結果の初期値が「中止」になり、終了の流れが閉じた窓は ✕ でも `abort` を返す（phase 85）
             keymap_file_io.py  # KeymapFileIo: キーマップ個別 JSON（phase 90: 絞り込み前の `app.data` を `reservation_runtime` として渡し、依存の親の判定も同じ予約で）
             individual_save_recheck.py  # 個別保存（キーマップ・トリガーセット）の共通部（phase 90）: `resolve_targets`（絞り込み前の予約で最終の保存先）・`retarget_rows`・`original_source_paths`（一覧外の行の元パス）・`confirm_recalculated_overwrites`（表示からずれた行・一覧外の行の上書き確認。`rebuild` の閉包は呼び出し元の `rows` をその場で伸ばすことに依存）
@@ -254,7 +255,7 @@ keyseq/presentation/
   - `validate_hotkey` は**検証ロジックを持たず** `HotkeyService.validate`（application）への**薄い委譲**（実体は下記 HotkeyService / `domain/hotkey.py`）。dialogs 契約維持のため残す
 - 配線用の薄いヘルパ（`_get_send_guard_count` / `_find_trigger_by_key` / `_find_keymap_target` / `_find_keymap_switch_target_id`）
 - 起動時に設定フォルダ骨格
-  （`config/user/{keymap_sets,keymaps,trigger_sets,hotkey_presets,hotkey_presets/global,sequences}`）を
+  （`config/user/{keymap_sets,keymaps,trigger_sets,hotkey_presets,hotkey_presets/global,sequences,exports}`。`exports` だけは作れなくても warning を残して続ける・phase 91）を
   `config_service.ensure_split_config_dirs` で一括作成する。**`config/config.json` は起動時に書かない**
   （最初に設定が永続化された時点で作成。構成セット保存 / フォント変更 / 起動時読込先の指定）
 - 分離JSONの現在の構成セットパス（keymap_set_path）・startup 設定を保持
@@ -286,7 +287,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
 `app.keymap_panel` / `app.trigger_panel` / `app.dirty_tracker` / `app.stop_key_capture` /
 `app.toggle_key_capture` / `app.paths`）経由で直接参照する**ようにした（App から委譲ボイラープレートを削除）:
 
-- ConfigPaths（config_paths.py ※presentation 直下）: 設定ファイルの配置規約とパス解決
+- ConfigPaths（config_paths.py ※presentation 直下）: 設定ファイルの配置規約とパス解決。phase 91: 保存先のフォルダの種類の判定 `classify_save_destination`（`SaveDestinationKind` = アプリの設定フォルダか・当たった種類・起動設定のファイルか）と確認の要否（同モジュールの関数 `needs_kind_confirmation`・`data_schema.md` §5.8.11）、Export の初期フォルダ `suggest_export_dialog_dir`・初期のファイル名 `suggest_export_filename`
 - DirtyStateTracker（controllers/dirty_state.py）: 未保存状態の一元管理（phase 34: トリガーセットの状態はキーマップ要素の内部キーが正・実体を省略したらアクティブの実体。移行先キーマップの未保存化 `mark_migrated_keymap_dirty`）
 - SingleKeyCaptureController（controllers/key_capture.py）: 停止キー/トグルキーのキャプチャ。
   **hook キーへの書き込みは `_apply_key` の 1 本のみ**（capture / clear の双方がここを通る）。

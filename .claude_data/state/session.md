@@ -4,32 +4,32 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-06T05:00:00
-phase: instructions/phase/91_default_folder_kind_confirm（暫定 70 v0.6 = 主入力。ユーザー確定済 2026-12-06）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 34 / idea 89
-直前の完了フェーズ = **phase 90**（`decisions_archive/90_save_destination_check_covers_all_writes.md`）
-last_commit_location: worktree `claude/stoic-lamport-6423ca`（最新 = 2ceb4e0b・task_05 完了と idea_88 起票）。push はユーザー
+last_updated: 2026-12-06T07:00:00
+phase: なし（phase 91 完了 2026-12-06・`instructions/phase/91_default_folder_kind_confirm`・暫定 70 凍結）。次採番 = phase 92 / 暫定 71 / decisions 92 / 提案書 35 / idea 89
+直前の完了フェーズ = **phase 91**（`decisions_archive/91_default_folder_kind_confirm.md`）
+last_commit_location: worktree `claude/stoic-lamport-6423ca`（task_06 をコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 進行中。task_01〜05・task_05a・task_05b 完了・実機目視 OK（task_05b = Export の既定の保存先 user/exports/・日時入りの初期のファイル名・exports を判定へ）。残り = task_06（正本反映）。**
+focus: **phase 91 完了（task_06 = 正本反映・暫定 70 凍結・decisions_archive/91）。refactor_check = 推奨 → 提案書 34（M6・`preferred_exports_dir` の直値）がユーザー判断待ち。次フェーズ未確定。**
 mode: pending_review
 
 ## last_action
-ts: 2026-12-06T06:00:00
+ts: 2026-12-06T07:00:00
 who: main
 summary: |
-  task_05b 完了: codex-delegating-implementer（サブエージェント使用なし）で application の `ensure_split_config_dirs`（exports だけ OSError を warning で続ける）・presentation の `ConfigPaths`（exports を判定へ・初期フォルダ・初期のファイル名）・`export_config`。新規テスト tests/ 9 件・tests_ui/ 3 件。
-  verifier: tests 2424 pass・関連 tests_ui 7 モジュール pass・smoke OK。reviewer = 採用。層をまたぐ変更 = application（フォルダ作成）+ presentation。
+  task_06: 正本へ反映（新節 `data_schema/5_08_11_default_folder_kind_confirm.md`・§5.4 の起動時のフォルダに exports・`5_08_09` に exports を走査しない・`features.md` §4.4 / §4.6・`ui_terms.md` A23 キーレイアウト・`codebase_map.md`）。暫定 70 凍結・history/README・phase.md・decisions_archive/91・idea_88 を INDEX_done・current.md の完了記載。
+  reviewer = 内容は採用（必須 2 点は手順の残り・任意 2 点を反映）。
+  refactor_check（verifier 計測）: M6 該当 → 提案書 34。M4 は境界で非該当・同じパスの判定の共用は M3 非該当 → deferred_tasks「保存先のフォルダの種類の確認」。
 result_files:
-  - keyseq/application/config_service/__init__.py
-  - keyseq/presentation/config_paths.py
-  - keyseq/presentation/app.py
-  - keyseq/presentation/controllers/config_io/keymap_set_io.py
-  - tests/test_export_default_destination.py
-  - tests_ui/test_export_default_destination.py
+  - instructions/common/spec_detail/data_schema/5_08_11_default_folder_kind_confirm.md
+  - instructions/modified_proposal/34_refactor_exports_dir_constant.md
+  - .claude_data/state/decisions_archive/91_default_folder_kind_confirm.md
+  - instructions/phase/current.md
 
 ## next_action
-- task_06: 正本反映（暫定 70 §9。§10 分 = `data_schema.md:141`・§5.8.9・`features.md:523`・codebase_map の ConfigPaths）・暫定 70 凍結・decisions_archive/91・idea_88 を INDEX_done へ・current.md 完了記載・/refactor_check。
+- 提案書 34 のユーザー判断（実施なら時期 = phase 91 の追加タスク `task_06_refactor` か次フェーズ前のミニ計画 / 見送り）。実施なら codex-implementer に `instructions/modified_proposal/34_refactor_exports_dir_constant.md` の項目 1（1 行）→ verifier → reviewer → コミット・INDEX.md の 34 の行を実施済に。
+- 次フェーズの方針をユーザーに確認（候補 = idea_86・idea_39 ほか `backlog/INDEX.md`）。
 - push はユーザー。
 
 ## blockers
@@ -37,7 +37,6 @@ result_files:
 - **【解消・2026-11-22】Codex の書き込み実行（2026-10-14 以降の不具合）**: ユーザーが `~/.codex/config.toml` の `[windows] sandbox` を `elevated` に戻し、Codex 0.171.0 で書き込みのテスト OK（`setup refresh ... errors=[]`）。再発したら `unelevated` に変えて回避（ユーザー操作・常駐の broker〔`app-server-broker.mjs`〕と app-server を止めないと効かない）
 
 ## resume_hints
-- **【phase 91】task の連続実行を許可済み（ユーザー 2026-12-05）**: task_01〜04 は起票 → 実装 → 差分直読み → verifier → reviewer → `/task_commit` を確認なしに続ける。止まるのは task_05 の目視・仕様変更・設計に及ぶ指摘・Codex 不可。
 - **【phase 91】確認の判定は 1 関数（`ConfigPaths`）・ダイアログは `choice_dialog.ask_choice` をモジュール経由**。基準の構成セットは入口が渡す（構成セット保存中の E3 は保存先 `save_path`・個別保存は開いている構成セット）。キャンセルは各入口のファイル選択のキャンセルと同じ値を返す（暫定 70 §1 の表）。
 - **ユーザーへの提示は日本語で行う**（2026-09-16 指示）。
 - **phase 78 の要点**: hotkey のアクションの OK は `action_dialog.py` の `on_ok` で `accepts_key_name`（他方 OS の修飾キー・phase 75 の文言）→ `self.parent.validate_hotkey`（`App.validate_hotkey` → `HotkeyService.validate`）→ 正規化値を保存。tests_ui の fake root で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する（`test_action_dialog_key_hold.py` / `labels.py` の setUp）。

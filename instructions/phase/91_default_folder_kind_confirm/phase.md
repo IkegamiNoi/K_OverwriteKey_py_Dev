@@ -8,11 +8,11 @@
 
 利用者がファイル選択で保存先を選んだとき、**保存する種類と違う種類の既定のフォルダ・アプリの設定フォルダなら、保存の前に確認ダイアログを出す**。
 推奨のフォルダへ素直に保存しやすくし、idea_86（種類をまたぐ採番の衝突）の起きる置き方を減らす。
-**対象は presentation 層だけ（判定関数 = `ConfigPaths`・確認 = `config_io` の各入口）。application の保存処理は変えない。
+**対象は presentation 層だけ（判定関数 = `ConfigPaths`・確認 = `config_io` の各入口）。application の保存処理は変えない（例外 = task_01 の facade `quarantine_root` の委譲・task_05b の `ensure_split_config_dirs` に `user/exports`）。
 JSON スキーマ変更なし。文言キー追加（`ja.json` / `en.json`）**。
 
 - 起票元: ユーザー要望（2026-12-05・idea_86 の解説の中で。idea は起票しない）。
-- 主入力（暫定仕様）: [70_default_folder_kind_confirm.md](../../history/70_default_folder_kind_confirm.md)（v0.4・ユーザー確定済 2026-12-05）
+- 主入力（暫定仕様）: [70_default_folder_kind_confirm.md](../../history/70_default_folder_kind_confirm.md)（最終 v0.6・2026-12-06 凍結。v0.5 = 統合レビュー R6〜R8・v0.6 = idea_88 の §10）
 - モード: **暫定仕様先行モード**（入口が E1〜E7〔E3 は a〜d の 4 経路〕に跨り、正本 `data_schema`・`features`・`ui_terms` に跨るため）。番号対応: phase 91 / 暫定 70 / decisions 91。
 
 ## 確定（ユーザー 2026-12-05）
