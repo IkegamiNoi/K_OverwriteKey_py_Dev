@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from typing import Any
 
 from keyseq.shared.i18n import tr
 
 from keyseq.application.save_plan import (
-    CHILD_SEQUENCE, SEQUENCE_KEY_SEPARATOR, SavePlan, compose_sequence_key,
-    sequence_row_token, sequence_rows,
+    ACTION_SAVE_AS, CHILD_SEQUENCE, CHILD_TRIGGER_SET, ChildSaveEntry, SavePlan,
+    compose_sequence_key, sequence_row_token, sequence_rows, split_sequence_key,
+    split_sequence_row_token,
 )
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
-from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members
+from keyseq.domain.keymap_triggers import get_active_triggers, trigger_set_members, trigger_set_owner
 
-from . import child_path_reservation, save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
 
 
 def load_sequence_file(
@@ -128,17 +130,23 @@ def save_trigger_set_file(
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     resolved_path = service._resolve_config_relative_path(path, config_root)
     normalized = _normalize_trigger_set_save_runtime(service, data)
+    owner_id, composite_plan, reserved = _trigger_set_save_reservations(
+        service, data, normalized, path, config_root, save_plan or SavePlan(), keymap_set_path,
+    )
     trigger_payload, sequence_items = split_payloads.build_trigger_set_payloads(service,
         normalized,
         config_root=os.path.abspath(config_root),
         trigger_set_path=resolved_path,
         parent_ref=parent_ref,
         additional_parent_refs=parent_refs,
-        save_plan=save_plan or SavePlan(),
-        reserved_sources=_individual_sequence_reservations(
-            service, data, config_root, save_plan or SavePlan(),
-        ),
+        save_plan=composite_plan,
+        trigger_set_id=owner_id or None,
+        reserved_sources=reserved,
     )
+    sequence_items = [
+        {**item, "key": sequence_row_token(*split_sequence_key(item["key"])[1:])}
+        for item in sequence_items
+    ]
     _validate_trigger_set_destinations(service, data, resolved_path, sequence_items, config_root, keymap_set_path)
     for item in sequence_items:
         if item["skip"]:
@@ -190,27 +198,29 @@ def _saved_trigger_set_result(
     return triggers, trigger_payload
 
 
-def _individual_sequence_reservations(
-    service, data: dict[str, Any], config_root: str, save_plan: SavePlan,
-) -> save_path_resolution.PathReservations:
-    members = trigger_set_members(data)
-    active_ids = {str(member["id"]) for member in members}
-    items: list[tuple[str, dict[str, Any]]] = []
-    sequence_ids: set[str] = set()
-    for owner, group, rows in iter_trigger_sets(data):
-        active = any(str(member["id"]) in active_ids for member in group)
-        for row, key, occurrence in sequence_rows(rows):
-            # Row tokens contain at most one separator; outside owners start with two.
-            child_id = (sequence_row_token(key, occurrence) if active
-                        else SEQUENCE_KEY_SEPARATOR * 2
-                        + compose_sequence_key(str(owner["id"]), key, occurrence))
-            items.append((child_id, row))
-            if active:
-                sequence_ids.add(child_id)
-    return child_path_reservation.reserve_sources(
-        service, items, service.INTERNAL_SEQUENCE_SOURCE_PATH, "", config_root,
-        save_plan, CHILD_SEQUENCE, False, active_ids=sequence_ids,
+def _trigger_set_save_reservations(
+    service, data: dict[str, Any], normalized: dict[str, Any], path: str,
+    config_root: str, save_plan: SavePlan, keymap_set_path: str,
+) -> tuple[str, SavePlan, save_path_resolution.PathReservations]:
+    owner = trigger_set_owner(normalized)
+    owner_id = str(owner.get("id") or "")
+    composite_plan = SavePlan(entries=(
+        ChildSaveEntry(CHILD_TRIGGER_SET, owner_id, ACTION_SAVE_AS, path),
+        *(replace(entry, key=compose_sequence_key(owner_id, *split_sequence_row_token(entry.key)))
+          if entry.kind == CHILD_SEQUENCE and owner_id else entry
+          for entry in save_plan.entries
+          if (entry.kind, entry.key) != (CHILD_TRIGGER_SET, owner_id)),
+    ))
+    scoped = {**normalized, "keymaps": [owner] if owner else [], "active_keymap_id": owner_id}
+    resolved_root = os.path.abspath(config_root)
+    _, reserved = split_payloads.prepare_split_keymaps(
+        service, scoped, config_root=resolved_root, split_base_dir="",
+        keymap_set_path=(os.path.abspath(keymap_set_path) if keymap_set_path
+                         else service._default_keymap_set_path(resolved_root)),
+        keymap_set_name_path=keymap_set_path, save_plan=composite_plan,
+        reservation_runtime=data,
     )
+    return owner_id, composite_plan, reserved
 
 
 def _validate_trigger_set_destinations(

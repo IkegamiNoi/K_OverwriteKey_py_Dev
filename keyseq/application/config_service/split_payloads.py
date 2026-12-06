@@ -36,17 +36,12 @@ def build_split_save_payloads(service,
     child_save_location: str = "",
     reservation_runtime: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    keymaps_dir = os.path.join(split_base_dir, "keymaps") if split_base_dir else ""
     sequences_dir = os.path.join(split_base_dir, "sequences") if split_base_dir else ""
-    reserved = child_path_reservation.reserve_existing_children(
-        service, reservation_runtime if reservation_runtime is not None else runtime,
-        config_root, split_base_dir, save_plan, relocate_existing, target_runtime=runtime,
-    )
-    keymap_payloads = build_keymap_payloads(
-        service, runtime, config_root=config_root, keymaps_dir=keymaps_dir,
-        parent_ref=keymap_set_path, keymap_set_name_path=keymap_set_name_path,
+    keymap_payloads, reserved = prepare_split_keymaps(
+        service, runtime, config_root=config_root, split_base_dir=split_base_dir,
+        keymap_set_path=keymap_set_path, keymap_set_name_path=keymap_set_name_path,
         save_plan=save_plan, relocate_existing=relocate_existing,
-        reserved=reserved,
+        reservation_runtime=reservation_runtime,
     )
     keymap_paths_by_id = {
         str(item["id"]): str(item["path"])
@@ -80,6 +75,26 @@ def build_split_save_payloads(service,
         "keymaps": serialized_keymaps,
         "sequences": sequence_payloads,
     }
+
+
+def prepare_split_keymaps(
+    service: Any, runtime: dict[str, Any], *, config_root: str,
+    split_base_dir: str, keymap_set_path: str, keymap_set_name_path: str,
+    save_plan: SavePlan, relocate_existing: bool = False,
+    reservation_runtime: dict[str, Any] | None = None,
+) -> tuple[list[dict[str, Any]], save_path_resolution.PathReservations]:
+    """全種類を予約し、先に採番するキーマップの保存先に印を付ける。"""
+    reserved = child_path_reservation.reserve_existing_children(
+        service, reservation_runtime if reservation_runtime is not None else runtime,
+        config_root, split_base_dir, save_plan, relocate_existing, target_runtime=runtime,
+    )
+    keymaps = build_keymap_payloads(
+        service, runtime, config_root=config_root,
+        keymaps_dir=os.path.join(split_base_dir, "keymaps") if split_base_dir else "",
+        parent_ref=keymap_set_path, keymap_set_name_path=keymap_set_name_path,
+        save_plan=save_plan, relocate_existing=relocate_existing, reserved=reserved,
+    )
+    return keymaps, reserved
 
 
 def _merge_split_trigger_set_parent_refs(

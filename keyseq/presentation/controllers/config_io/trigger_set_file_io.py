@@ -183,7 +183,8 @@ class TriggerSetFileIo:
         plan = confirm_recalculated_overwrites(
             self._app, scoped_data, rows, self._composite_choices(owner_id, choices),
             lambda selected: build_save_plan(
-                data=scoped_data, rows=rows, choices=selected, targets=targets, confirmed=confirmed,
+                data=scoped_data, rows=[row for row in rows if row.kind == CHILD_SEQUENCE],
+                choices=selected, targets=targets, confirmed=confirmed,
                 original_paths=original_source_paths(self._app, scoped_data),
             ),
             lambda needed: self._confirm_sequence_overwrites(owner_id, needed),
@@ -216,6 +217,9 @@ class TriggerSetFileIo:
                 for (kind, key), value in choices.items()}
 
     def _confirm_sequence_overwrites(self, owner_id: str, rows: list) -> dict | None:
+        rows = [row for row in rows if row.kind == CHILD_SEQUENCE]
+        if not rows:
+            return {}
         replacements = self._app.child_save_dialog.confirm_recalculated_overwrite(
             self._token_rows(rows),
         )

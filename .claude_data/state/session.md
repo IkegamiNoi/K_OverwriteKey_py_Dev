@@ -11,26 +11,26 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（phase 91 task_06 
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 92 進行中。task_01（予約・印の統合）完了。次 = task_02（トリガーセットの個別保存・§3.4・R6）。**
+focus: **phase 92 進行中。task_01・task_02 完了。次 = task_03（出力シーケンスの個別保存の照合 R1・§3.6）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-06T13:30:00
+ts: 2026-12-06T15:00:00
 who: main
 summary: |
-  task_01 完了: `PathReservations` を 3 種共有・識別子 `(種類, キー)`・印は種類別（`used_paths` / `explicit_only_paths` = パス → 種類の集合）。`can_use_source_path` は同種のみ・`can_use_path` は全種類。`build_split_save_payloads` の先頭で予約を 1 つ作る。
-  実装 = codex-delegating-implementer（自己申告でサブエージェント使用）。テストの組み立て 1 行をメイン修正。verifier: tests 2430 pass（skip 35）・smoke OK。reviewer 採用（任意指摘 2 件 = test_05 が例外の型だけ / test_01 の古いコメント）。
+  task_02 完了: トリガーセットの個別保存の書き込み側も 3 種共有の予約を使い、表示側と同じ計算（`split_payloads.prepare_split_keymaps` を共通化）。R6 = `trigger_set_file_io.py` で再確認と計画の組み立てに渡す行を出力シーケンスの行に絞る（presentation はこの 2 か所だけ）。
+  実装 = codex-delegating-implementer + codex-implementer（R6 の追加）。テストの組み立てはメインが数行修正。verifier: tests 2435 pass（skip 35）・tests_ui 3 モジュール 18 pass・smoke OK。修正を外すと追加テストが ValueError で落ちることを実測。reviewer 採用。
 result_files:
-  - keyseq/application/config_service/save_path_resolution.py
-  - keyseq/application/config_service/child_path_reservation.py
-  - keyseq/application/config_service/split_payloads.py
   - keyseq/application/config_service/child_file_io.py
-  - tests/test_cross_kind_child_path_reservation.py
-  - instructions/phase/92_cross_kind_child_path_reservation/tasks/task_01_unified_reservations.md
-verified: compile clean / tests pass 2430 / smoke OK / tests_ui not_run
+  - keyseq/application/config_service/split_payloads.py
+  - keyseq/presentation/controllers/config_io/trigger_set_file_io.py
+  - tests/test_trigger_set_individual_save_cross_kind.py
+  - tests_ui/test_trigger_set_recheck_keymap_rows.py
+  - instructions/phase/92_cross_kind_child_path_reservation/tasks/task_02_trigger_set_individual_save.md
+verified: compile clean / tests pass 2435 / tests_ui 3 modules pass 18 / smoke OK
 
 ## next_action
-- `/task_new` で task_02 を起票（暫定 71 §3.4: トリガーセットの個別保存〔`child_file_io.py` の `_individual_sequence_reservations` を 3 種へ・3 種の明示先・保存先の一致〕と R6〔`individual_save_recheck.py` / `trigger_set_file_io.py` の再確認からキーマップの行を外す〕・受け入れ条件 4・5・10）→ Codex 実装 → verifier（tests + 該当 tests_ui をモジュール指定）→ reviewer。
+- `/task_new` で task_03 を起票（暫定 71 §3.6 R1: `child_file_io.py` の `_validate_sequence_destination` で K から外すのを出力シーケンスの参照だけに限る・受け入れ条件 9）→ codex-implementer → verifier → reviewer → コミット。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
