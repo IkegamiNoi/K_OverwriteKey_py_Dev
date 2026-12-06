@@ -22,7 +22,7 @@ from keyseq.application.save_plan import (
     compose_sequence_key,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
-from keyseq.shared.i18n import fix_language
+from keyseq.shared.i18n import fix_language, tr
 
 
 class CrossKindChildPathReservationTest(unittest.TestCase):
@@ -115,7 +115,7 @@ class CrossKindChildPathReservationTest(unittest.TestCase):
                     new_key = compose_sequence_key("alpha", "f9")
                 else:
                     new_child = self.new_keymap(template, "newbie")
-                    # Remove the cloned old source metadata; the trigger set is new.
+                    # This new keymap also introduces a new trigger set.
                     data["keymaps"].append(new_child)
                     new_key = "newbie"
 
@@ -246,7 +246,7 @@ class CrossKindChildPathReservationTest(unittest.TestCase):
                     targets = self.targets(data, plan)
                     self.assertEqual(targets[(CHILD_KEYMAP, "alpha")], shared)
                     self.assertEqual(targets[(CHILD_SEQUENCE, compose_sequence_key("alpha", "f1"))], shared)
-                with self.assertRaises(SavePlanError):
+                with self.assertRaises(SavePlanError) as ctx:
                     if mode == "filtered":
                         self.service.save_keymap_file(
                             keymap[self.service.INTERNAL_KEYMAP_SOURCE_PATH], keymap,
@@ -255,6 +255,16 @@ class CrossKindChildPathReservationTest(unittest.TestCase):
                         )
                     else:
                         self.save(runtime, plan, **kwargs)
+                message_key = {
+                    "skip": "destination_overlaps_unsaved_child",
+                    "relocate": "relocation_source_overwrite",
+                    "filtered": "destination_overlaps_unsaved_child",
+                    "both": "destination_duplicate",
+                }[mode]
+                self.assertIn(
+                    tr("application.save_plan_execution." + message_key, path=shared),
+                    str(ctx.exception),
+                )
                 self.assertEqual(self.snapshot(), before)
 
     def test_06_same_kind_allocation_and_parent_rewrite_cases_still_succeed(self):
@@ -313,6 +323,52 @@ class CrossKindChildPathReservationTest(unittest.TestCase):
             ),
             self.service.canonical_path(self.path("alternate", "second.json"), self.root),
         )
+
+    def test_07_cross_kind_save_as_with_unwritten_parent_keeps_overwrite_source_and_rejects(self):
+        # The sequence moves to a new file by save-as, but its parent trigger set is not
+        # written, so the old file stays referenced on disk and is protected by validation.
+        data = self.make_runtime()
+        keymap = data["keymaps"][0]
+        sequence = keymap["triggers"][0]
+        shared = sequence[self.service.INTERNAL_SEQUENCE_SOURCE_PATH]
+        keymap[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = shared
+        self.write(shared, {"actions": [{"type": "text", "value": "keep"}]})
+        sequence_key = compose_sequence_key("alpha", "f1")
+        plan = SavePlan((
+            ChildSaveEntry(CHILD_TRIGGER_SET, "alpha", ACTION_SKIP),
+            ChildSaveEntry(CHILD_SEQUENCE, sequence_key, ACTION_SAVE_AS, self.path("alternate", "f1.json")),
+        ))
+        targets = self.targets(data, plan)
+        self.assertEqual(targets[(CHILD_KEYMAP, "alpha")], shared)
+
+        before = self.snapshot()
+        with self.assertRaises(SavePlanError) as ctx:
+            self.save(data, plan)
+        self.assertIn(
+            tr("application.save_plan_execution.destination_overlaps_unsaved_child", path=shared),
+            str(ctx.exception),
+        )
+        self.assertEqual(self.snapshot(), before)
+
+    def test_08_trigger_set_individual_save_rejects_sequence_overwriting_keymap_source(self):
+        data = self.make_runtime()
+        keymap = data["keymaps"][0]
+        sequence = keymap["triggers"][0]
+        shared = sequence[self.service.INTERNAL_SEQUENCE_SOURCE_PATH]
+        keymap[self.service.INTERNAL_KEYMAP_SOURCE_PATH] = shared
+        self.write(shared, {"actions": [{"type": "text", "value": "keep"}]})
+        trigger_set_path = keymap[self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH]
+
+        before = self.snapshot()
+        with self.assertRaises(SavePlanError) as ctx:
+            self.service.save_trigger_set_file(
+                trigger_set_path, data, config_root=self.root, keymap_set_path=self.set_path,
+            )
+        self.assertIn(
+            tr("application.save_plan_execution.destination_overlaps_unsaved_child", path=shared),
+            str(ctx.exception),
+        )
+        self.assertEqual(self.snapshot(), before)
 
 
 if __name__ == "__main__":

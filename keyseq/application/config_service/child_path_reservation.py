@@ -50,12 +50,14 @@ def reserve_existing_children(
     target = target_runtime if target_runtime is not None else runtime
     reserved = reserve_sources(
         service, [(normalize_identifier(item.get("id", "")), item)
-                  for item in runtime.get("keymaps", []) if isinstance(item, dict)],
+                  for item in runtime.get("keymaps", [])
+                  if isinstance(item, dict) and isinstance(item.get("id"), str)],
         service.INTERNAL_KEYMAP_SOURCE_PATH,
         os.path.join(split_base_dir, "keymaps") if split_base_dir else "", config_root,
         save_plan, CHILD_KEYMAP, relocate_existing,
         {normalize_identifier(item.get("id", ""))
-         for item in target.get("keymaps", []) if isinstance(item, dict)},
+         for item in target.get("keymaps", [])
+         if isinstance(item, dict) and isinstance(item.get("id"), str)},
     )
     groups, active_ids = _reservation_groups(runtime, target_runtime)
     reserve_sources(

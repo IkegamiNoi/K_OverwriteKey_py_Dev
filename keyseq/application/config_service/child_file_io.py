@@ -7,7 +7,8 @@ from typing import Any
 from keyseq.shared.i18n import tr
 
 from keyseq.application.save_plan import (
-    ACTION_SAVE_AS, CHILD_SEQUENCE, CHILD_TRIGGER_SET, ChildSaveEntry, SavePlan,
+    ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP, CHILD_KEYMAP, CHILD_SEQUENCE,
+    CHILD_TRIGGER_SET, ChildSaveEntry, SavePlan,
     compose_sequence_key, sequence_row_token, sequence_rows, split_sequence_key,
     split_sequence_row_token,
 )
@@ -138,7 +139,7 @@ def save_trigger_set_file(
     resolved_path = service._resolve_config_relative_path(path, config_root)
     normalized = _normalize_trigger_set_save_runtime(service, data)
     owner_id, composite_plan, reserved = _trigger_set_save_reservations(
-        service, data, normalized, path, config_root, save_plan or SavePlan(), keymap_set_path,
+        service, normalized, path, config_root, save_plan or SavePlan(), keymap_set_path,
     )
     trigger_payload, sequence_items = split_payloads.build_trigger_set_payloads(service,
         normalized,
@@ -154,7 +155,7 @@ def save_trigger_set_file(
         {**item, "key": sequence_row_token(*split_sequence_key(item["key"])[1:])}
         for item in sequence_items
     ]
-    _validate_trigger_set_destinations(service, data, resolved_path, sequence_items, config_root, keymap_set_path)
+    _validate_trigger_set_destinations(service, normalized, resolved_path, sequence_items, config_root, keymap_set_path)
     for item in sequence_items:
         if item["skip"]:
             continue
@@ -206,13 +207,20 @@ def _saved_trigger_set_result(
 
 
 def _trigger_set_save_reservations(
-    service, data: dict[str, Any], normalized: dict[str, Any], path: str,
+    service, normalized: dict[str, Any], path: str,
     config_root: str, save_plan: SavePlan, keymap_set_path: str,
 ) -> tuple[str, SavePlan, save_path_resolution.PathReservations]:
     owner = trigger_set_owner(normalized)
     owner_id = str(owner.get("id") or "")
+    owner_entries: tuple[ChildSaveEntry, ...] = ()
+    if owner_id and save_plan.entry_for(CHILD_KEYMAP, owner_id) is None:
+        source = str(owner.get(service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
+        source_path = service._resolve_config_relative_path(source, config_root) if source else ""
+        action = ACTION_SKIP if source_path and os.path.exists(source_path) else ACTION_SAVE
+        owner_entries = (ChildSaveEntry(CHILD_KEYMAP, owner_id, action),)
     composite_plan = SavePlan(entries=(
         ChildSaveEntry(CHILD_TRIGGER_SET, owner_id, ACTION_SAVE_AS, path),
+        *owner_entries,
         *(replace(entry, key=compose_sequence_key(owner_id, *split_sequence_row_token(entry.key)))
           if entry.kind == CHILD_SEQUENCE and owner_id else entry
           for entry in save_plan.entries
@@ -225,7 +233,7 @@ def _trigger_set_save_reservations(
         keymap_set_path=(os.path.abspath(keymap_set_path) if keymap_set_path
                          else service._default_keymap_set_path(resolved_root)),
         keymap_set_name_path=keymap_set_path, save_plan=composite_plan,
-        reservation_runtime=data,
+        reservation_runtime=normalized,
     )
     return owner_id, composite_plan, reserved
 
