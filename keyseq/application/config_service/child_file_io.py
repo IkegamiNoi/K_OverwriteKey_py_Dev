@@ -12,7 +12,7 @@ from keyseq.application.save_plan import (
     split_sequence_row_token,
 )
 from keyseq.domain.config import ensure_config_compatibility, safe_deepcopy
-from keyseq.domain.keymap_triggers import get_active_triggers, trigger_set_members, trigger_set_owner
+from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members, trigger_set_owner
 
 from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
 
@@ -82,13 +82,20 @@ def _validate_sequence_destination(
     runtime_data: dict[str, Any], config_root: str, keymap_set_path: str,
 ) -> None:
     own_source = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
-    sources = save_plan_execution.outside_child_source_paths(
-        service, runtime_data, keymap_ids=set(), trigger_set_ids=set(),
-    )
-    sources = tuple(path for path in sources if not own_source or not save_plan_execution._paths_refer_to_same_file(
-        service, service._resolve_config_relative_path(path, config_root),
-        service._resolve_config_relative_path(own_source, config_root), config_root,
-    ))
+    own_path = service._resolve_config_relative_path(own_source, config_root) if own_source else ""
+    # Keymap and trigger set sources stay protected even when they are this sequence's own file.
+    sources = [str(item.get(service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
+               for item in runtime_data.get("keymaps", []) if isinstance(item, dict)]
+    for owner, _, rows in iter_trigger_sets(runtime_data):
+        sources.append(str(owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or "").strip())
+        for row, _, _ in sequence_rows(rows):
+            path = str(row.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
+            if path and own_path and save_plan_execution._paths_refer_to_same_file(
+                service, service._resolve_config_relative_path(path, config_root), own_path, config_root,
+            ):
+                continue
+            sources.append(path)
+    sources = tuple(path for path in sources if path)
     additional = save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)
     save_plan_execution._validate_destination_overlaps(
         service, {"keymaps": [], "trigger_sets": [], "sequences": [{

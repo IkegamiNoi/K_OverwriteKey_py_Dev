@@ -674,3 +674,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - レビュー: 起票時 deep-reviewer（修正して採用）→ Codex 敵対的 3 回（v0.3・v0.4・v0.5）→ 暫定 71 v0.5 で確定。phase.md 整合チェック reviewer（修正して採用・軽微 6 件反映）。
 - task_01: 目安には当たらないが判断が要るため codex-delegating-implementer（自己申告: Luna high のサブエージェントでテスト作成）。test_06 の組み立ての誤り 1 行をメインが修正（beta の新しいトリガーセットが既存の keymap_save_required で止まる）。reviewer 採用・任意指摘 2 件（test_05 が例外の型だけを見る / test_01 の古いコメント）は task_04 で扱うか判断。
 - task_02: codex-delegating-implementer（サブエージェント不使用・自己申告）。方式 = 予約の組み立てと持ち主のキーマップの印付けを `split_payloads.prepare_split_keymaps` に共通化し、表示側と書き込み側の両方から使う。reviewer 採用。参考指摘（再確認に出たキーマップの行が `build_save_plan` の rows に混ざり `ValueError`）を実測で確認し → **修正して採用**（`trigger_set_file_io.py` の rebuild の rows を出力シーケンスの行に絞る・codex-implementer）。追加テストは 2 回組み立て不足（本番を通らない / 元パスの欠落を作れていない）→ 最終の数行はメインが修正し、修正を外すと落ちることを実測。
+- task_03: codex-implementer。関数内 import と内包表記の整形はメイン（ロジック同じ）。reviewer 採用（任意: 元パスを集める部分の切り出し・共有のテストでファイルの中身まで見る → 対応しない）。
