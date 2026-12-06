@@ -1,6 +1,6 @@
 # 34_refactor_exports_dir_constant
 
-phase 91 の `/refactor_check` で起票した（2026-12-06）。**挙動は変えない**。状態: **未実施（ユーザー判断待ち）**。
+phase 91 の `/refactor_check` で起票した（2026-12-06）。**挙動は変えない**。状態: **実施済（phase 91 task_06_refactor・2026-12-06・ユーザー判断 2026-12-06「phase 91 で実施」）**。
 
 ## 判定の根拠
 
@@ -16,7 +16,7 @@ phase 91 の `/refactor_check` で起票した（2026-12-06）。**挙動は変�
 
 - **対象**: `keyseq/presentation/config_paths.py:135-136`
 - **何が問題か**: M6（上記）
-- **どう変えるか**: `ConfigPaths` が既に持つ `self._config_service` の定数を使う（新しい import は要らない・依存方向は presentation → application のまま）。
+- **どう変えるか**: `ConfigService` のクラスの定数を import して使う（依存方向は presentation → application のまま・`app.py` も同じ import をしている）。インスタンス経由（`self._config_service`）にしないのは、`tests/test_first_launch.py:24` が `config_service=None` を渡すため（実施前の確認 2026-12-06）。
 
   ```python
   # 変更前
@@ -24,8 +24,9 @@ phase 91 の `/refactor_check` で起票した（2026-12-06）。**挙動は変�
       return os.path.join(self.config_root, "user", "exports")
   # 変更後
   def preferred_exports_dir(self) -> str:
-      return os.path.join(self.config_root, self._config_service.EXPORTS_RELATIVE_DIR)
+      return os.path.join(self.config_root, ConfigService.EXPORTS_RELATIVE_DIR)
+  # 先頭に from keyseq.application.config_service import ConfigService
   ```
 - **完了条件**: `../../../.venv/bin/python -m unittest tests.test_export_default_destination tests.test_config_service tests.test_config_paths_folder_kind` が全件 pass・`-m unittest tests_ui.test_export_default_destination` が pass（verifier）
-- **リスクと戻し方**: テストの `ConfigPaths` に渡す `config_service` がスタブで定数を持たないと `AttributeError`。既存テストのスタブを `grep "ConfigPaths("` で数えて確かめる。戻すのは 1 行
+- **リスクと戻し方**: import の循環（`keyseq.application.config_service` が presentation を import していないことを確かめる）。戻すのは 2 行
 - **依存**: なし

@@ -5,6 +5,8 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
+from keyseq.application.config_service import ConfigService
+
 FOLDER_KIND_KEYMAP_SET = "keymap_set"
 FOLDER_KIND_KEYMAP = "keymap"
 FOLDER_KIND_TRIGGER_SET = "trigger_set"
@@ -133,7 +135,7 @@ class ConfigPaths:
         return os.path.join(self.config_root, "user", "sequences")
 
     def preferred_exports_dir(self) -> str:
-        return os.path.join(self.config_root, "user", "exports")
+        return os.path.join(self.config_root, ConfigService.EXPORTS_RELATIVE_DIR)
 
     def legacy_settings_dir(self) -> str:
         return os.path.join(self.base_dir, "settings")

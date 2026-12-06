@@ -11,26 +11,21 @@ last_commit_location: worktree `claude/stoic-lamport-6423ca`（task_06 をコミ
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 91 完了（task_06 = 正本反映・暫定 70 凍結・decisions_archive/91）。refactor_check = 推奨 → 提案書 34（M6・`preferred_exports_dir` の直値）がユーザー判断待ち。次フェーズ未確定。**
-mode: pending_review
+focus: **phase 91 完了（task_06 = 正本反映・task_06_refactor = 提案書 34 実施済）。次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-06T07:00:00
+ts: 2026-12-06T07:40:00
 who: main
 summary: |
-  task_06: 正本へ反映（新節 `data_schema/5_08_11_default_folder_kind_confirm.md`・§5.4 の起動時のフォルダに exports・`5_08_09` に exports を走査しない・`features.md` §4.4 / §4.6・`ui_terms.md` A23 キーレイアウト・`codebase_map.md`）。暫定 70 凍結・history/README・phase.md・decisions_archive/91・idea_88 を INDEX_done・current.md の完了記載。
-  reviewer = 内容は採用（必須 2 点は手順の残り・任意 2 点を反映）。
-  refactor_check（verifier 計測）: M6 該当 → 提案書 34。M4 は境界で非該当・同じパスの判定の共用は M3 非該当 → deferred_tasks「保存先のフォルダの種類の確認」。
+  task_06_refactor: 提案書 34 を実施（`config_paths.preferred_exports_dir` を `ConfigService.EXPORTS_RELATIVE_DIR` から組む・クラスの定数を import）。codex-implementer。verifier: tests 2424 pass・smoke OK。reviewer = 採用。
 result_files:
-  - instructions/common/spec_detail/data_schema/5_08_11_default_folder_kind_confirm.md
+  - keyseq/presentation/config_paths.py
   - instructions/modified_proposal/34_refactor_exports_dir_constant.md
-  - .claude_data/state/decisions_archive/91_default_folder_kind_confirm.md
-  - instructions/phase/current.md
 
 ## next_action
-- 提案書 34 のユーザー判断（実施なら時期 = phase 91 の追加タスク `task_06_refactor` か次フェーズ前のミニ計画 / 見送り）。実施なら codex-implementer に `instructions/modified_proposal/34_refactor_exports_dir_constant.md` の項目 1（1 行）→ verifier → reviewer → コミット・INDEX.md の 34 の行を実施済に。
-- 次フェーズの方針をユーザーに確認（候補 = idea_86・idea_39 ほか `backlog/INDEX.md`）。
-- push はユーザー。
+- 次フェーズの方針をユーザーに確認（候補 = idea_86・idea_39 ほか `instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
+- push はユーザー（worktree `claude/stoic-lamport-6423ca`）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

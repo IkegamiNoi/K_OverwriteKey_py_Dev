@@ -52,3 +52,7 @@
 ### task_06 正本反映（2026-12-06）
 - メインが直接反映（新節 `data_schema/5_08_11`・§5.4・`5_08_09`・`features.md` §4.4・§4.6・`ui_terms.md` A23・`codebase_map.md`）。reviewer = 修正要 → 内容は**採用**。必須 2 点（current.md の完了記載・refactor_check の記入）は手順の残りで対応、任意 2 点（A23 の行順・`needs_kind_confirmation` はモジュール関数）を反映。
 - refactor_check: 推奨 → 提案書 34（M6・`preferred_exports_dir` の直値・ユーザー判断待ち）。M4 は境界で非該当・同じパスの判定の共用（task_05 で保留）は M3 非該当 → `deferred_tasks.md`。
+
+### task_06_refactor（2026-12-06・ユーザー「phase 91 で実施」）
+- 提案書 34 を実施: `config_paths.preferred_exports_dir` を `ConfigService.EXPORTS_RELATIVE_DIR` から組む（クラスの定数を import。インスタンス経由にしないのは `tests/test_first_launch.py:24` が `config_service=None` を渡すため・実施前にメインが確認して提案書を修正）。
+- 実装 = codex-implementer。verifier: tests 2424 pass・関連 tests_ui・smoke OK。reviewer = **採用**。

@@ -147,7 +147,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 ### 保存先のフォルダの種類の確認（phase 91 由来・/refactor_check で項目にしなかったもの）
 
 - 同じパスかの判定が 2 か所に同じ形で写っている（`presentation/config_paths.py:24` の `_same_path` と `application/config_service/save_plan_execution.py:634` の `_paths_refer_to_same_file`）。M3 は 3 個目からなので非該当（task_05 の統合レビューで保留）。3 か所目が要るとき、または片方の比較の手法を変えるときに、application 側を公開して presentation から使う形へ寄せる
-- `config_paths.py` の既定のフォルダ（`preferred_keymaps_dir`・`preferred_trigger_sets_dir`・`preferred_sequences_dir`・`hotkey_presets` の 2 つ）が、`ConfigService` の `*_RELATIVE_DIR` と同じ値を直値で組む（phase 91 以前から。`exports` の分は提案書 34）。まとめて定数から組む
+- `config_paths.py` の既定のフォルダ（`preferred_keymaps_dir`・`preferred_trigger_sets_dir`・`preferred_sequences_dir`・`hotkey_presets` の 2 つ）が、`ConfigService` の `*_RELATIVE_DIR` と同じ値を直値で組む（phase 91 以前から。`exports` の分は提案書 34 で実施済）。まとめて定数から組む
 - 種類を 1 つ足すときに 4 か所を直す（`config_paths.FOLDER_KIND_*`・`classify_save_destination` の `folders`・`destination_kind_confirm.FOLDER_KIND_LABEL_KEYS`・ja / en のキー）。M4 は境界として非該当（各 1 か所の表）。種類が増えるときに表を 1 つにまとめるか再判定する
 
 ### デッドコード・据え置き（実害なし）
