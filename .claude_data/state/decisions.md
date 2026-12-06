@@ -701,3 +701,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### task_05a（2026-12-06）
 - 実装 = codex-delegating-implementer（サブエージェント = Luna high で新規テストと自己申告・1 回で完了）。reviewer = **採用**。
 - 実機目視（2026-12-06・ユーザー）= 目視 1〜7 と起動設定の文言とも問題なし → **task_05 完了**。目視中の要望（Export の専用フォルダ・既定のファイル名 = 構成セット名 + export）は phase 91 の範囲外として [idea_88](../../instructions/backlog/idea_88_export_dedicated_folder_and_filename.md) へ分けた。
+
+### task_05b 起票（2026-12-06・idea_88 を phase 91 へ）
+- ユーザー判断: フォルダ = `user/exports/` を起動時に作る / 初期のファイル名 = `<stem>_export_<YYYYMMDD_HHMM>.json`（推奨の日時なしではなく日時入り）/ exports を §3 の判定に加える / phase 91 の task_05b で行い task_06 でまとめて正本へ反映。→ 暫定 70 v0.6 §10。
+- Codex 敵対的レビュー（needs-attention・4 件）→ ユーザー = 推奨どおり: R9 フォルダ作成の失敗を局所化 = **採用** / R10 E2 の分岐を作らず共通の判定 = **採用** / R11 exports の構成セットが整理で走査されない = **修正して採用**（既知の制約として明記・文言は変えない）/ R12 stem を 100 文字で切る = **採用（簡略化）**。事実の主張（`app.py:131`・`save_plan_execution.py:183`・`needs_kind_confirmation` の順・`orphan_scan.py:104-115`・`json_repository.py:17` の `.tmp`）はメインで裏取り済。
+- ユーザーが暫定 70 v0.6 を確定（2026-12-06）→ task_05b 実装へ。

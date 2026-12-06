@@ -1,6 +1,6 @@
 # 暫定仕様 70: 種類の違う既定のフォルダへ保存するときの確認（default_folder_kind_confirm）
 
-> 状態: **未凍結・v0.5・主入力・ユーザー確定済（2026-12-06）**（v0.1 起票 → v0.2 = 起票時 deep-reviewer「修正して採用」の反映 → v0.3 = §6 Q1〜Q4 をユーザーが提案どおり確定 → v0.4 = Codex 敵対的レビュー〔needs-attention・5 件〕を推奨どおり反映〔§2 R1〜R5〕 → v0.5 = task_05 の統合レビュー〔deep-reviewer・codex-reviewer〕を推奨どおり反映〔§2 R6〜R8〕）。
+> 状態: **未凍結・v0.6・主入力・ユーザー確定済（2026-12-06。§10 は Codex 敵対的レビュー〔needs-attention・4 件〕を推奨どおり反映〔R9〜R12〕）**（v0.1 起票 → v0.2 = 起票時 deep-reviewer「修正して採用」の反映 → v0.3 = §6 Q1〜Q4 をユーザーが提案どおり確定 → v0.4 = Codex 敵対的レビュー〔needs-attention・5 件〕を推奨どおり反映〔§2 R1〜R5〕 → v0.5 = task_05 の統合レビュー〔deep-reviewer・codex-reviewer〕を推奨どおり反映〔§2 R6〜R8〕 → v0.6 = task_05 の実機目視で出た要望〔idea_88〕を §10 に追加）。
 > 本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
 > 起票元: ユーザー要望（2026-12-05・idea_86 の解説の中で）。idea は起票しない（ユーザー判断 2026-12-05）。
 > [phase 91](../phase/91_default_folder_kind_confirm/phase.md) の主入力。番号対応: phase 91 / 暫定 70 / decisions 91。
@@ -88,7 +88,7 @@ E3 の呼び出し経路:
 - 判定するのは**選んだファイルの直接の親フォルダ**だけ（さらに下・上のフォルダは既定のフォルダとみなさない）。**例外 = `quarantine/` はその下のすべて**（R1）
 - 判定に使うのは**ファイル選択が返した生のパス**（E1 の `normalize_keymap_set_save_path` などの差し替えより前）
 - 判定の規則（§6 Q1・提案 = **位置だけで判定**）:
-  - `user/` の既定のフォルダ 7 つ（§1 表の 1〜7 行目。キーレイアウトは `resolve_keylayout_dir` が実際に使う方 = 新しい位置が無いときだけ旧位置）
+  - `user/` の既定のフォルダ 7 つ + `user/exports/`（§10。種類 = Export）（§1 表の 1〜7 行目。キーレイアウトは `resolve_keylayout_dir` が実際に使う方 = 新しい位置が無いときだけ旧位置）
   - **基準の構成セットのフォルダ**（構成セットのファイルの親）の `keymaps` / `trigger_sets` / `sequences`（R2）。基準の構成セットは呼び出し側が判定関数へ渡す:
     - E1 のファイル選択の直後: 開いている（保存前の）構成セット。ファイルの無い構成セットなら無し
     - 構成セットの保存の中の E3（E3a〜E3d）: **この保存の保存先**（`save_path`。未保存からの初回保存・別のフォルダへの別名保存でも保存先）
@@ -102,7 +102,7 @@ E3 の呼び出し経路:
 
 ## §4 確認ダイアログ
 
-- **出す条件**: §3 でフォルダの種類が決まり、かつ保存する種類と違う。**または選んだファイルが起動設定そのもの**（R7・フォルダの種類に関係なく）。E2（Export）は**どの既定のフォルダでも出す**（§2・Q3）。**アプリの設定フォルダ**（`config_root` 直下・`user/` 直下・`quarantine/`）は**どの種類でも出す**（§2・Q4。文言は「アプリの設定用のフォルダです」の趣旨）
+- **出す条件**: §3 でフォルダの種類が決まり、かつ保存する種類と違う。**または選んだファイルが起動設定そのもの**（R7・フォルダの種類に関係なく）。E2（Export）は**どの既定のフォルダでも出す**（§2・Q3。**ただし §10 の `user/exports/` は Export の既定のフォルダなので、種類だけで決まる場合は出さない**。起動設定・アプリの設定フォルダ・他の種類との重なりは §3 の共通の判定のまま〔R10〕）。**アプリの設定フォルダ**（`config_root` 直下・`user/` 直下・`quarantine/`）は**どの種類でも出す**（§2・Q4。文言は「アプリの設定用のフォルダです」の趣旨）
 - 出さない: 種類が同じ / 既定のフォルダでない / ファイル選択を経ない保存（上書き保存・初回保存の提案先・採番・付け替え）
 - **出す位置 = 各ファイル選択の直後**。他の問いより前:
   - E1: ファイル選択 → **本確認** → `save_keymap_set_to`（その中の保存場所の問いかけ `ask_save_location` はこの後）
@@ -176,12 +176,20 @@ E3 の呼び出し経路:
 19. 確認が選ばれずに消えたとき、E3b は依存の確認の中止になり行の選択ダイアログを開き直さない（R8）
 20. E3b・E3c・E3d のそれぞれで確認をキャンセルしたときの扱いが §1 の表どおり（E3b = 依存の確認のキャンセル / E3c・E3d = 保存全体の中止・書き込みなし）。E3a は 3 か所それぞれで行の選択ダイアログに戻る（`_confirm_actions` が閉じない）。未使用ファイルの整理の前の保存で確認をキャンセルすると整理が中止になる（deep-reviewer 1〜3）
 
+21. 起動時に `config/user/exports/` が作られる（既にあれば何もしない）（§10）
+22. Export のファイル選択の初期フォルダが `user/exports/`、初期のファイル名が `<構成セットの stem>_export_<YYYYMMDD_HHMM>.json`。構成セットのファイルが無いときは `keymap_set_export_<日時>.json`。時刻を固定し、保存済み・ファイルなしの両方をテストする（§10）
+23. `user/exports/` が無い・フォルダでないときは、初期フォルダが今までどおり（`user/` → `base_dir`）（§10）
+24. Export を `user/exports/` へ置くとき、種類だけで決まる場合は確認が出ない。他の種類（E1・E3〜E7）を `user/exports/` へ置くと「Export 用の保存先」の確認が出る。起動設定のリンク先が `user/exports/` にある・`user/exports/` が `quarantine/` の下を指す・`user/exports/` が他の既定のフォルダと同じ実体、のそれぞれで §3 の共通の判定どおり（R10）
+25. `user/exports/` と同じ名前の通常ファイルがあっても、起動と構成セットの保存が止まらない。Export の初期フォルダは `user/` に戻る（実際にフォルダを作る処理でテストする。R9）
+26. `<stem>` が 100 文字を超える構成セットでは初期のファイル名の `<stem>` が 100 文字で切られ、提案された名前のまま書き出せる（R12）
+
 ## §8 スコープ外
 
 - idea_86（予約を種類をまたいで持つ）は解かない。利用者が「保存する」を選ぶ・手でファイルを置く・他の構成セットの横へ置くと今までどおり起きうる（書き込み前の照合で中止・データは壊れない）。idea_86 は未着手のまま残す
 - 読込・起動の構成セットの選択（`askopenfilename`）
 - 推奨フォルダへ選び直すボタン（§6 Q2 の代案）・ファイル選択の初期フォルダの変更
 - `config.json` の上書きの拒否（§6 Q4）
+- §10 関連: Import の初期フォルダの変更（今の `user/` のまま）・`user/exports/` の古いファイルの整理・既存の `user/config.json` 等の Export 済みファイルの移動・未使用ファイルの整理の走査先への追加
 
 ## §9 正本反映（フェーズ末昇格・予定）
 
@@ -191,6 +199,34 @@ E3 の呼び出し経路:
   `keymap_set_child_save_collection.py`（E3d の呼び出し）・`keymap_file_io.py`・`trigger_set_file_io.py`・`sequence_file_io.py`・`io_dialogs.py`（種類の引数）・i18n の ja.json / en.json
 - テスト: `tests/`（判定関数）・`tests_ui/`（入口の確認・§1 の既存 8 ファイルの確認・`test_config_io_characterization.py` の直接呼び出しへの種類の追加）
 - `instructions/common/codebase_map.md`（ConfigPaths の責務）
+- §10: 正本 `data_schema.md` §5.4 近く（起動時に作るフォルダの一覧 `:141` に `exports` を足す）・`features.md` の Import / Export の節（初期フォルダとファイル名）/
+  `data_schema.md` §5.8.9（未使用ファイルの整理の自動走査の範囲と `user/exports/` は別の規則であること。R11）/ `features.md:523`（Import / Export の節に Export の初期フォルダとファイル名）/
+  実装 `config_service/__init__.py`（`ensure_split_config_dirs`）・`config_paths.py`（`preferred_exports_dir`・判定の一覧）・`keymap_set_io.py`（`export_config`）/
+  テスト（期待値が変わる・足す）: `tests/test_config_paths_folder_kind.py:32`（既定のフォルダの一覧）・`:108`（確認の条件）・`tests/test_config_service.py:2970` 付近（作るフォルダの一覧）・
+  `tests_ui/test_destination_kind_confirm.py:147` 付近（E2 の exports と他の種類の exports への保存）・`tests_ui/test_config_io_characterization_keymap_set_startup.py:914` 以降（Export の初期値。今は検査していない）・
+  `tests_ui/test_startup_dir_skeleton.py:35`（呼び出しだけを見ている。実際の作成と同じ名前のファイルがあるときの継続は別に確かめる）
+
+## §10 Export の既定の保存先とファイル名（v0.6 追加・idea_88）
+
+起票元: [idea_88](../backlog/idea_88_export_dedicated_folder_and_filename.md)（task_05 の実機目視でのユーザー要望 2026-12-06）。決定（ユーザー 2026-12-06）: フォルダ = `user/exports/` を起動時に作る / ファイル名 = 日時入り / exports を §3 の判定に加える / phase 91 の task_05b で行う。
+
+- **現状**: `export_config`（`keymap_set_io.py:367`）の初期フォルダ = `user/`（無ければ `base_dir`）、初期のファイル名 = 固定の `config.json`。どの構成セットの書き出しか分からず、起動設定と同じ名前になる
+- **フォルダ**: `config/user/exports/`。起動時に他の `user/` のフォルダと同じ処理（`ensure_split_config_dirs`）で作る
+  - **R9**: `exports` だけは作れなくても（同じ名前の通常ファイルがある・権限など `OSError`）**例外を外へ出さず**、理由をログに残して続ける（`ensure_split_config_dirs` は起動〔`app.py:131`〕と構成セットの保存の前〔`save_plan_execution.py:183`〕の両方から呼ばれ、どちらも止めてはいけない）。同じ名前の既存のファイルは消さない・動かさない
+- **初期フォルダ**: `user/exports/` がフォルダとしてあればそこ。無ければ今までどおり（`user/` があれば `user/`、無ければ `base_dir`）
+- **初期のファイル名**: `<stem>_export_<YYYYMMDD_HHMM>.json`
+  - `<stem>` = 開いている構成セットのファイル名の拡張子を除いた部分（例 `default.json` → `default`）。ファイルの無い構成セットは `keymap_set`（構成セットの名前を付けて保存の既定 `keymap_set.json` と同じ）
+  - **R12**: `<stem>` は先頭から **100 文字**までにする（書き込みが `<path>.tmp` を使うため、長い名前で提案名のまま書けなくなるのを避ける。100 文字なら UTF-8 で 3 バイトの文字でも 255 バイトに収まる）
+  - `<YYYYMMDD_HHMM>` = ファイル選択を開く時点のローカル時刻（例 `default_export_20261206_1530.json`）
+  - 同じ分に 2 回書き出して同じ名前になったときは、ファイル選択の既存の上書き確認に任せる（採番しない）
+  - 利用者がファイル選択で名前・フォルダを変えたら、それに従う（今までどおり）
+- **§3 の判定**: `user/exports/` を種類 Export の既定のフォルダに加える
+  - **R10**: E2 だけの分岐は作らず、§3 の共通の判定（`needs_kind_confirmation`）に任せる。起動設定・アプリの設定フォルダが優先し、複数の種類に当たれば §3 の規則のまま
+  - E2 で `user/exports/` を選んだら、種類だけで決まる場合は確認を出さない（保存する種類と同じ）。他の既定のフォルダ・アプリの設定フォルダでは今までどおり出す
+  - 他の種類（E1・E3〜E7）で `user/exports/` を選んだら「選んだフォルダ <フォルダ> は Export 用の保存先です」の確認を出す（種類の表示名は §4 の表の Export）
+  - `user/exports/` は `user/` 直下ではないので、アプリの設定フォルダには当たらない
+- **R11（既知の制約・受容）**: 確認のあと構成セットを `user/exports/` に保存すると、未使用ファイルの整理はそのセットを自動では走査しない（自動の走査は `user/keymap_sets/` と起動・編集中のセット。`orphan_scan.py:104-115`）。`user/` 直下など既定のフォルダ以外の場所と同じ既存の制約（正本 §5.8.9）で、走査先へ手で足せる。確認の文言は変えない
+- **層**: フォルダを作るのは application（`ConfigService.ensure_split_config_dirs`）、パスの組み立てと判定は presentation の `ConfigPaths`、初期値の決定は `KeymapSetIo.export_config`。スキーマ変更なし
 
 ## 関連
 

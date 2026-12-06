@@ -53,6 +53,7 @@ JSON スキーマ変更なし。文言キー追加（`ja.json` / `en.json`）**�
 - task_04: 子の別名保存 E3a〜E3d（`_ask_save_as_path` をインスタンスメソッドへ・基準の構成セットの受け渡し）とテスト（§7 の 1・12・15）・確認を出さない保存の網羅テスト（§7-7。入口が出揃うここで）・既存 tests_ui 8 ファイルの差し替えの確認（§7-10）
 - task_05: 統合確認（verifier で tests / tests_ui〔Mac はモジュール指定〕/ smoke）・Windows / macOS の目視（ユーザー）・統合レビュー
 - task_05a: 統合レビューの指摘の反映（暫定 70 v0.5 R6〜R8: 起動設定の文言はどの入口でも・起動設定そのものなら必ず確認・選ばれずに消えたら中止〔E3b は依存の確認の中止〕）とテストの補強（§7 の 18〜20）
+- task_05b: Export の既定の保存先 `user/exports/`・日時入りの初期のファイル名・exports を判定へ（暫定 70 v0.6 §10・R9〜R12・§7 の 21〜26。task_05 の実機目視の要望 = idea_88）
 - task_06: 正本反映（暫定 70 §9）・暫定 70 の凍結と `instructions/history/README.md` の 70 の行の更新・`decisions_archive/91_default_folder_kind_confirm.md`・current.md の完了記載・`/refactor_check`
 
 ## レビュー方針
