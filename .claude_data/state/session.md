@@ -28,8 +28,8 @@ result_files:
 verified: compile clean / tests pass 2498（skip 35）/ tests_ui 関連モジュール pass（全体は task_04 で実測中）
 
 ## next_action
-- task_04 の 3 つの結果（verifier・deep-reviewer・codex-reviewer）を受け、指摘を裏取りして採否をユーザーに確認 → 必要なら task_04a で修正。
-- ユーザーに実機目視（task_04 の目視項目 1〜4）を依頼。OK なら task_05（正本 §5.8.2・§5.8.3・§5.8.7・codebase_map・暫定 72 凍結・decisions_archive/93・idea_84 完了・/refactor_check）。push はユーザー。
+- task_04 の統合レビュー 2 系統の結果を受領済み（deep-reviewer = 修正要: H1 prune の葉の判定が payload 由来の参照を見ず残しすぎ〔実測で正当な保存が止まる・test_vacated_paths.py:305-310 の期待値が逆〕/ M1 個別のトリガーセット・出力シーケンス保存で presentation が掃除の後にもう一度記録 / M2 条件 11 のテストが K で止まっている / M3 未確認の受け入れ条件 / M4 §3.8 の書き方。codex-reviewer = P2 大文字小文字〔idea_83〕・P2 `..` を含むリンク・P2 名前付きパイプで固まる・P3 prune〔H1 と同根〕）。H1・M1 はメインが裏取り済み。
+- verifier（統合退行）の結果を待ち、task_04a の範囲（推奨 = H1・M1・M2・名前付きパイプ・Codex P3 を直す / 大文字小文字は idea_83 で除外 / `..` リンクと M5・L* は保留）をユーザーに確認 → task_04a を起票・委任。その後ユーザーに実機目視。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
