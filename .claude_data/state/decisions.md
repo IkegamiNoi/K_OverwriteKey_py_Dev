@@ -700,3 +700,11 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 期待値を変えた既存テスト: `test_final_review_application_fixes.py` の 4 件（列挙済み）+ `test_cross_kind_child_path_reservation.py` test_07（理由のキーのみ。列挙漏れ・同じ種類）→ **採用**。`test_save_plan.py` の保留した索引 2 件は不変。
 - task_02 の退行: `tests_ui/test_sequence_control_review_fixes.py` の簡易 app 3 つに `config_service`・`config_root`・`trigger_set_source_path` を追加（期待値は不変）→ **採用**。
 - reviewer の参考指摘: プレビューの呼び出しに保存前の構成セットを渡していない → **メインが修正**（`keymap_set_io.py` の 1 行）。`keymap_file_io.py` の presentation 側の記録が置き換えで実質効かない（application 側が同じ組を残す）/ `_copy_vacated_runtime` の private 呼び出し・遅延 import / `save_plan_execution.py` の肥大（734 行）→ **保留**（task_05 の `/refactor_check` で判断）。
+
+### 【task_04】統合確認の結果と採否（2026-12-08・ユーザー判断）
+- 統合退行（verifier）: compile clean・tests 2498 pass（skip 35）・tests_ui 97 モジュール 1490 件 pass（除外 4 本は基準線どおり）・smoke OK → 退行なし。
+- 統合レビュー: deep-reviewer = 修正要 / codex-reviewer = P2×3・P3×1。
+- **task_04a で直す（ユーザー判断）**: H1（prune の「読めない祖先」の誤判定・残しすぎで正当な保存が止まる・`test_vacated_paths.py:305-310` の期待値が逆。Codex P3 も同根）/ M1（個別のトリガーセット・出力シーケンス保存で presentation が掃除の後にもう一度記録）/ M2（条件 11 のテストが K で止まっている）/ Codex P2 名前付きパイプ（通常のファイルでないものは開かない・暫定 72 v0.8）/ M3（未確認の受け入れ条件のテスト）/ L2（保存で離れる子の記録処理を vacated_paths.py へ移し遅延 import と private 呼び出しをなくす）。
+- **除外**: Codex P2 大文字小文字だけが違う別名（idea_83 の範囲）。
+- **保留**: Codex P2 `..` を含むリンクの既読キー（まれ）/ M5（個別のトリガーセット保存の V* と保存後の記録の対応づけの違い・未実測）/ L1 肥大（task_05 の refactor_check）/ L3〜L6。
+- **task_05 で直す**: M4（暫定 72 §3.8 の v0.7 の既知の制約の書き方）・正本への提案（deep-reviewer の task_05 節）。
