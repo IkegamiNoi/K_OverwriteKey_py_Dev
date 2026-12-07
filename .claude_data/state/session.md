@@ -4,36 +4,33 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-07T18:00:00
-phase: instructions/phase/93_disk_reference_chain_protection（2026-12-07 起票・暫定 72 v0.6 ユーザー確定済・タスク未着手）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
+last_updated: 2026-12-07T20:00:00
+phase: instructions/phase/93_disk_reference_chain_protection（2026-12-07 起票・暫定 72 v0.6 ユーザー確定済・task_01 完了）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 92**（`decisions_archive/92_cross_kind_child_path_reservation.md`）
-last_commit_location: worktree `claude/laughing-kilby-9b180b`（phase 92 の完了をコミット）。phase 93 の起票は worktree `claude/modest-mcnulty-5bad61` で未コミット。push はユーザー
+last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_01 = d57e7f3e）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 93 起票済（保存後も読まれるディスク上の参照を照合で守る・idea_84・暫定 72 v0.6 確定）。task_01 未起票・未着手。**
+focus: **phase 93 task_01 完了（鎖と D の算出）。task_02（離れたパスの記録 V）の呼び出し箇所を調査中。ユーザーからタスクの連続実行を許可済み（2026-12-07）。**
 mode: implementing
 
 ## last_action
-ts: 2026-12-07T18:00:00
+ts: 2026-12-07T20:00:00
 who: main
 summary: |
-  暫定 72 を起票（v0.1）→ deep-reviewer（修正要）→ Codex 敵対的レビュー 4 回（v0.2〜v0.5）を反映して v0.6 でユーザー確定。
-  ユーザー判断: UX 不変・保存時にディスクを辿る・古い参照は runtime 全体の「離れたパス」V（パス・種類・親のファイル）で判定（子ごとの対応づけは 2 回切り替えの末に不採用）・§4 の 3 点は推奨どおり・途中失敗と元のパスへ戻す保存は既知の制約。
-  /phase_start で phase 93 を起票（phase.md・current.md・INDEX・history/README・decisions.md の phase 93 節）。reviewer 整合チェック = 採用（軽微 3 点を反映）。
+  task_01: 新規 `disk_reference_chain.py`（collect_disk_references・reads_written_payload）と tests/test_disk_reference_chain.py を codex-implementer で実装。メインが 4 点差し戻し → 修正して採用。テスト期待値 1 件と contracts の登録はメインが修正。
+  verifier: compile clean・tests 2456 pass（skip 35）。reviewer 採用（任意の補強 1 件をメインが反映・持ち越し 2 点を decisions に記録）。コミット d57e7f3e。
+  task_02 の呼び出し箇所（保存・削除・個別読込・作り直し・Undo）を codex-explorer へ調査依頼中。
 result_files:
-  - instructions/history/72_disk_reference_chain_protection.md
-  - instructions/phase/93_disk_reference_chain_protection/phase.md
-  - instructions/phase/current.md
-  - instructions/history/README.md
-  - instructions/backlog/INDEX.md
-  - .claude_data/state/decisions.md
-verified: 文書のみ（コード変更なし・テスト未実行）
+  - keyseq/application/config_service/disk_reference_chain.py
+  - tests/test_disk_reference_chain.py
+  - tests/test_config_service_contracts.py
+  - instructions/phase/93_disk_reference_chain_protection/tasks/task_01_disk_reference_chain.md
+verified: compile clean / tests pass 2456（skip 35）/ tests_ui 未実行
 
 ## next_action
-- phase 93 の起票をコミット（`/task_commit` 相当・未コミット 6 ファイル）。
-- `/task_new` で `instructions/phase/93_disk_reference_chain_protection/tasks/task_01_*.md` を起票（暫定 72 §3.1・§3.6・§3.7 前半 = 保存後の参照の鎖と D の算出。`reference_scan.py` と共有か新モジュールかをタスク定義で決める）。実装は Codex 実装エージェント（量の目安は `agent_selection.md`）。
-- push はユーザー。
+- codex-explorer の調査結果（V に足す呼び出し箇所・直下の内部キーの定義と除外処理・Undo の仕組み）を裏取りし、`/task_new` で `tasks/task_02_vacated_paths.md` を起票（暫定 72 §3.2・§3.7 後半）。量が多いので `codex-delegating-implementer` へ委任。
+- 以後 task_03（照合の規則と適用）→ task_04（統合）→ task_05（正本反映）を連続実行（ユーザー許可済み）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
