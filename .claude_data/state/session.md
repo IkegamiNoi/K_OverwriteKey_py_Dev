@@ -4,33 +4,32 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-07T22:30:00
-phase: instructions/phase/93_disk_reference_chain_protection（2026-12-07 起票・暫定 72 v0.6 ユーザー確定済・task_01・02 完了）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
+last_updated: 2026-12-08T00:30:00
+phase: instructions/phase/93_disk_reference_chain_protection（暫定 72 v0.7・task_01〜03 完了・task_04 実施中）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 92**（`decisions_archive/92_cross_kind_child_path_reservation.md`）
-last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_02 = da5b7d93）。push はユーザー
+last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_03 = 47908b52）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 93 task_01・02 完了（鎖と D・離れたパスの記録 V）。task_03（照合の規則と適用）を codex-delegating-implementer で実装中。ユーザーからタスクの連続実行を許可済み（2026-12-07）。**
-mode: implementing
+focus: **phase 93 task_01〜03 完了（鎖と D・離れたパスの記録 V・照合と適用・暫定 72 v0.7）。task_04 = 統合退行（verifier）と統合レビュー（deep-reviewer + codex-reviewer）を実行中。ユーザーからタスクの連続実行を許可済み。**
+mode: pending_review
 
 ## last_action
-ts: 2026-12-07T22:30:00
+ts: 2026-12-08T00:30:00
 who: main
 summary: |
-  task_02: vacated_paths（V の記録・親の候補・rows_leaving・prune）・reached_files・保存 / 削除 / 個別読込の 8 か所の呼び出しを codex-delegating-implementer で実装。メインが 3 点差し戻し（1 点はメインの誤りで元に戻す）。
-  verifier + メイン実測: compile clean・tests 2469 pass（skip 35）・tests_ui の関連 6 モジュール pass。reviewer 採用（軽微 3 点は保留）。コミット da5b7d93。
-  task_03 を起票（tasks/task_03_disk_reference_check.md）し、codex-delegating-implementer へ委任中。
+  task_03: disk_reference_check（照合・V*・prepare_disk_check）を 4 つの保存とプレビューへ適用・1 段の補いを削除・保存成功後の prune・理由キー追加。実測 8 件失敗 → 7 件は修正、1 件はユーザー判断で暫定 72 v0.7（共有の行の片方が離れても同じ実体に残る行があれば記録しない）。
+  tests 2498 pass（skip 35）・tests_ui 関連モジュール pass。reviewer 採用。コミット 47908b52。
+  task_04 を起票（tasks/task_04_integration_check.md・未コミット）し、verifier（tests・tests_ui モジュールごと・smoke）・deep-reviewer・codex-reviewer を並行で起動。
 result_files:
-  - keyseq/application/config_service/vacated_paths.py
-  - keyseq/application/config_service/__init__.py
-  - keyseq/application/config_service/save_plan_execution.py
-  - instructions/phase/93_disk_reference_chain_protection/tasks/task_03_disk_reference_check.md
-verified: compile clean / tests pass 2469（skip 35）/ tests_ui 関連モジュール pass
+  - keyseq/application/config_service/disk_reference_check.py
+  - instructions/history/72_disk_reference_chain_protection.md
+  - instructions/phase/93_disk_reference_chain_protection/tasks/task_04_integration_check.md
+verified: compile clean / tests pass 2498（skip 35）/ tests_ui 関連モジュール pass（全体は task_04 で実測中）
 
 ## next_action
-- task_03 の Codex の結果を差分の直読みで確かめ、verifier で実測（tests 全体 + tests_ui の 4 モジュール）→ reviewer → コミット。期待値を変えたテストが `tests/test_final_review_application_fixes.py` の 4 件だけか確かめる。
-- 以後 task_04（統合テスト・deep-reviewer + codex-reviewer・実機目視はユーザー）→ task_05（正本反映）。push はユーザー。
+- task_04 の 3 つの結果（verifier・deep-reviewer・codex-reviewer）を受け、指摘を裏取りして採否をユーザーに確認 → 必要なら task_04a で修正。
+- ユーザーに実機目視（task_04 の目視項目 1〜4）を依頼。OK なら task_05（正本 §5.8.2・§5.8.3・§5.8.7・codebase_map・暫定 72 凍結・decisions_archive/93・idea_84 完了・/refactor_check）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
