@@ -4,42 +4,43 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-06T21:00:00
-phase: なし（phase 92 完了 2026-12-06・`instructions/phase/92_cross_kind_child_path_reservation`・暫定 71 凍結）。次採番 = phase 93 / 暫定 72 / decisions 93 / 提案書 35 / idea 89
+last_updated: 2026-12-07T18:00:00
+phase: instructions/phase/93_disk_reference_chain_protection（2026-12-07 起票・暫定 72 v0.6 ユーザー確定済・タスク未着手）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 92**（`decisions_archive/92_cross_kind_child_path_reservation.md`）
-last_commit_location: worktree `claude/laughing-kilby-9b180b`（phase 92 の完了をコミット）。push はユーザー
+last_commit_location: worktree `claude/laughing-kilby-9b180b`（phase 92 の完了をコミット）。phase 93 の起票は worktree `claude/modest-mcnulty-5bad61` で未コミット。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 92 完了（task_05 = 正本反映・task_05a = 完了判定前のレビューの退行の修正）。次フェーズ未確定。**
-mode: completed
+focus: **phase 93 起票済（保存後も読まれるディスク上の参照を照合で守る・idea_84・暫定 72 v0.6 確定）。task_01 未起票・未着手。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-06T21:00:00
+ts: 2026-12-07T18:00:00
 who: main
 summary: |
-  phase 92 完了: 正本 §5.8.3・§5.8.7・§5.8.11・codebase_map を改訂・暫定 71 凍結・decisions_archive/92・current.md 完了記載・idea_86 → INDEX_done・refactor_check 不要。
-  完了判定前のレビュー（deep 修正して採用 / Codex 敵対的 2 件）を反映: 文言の修正・task_05a（照合の K に生の入力の子の元パスも入れる・tests 2446 pass・reviewer 採用）。idea_85（一時ファイル名）は対象外。
+  暫定 72 を起票（v0.1）→ deep-reviewer（修正要）→ Codex 敵対的レビュー 4 回（v0.2〜v0.5）を反映して v0.6 でユーザー確定。
+  ユーザー判断: UX 不変・保存時にディスクを辿る・古い参照は runtime 全体の「離れたパス」V（パス・種類・親のファイル）で判定（子ごとの対応づけは 2 回切り替えの末に不採用）・§4 の 3 点は推奨どおり・途中失敗と元のパスへ戻す保存は既知の制約。
+  /phase_start で phase 93 を起票（phase.md・current.md・INDEX・history/README・decisions.md の phase 93 節）。reviewer 整合チェック = 採用（軽微 3 点を反映）。
 result_files:
-  - instructions/common/spec_detail/data_schema/5_08_03_save_plan.md
-  - instructions/common/spec_detail/data_schema/5_08_07_individual_save.md
-  - instructions/common/spec_detail/data_schema/5_08_11_default_folder_kind_confirm.md
-  - instructions/common/codebase_map.md
-  - keyseq/application/config_service/child_file_io.py
-  - tests/test_trigger_set_individual_save_cross_kind.py
-  - .claude_data/state/decisions_archive/92_cross_kind_child_path_reservation.md
-verified: compile clean / tests pass 2446 / smoke OK（統合時 tests_ui 96 モジュール 1480 pass・実機目視 OK）
+  - instructions/history/72_disk_reference_chain_protection.md
+  - instructions/phase/93_disk_reference_chain_protection/phase.md
+  - instructions/phase/current.md
+  - instructions/history/README.md
+  - instructions/backlog/INDEX.md
+  - .claude_data/state/decisions.md
+verified: 文書のみ（コード変更なし・テスト未実行）
 
 ## next_action
-- 次フェーズの方針をユーザーに確認（候補 = idea_84〔ディスク上の親の古い参照・R2・R5・R7・R8 を追記済み〕・idea_85〔JSON の書き込みの一時ファイル名〕・idea_39 ほか `instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
-- push はユーザー（worktree `claude/laughing-kilby-9b180b`）。
+- phase 93 の起票をコミット（`/task_commit` 相当・未コミット 6 ファイル）。
+- `/task_new` で `instructions/phase/93_disk_reference_chain_protection/tasks/task_01_*.md` を起票（暫定 72 §3.1・§3.6・§3.7 前半 = 保存後の参照の鎖と D の算出。`reference_scan.py` と共有か新モジュールかをタスク定義で決める）。実装は Codex 実装エージェント（量の目安は `agent_selection.md`）。
+- push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
 - **【解消・2026-11-22】Codex の書き込み実行（2026-10-14 以降の不具合）**: ユーザーが `~/.codex/config.toml` の `[windows] sandbox` を `elevated` に戻し、Codex 0.171.0 で書き込みのテスト OK（`setup refresh ... errors=[]`）。再発したら `unelevated` に変えて回避（ユーザー操作・常駐の broker〔`app-server-broker.mjs`〕と app-server を止めないと効かない）
 
 ## resume_hints
-- **【phase 92・完了】判定の分け方が要**: 上書き保存の子の source_path 判定（`can_use_source_path`）は同じ種類の予約・印だけ、採番（`can_use_path`）は全種類。同一性は `canonical_path` のまま。トリガーセットの個別保存は表示（`build_split_save_payloads`）と書き込み（`child_file_io.py:131`）が別経路。
+- **【phase 93】暫定 72 の要点**: 照合は「実際に書く先」×「書かないファイルが記録する参照 D」。D との一致は「保存後に読まれる中身が変わるか」（§3.1 の項目判定）で、W・K は今どおり `_paths_refer_to_same_file`。V に足す呼び出しの漏れが最大のリスク（単一 / 範囲の削除・共有の解除・個別読込）。
 - **ユーザーへの提示は日本語で行う**（2026-09-16 指示）。
 - **phase 78 の要点**: hotkey のアクションの OK は `action_dialog.py` の `on_ok` で `accepts_key_name`（他方 OS の修飾キー・phase 75 の文言）→ `self.parent.validate_hotkey`（`App.validate_hotkey` → `HotkeyService.validate`）→ 正規化値を保存。tests_ui の fake root で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する（`test_action_dialog_key_hold.py` / `labels.py` の setUp）。
 - **phase 77 の要点**: 初回のサンプルは `config/user/`（`sample_install.SAMPLE_DIR = "user"`）。構成セットが無いときは `_find_conflicting_children` が `save_plan_execution.preview_child_payloads` と既存の子を照合（lexists・sort_keys の json 文字列比較）。旧 `config/sample/` は書かない・孤児の掃除の経路 5 で参照だけ残す。symlink のテストは Windows の特権不足で skip（Mac で一度流すと確証）。
