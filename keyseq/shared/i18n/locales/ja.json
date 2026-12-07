@@ -871,6 +871,7 @@
   "application.save_plan_execution.relocation_source_overwrite": "移す前の元のファイルには保存できません: {path}",
   "application.save_plan_execution.destination_duplicate": "子ファイルの保存先が重複しています: {path}",
   "application.save_plan_execution.destination_overlaps_unsaved_child": "この保存で書かない子が使っているファイルには保存できません: {path}",
+  "application.save_plan_execution.destination_overlaps_disk_reference": "保存した後も {parent} から読まれるファイルには保存できません: {path}",
   "application.save_plan_execution.entry_duplicate": "保存計画が重複しています: {kind}:{key}",
   "application.save_plan_execution.keymap_missing": "存在しないキーマップです: {key}",
   "application.save_plan_execution.keymap_save_required": "トリガーセット{key}の保存先変更にはキーマップの保存が必要です。",

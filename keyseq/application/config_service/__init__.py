@@ -147,7 +147,11 @@ class ConfigService:
             keymap_set_path=keymap_set_path, config_root=config_root,
         )
 
-    def merge_vacated_paths(self, source: Any, target: dict) -> None:
+    def merge_vacated_paths(self, source: Any, target: dict, *, replace: bool = False) -> None:
+        if source is target:
+            return
+        if replace:
+            target.pop(self.INTERNAL_VACATED_PATHS, None)
         vacated_paths.merge_entries(self, source, target)
 
     def vacated_keymap_parents(self, keymap_set_path: str) -> tuple[str, ...]:
@@ -430,6 +434,7 @@ class ConfigService:
     def preview_child_payloads(self, keymap_set_path: str, data: Any, *,
         config_root: str, split_base_dir: str, save_plan: SavePlan,
         relocate_existing: bool = False,
+        migration_source_keymap_set_path: str = "",
     ) -> list[tuple[str, Any]]:
         preset_path = save_path_resolution.default_individual_hotkey_presets_path(
             self, keymap_set_path, config_root=config_root,
@@ -438,6 +443,7 @@ class ConfigService:
             self, keymap_set_path, data, config_root=config_root,
             split_base_dir=split_base_dir, save_plan=save_plan,
             relocate_existing=relocate_existing, write_startup_entry=True,
+            migration_source_keymap_set_path=migration_source_keymap_set_path,
             additional_destination_paths=(preset_path,) if preset_path and not os.path.exists(preset_path) else (),
         )
 

@@ -123,7 +123,7 @@ class KeymapFileIo:
             parent_paths=self._app.config_service.vacated_keymap_parents(self._app.keymap_set_path or ""),
             config_root=self._app.config_root,
         )
-        self._app.config_service.merge_vacated_paths(runtime_data, self._app.data)
+        self._app.config_service.merge_vacated_paths(runtime_data, self._app.data, replace=True)
         self._sync_saved_keymap(keymap, saved)
         self._app.keymap_panel.refresh_keymap_list_ui(preferred_index=index)
         self._app.layout.refresh_keyboard_window()

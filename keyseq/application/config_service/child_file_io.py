@@ -15,7 +15,8 @@ from keyseq.application.save_plan import (
 from keyseq.domain.config import ensure_config_compatibility, normalize_identifier, safe_deepcopy
 from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets, trigger_set_members, trigger_set_owner
 
-from . import save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import disk_reference_check, save_path_resolution, save_plan_execution, split_loading, split_payloads, vacated_paths
+from .disk_reference_chain import DiskReferenceChain
 
 
 def load_sequence_file(
@@ -65,10 +66,14 @@ def save_sequence_file(
         target_path=resolved_path,
     )
     if runtime_data is not None:
-        _validate_sequence_destination(
+        chain = _validate_sequence_destination(
             service, trigger, resolved_path, runtime_data, config_root, keymap_set_path,
+            payload, parent_ref,
         )
     service.repository.save_json(resolved_path, payload)
+    if runtime_data is not None:
+        _record_sequence_leave(service, runtime_data, trigger, resolved_path, parent_ref, config_root)
+        vacated_paths.prune(service, runtime_data, chain, config_root)
     sequence = service._normalize_sequence_payload(payload)
     if service.PARENT_REFS_KEY in payload:
         sequence[service.INTERNAL_SEQUENCE_PARENT_REFS] = safe_deepcopy(payload[service.PARENT_REFS_KEY])
@@ -81,8 +86,32 @@ def save_sequence_file(
 def _validate_sequence_destination(
     service, trigger: dict[str, Any], resolved_path: str,
     runtime_data: dict[str, Any], config_root: str, keymap_set_path: str,
-) -> None:
+    payload: dict[str, Any], parent_ref: str,
+) -> DiskReferenceChain:
     own_source = str(trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH) or "").strip()
+    sources = _sequence_unsaved_sources(service, runtime_data, own_source, config_root)
+    additional = save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)
+    payloads = {"keymaps": [], "trigger_sets": [], "sequences": [{
+        "resolved_path": resolved_path, "source_path": own_source, "skip": False,
+        "payload": payload,
+    }]}
+    planned = disk_reference_check._copy_vacated_runtime(service, runtime_data)
+    _record_sequence_leave(service, planned, trigger, resolved_path, parent_ref, config_root)
+    chain, disk_check = disk_reference_check.prepare_disk_check(
+        service, runtime_data, payloads, root_path=keymap_set_path, root_payload=None,
+        keymap_set_path=keymap_set_path, config_root=config_root,
+        vacated=vacated_paths.vacated_entries(service, planned),
+    )
+    save_plan_execution._validate_destination_overlaps(
+        service, payloads, config_root, additional_destination_paths=additional,
+        additional_unsaved_source_paths=sources, disk_check=disk_check,
+    )
+    return chain
+
+
+def _sequence_unsaved_sources(
+    service: Any, runtime_data: dict[str, Any], own_source: str, config_root: str,
+) -> tuple[str, ...]:
     own_path = service._resolve_config_relative_path(own_source, config_root) if own_source else ""
     # Keymap and trigger set sources stay protected even when they are this sequence's own file.
     sources = [str(item.get(service.INTERNAL_KEYMAP_SOURCE_PATH) or "").strip()
@@ -96,13 +125,24 @@ def _validate_sequence_destination(
             ):
                 continue
             sources.append(path)
-    sources = tuple(path for path in sources if path)
-    additional = save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)
-    save_plan_execution._validate_destination_overlaps(
-        service, {"keymaps": [], "trigger_sets": [], "sequences": [{
-            "resolved_path": resolved_path, "skip": False,
-        }]}, config_root, additional_destination_paths=additional,
-        additional_unsaved_source_paths=sources,
+    return tuple(path for path in sources if path)
+
+
+def _record_sequence_leave(
+    service: Any, runtime: dict[str, Any], trigger: dict[str, Any],
+    path: str, parent_ref: str, config_root: str,
+) -> None:
+    parent, rows = next(
+        ((owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH, ""), rows)
+         for owner, _, rows in iter_trigger_sets(runtime)
+         if any(row is trigger for row in rows)),
+        (parent_ref, [trigger]),
+    )
+    after = [{**row, service.INTERNAL_SEQUENCE_SOURCE_PATH: path} if row is trigger else row
+             for row in rows]
+    vacated_paths.record_rows_leaving(
+        service, runtime, [trigger], after,
+        trigger_set_source=parent, config_root=config_root,
     )
 
 
@@ -155,15 +195,23 @@ def save_trigger_set_file(
         {**item, "key": sequence_row_token(*split_sequence_key(item["key"])[1:])}
         for item in sequence_items
     ]
-    _validate_trigger_set_destinations(
+    chain = _validate_trigger_set_destinations(
         service, normalized, data, resolved_path, sequence_items, config_root, keymap_set_path,
+        trigger_payload,
     )
     for item in sequence_items:
         if item["skip"]:
             continue
         service.repository.save_json(str(item["resolved_path"]), item["payload"])
     service.repository.save_json(resolved_path, trigger_payload)
-    return _saved_trigger_set_result(service, data, normalized, trigger_payload, sequence_items)
+    result = _saved_trigger_set_result(service, data, normalized, trigger_payload, sequence_items)
+    vacated_paths.record_saved_trigger_set(
+        service, data, result[0], previous_path=trigger_set_owner(data).get(
+            service.INTERNAL_TRIGGER_SET_SOURCE_PATH, ""),
+        new_path=resolved_path, keymap_set_path=keymap_set_path, config_root=config_root,
+    )
+    vacated_paths.prune(service, data, chain, config_root)
+    return result
 
 
 def _normalize_trigger_set_save_runtime(service, data: dict[str, Any]) -> dict[str, Any]:
@@ -242,8 +290,37 @@ def _trigger_set_save_reservations(
 
 def _validate_trigger_set_destinations(
     service, data: dict[str, Any], raw_data: dict[str, Any], resolved_path: str,
-    sequence_items: list[dict[str, Any]], config_root: str, keymap_set_path: str = "",
-) -> None:
+    sequence_items: list[dict[str, Any]], config_root: str, keymap_set_path: str,
+    trigger_payload: dict[str, Any],
+) -> DiskReferenceChain:
+    sources = _trigger_set_unsaved_sources(service, data, raw_data)
+    owner = trigger_set_owner(data)
+    owner_id = str(owner.get("id") or "")
+    payloads = {"keymaps": [], "trigger_sets": [{
+        "key": owner_id, "resolved_path": resolved_path, "path": resolved_path,
+        "source_path": owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH, ""),
+        "skip": False, "payload": trigger_payload,
+    }], "sequences": [
+        {**item, "key": (compose_sequence_key(owner_id, *split_sequence_row_token(item["key"]))
+                         if owner_id else item["key"])}
+        for item in sequence_items
+    ]}
+    chain, disk_check = disk_reference_check.prepare_disk_check(
+        service, raw_data, payloads, root_path=keymap_set_path, root_payload=None,
+        keymap_set_path=keymap_set_path, config_root=config_root,
+    )
+    save_plan_execution._validate_destination_overlaps(
+        service, payloads, config_root,
+        additional_destination_paths=save_plan_execution.app_file_destinations(
+            service, config_root, keymap_set_path),
+        additional_unsaved_source_paths=sources, disk_check=disk_check,
+    )
+    return chain
+
+
+def _trigger_set_unsaved_sources(
+    service: Any, data: dict[str, Any], raw_data: dict[str, Any],
+) -> tuple[str, ...]:
     active_ids = {str(member["id"]) for member in trigger_set_members(data)}
     outside_sources = save_plan_execution.outside_child_source_paths(
         service, data, keymap_ids=set(), trigger_set_ids=active_ids,
@@ -261,9 +338,4 @@ def _validate_trigger_set_destinations(
     raw_sources = save_plan_execution.outside_child_source_paths(
         service, raw_data, keymap_ids=set(), trigger_set_ids=raw_active_ids,
     ) if isinstance(raw_keymaps, list) else ()
-    save_plan_execution._validate_destination_overlaps(
-        service, {"keymaps": [], "trigger_sets": [], "sequences": sequence_items},
-        config_root, additional_destination_paths=(resolved_path,
-            *save_plan_execution.app_file_destinations(service, config_root, keymap_set_path)),
-        additional_unsaved_source_paths=(*outside_sources, *raw_sources),
-    )
+    return (*outside_sources, *raw_sources)

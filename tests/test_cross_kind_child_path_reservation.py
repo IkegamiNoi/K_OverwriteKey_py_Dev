@@ -345,7 +345,8 @@ class CrossKindChildPathReservationTest(unittest.TestCase):
         with self.assertRaises(SavePlanError) as ctx:
             self.save(data, plan)
         self.assertIn(
-            tr("application.save_plan_execution.destination_overlaps_unsaved_child", path=shared),
+            tr("application.save_plan_execution.destination_overlaps_disk_reference", path=shared,
+               parent=keymap[self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH]),
             str(ctx.exception),
         )
         self.assertEqual(self.snapshot(), before)

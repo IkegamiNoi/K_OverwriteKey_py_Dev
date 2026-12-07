@@ -871,6 +871,7 @@
   "application.save_plan_execution.relocation_source_overwrite": "Cannot save over the original file of a moved child: {path}.",
   "application.save_plan_execution.destination_duplicate": "Child file save locations are duplicated: {path}.",
   "application.save_plan_execution.destination_overlaps_unsaved_child": "Cannot save over a file used by a child that is not saved this time: {path}.",
+  "application.save_plan_execution.destination_overlaps_disk_reference": "Cannot save over a file that will still be read from {parent} after saving: {path}.",
   "application.save_plan_execution.entry_duplicate": "Save plan entries are duplicated: {kind}:{key}.",
   "application.save_plan_execution.keymap_missing": "Keymap does not exist: {key}.",
   "application.save_plan_execution.keymap_save_required": "The Keymap must be saved to change the save location for Trigger Set {key}.",

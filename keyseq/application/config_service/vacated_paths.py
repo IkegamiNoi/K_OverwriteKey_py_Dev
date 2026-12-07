@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
-from keyseq.application.save_plan import CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET, sequence_rows
+from keyseq.application.save_plan import CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET
 from keyseq.domain.keymap_triggers import get_active_triggers, trigger_set_members
 
 from .disk_reference_chain import DiskReferenceChain
@@ -168,13 +168,7 @@ def record_saved_trigger_set(service: Any, runtime: dict, triggers: list[dict], 
                                         keymap_set_path=keymap_set_path, config_root=config_root),
         config_root=config_root,
     )
-    saved = {(key, occurrence): row for row, key, occurrence in sequence_rows(triggers)}
-    parents = sequence_parents(service, runtime, trigger_set_source=previous_path)
-    for row, key, occurrence in sequence_rows(get_active_triggers(runtime)):
-        after = saved.get((key, occurrence))
-        if after is not None:
-            record_path_change(
-                service, runtime, path=row.get(service.INTERNAL_SEQUENCE_SOURCE_PATH, ""),
-                new_path=after.get(service.INTERNAL_SEQUENCE_SOURCE_PATH, ""), kind=CHILD_SEQUENCE,
-                parent_paths=parents, config_root=config_root,
-            )
+    record_rows_leaving(
+        service, runtime, get_active_triggers(runtime), triggers,
+        trigger_set_source=previous_path, config_root=config_root,
+    )

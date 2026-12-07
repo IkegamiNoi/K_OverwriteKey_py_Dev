@@ -305,8 +305,6 @@ class VacatedPathsTest(unittest.TestCase):
             saved_records = {(item.path, item.kind, item.parent_path) for item in
                              vacated_paths.vacated_entries(self.service, saved)}
             self.assertEqual(saved_records, {
-                (os.path.join(root, "older.json"), CHILD_KEYMAP,
-                 os.path.join(root, "sets/main.json")),
                 (os.path.join(root, "maps/old.json"), CHILD_KEYMAP,
                  os.path.join(root, "sets/old.json")),
             })

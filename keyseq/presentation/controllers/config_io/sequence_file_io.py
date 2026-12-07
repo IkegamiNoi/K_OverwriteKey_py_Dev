@@ -3,7 +3,7 @@ from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.config_paths import FOLDER_KIND_SEQUENCE
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
-from keyseq.application.save_plan import CHILD_SEQUENCE
+from keyseq.domain.keymap_triggers import get_active_triggers
 
 from keyseq.shared.i18n import tr
 
@@ -80,15 +80,12 @@ class SequenceFileIo:
                 runtime_data=self._app.data,
                 keymap_set_path=self._app.keymap_set_path or "",
             )
-            self._app.config_service.record_vacated_path_change(
+            self._app.config_service.record_vacated_rows_leaving(
                 self._app.data,
-                path=previous_source_path,
-                new_path=str(sequence.get(self._app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or ""),
-                kind=CHILD_SEQUENCE,
-                parent_paths=self._app.config_service.vacated_sequence_parents(
-                    self._app.data,
-                    trigger_set_source=self._app.dirty_tracker.trigger_set_source_path,
-                ),
+                [trigger],
+                [{**row, **sequence} if row is trigger else row
+                 for row in get_active_triggers(self._app.data)],
+                trigger_set_source=self._app.dirty_tracker.trigger_set_source_path,
                 config_root=self._app.config_root,
             )
             trigger.update(sequence)
@@ -137,15 +134,12 @@ class SequenceFileIo:
                 imported=True,
                 config_root=self._app.config_root,
             )
-            self._app.config_service.record_vacated_path_change(
+            self._app.config_service.record_vacated_rows_leaving(
                 self._app.data,
-                path=str(trigger.get(self._app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or ""),
-                new_path=str(sequence.get(self._app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or ""),
-                kind=CHILD_SEQUENCE,
-                parent_paths=self._app.config_service.vacated_sequence_parents(
-                    self._app.data,
-                    trigger_set_source=self._app.dirty_tracker.trigger_set_source_path,
-                ),
+                [trigger],
+                [{**row, **sequence} if row is trigger else row
+                 for row in get_active_triggers(self._app.data)],
+                trigger_set_source=self._app.dirty_tracker.trigger_set_source_path,
                 config_root=self._app.config_root,
             )
             trigger.update(sequence)

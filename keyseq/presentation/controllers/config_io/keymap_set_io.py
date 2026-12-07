@@ -182,6 +182,7 @@ class KeymapSetIo:
                         save_path, self._app.data, config_root=self._app.config_root,
                         split_base_dir=split_base_dir, save_plan=save_plan,
                         relocate_existing=relocation is not None,
+                        migration_source_keymap_set_path=migration_source_path,
                     )
                 relocated_path = self._app.config_service.relocate_individual_hotkey_presets(
                     self._app.data,

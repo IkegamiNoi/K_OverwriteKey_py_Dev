@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from typing import Any
+from typing import Any, Callable
 
 from keyseq.shared.i18n import tr
 
@@ -24,7 +24,8 @@ from keyseq.domain.keymap_triggers import iter_trigger_sets
 from keyseq.domain.config import ensure_config_compatibility, normalize_identifier, normalize_key_name, safe_deepcopy
 from keyseq.domain.default_profile import DefaultProfile, WINDOWS_DEFAULT_PROFILE
 
-from . import keymap_set_history, split_payloads, vacated_paths
+from . import disk_reference_check, keymap_set_history, split_payloads, vacated_paths
+from .disk_reference_chain import DiskReferenceChain
 
 
 def app_file_destinations(service, config_root: str, keymap_set_path: str) -> tuple[str, ...]:
@@ -95,7 +96,8 @@ def _build_and_validate_runtime_payloads(
     write_startup_entry: bool = False,
     additional_destination_paths: tuple[str, ...] = (),
     child_save_location: str = "",
-) -> tuple[str, str, dict[str, Any]]:
+    migration_source_keymap_set_path: str = "",
+) -> tuple[str, str, dict[str, Any], DiskReferenceChain]:
     resolved_config_root = os.path.abspath(config_root)
     resolved_keymap_set_path = os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(resolved_config_root)
     resolved_split_base_dir = os.path.abspath(split_base_dir) if split_base_dir else ""
@@ -121,6 +123,11 @@ def _build_and_validate_runtime_payloads(
     )
     if write_startup_entry:
         destinations += (service._startup_entry_path(resolved_config_root),)
+    chain, disk_check = disk_reference_check.prepare_disk_check(
+        service, normalized, payloads, root_path=resolved_keymap_set_path,
+        root_payload=payloads["keymap_set"], keymap_set_path=migration_source_keymap_set_path,
+        config_root=resolved_config_root, additional_paths=destinations,
+    )
     validate_save_plan(
         service,
         resolved_save_plan,
@@ -128,8 +135,9 @@ def _build_and_validate_runtime_payloads(
         payloads,
         config_root=resolved_config_root,
         additional_destination_paths=destinations,
+        disk_check=disk_check,
     )
-    return resolved_config_root, resolved_keymap_set_path, payloads
+    return resolved_config_root, resolved_keymap_set_path, payloads, chain
 
 
 def _restore_payload_keymap_parent_refs(
@@ -154,15 +162,18 @@ def preview_child_payloads(
     relocate_existing: bool = False,
     write_startup_entry: bool = False,
     additional_destination_paths: tuple[str, ...] = (),
+    migration_source_keymap_set_path: str = "",
 ) -> list[tuple[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
-    resolved_root, resolved_set_path, payloads = _build_and_validate_runtime_payloads(
+    vacated_paths.merge_entries(service, data, normalized)
+    resolved_root, resolved_set_path, payloads, _chain = _build_and_validate_runtime_payloads(
         service, normalized, keymap_set_path, config_root=config_root,
         startup_data=None, startup_entry_loaded=False, keep_legacy_copy=False,
         legacy_path="", split_base_dir=split_base_dir, save_plan=save_plan,
         relocate_existing=relocate_existing,
         write_startup_entry=write_startup_entry,
         additional_destination_paths=additional_destination_paths,
+        migration_source_keymap_set_path=migration_source_keymap_set_path,
     )
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
     children: list[tuple[str, Any]] = []
@@ -214,9 +225,11 @@ def _apply_runtime_save_state(
     payloads: dict[str, Any],
     config_root: str,
     keymap_set_path: str,
+    chain: DiskReferenceChain,
 ) -> None:
     vacated_paths.merge_entries(service, data, normalized)
     apply_saved_child_paths(service, normalized, payloads, config_root, keymap_set_path)
+    vacated_paths.prune(service, normalized, chain, config_root)
     normalized[service.INTERNAL_LEGACY_TRIGGER_SET] = {
         "state": "none", "path": "", "keymap_id": "",
     }
@@ -243,8 +256,9 @@ def save_runtime_data(service,
     child_save_location: str = "",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
+    vacated_paths.merge_entries(service, data, normalized)
     sanitized_legacy = service._sanitize_runtime_for_storage(normalized)
-    resolved_config_root, resolved_keymap_set_path, payloads = _build_and_validate_runtime_payloads(
+    resolved_config_root, resolved_keymap_set_path, payloads, chain = _build_and_validate_runtime_payloads(
         service,
         normalized,
         keymap_set_path,
@@ -258,6 +272,7 @@ def save_runtime_data(service,
         relocate_existing=relocate_existing,
         write_startup_entry=write_startup_entry,
         child_save_location=child_save_location,
+        migration_source_keymap_set_path=migration_source_keymap_set_path,
     )
 
     _restore_payload_keymap_parent_refs(service, normalized_keymaps, payloads)
@@ -289,6 +304,7 @@ def save_runtime_data(service,
     _apply_runtime_save_state(
         service, data, normalized, payloads, resolved_config_root,
         migration_source_keymap_set_path,  # 保存前に開いていた構成セット（keymap_set_io.py の保存の入口で取る値）
+        chain,
     )
     return normalized, payloads["startup"]
 
@@ -510,6 +526,7 @@ def validate_save_plan(service,
     config_root: str,
     additional_destination_paths: tuple[str, ...] = (),
     additional_unsaved_source_paths: tuple[str, ...] = (),
+    disk_check: Callable[[], None] | None = None,
 ) -> None:
     keymap_ids = {
         normalize_identifier(item.get("id", ""))
@@ -551,7 +568,7 @@ def validate_save_plan(service,
 
     _validate_destination_overlaps(
         service, payloads, config_root, additional_destination_paths,
-        additional_unsaved_source_paths + _save_as_sources_with_unsaved_parents(payloads),
+        additional_unsaved_source_paths, disk_check=disk_check,
     )
     blocked_sets = trigger_sets_requiring_keymap_save(save_plan, payloads)
     if blocked_sets and not save_plan.allow_deferred_index:
@@ -564,26 +581,11 @@ def validate_save_plan(service,
         )
 
 
-def _save_as_sources_with_unsaved_parents(payloads: dict[str, Any]) -> tuple[str, ...]:
-    written_keymaps = {item["id"] for item in payloads["keymaps"] if not item["skip"]}
-    written_trigger_sets = {item["key"] for item in payloads["trigger_sets"] if not item["skip"]}
-    sources = [
-        item["source_path"] for item in payloads["trigger_sets"]
-        if item.get("action") == ACTION_SAVE_AS and item.get("source_path")
-        and any(parent_id not in written_keymaps for parent_id in item["parent_ids"])
-    ]
-    sources.extend(
-        item["source_path"] for item in payloads["sequences"]
-        if item.get("action") == ACTION_SAVE_AS and item.get("source_path")
-        and split_sequence_key(item["key"])[0] not in written_trigger_sets
-    )
-    return tuple(sources)
-
-
 def _validate_destination_overlaps(
     service, payloads: dict[str, Any], config_root: str,
     additional_destination_paths: tuple[str, ...] = (),
     additional_unsaved_source_paths: tuple[str, ...] = (),
+    disk_check: Callable[[], None] | None = None,
 ) -> None:
     children = (*payloads["keymaps"], *payloads["trigger_sets"], *payloads["sequences"])
     destinations = [
@@ -611,6 +613,8 @@ def _validate_destination_overlaps(
                 "application.save_plan_execution.destination_overlaps_unsaved_child",
                 path=path,
             ))
+    if disk_check is not None:
+        disk_check()
     for index, path in enumerate(destinations):
         if any(_paths_refer_to_same_file(service, path, other, config_root)
                for other in destinations[:index]):
@@ -718,12 +722,13 @@ def _record_saved_sequence_leaves(
     service: Any, runtime: dict[str, Any], triggers: list[dict], key: str,
     previous: str, sequences: dict, config_root: str,
 ) -> None:
+    saved = {}
     for trigger, trigger_key, occurrence in sequence_rows(triggers):
         item = sequences.get(compose_sequence_key(key, trigger_key, occurrence))
         if item:
-            vacated_paths.record_path_change(
-                service, runtime, path=trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH, ""),
-                new_path=item["path"], kind=CHILD_SEQUENCE,
-                parent_paths=vacated_paths.sequence_parents(service, runtime, trigger_set_source=previous),
-                config_root=config_root,
-            )
+            saved[id(trigger)] = {**trigger, service.INTERNAL_SEQUENCE_SOURCE_PATH: item["path"]}
+    after = [saved.get(id(trigger), trigger) for trigger in triggers]
+    vacated_paths.record_rows_leaving(
+        service, runtime, triggers, after,
+        trigger_set_source=previous, config_root=config_root,
+    )

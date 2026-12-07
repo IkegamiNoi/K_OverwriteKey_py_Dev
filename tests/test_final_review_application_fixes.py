@@ -80,7 +80,7 @@ class FinalReviewApplicationFixesTest(unittest.TestCase):
         ]
         return {path: self.read(path) for path in paths}
 
-    def reject_without_writes(self, operation, *, message_key, target):
+    def reject_without_writes(self, operation, *, message_key, target, parent=None):
         with patch.object(self.repo, "save_json", wraps=self.repo.save_json) as save_json:
             self.service.save_sequence_file(
                 self.path("control", "sequence.json"), {"actions": []},
@@ -92,7 +92,7 @@ class FinalReviewApplicationFixesTest(unittest.TestCase):
             with self.assertRaises(SavePlanError) as ctx:
                 operation()
             self.assertIn(
-                tr(message_key, path=target), str(ctx.exception),
+                tr(message_key, path=target, **({"parent": parent} if parent else {})), str(ctx.exception),
             )
             save_json.assert_not_called()
         self.assertEqual(self.snapshot(), before)
@@ -118,8 +118,9 @@ class FinalReviewApplicationFixesTest(unittest.TestCase):
                 self.set_path, data, config_root=self.root, save_plan=plan,
                 write_startup_entry=False,
             ),
-            message_key="application.save_plan_execution.destination_overlaps_unsaved_child",
+            message_key="application.save_plan_execution.destination_overlaps_disk_reference",
             target=b_source,
+            parent=self.path("outside", "trigger_sets", "b.json"),
         )
 
     def test_save_as_sequence_source_is_allowed_when_parent_trigger_set_is_saved(self):
@@ -159,68 +160,53 @@ class FinalReviewApplicationFixesTest(unittest.TestCase):
                 self.set_path, data, config_root=self.root, save_plan=plan,
                 write_startup_entry=False,
             ),
-            message_key="application.save_plan_execution.destination_overlaps_unsaved_child",
+            message_key="application.save_plan_execution.destination_overlaps_disk_reference",
             target=a_source,
+            parent=self.path("outside", "keymaps", "a.json"),
         )
 
     def test_missing_parent_in_filtered_payload_protects_save_as_source(self):
-        source = self.path("old", "sequence.json")
-        with self.assertRaises(SavePlanError) as ctx:
-            save_plan_execution.validate_save_plan(
-                self.service, SavePlan(), {"keymaps": []},
-                self._missing_parent_payloads(source),
-                config_root=self.root,
-            )
-        self.assertIn(
-            tr("application.save_plan_execution.destination_overlaps_unsaved_child",
-               path=source),
-            str(ctx.exception),
+        data = self.make_runtime()
+        a, b = data["keymaps"]
+        source = b["triggers"][0][self.service.INTERNAL_SEQUENCE_SOURCE_PATH]
+        parent = self.path("outside", "trigger_sets", "b.json")
+        new = self.path("new", "b-sequence.json")
+        self.service.record_vacated_path_change(
+            data, path=source, new_path=new, kind=CHILD_SEQUENCE,
+            parent_paths=(parent,), config_root=self.root,
         )
-
-    def _missing_parent_payloads(self, source):
-        def sequence(key, destination, old_source):
-            return {"key": key, "resolved_path": destination, "source_path": old_source,
-                    "action": ACTION_SAVE_AS, "skip": False, "relocated": False}
-        return {
-            "keymaps": [], "trigger_sets": [],
-            "sequences": [
-                sequence(compose_sequence_key("outside-trigger", "f1"),
-                         self.path("new", "sequence.json"), source),
-                sequence(compose_sequence_key("other-trigger", "f2"), source,
-                         self.path("old", "other-sequence.json")),
-            ],
-        }
+        b["triggers"][0][self.service.INTERNAL_SEQUENCE_SOURCE_PATH] = new
+        scoped = {**data, "keymaps": [a], "active_keymap_id": "a"}
+        plan = SavePlan(entries=(ChildSaveEntry(
+            CHILD_SEQUENCE, compose_sequence_key("a", "f1"), ACTION_SAVE_AS, source),))
+        self.reject_without_writes(
+            lambda: self.service.save_keymap_file(
+                a[self.service.INTERNAL_KEYMAP_SOURCE_PATH], a, runtime_data=scoped,
+                reservation_runtime=data, parent_ref=self.set_path,
+                config_root=self.root, save_plan=plan,
+            ), message_key="application.save_plan_execution.destination_overlaps_disk_reference",
+            target=self.service.resolve_config_path(source, self.root), parent=parent,
+        )
 
     def test_shared_trigger_set_source_is_protected_when_any_parent_is_skipped(self):
-        source = self.path("old", "shared-trigger-set.json")
-        with self.assertRaises(SavePlanError) as ctx:
-            save_plan_execution.validate_save_plan(
-                self.service, SavePlan(), {"keymaps": []},
-                self._shared_trigger_payloads(source),
-                config_root=self.root,
-            )
-        self.assertIn(
-            tr("application.save_plan_execution.destination_overlaps_unsaved_child",
-               path=source),
-            str(ctx.exception),
+        self.make_runtime(("a", "b", "c"))
+        source = self.path("outside", "trigger_sets", "a.json")
+        b_path = self.path("outside", "keymaps", "b.json")
+        b_payload = self.read(b_path)
+        b_payload["trigger_set_path"] = source
+        self.write(b_path, b_payload)
+        data = self.service.load_runtime_data_from_keymap_set_path(self.set_path, config_root=self.root)
+        plan = SavePlan(entries=(
+            ChildSaveEntry(CHILD_KEYMAP, "a", ACTION_SKIP),
+            ChildSaveEntry(CHILD_TRIGGER_SET, "a", ACTION_SAVE_AS, self.path("new", "shared.json")),
+            ChildSaveEntry(CHILD_TRIGGER_SET, "c", ACTION_SAVE_AS, source),
+        ), allow_deferred_index=True)
+        self.reject_without_writes(
+            lambda: self.service.save_runtime_data(
+                self.set_path, data, config_root=self.root, save_plan=plan, write_startup_entry=False,
+            ), message_key="application.save_plan_execution.destination_overlaps_disk_reference",
+            target=source, parent=self.path("outside", "keymaps", "a.json"),
         )
-
-    def _shared_trigger_payloads(self, source):
-        return {
-            "keymaps": [
-                {"id": "a", "skip": True, "resolved_path": self.path("old", "a.json")},
-                {"id": "b", "skip": False, "resolved_path": self.path("new", "b.json")},
-            ],
-            "trigger_sets": [
-                {"key": "shared", "resolved_path": self.path("new", "shared.json"),
-                 "source_path": source, "action": ACTION_SAVE_AS, "skip": False,
-                 "parent_ids": ["a", "b"]},
-                {"key": "other", "resolved_path": source,
-                 "source_path": self.path("old", "other.json"),
-                 "action": ACTION_SAVE_AS, "skip": False, "parent_ids": ["b"]},
-            ],
-            "sequences": [],
-        }
 
     def test_history_path_is_reserved_for_save_and_preview_paths(self):
         for case in ("composition", "keymap", "trigger_set", "sequence"):

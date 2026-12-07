@@ -147,7 +147,8 @@ class SequenceControlReviewFixesTest(unittest.TestCase):
             data={"keymaps": [{"id": "main", "triggers": [trigger]}], "active_keymap_id": "main"},
             _indices={"a": 0}, state=state, sequence_runner=runner,
             _active_trigger_set_id=Mock(return_value="main"),
-            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock()),
+            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock(), trigger_set_source_path=""),
+            config_service=Mock(), config_root="",
             hook=SimpleNamespace(hook_active=False),
         )
         controller = TriggerPanelController.__new__(TriggerPanelController)
@@ -181,7 +182,8 @@ class SequenceControlReviewFixesTest(unittest.TestCase):
             _active_trigger_set_id=Mock(return_value="main"), trigger_service=service,
             keymap_service=SimpleNamespace(get_keymap_by_switch_key=Mock(return_value=None)),
             _key_overlap_report=Mock(return_value=SimpleNamespace(active_source_keys=set())),
-            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock()), mark_sequence_dirty=Mock(),
+            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock(), trigger_set_source_path=""),
+            config_service=Mock(), config_root="", mark_sequence_dirty=Mock(),
             hook=SimpleNamespace(hook_active=False),
         )
         controller = TriggerPanelController.__new__(TriggerPanelController)
@@ -221,7 +223,8 @@ class SequenceControlReviewFixesTest(unittest.TestCase):
             _active_trigger_set_id=Mock(return_value="main"), trigger_service=service,
             keymap_service=SimpleNamespace(get_keymap_by_switch_key=Mock(return_value=None)),
             _key_overlap_report=Mock(return_value=SimpleNamespace(active_source_keys=set())),
-            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock()), mark_sequence_dirty=Mock(),
+            dirty_tracker=SimpleNamespace(mark_trigger_set_dirty=Mock(), trigger_set_source_path=""),
+            config_service=Mock(), config_root="", mark_sequence_dirty=Mock(),
             hook=SimpleNamespace(hook_active=False),
         )
         controller = TriggerPanelController.__new__(TriggerPanelController)

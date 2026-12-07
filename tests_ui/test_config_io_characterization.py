@@ -2685,6 +2685,7 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             new_path = os.path.join(root, "new-map.json")
             set_path = os.path.join(root, "set.json")
             child_path = os.path.join(root, "old-sequence.json")
+            service.repository.save_json(set_path, {"keymaps": [{"path": old_path}]})
             keymap = {
                 "id": "km1", "mappings": {},
                 "triggers": [{"key": "a", service.INTERNAL_SEQUENCE_SOURCE_PATH: child_path}],
@@ -2693,7 +2694,9 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             self.app.data = {"keymaps": [keymap], "active_keymap_id": "km1", "triggers": []}
             self.app.config_root = root
             self.app.keymap_set_path = set_path
+            save_keymap_file = _keymap_io(self.app)._save_keymap_file
             def save_keymap(_path, _keymap, runtime_data, _save_plan):
+                saved = save_keymap_file(_path, _keymap, runtime_data, _save_plan)
                 record_leave(
                     service,
                     runtime_data,
@@ -2702,9 +2705,10 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                     parent_paths=(set_path,),
                     config_root=root,
                 )
-                return {service.INTERNAL_KEYMAP_SOURCE_PATH: new_path}
+                return saved
 
-            with patch.object(_keymap_io(self.app), "_collect_keymap_save_plan", return_value=SavePlan()), patch.object(
+            plan = SavePlan(entries=(ChildSaveEntry(CHILD_KEYMAP, "km1", ACTION_SAVE_AS, new_path),))
+            with patch.object(_keymap_io(self.app), "_collect_keymap_save_plan", return_value=plan), patch.object(
                 _keymap_io(self.app), "_save_keymap_file",
                 side_effect=save_keymap,
             ) as save_keymap_mock, patch.object(self.app.keymap_panel, "refresh_keymap_list_ui"), patch.object(

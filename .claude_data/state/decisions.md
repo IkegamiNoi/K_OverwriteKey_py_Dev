@@ -690,3 +690,13 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実装は codex-delegating-implementer（Sol medium・サブエージェント Luna high 2 つ起動と自己申告・未実測）。メインが 3 点差し戻し: 行の削除を apply 前の写しで比べる（その場で書き換える呼び出し元のため）/ presentation の内部モジュール直接 import → ConfigService の委譲メソッド経由（phase 12 の公開面）/ 構成セットの保存で渡すパス。3 点目はメインの誤りで、`migration_source_keymap_set_path`（= 保存前に開いていた構成セット・`keymap_set_io.py:143`）が正しく元に戻した。
 - Codex が範囲外の codebase_map を更新 → **除外**（task_05 で行う）。`tests/test_per_keymap_bulk_save.py` の簡易 app に `keymap_set_path=""` を追加（期待値は不変）。
 - reviewer の軽微指摘 → いずれも**保留（対応しない）**: キーマップ削除の失敗経路でも V が増える（止めすぎ側・削除の失敗はまれ）/ `merge_entries` が表記違いの同じ組を重ねうる（害なし）/ Import 経路で V が空になることの確認は task_04 の統合で見る。
+
+### 【暫定 72 v0.7】共有の行の片方が離れた場合（2026-12-07・ユーザー判断）
+- task_03 の実測で `tests/test_save_plan.py` の保留した索引の 2 件が止まった（写した行 f2 が採番で別名へずれると、v0.6 の規則では f2 の離脱が `(X, 出力シーケンス, T)` として記録され、X に残る f1 の正当な上書きを止める）。
+- A: 同じ実体に X に残る行があれば記録しない（行の削除と同じ規則）→ **採用**（既存の保存を今どおり通す・共有の片方を移した後の上書きは既知の制約）/ B: v0.6 のまま止める → **除外**（今の挙動の後退）。
+
+### 【task_03】照合の規則と適用（2026-12-07・reviewer 採用）
+- 実装は codex-delegating-implementer（Sol medium・サブエージェント未使用と自己申告）。実測で 8 件失敗 → 7 件は判断不要の修正（KeyError・contracts 登録・理由の優先順位どおりの期待値 2 件・掃除の導入に合わせた task_02 のテスト 2 件・保留した索引は下）、1 件は暫定 72 v0.7 のユーザー判断で解消。
+- 期待値を変えた既存テスト: `test_final_review_application_fixes.py` の 4 件（列挙済み）+ `test_cross_kind_child_path_reservation.py` test_07（理由のキーのみ。列挙漏れ・同じ種類）→ **採用**。`test_save_plan.py` の保留した索引 2 件は不変。
+- task_02 の退行: `tests_ui/test_sequence_control_review_fixes.py` の簡易 app 3 つに `config_service`・`config_root`・`trigger_set_source_path` を追加（期待値は不変）→ **採用**。
+- reviewer の参考指摘: プレビューの呼び出しに保存前の構成セットを渡していない → **メインが修正**（`keymap_set_io.py` の 1 行）。`keymap_file_io.py` の presentation 側の記録が置き換えで実質効かない（application 側が同じ組を残す）/ `_copy_vacated_runtime` の private 呼び出し・遅延 import / `save_plan_execution.py` の肥大（734 行）→ **保留**（task_05 の `/refactor_check` で判断）。

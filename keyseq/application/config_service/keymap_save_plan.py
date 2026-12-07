@@ -19,7 +19,8 @@ from keyseq.domain.keymap_triggers import (
     trigger_set_members,
 )
 
-from . import save_plan_execution, split_payloads
+from . import disk_reference_check, save_plan_execution, split_payloads, vacated_paths
+from .disk_reference_chain import DiskReferenceChain
 
 
 def save_keymap_with_plan(
@@ -42,12 +43,14 @@ def save_keymap_with_plan(
     _validate_requested_keymap_target(
         service, keymap, resolved_path, payloads, config_root=root,
     )
-    _validate_keymap_save_plan(
+    chain = _validate_keymap_save_plan(
         service, runtime_data, payloads, config_root=root, parent_ref=parent_ref, save_plan=save_plan,
         reservation_runtime=reservation_runtime,
     )
     _write_keymap_save_payloads(service, payloads)
+    vacated_paths.merge_entries(service, reservation_runtime, runtime_data)
     _apply_keymap_save_payloads(service, runtime_data, payloads, config_root=root, keymap_set_path=parent_ref)
+    vacated_paths.prune(service, runtime_data, chain, root)
     saved = safe_deepcopy(keymap)
     _apply_saved_keymap_state(service, saved, path, resolved_path, config_root, payloads)
     return saved
@@ -97,7 +100,7 @@ def _validate_keymap_save_plan(
     parent_ref: str,
     save_plan: SavePlan,
     reservation_runtime: dict[str, Any] | None = None,
-) -> None:
+) -> DiskReferenceChain:
     blocked = save_plan_execution.find_dependency_blocked_parents(
         service, runtime_data, config_root=config_root,
         keymap_set_path=parent_ref or service._default_keymap_set_path(config_root),
@@ -106,8 +109,14 @@ def _validate_keymap_save_plan(
     )
     if any(kind == CHILD_TRIGGER_SET for kind, _ in blocked):
         raise SavePlanError(tr("application.keymap_save_plan.trigger_set_save_required"))
+    chain, disk_check = disk_reference_check.prepare_disk_check(
+        service, reservation_runtime if reservation_runtime is not None else runtime_data,
+        payloads, root_path=parent_ref, root_payload=None, keymap_set_path=parent_ref,
+        config_root=config_root,
+    )
     save_plan_execution.validate_save_plan(
         service, save_plan, runtime_data, payloads, config_root=config_root,
+        disk_check=disk_check,
         additional_destination_paths=save_plan_execution.app_file_destinations(
             service, config_root, parent_ref,
         ),
@@ -117,6 +126,7 @@ def _validate_keymap_save_plan(
                              if isinstance(item, dict)},
         ) if reservation_runtime is not None else (),
     )
+    return chain
 
 
 def _write_keymap_save_payloads(service, payloads: dict[str, Any]) -> None:

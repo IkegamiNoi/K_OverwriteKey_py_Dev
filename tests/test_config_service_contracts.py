@@ -12,7 +12,7 @@ CONFIG_SERVICE_PACKAGE = "keyseq.application.config_service"
 _INTERNAL_SEGMENT = CONFIG_SERVICE_PACKAGE.rsplit(".", 1)[-1]
 _PACKAGE_PREFIX = CONFIG_SERVICE_PACKAGE + "."
 INTERNAL_MODULE_NAMES = frozenset({
-    "candidate_dirs", "child_file_io", "child_path_reservation", "child_save_location", "disk_reference_chain", "hotkey_presets_files", "keymap_save_plan", "keymap_set_history", "orphan_scan", "parent_refs_cleanup", "path_boundary",
+    "candidate_dirs", "child_file_io", "child_path_reservation", "child_save_location", "disk_reference_chain", "disk_reference_check", "hotkey_presets_files", "keymap_save_plan", "keymap_set_history", "orphan_scan", "parent_refs_cleanup", "path_boundary",
     "quarantine", "quarantine_manage", "reference_scan", "sample_install", "save_path_resolution",
     "save_plan_execution", "split_loading", "split_payloads", "vacated_paths",
 })
