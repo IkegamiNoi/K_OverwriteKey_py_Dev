@@ -11,8 +11,8 @@ last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_03 = 47908b
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 93 task_01〜03 完了（鎖と D・離れたパスの記録 V・照合と適用・暫定 72 v0.7）。task_04 = 統合退行（verifier）と統合レビュー（deep-reviewer + codex-reviewer）を実行中。ユーザーからタスクの連続実行を許可済み。**
-mode: pending_review
+focus: **phase 93 task_01〜04 完了（統合退行なし・統合レビュー 2 系統の採否済み・暫定 72 v0.8）。task_04a（統合レビューの指摘 6 点）を Codex で実装中。ユーザーからタスクの連続実行を許可済み。**
+mode: implementing
 
 ## last_action
 ts: 2026-12-08T00:30:00
@@ -28,8 +28,8 @@ result_files:
 verified: compile clean / tests pass 2498（skip 35）/ tests_ui 関連モジュール pass（全体は task_04 で実測中）
 
 ## next_action
-- task_04 の統合レビュー 2 系統の結果を受領済み（deep-reviewer = 修正要: H1 prune の葉の判定が payload 由来の参照を見ず残しすぎ〔実測で正当な保存が止まる・test_vacated_paths.py:305-310 の期待値が逆〕/ M1 個別のトリガーセット・出力シーケンス保存で presentation が掃除の後にもう一度記録 / M2 条件 11 のテストが K で止まっている / M3 未確認の受け入れ条件 / M4 §3.8 の書き方。codex-reviewer = P2 大文字小文字〔idea_83〕・P2 `..` を含むリンク・P2 名前付きパイプで固まる・P3 prune〔H1 と同根〕）。H1・M1 はメインが裏取り済み。
-- verifier（統合退行）の結果を待ち、task_04a の範囲（推奨 = H1・M1・M2・名前付きパイプ・Codex P3 を直す / 大文字小文字は idea_83 で除外 / `..` リンクと M5・L* は保留）をユーザーに確認 → task_04a を起票・委任。その後ユーザーに実機目視。
+- task_04a（`tasks/task_04a_integration_review_fixes.md`・ユーザーが統合レビューの指摘 6 点を採用）を codex-delegating-implementer で実装中。一度 `tests/test_vacated_paths.py:179` の手組みの鎖に `unread_files` が無いことで停止 → fixture の追従（期待値不変）を許可して再開。作業ツリーに途中の差分あり（未コミット）。
+- 返ってきたら差分を直読み → verifier（tests 全体 + tests_ui 6 モジュール）→ reviewer → コミット → ユーザーに実機目視（task_04 の目視項目 1〜4）→ task_05。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
