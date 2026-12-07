@@ -95,7 +95,7 @@ def _validate_sequence_destination(
         "resolved_path": resolved_path, "source_path": own_source, "skip": False,
         "payload": payload,
     }]}
-    planned = disk_reference_check._copy_vacated_runtime(service, runtime_data)
+    planned = vacated_paths.copy_runtime(service, runtime_data)
     _record_sequence_leave(service, planned, trigger, resolved_path, parent_ref, config_root)
     chain, disk_check = disk_reference_check.prepare_disk_check(
         service, runtime_data, payloads, root_path=keymap_set_path, root_payload=None,

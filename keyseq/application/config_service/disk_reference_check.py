@@ -50,18 +50,9 @@ def planned_vacated(
     service: Any, runtime: dict[str, Any], payloads: dict[str, Any], *,
     keymap_set_path: str, config_root: str,
 ) -> tuple[VacatedPath, ...]:
-    from .save_plan_execution import _record_saved_child_leaves
-
-    planned = _copy_vacated_runtime(service, runtime)
-    _record_saved_child_leaves(service, planned, payloads, config_root, keymap_set_path)
+    planned = vacated_paths.copy_runtime(service, runtime)
+    vacated_paths.record_saved_child_leaves(service, planned, payloads, config_root, keymap_set_path)
     return vacated_paths.vacated_entries(service, planned)
-
-
-def _copy_vacated_runtime(service: Any, runtime: dict[str, Any]) -> dict[str, Any]:
-    planned = dict(runtime)
-    values = runtime.get(service.INTERNAL_VACATED_PATHS)
-    planned[service.INTERNAL_VACATED_PATHS] = list(values) if isinstance(values, list) else []
-    return planned
 
 
 def prepare_disk_check(

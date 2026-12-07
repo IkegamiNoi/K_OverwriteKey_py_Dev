@@ -138,29 +138,12 @@ class ConfigService:
             keymap_set_path=keymap_set_path, config_root=config_root,
         )
 
-    def record_saved_trigger_set_vacated(
-        self, runtime: dict, triggers: list[dict], *, previous_path: str,
-        new_path: str, keymap_set_path: str, config_root: str,
-    ) -> None:
-        vacated_paths.record_saved_trigger_set(
-            self, runtime, triggers, previous_path=previous_path, new_path=new_path,
-            keymap_set_path=keymap_set_path, config_root=config_root,
-        )
-
     def merge_vacated_paths(self, source: Any, target: dict, *, replace: bool = False) -> None:
         if source is target:
             return
         if replace:
             target.pop(self.INTERNAL_VACATED_PATHS, None)
         vacated_paths.merge_entries(self, source, target)
-
-    def vacated_keymap_parents(self, keymap_set_path: str) -> tuple[str, ...]:
-        return vacated_paths.keymap_parents(keymap_set_path)
-
-    def vacated_sequence_parents(
-        self, runtime: dict, *, trigger_set_source: str,
-    ) -> tuple[str, ...]:
-        return vacated_paths.sequence_parents(self, runtime, trigger_set_source=trigger_set_source)
 
 
     def load(self, path: str) -> dict[str, Any]:

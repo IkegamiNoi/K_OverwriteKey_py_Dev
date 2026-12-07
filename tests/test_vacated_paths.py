@@ -7,10 +7,12 @@ from keyseq.application.config_service import ConfigService
 from keyseq.application.config_service.disk_reference_chain import (
     DiskReference,
     DiskReferenceChain,
+    collect_disk_references,
 )
 from keyseq.application.config_service import vacated_paths
 from keyseq.application.save_plan import (
     ACTION_SAVE_AS,
+    ACTION_SKIP,
     CHILD_KEYMAP,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
@@ -187,6 +189,7 @@ class VacatedPathsTest(unittest.TestCase):
                 reached_files=frozenset({
                     self._canonical(root, "set.json"), parent, broken_map,
                 }),
+                unread_files=frozenset({parent, broken_map}),
                 root_read=True,
             )
             vacated_paths.prune(self.service, runtime, unread_parent_chain, root)
@@ -304,10 +307,7 @@ class VacatedPathsTest(unittest.TestCase):
 
             saved_records = {(item.path, item.kind, item.parent_path) for item in
                              vacated_paths.vacated_entries(self.service, saved)}
-            self.assertEqual(saved_records, {
-                (os.path.join(root, "maps/old.json"), CHILD_KEYMAP,
-                 os.path.join(root, "sets/old.json")),
-            })
+            self.assertEqual(saved_records, set())
             input_records = vacated_paths.vacated_entries(self.service, runtime)
             self.assertEqual(len(input_records), 1)
             self.assertEqual(input_records[0].path, os.path.join(root, "older.json"))
@@ -327,6 +327,83 @@ class VacatedPathsTest(unittest.TestCase):
 
         self.assertNotIn(self.service.INTERNAL_VACATED_PATHS, sanitized)
         self.assertIn(self.service.INTERNAL_VACATED_PATHS, runtime)
+
+    def test_full_save_prunes_old_parent_before_reloading_its_sequence(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.service
+            path = lambda name: os.path.join(root, name + ".json")
+            service.repository.save_json(path("main"), {"keymaps": [{"path": path("a-map")}]})
+            service.repository.save_json(path("a-map"), {
+                "id": "a", "mappings": {}, "trigger_set_path": path("a-set"),
+            })
+            service.repository.save_json(path("a-set"), {"triggers": [
+                {"key": "f1", "sequence_path": path("a-seq")},
+            ]})
+            service.repository.save_json(path("a-seq"), {"actions": []})
+            runtime = service.load_runtime_data_from_keymap_set_path(path("main"), config_root=root)
+            owner = runtime["keymaps"][0]
+            rows, _ = service.save_trigger_set_file(
+                path("a-new"), runtime, config_root=root, keymap_set_path=path("main"),
+                parent_ref=path("a-map"),
+            )
+            owner["triggers"] = rows
+            owner[service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = path("a-new")
+            rows[0].update(service.save_sequence_file(
+                path("a-new-seq"), rows[0], config_root=root, runtime_data=runtime,
+                parent_ref=path("a-new"), keymap_set_path=path("main"),
+            ))
+            old_reference = vacated_paths.VacatedPath(path("a-seq"), CHILD_SEQUENCE, path("a-set"))
+            self.assertIn(old_reference, vacated_paths.vacated_entries(service, runtime))
+
+            runtime, _ = service.save_runtime_data(
+                path("main"), runtime, config_root=root,
+                migration_source_keymap_set_path=path("main"), write_startup_entry=False,
+            )
+            self.assertNotIn(old_reference, vacated_paths.vacated_entries(service, runtime))
+            owner = runtime["keymaps"][0]
+            loaded_rows = service.load_trigger_set_file(path("a-set"), config_root=root)
+            service.record_vacated_trigger_set_replacement(
+                runtime, previous_path=owner[service.INTERNAL_TRIGGER_SET_SOURCE_PATH],
+                new_path=path("a-set"), keymap_set_path=path("main"), config_root=root,
+            )
+            owner["triggers"] = loaded_rows
+            owner[service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = path("a-set")
+            saved, _ = service.save_runtime_data(
+                path("main"), runtime, config_root=root,
+                migration_source_keymap_set_path=path("main"), write_startup_entry=False,
+                save_plan=SavePlan(entries=(ChildSaveEntry(CHILD_TRIGGER_SET, "a", ACTION_SKIP),),
+                                   allow_deferred_index=True),
+            )
+            self.assertEqual(service.canonical_path(
+                saved["keymaps"][0]["triggers"][0][service.INTERNAL_SEQUENCE_SOURCE_PATH], root,
+            ), service.canonical_path(path("a-seq"), root))
+
+    def test_unread_keymap_keeps_records_beyond_it_even_when_also_a_sequence(self):
+        with tempfile.TemporaryDirectory() as root:
+            for also_sequence in (False, True):
+                with self.subTest(also_sequence=also_sequence):
+                    service = self.service
+                    main = os.path.join(root, "main.json")
+                    broken = os.path.join(root, "broken-map.json")
+                    trigger_set = os.path.join(root, "readable-set.json")
+                    service.repository.save_json(main, {
+                        "keymaps": [broken], "trigger_set_path": trigger_set,
+                    })
+                    service.repository.save_json(broken, ["not a dictionary"])
+                    service.repository.save_json(trigger_set, {"triggers": [
+                        {"sequence_path": broken},
+                    ] if also_sequence else []})
+                    record = self._record(root, "old-seq.json", CHILD_SEQUENCE, "unseen-set.json")
+                    runtime = {service.INTERNAL_VACATED_PATHS: [record]}
+                    chain = collect_disk_references(
+                        service, root_path=main, root_payload=None, written=(), config_root=root,
+                    )
+                    self.assertTrue(chain.root_read)
+                    self.assertIn(service.canonical_path(broken, root), chain.unread_files)
+                    self.assertEqual(any(ref.kind == CHILD_SEQUENCE for ref in chain.references),
+                                     also_sequence)
+                    vacated_paths.prune(service, runtime, chain, root)
+                    self.assertEqual(runtime[service.INTERNAL_VACATED_PATHS], [record])
 
 
 if __name__ == "__main__":

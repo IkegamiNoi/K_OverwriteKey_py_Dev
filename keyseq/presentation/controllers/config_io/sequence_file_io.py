@@ -80,14 +80,6 @@ class SequenceFileIo:
                 runtime_data=self._app.data,
                 keymap_set_path=self._app.keymap_set_path or "",
             )
-            self._app.config_service.record_vacated_rows_leaving(
-                self._app.data,
-                [trigger],
-                [{**row, **sequence} if row is trigger else row
-                 for row in get_active_triggers(self._app.data)],
-                trigger_set_source=self._app.dirty_tracker.trigger_set_source_path,
-                config_root=self._app.config_root,
-            )
             trigger.update(sequence)
             source_path_changed = (
                 self._app.config_service.canonical_path(

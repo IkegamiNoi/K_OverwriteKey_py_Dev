@@ -708,3 +708,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - **除外**: Codex P2 大文字小文字だけが違う別名（idea_83 の範囲）。
 - **保留**: Codex P2 `..` を含むリンクの既読キー（まれ）/ M5（個別のトリガーセット保存の V* と保存後の記録の対応づけの違い・未実測）/ L1 肥大（task_05 の refactor_check）/ L3〜L6。
 - **task_05 で直す**: M4（暫定 72 §3.8 の v0.7 の既知の制約の書き方）・正本への提案（deep-reviewer の task_05 節）。
+
+### 【task_04a】統合レビューの指摘 6 点の反映（2026-12-08・reviewer 採用）
+- 実装は codex-delegating-implementer（Sol medium・前半でサブエージェント Luna high 2 つ起動と自己申告）。`tests/test_vacated_paths.py:179` の手組みの鎖で一度停止 → fixture に `unread_files` を足す追従（期待値不変）をメインが許可して再開。
+- 実測（メイン）: compile clean・tests 2512 pass（skip 35）・tests_ui 6 モジュール pass。reviewer の参考指摘 2 点は回帰なし・対応不要。

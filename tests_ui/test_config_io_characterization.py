@@ -2476,14 +2476,15 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             trigger = {"key": "a", "label": "Run", "actions": [], source_key: old_path}
             self.app.config_root = root
             self.app.data = {
-                "keymaps": [{"id": "km1", "triggers": [trigger]}],
+                "keymaps": [{"id": "km1", "triggers": [trigger],
+                             self.app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH: parent_path}],
                 "active_keymap_id": "km1",
                 "triggers": [],
             }
             self.app.dirty_tracker.set_trigger_set_source_path(parent_path)
-            saved_sequence = {source_key: new_path}
             with patch.object(
-                self.app.config_service, "save_sequence_file", return_value=saved_sequence,
+                self.app.config_service, "save_sequence_file",
+                wraps=self.app.config_service.save_sequence_file,
             ) as save_sequence, patch.object(
                 self.app.dirty_tracker, "mark_trigger_set_dirty",
             ), patch.object(
@@ -2540,18 +2541,18 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             self.app.config_root = root
             self.app.keymap_set_path = os.path.join(root, "keymap-set.json")
             self.app.dirty_tracker.set_trigger_set_source_path(old_set_path)
-            saved_triggers = [{
-                "key": "a", "label": "Run", "actions": [],
-                service.INTERNAL_SEQUENCE_SOURCE_PATH: new_sequence_path,
-            }]
+            plan = SavePlan(entries=(
+                ChildSaveEntry(CHILD_SEQUENCE, "a", ACTION_SAVE_AS, new_sequence_path),
+            ))
             with patch.object(
-                service, "save_trigger_set_file", return_value=(saved_triggers, {}),
-            ), patch.object(self.app.dirty_tracker, "mark_keymap_dirty"), patch.object(
+                service, "save_trigger_set_file", wraps=service.save_trigger_set_file,
+            ) as save_trigger_set, patch.object(self.app.dirty_tracker, "mark_keymap_dirty"), patch.object(
                 self.app.dirty_tracker, "set_dirty",
             ), patch.object(self.app.dirty_tracker, "sync_dirty_state"), patch.object(
                 self.app.trigger_panel, "refresh_triggers",
             ), patch.object(self.app.trigger_panel, "refresh_actions"):
-                self.assertTrue(_trigger_set_io(self.app)._save_trigger_set(new_set_path, SavePlan()))
+                self.assertTrue(_trigger_set_io(self.app)._save_trigger_set(new_set_path, plan))
+            save_trigger_set.assert_called_once()
 
             entries = self.app.data[service.INTERNAL_VACATED_PATHS]
             expected = {
@@ -2764,6 +2765,36 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 ))
             failed_save_keymap.assert_called_once()
             self.assertNotIn(service.INTERNAL_VACATED_PATHS, self.app.data)
+
+    def test_trigger_set_save_does_not_restore_application_pruned_departure(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.app.config_service
+            root_path = os.path.join(root, "main.json")
+            old_path = os.path.join(root, "a-set.json")
+            new_path = os.path.join(root, "a-new.json")
+            service.repository.save_json(root_path, {"keymaps": []})
+            self.app.config_root = root
+            self.app.keymap_set_path = root_path
+            self.app.data = {
+                "keymaps": [{"id": "km1", "mappings": {},
+                             "triggers": [{"key": "a", "actions": []}],
+                             service.INTERNAL_TRIGGER_SET_SOURCE_PATH: old_path}],
+                "active_keymap_id": "km1", "triggers": [],
+            }
+            self.app.dirty_tracker.set_trigger_set_source_path(old_path)
+            with patch.object(
+                service, "save_trigger_set_file", wraps=service.save_trigger_set_file,
+            ) as save_trigger_set, patch.object(
+                self.app.dirty_tracker, "mark_keymap_dirty",
+            ), patch.object(self.app.dirty_tracker, "set_dirty"), patch.object(
+                self.app.dirty_tracker, "sync_dirty_state",
+            ), patch.object(self.app.trigger_panel, "refresh_triggers"), patch.object(
+                self.app.trigger_panel, "refresh_actions",
+            ):
+                self.assertTrue(_trigger_set_io(self.app)._save_trigger_set(new_path, SavePlan()))
+            save_trigger_set.assert_called_once()
+            self.assertTrue(os.path.isfile(new_path))
+            self.assertEqual(self.app.data.get(service.INTERNAL_VACATED_PATHS, []), [])
 
 
 if __name__ == "__main__":

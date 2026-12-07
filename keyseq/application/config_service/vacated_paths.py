@@ -4,8 +4,13 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Iterable
 
-from keyseq.application.save_plan import CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET
-from keyseq.domain.keymap_triggers import get_active_triggers, trigger_set_members
+from keyseq.application.save_plan import (
+    CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET, compose_sequence_key,
+    sequence_rows,
+)
+from keyseq.domain.keymap_triggers import (
+    get_active_triggers, iter_trigger_sets, trigger_set_members,
+)
 
 from .disk_reference_chain import DiskReferenceChain
 
@@ -60,6 +65,13 @@ def merge_entries(service: Any, source: Any, target: dict) -> None:
         target[service.INTERNAL_VACATED_PATHS] = [asdict(entry) for entry in combined]
 
 
+def copy_runtime(service: Any, runtime: dict[str, Any]) -> dict[str, Any]:
+    copied = dict(runtime)
+    values = runtime.get(service.INTERNAL_VACATED_PATHS)
+    copied[service.INTERNAL_VACATED_PATHS] = list(values) if isinstance(values, list) else []
+    return copied
+
+
 def keymap_parents(keymap_set_path: str) -> tuple[str, ...]:
     return (keymap_set_path,) if keymap_set_path else ()
 
@@ -97,9 +109,7 @@ def prune(service: Any, runtime: dict, chain: DiskReferenceChain, config_root: s
     references = {(service.canonical_path(ref.parent_path, config_root),
                    service.canonical_path(ref.path, config_root)) for ref in chain.references}
     # An unread ancestor can conceal the parent; absence is then unproven.
-    leaf_paths = {service.canonical_path(ref.path, config_root)
-                  for ref in chain.references if ref.kind == CHILD_SEQUENCE}
-    unread_ancestors = bool(chain.reached_files - chain.read_files - leaf_paths)
+    unread_ancestors = bool(chain.unread_files)
     retained = []
     for entry in vacated_entries(service, runtime):
         path, _, parent = _entry_key(service, entry, config_root)
@@ -171,4 +181,51 @@ def record_saved_trigger_set(service: Any, runtime: dict, triggers: list[dict], 
     record_rows_leaving(
         service, runtime, get_active_triggers(runtime), triggers,
         trigger_set_source=previous_path, config_root=config_root,
+    )
+
+
+def record_saved_child_leaves(
+    service: Any, runtime: dict[str, Any], payloads: dict[str, Any],
+    config_root: str, keymap_set_path: str,
+) -> None:
+    keymaps = {str(item["id"]): item for item in payloads["keymaps"] if not item["skip"]}
+    for keymap in runtime.get("keymaps", []):
+        item = keymaps.get(str(keymap.get("id") or "")) if isinstance(keymap, dict) else None
+        if item:
+            record_path_change(
+                service, runtime, path=keymap.get(service.INTERNAL_KEYMAP_SOURCE_PATH, ""),
+                new_path=item["path"], kind=CHILD_KEYMAP,
+                parent_paths=keymap_parents(keymap_set_path), config_root=config_root,
+            )
+    sets = {item["key"]: item for item in payloads["trigger_sets"] if not item["skip"]}
+    sequences = {item["key"]: item for item in payloads["sequences"] if not item["skip"]}
+    for owner, members, triggers in iter_trigger_sets(runtime):
+        key = str(owner["id"])
+        previous = owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH, "")
+        item = sets.get(key)
+        if item:
+            record_path_change(
+                service, runtime, path=previous, new_path=item["path"], kind=CHILD_TRIGGER_SET,
+                parent_paths=trigger_set_parents(
+                    service, runtime, holder_keymaps=members,
+                    keymap_set_path=keymap_set_path, config_root=config_root), config_root=config_root,
+            )
+        record_saved_sequence_leaves(
+            service, runtime, triggers, key, previous, sequences, config_root,
+        )
+
+
+def record_saved_sequence_leaves(
+    service: Any, runtime: dict[str, Any], triggers: list[dict], key: str,
+    previous: str, sequences: dict, config_root: str,
+) -> None:
+    saved = {}
+    for trigger, trigger_key, occurrence in sequence_rows(triggers):
+        item = sequences.get(compose_sequence_key(key, trigger_key, occurrence))
+        if item:
+            saved[id(trigger)] = {**trigger, service.INTERNAL_SEQUENCE_SOURCE_PATH: item["path"]}
+    after = [saved.get(id(trigger), trigger) for trigger in triggers]
+    record_rows_leaving(
+        service, runtime, triggers, after,
+        trigger_set_source=previous, config_root=config_root,
     )

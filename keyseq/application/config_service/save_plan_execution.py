@@ -659,7 +659,7 @@ def apply_saved_child_paths(service,
     config_root: str,
     keymap_set_path: str = "",
 ) -> None:
-    _record_saved_child_leaves(service, runtime, payloads, config_root, keymap_set_path)
+    vacated_paths.record_saved_child_leaves(service, runtime, payloads, config_root, keymap_set_path)
     paths_by_keymap_id = {
         str(item["id"]): str(item["path"])
         for item in payloads["keymaps"]
@@ -687,48 +687,3 @@ def apply_saved_child_paths(service,
                 trigger[service.INTERNAL_SEQUENCE_SOURCE_PATH] = item["path"]
                 if service.PARENT_REFS_KEY in item["payload"]:
                     trigger[service.INTERNAL_SEQUENCE_PARENT_REFS] = safe_deepcopy(item["payload"][service.PARENT_REFS_KEY])
-
-
-def _record_saved_child_leaves(
-    service: Any, runtime: dict[str, Any], payloads: dict[str, Any],
-    config_root: str, keymap_set_path: str,
-) -> None:
-    keymaps = {str(item["id"]): item for item in payloads["keymaps"] if not item["skip"]}
-    for keymap in runtime.get("keymaps", []):
-        item = keymaps.get(str(keymap.get("id") or "")) if isinstance(keymap, dict) else None
-        if item:
-            vacated_paths.record_path_change(
-                service, runtime, path=keymap.get(service.INTERNAL_KEYMAP_SOURCE_PATH, ""),
-                new_path=item["path"], kind=CHILD_KEYMAP,
-                parent_paths=vacated_paths.keymap_parents(keymap_set_path), config_root=config_root,
-            )
-    sets = {item["key"]: item for item in payloads["trigger_sets"] if not item["skip"]}
-    sequences = {item["key"]: item for item in payloads["sequences"] if not item["skip"]}
-    for owner, members, triggers in iter_trigger_sets(runtime):
-        key = str(owner["id"])
-        previous = owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH, "")
-        item = sets.get(key)
-        if item:
-            vacated_paths.record_path_change(
-                service, runtime, path=previous, new_path=item["path"], kind=CHILD_TRIGGER_SET,
-                parent_paths=vacated_paths.trigger_set_parents(
-                    service, runtime, holder_keymaps=members,
-                    keymap_set_path=keymap_set_path, config_root=config_root), config_root=config_root,
-            )
-        _record_saved_sequence_leaves(service, runtime, triggers, key, previous, sequences, config_root)
-
-
-def _record_saved_sequence_leaves(
-    service: Any, runtime: dict[str, Any], triggers: list[dict], key: str,
-    previous: str, sequences: dict, config_root: str,
-) -> None:
-    saved = {}
-    for trigger, trigger_key, occurrence in sequence_rows(triggers):
-        item = sequences.get(compose_sequence_key(key, trigger_key, occurrence))
-        if item:
-            saved[id(trigger)] = {**trigger, service.INTERNAL_SEQUENCE_SOURCE_PATH: item["path"]}
-    after = [saved.get(id(trigger), trigger) for trigger in triggers]
-    vacated_paths.record_rows_leaving(
-        service, runtime, triggers, after,
-        trigger_set_source=previous, config_root=config_root,
-    )

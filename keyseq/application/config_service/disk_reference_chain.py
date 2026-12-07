@@ -30,6 +30,7 @@ class DiskReferenceChain:
     read_files: frozenset[str]
     root_read: bool
     reached_files: frozenset[str] = frozenset()
+    unread_files: frozenset[str] = frozenset()
 
 
 def _comparison_path(path: str) -> str:
@@ -93,12 +94,20 @@ def collect_disk_references(
     if root_payload is None and not root_path:
         return DiskReferenceChain((), frozenset(), False)
     root_resolved = service.resolve_config_path(root_path, config_root) if root_path else ""
-    root_data = root_payload if root_payload is not None else service._load_optional_json(root_resolved)
+    root_canonical = service.canonical_path(root_resolved, config_root) if root_resolved else ""
+    if root_payload is not None:
+        root_data = root_payload
+    elif root_resolved and os.path.isfile(root_resolved):
+        root_data = service._load_optional_json(root_resolved)
+    else:
+        root_data = None
     if not isinstance(root_data, dict):
-        reached = frozenset({service.canonical_path(root_resolved, config_root)})
-        return DiskReferenceChain((), frozenset(), False, reached)
+        reached = frozenset({root_canonical}) if root_canonical else frozenset()
+        unread = reached if root_payload is None and root_canonical else frozenset()
+        return DiskReferenceChain((), frozenset(), False, reached, unread)
     refs: list[DiskReference] = []
     read_files: set[str] = set()
+    unread_files: set[str] = set()
     seen_refs: set[tuple[str, str, str]] = set()
     seen_reads: set[tuple[str, str]] = set()
     reached_files = {service.canonical_path(root_resolved, config_root)} if root_resolved else set()
@@ -125,18 +134,24 @@ def collect_disk_references(
                 return
             content = override.payload
         else:
+            if not os.path.isfile(resolved):
+                unread_files.add(canonical)
+                return
             content = service._load_optional_json(resolved)
             if isinstance(content, dict):
                 read_files.add(canonical)
         if not isinstance(content, dict):
+            unread_files.add(canonical)
             return
         for child, child_kind in _child_references(content, kind):
             visit(child, child_kind, resolved, override is not None)
 
     root_kind = KIND_KEYMAP_SET
-    root_canonical = service.canonical_path(root_resolved, config_root)
     if root_payload is not None or isinstance(root_data, dict):
         read_files.add(root_canonical)
     for child, child_kind in _child_references(root_data, root_kind):
         visit(child, child_kind, root_resolved, root_payload is not None)
-    return DiskReferenceChain(tuple(refs), frozenset(read_files), True, frozenset(reached_files))
+    return DiskReferenceChain(
+        tuple(refs), frozenset(read_files), True, frozenset(reached_files),
+        frozenset(unread_files),
+    )

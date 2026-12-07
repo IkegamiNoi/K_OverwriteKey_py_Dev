@@ -10,7 +10,7 @@ from unittest.mock import patch
 from keyseq.application.config_service import ConfigService, vacated_paths
 from keyseq.application.config_service.disk_reference_chain import collect_disk_references
 from keyseq.application.save_plan import (
-    ACTION_SAVE_AS, ACTION_SKIP, CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET,
+    ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP, CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET,
     ChildSaveEntry, SavePlan, SavePlanError, compose_sequence_key,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
@@ -221,9 +221,9 @@ class DiskReferenceCheckTest(unittest.TestCase):
     def test_moved_parent_then_moved_row_protects_old_parent_reference(self):
         self.save_trigger("a-new")
         self.save_row("a-new-seq")
-        self.load_old_row("a-seq")
+        self.load_old_row("a-seq", "a")
         self.reject(lambda: self.save_row("a-seq"), "a-seq", "a-set",
-                    "destination_overlaps_unsaved_child")
+                    "destination_overlaps_disk_reference")
 
     def test_shared_sequence_renumbering_only_vacates_written_parent(self):
         payload = self.repo.load_json(self.path("b-set"))
@@ -414,3 +414,178 @@ class DiskReferenceCheckTest(unittest.TestCase):
         self.save_row("a-seq", "b", index=1)
         self.assertFalse(any(entry.path == self.path("a-seq") for entry in
                              vacated_paths.vacated_entries(self.service, self.data)))
+
+    def test_idea_84_individual_trigger_set_save_cannot_reuse_departed_path(self):
+        self.save_trigger("a-new")
+        self.data["active_keymap_id"] = "b"
+        self.reject(lambda: self.save_trigger("a-set", "b"), "a-set", "a-map")
+
+    def test_other_child_write_into_departed_keymap_path_is_blocked(self):
+        scoped = {**self.data, "keymaps": [self.owner()]}
+        plan = self.plan(self.entry(CHILD_KEYMAP, "a", "a-new-map"),
+                         self.entry(CHILD_TRIGGER_SET, "a", "a-new-set"))
+        self.service.save_keymap_file(self.path("a-new-map"), self.owner(),
+            runtime_data=scoped, reservation_runtime=self.data, parent_ref=self.set_path,
+            config_root=self.root, save_plan=plan)
+        self.service.merge_vacated_paths(scoped, self.data, replace=True)
+        self.assertIn(vacated_paths.VacatedPath(self.path("a-map"), CHILD_KEYMAP, self.set_path),
+                      vacated_paths.vacated_entries(self.service, self.data))
+        self.reject(lambda: self.save_row("a-map", "b"), "a-map", "main")
+
+    def test_new_keymap_set_save_checks_payload_chain_not_previous_disk_root(self):
+        self.repo.save_json(self.path("c-map"), {"id": "c", "label": "C", "mappings": {},
+            "trigger_set_path": self.path("c-set")})
+        self.repo.save_json(self.path("c-set"), {"triggers": [
+            {"key": "f1", "sequence_path": self.path("c-seq")}]})
+        self.repo.save_json(self.path("c-seq"), {"actions": [{"type": "text", "value": "stale"}]})
+        old_root = self.repo.load_json(self.set_path)
+        old_root["keymaps"].append({"path": self.path("c-map")})
+        self.repo.save_json(self.set_path, old_root)
+        self.save_row("a-new-seq")
+        skipped = (self.entry(CHILD_KEYMAP, "a"), self.entry(CHILD_TRIGGER_SET, "a"),
+                   self.entry(CHILD_SEQUENCE, compose_sequence_key("a", "f1")))
+        blocked = self.plan(*skipped,
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("b", "f1"), "a-seq"))
+        self.assertFalse(os.path.exists(self.path("new-main")))
+        self.reject(lambda: self.service.save_runtime_data(self.path("new-main"), self.data,
+            config_root=self.root, save_plan=blocked, migration_source_keymap_set_path=self.set_path,
+            write_startup_entry=False), "a-seq", "a-set")
+        self.assertFalse(os.path.exists(self.path("new-main")))
+        plan = self.plan(*skipped,
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("b", "f1"), "c-seq"))
+        saved, _ = self.service.save_runtime_data(self.path("new-main"), self.data,
+            config_root=self.root, save_plan=plan, migration_source_keymap_set_path=self.set_path,
+            write_startup_entry=False)
+        self.assertTrue(os.path.isfile(self.path("new-main")))
+        self.assertEqual(self.repo.load_json(self.path("c-seq"))["actions"][0]["value"], "b")
+        self.assertEqual(self.repo.load_json(self.set_path), old_root)
+        self.assertEqual(self.service.canonical_path(
+            saved["keymaps"][0][self.service.INTERNAL_KEYMAP_SOURCE_PATH], self.root),
+            self.path("a-map"))
+
+    def test_legacy_root_trigger_reference_allows_own_source_overwrite(self):
+        payload = self.repo.load_json(self.set_path)
+        payload["trigger_set_path"] = self.path("a-set")
+        self.repo.save_json(self.set_path, payload)
+        for state in ("same", "migrated"):
+            with self.subTest(state=state):
+                self.data[self.service.INTERNAL_LEGACY_TRIGGER_SET] = {
+                    "state": state, "path": self.path("a-set"), "keymap_id": "a"}
+                self.save_trigger("a-set")
+
+    def test_writing_referenced_link_traverses_its_payload_during_validation(self):
+        link_path = self.path("linked-set")
+        try:
+            os.symlink(self.path("a-set"), link_path)
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"symlink unavailable: {error}")
+        keymap = self.repo.load_json(self.path("a-map"))
+        keymap["trigger_set_path"] = link_path
+        self.repo.save_json(self.path("a-map"), keymap)
+        self.reload()
+        old_target = Path(self.path("a-set")).read_bytes()
+        plan = self.plan(self.entry(CHILD_KEYMAP, "a"),
+            self.entry(CHILD_TRIGGER_SET, "a", "linked-set"),
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("a", "f1"), "a-new-seq"),
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("b", "f1"), "a-seq"))
+        self.data = self.save(plan)
+        self.assertFalse(os.path.islink(link_path))
+        self.assertEqual(Path(self.path("a-set")).read_bytes(), old_target)
+        self.assertEqual(self.repo.load_json(self.path("a-seq"))["actions"][0]["value"], "b")
+        self.assertEqual(self.service.resolve_config_path(
+            self.repo.load_json(link_path)["triggers"][0]["sequence_path"], self.root),
+            self.path("a-new-seq"))
+
+    def test_writing_link_keeps_its_referenced_target_chain_protected(self):
+        try:
+            os.symlink(self.path("a-set"), self.path("linked-set"))
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"symlink unavailable: {error}")
+        plan = self.plan(self.entry(CHILD_KEYMAP, "a"),
+            self.entry(CHILD_TRIGGER_SET, "a", "linked-set"),
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("a", "f1"), "a-new-seq"),
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("b", "f1"), "a-seq"))
+        self.reject(lambda: self.save(plan), "a-seq", "a-set")
+
+    def test_writing_link_target_traverses_payload_before_disk_reference_check(self):
+        try:
+            os.symlink(self.path("a-set"), self.path("linked-set"))
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"symlink unavailable: {error}")
+        keymap = self.repo.load_json(self.path("a-map"))
+        keymap["trigger_set_path"] = self.path("linked-set")
+        self.repo.save_json(self.path("a-map"), keymap)
+        self.reload()
+        chains = []
+
+        def collect(*args, **kwargs):
+            chain = collect_disk_references(*args, **kwargs)
+            chains.append(chain)
+            return chain
+
+        with patch("keyseq.application.config_service.disk_reference_check.collect_disk_references",
+                   side_effect=collect):
+            self.reject(lambda: self.save_trigger("a-set", plan=self.plan(
+                self.entry(CHILD_SEQUENCE, "f1", "a-new-seq"))), "a-set", "a-map")
+        self.assertEqual(len(chains), 1)
+        self.assertTrue(chains[0].root_read)
+        self.assertIn(self.service.canonical_path(self.path("a-new-seq"), self.root),
+                      chains[0].reached_files)
+        self.assertFalse(any(ref.path == self.path("a-seq") for ref in chains[0].references))
+
+    def test_hardlink_alias_overwrite_does_not_change_disk_reference_target(self):
+        self.save_trigger("a-new")
+        hardlink_path = self.path("hardlinked-set")
+        try:
+            os.link(self.path("a-set"), hardlink_path)
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"hard links unavailable: {error}")
+        old_target = Path(self.path("a-set")).read_bytes()
+        self.save_trigger("hardlinked-set", "b")
+        self.assertEqual(Path(self.path("a-set")).read_bytes(), old_target)
+        self.assertFalse(os.path.samefile(self.path("a-set"), hardlink_path))
+
+    def test_automatically_indexed_destination_in_old_reference_is_blocked(self):
+        old_path = self.path("sequences/generated_2")
+        self.repo.save_json(old_path, {"actions": [{"type": "text", "value": "old"}]})
+        payload = self.repo.load_json(self.path("a-set"))
+        payload["triggers"][0]["sequence_path"] = old_path
+        self.repo.save_json(self.path("a-set"), payload)
+        self.reload()
+        self.save_row("a-new-seq")
+        self.save_row("sequences/generated", "b")
+        self.owner("b")["triggers"].append({"key": "f2", "label": "generated", "actions": []})
+        plan = self.plan(
+            self.entry(CHILD_KEYMAP, "a"),
+            self.entry(CHILD_TRIGGER_SET, "a"),
+            self.entry(CHILD_SEQUENCE, compose_sequence_key("a", "f1")),
+            ChildSaveEntry(CHILD_SEQUENCE, compose_sequence_key("b", "f2"), ACTION_SAVE),
+        )
+        self.reject(lambda: self.save(plan), "sequences/generated_2", "a-set")
+
+    def test_rootless_individual_save_uses_only_current_overlap_checks(self):
+        self.save_row("a-new-seq")
+        chains = []
+
+        def collect(*args, **kwargs):
+            chain = collect_disk_references(*args, **kwargs)
+            chains.append(chain)
+            return chain
+
+        def save_without_root(name):
+            return self.service.save_sequence_file(self.path(name), self.row("b"),
+                runtime_data=self.data, config_root=self.root,
+                parent_ref=self.path("b-set"), keymap_set_path="")
+
+        with patch("keyseq.application.config_service.disk_reference_check.collect_disk_references",
+                   side_effect=collect):
+            saved = save_without_root("a-seq")
+            self.assertEqual(saved["actions"][0]["value"], "b")
+            self.reject(lambda: save_without_root("a-map"), "a-map", "main",
+                        "destination_overlaps_unsaved_child")
+        self.assertEqual(len(chains), 2)
+        for chain in chains:
+            self.assertFalse(chain.root_read)
+            self.assertEqual(chain.references, ())
+            self.assertEqual(chain.reached_files, frozenset())
+            self.assertEqual(chain.unread_files, frozenset())

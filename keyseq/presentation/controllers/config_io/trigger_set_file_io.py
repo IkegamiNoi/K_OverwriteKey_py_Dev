@@ -119,14 +119,6 @@ class TriggerSetFileIo:
             parent_ref=parent_path, parent_refs=parent_refs, save_plan=save_plan,
             keymap_set_path=self._app.keymap_set_path or "",
         )
-        self._app.config_service.record_saved_trigger_set_vacated(
-            self._app.data,
-            triggers,
-            previous_path=previous_path,
-            new_path=path,
-            keymap_set_path=self._app.keymap_set_path or "",
-            config_root=self._app.config_root,
-        )
         self._apply_saved_trigger_set(triggers, path)
         source_path_changed = self._path_changed(previous_path, path)
         if source_path_changed:

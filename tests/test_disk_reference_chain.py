@@ -2,6 +2,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService
 from keyseq.application.config_service.disk_reference_chain import (
@@ -197,6 +198,47 @@ class DiskReferenceChainTest(unittest.TestCase):
             self.assertEqual(unread.reached_files, frozenset({
                 self.service.canonical_path(os.path.join(root, "absent-set.json"), root),
             }))
+
+    def test_directory_references_and_root_are_unread_without_opening_them(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = os.path.join(root, "directory.json")
+            os.mkdir(directory)
+            self._assert_non_file_is_not_opened(root, directory)
+
+    def test_fifo_references_and_root_are_unread_without_opening_them(self):
+        with tempfile.TemporaryDirectory() as root:
+            fifo = os.path.join(root, "pipe.json")
+            if not hasattr(os, "mkfifo"):
+                self.skipTest("named pipes unavailable")
+            try:
+                os.mkfifo(fifo)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"named pipes unavailable: {error}")
+            self._assert_non_file_is_not_opened(root, fifo)
+
+    def _assert_non_file_is_not_opened(self, root, non_file):
+        root_file = self._save(root, "main.json", {"keymaps": [non_file]})
+        load_json = self.service.repository.load_json
+
+        def load_regular_file(path):
+            if self.service.canonical_path(path, root) == self.service.canonical_path(non_file, root):
+                self.fail("non-regular file must not be opened")
+            return load_json(path)
+
+        with patch.object(self.service.repository, "load_json", side_effect=load_regular_file) as load:
+            result = self._collect(root, root_file)
+            load.assert_called_once_with(root_file)
+            self.assertTrue(result.root_read)
+            self.assertEqual([(ref.path, ref.kind, ref.parent_path) for ref in result.references],
+                             [(non_file, CHILD_KEYMAP, root_file)])
+            self.assertEqual(result.unread_files, frozenset({
+                self.service.canonical_path(non_file, root),
+            }))
+            load.reset_mock()
+            unread_root = self._collect(root, non_file)
+            load.assert_not_called()
+            self.assertFalse(unread_root.root_read)
+            self.assertEqual(unread_root.unread_files, result.unread_files)
 
 
 if __name__ == "__main__":
