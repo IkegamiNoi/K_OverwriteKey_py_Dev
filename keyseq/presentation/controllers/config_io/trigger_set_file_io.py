@@ -119,6 +119,14 @@ class TriggerSetFileIo:
             parent_ref=parent_path, parent_refs=parent_refs, save_plan=save_plan,
             keymap_set_path=self._app.keymap_set_path or "",
         )
+        self._app.config_service.record_saved_trigger_set_vacated(
+            self._app.data,
+            triggers,
+            previous_path=previous_path,
+            new_path=path,
+            keymap_set_path=self._app.keymap_set_path or "",
+            config_root=self._app.config_root,
+        )
         self._apply_saved_trigger_set(triggers, path)
         source_path_changed = self._path_changed(previous_path, path)
         if source_path_changed:
@@ -259,6 +267,13 @@ class TriggerSetFileIo:
             for member in trigger_set_members(self._app.data, str(existing[1].get("id") or ""))
         )
         previous_path = str(active.get(self._app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or "")
+        self._app.config_service.record_vacated_trigger_set_replacement(
+            self._app.data,
+            previous_path=previous_path,
+            new_path=path,
+            keymap_set_path=self._app.keymap_set_path or "",
+            config_root=self._app.config_root,
+        )
         set_active_triggers(self._app.data, triggers)
         stored_path = self._stored_path(path)
         self._app.dirty_tracker.set_trigger_set_source_path(stored_path, key=active_id)

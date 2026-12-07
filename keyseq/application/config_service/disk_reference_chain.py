@@ -29,6 +29,7 @@ class DiskReferenceChain:
     references: tuple[DiskReference, ...]
     read_files: frozenset[str]
     root_read: bool
+    reached_files: frozenset[str] = frozenset()
 
 
 def _comparison_path(path: str) -> str:
@@ -94,14 +95,17 @@ def collect_disk_references(
     root_resolved = service.resolve_config_path(root_path, config_root) if root_path else ""
     root_data = root_payload if root_payload is not None else service._load_optional_json(root_resolved)
     if not isinstance(root_data, dict):
-        return DiskReferenceChain((), frozenset(), False)
+        reached = frozenset({service.canonical_path(root_resolved, config_root)})
+        return DiskReferenceChain((), frozenset(), False, reached)
     refs: list[DiskReference] = []
     read_files: set[str] = set()
     seen_refs: set[tuple[str, str, str]] = set()
     seen_reads: set[tuple[str, str]] = set()
+    reached_files = {service.canonical_path(root_resolved, config_root)} if root_resolved else set()
 
     def visit(path: str, kind: str, parent: str, parent_is_payload: bool) -> None:
         resolved = service.resolve_config_path(path, config_root)
+        reached_files.add(service.canonical_path(resolved, config_root))
         ref = DiskReference(resolved, kind, parent)
         ref_key = (resolved, kind, parent)
         if not parent_is_payload and ref_key not in seen_refs:
@@ -135,4 +139,4 @@ def collect_disk_references(
         read_files.add(root_canonical)
     for child, child_kind in _child_references(root_data, root_kind):
         visit(child, child_kind, root_resolved, root_payload is not None)
-    return DiskReferenceChain(tuple(refs), frozenset(read_files), True)
+    return DiskReferenceChain(tuple(refs), frozenset(read_files), True, frozenset(reached_files))

@@ -129,6 +129,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             data=data,
             config_service=self.service,
             config_root=self.root,
+            keymap_set_path="",
             keymap_service=KeymapService(),
             dirty_tracker=tracker,
             state=AppState(),

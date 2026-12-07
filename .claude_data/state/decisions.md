@@ -685,3 +685,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - reviewer の任意指摘: 確認 6 の補強（両方の種類で読まれること）はメインが反映。持ち越し 2 点 →
   - 根が書く先に当たる場合の payload 置き換えを個別保存で適用していない（今は個別保存が根を書かないので実害なし）→ **task_03 で根が書く先になる経路が無いことを確かめる**。
   - 違う種類の書くファイルも `read_files` に入る → **task_02 の掃除の前提として採用**（そのファイルは書き換わるので古い参照は残らない）。
+
+### 【task_02】離れたパスの記録 V（2026-12-07・reviewer 採用）
+- 実装は codex-delegating-implementer（Sol medium・サブエージェント Luna high 2 つ起動と自己申告・未実測）。メインが 3 点差し戻し: 行の削除を apply 前の写しで比べる（その場で書き換える呼び出し元のため）/ presentation の内部モジュール直接 import → ConfigService の委譲メソッド経由（phase 12 の公開面）/ 構成セットの保存で渡すパス。3 点目はメインの誤りで、`migration_source_keymap_set_path`（= 保存前に開いていた構成セット・`keymap_set_io.py:143`）が正しく元に戻した。
+- Codex が範囲外の codebase_map を更新 → **除外**（task_05 で行う）。`tests/test_per_keymap_bulk_save.py` の簡易 app に `keymap_set_path=""` を追加（期待値は不変）。
+- reviewer の軽微指摘 → いずれも**保留（対応しない）**: キーマップ削除の失敗経路でも V が増える（止めすぎ側・削除の失敗はまれ）/ `merge_entries` が表記違いの同じ組を重ねうる（害なし）/ Import 経路で V が空になることの確認は task_04 の統合で見る。

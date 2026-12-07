@@ -29,7 +29,15 @@ def apply_effective_row_transition(
         if app.sequence_runner.has_active_execution(key):
             app._set_flash_message(tr("trigger_panel.effective_row.running", key=key))
             return False
+    before_rows = list(before)
     apply()
+    app.config_service.record_vacated_rows_leaving(
+        app.data,
+        before_rows,
+        after,
+        trigger_set_source=app.dirty_tracker.trigger_set_source_path,
+        config_root=app.config_root,
+    )
     for key in sorted(replaced | removed):
         clear_trigger_state(app, key)
     return True

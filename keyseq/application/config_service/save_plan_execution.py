@@ -24,7 +24,7 @@ from keyseq.domain.keymap_triggers import iter_trigger_sets
 from keyseq.domain.config import ensure_config_compatibility, normalize_identifier, normalize_key_name, safe_deepcopy
 from keyseq.domain.default_profile import DefaultProfile, WINDOWS_DEFAULT_PROFILE
 
-from . import keymap_set_history, split_payloads
+from . import keymap_set_history, split_payloads, vacated_paths
 
 
 def app_file_destinations(service, config_root: str, keymap_set_path: str) -> tuple[str, ...]:
@@ -213,8 +213,10 @@ def _apply_runtime_save_state(
     normalized: dict[str, Any],
     payloads: dict[str, Any],
     config_root: str,
+    keymap_set_path: str,
 ) -> None:
-    apply_saved_child_paths(service, normalized, payloads, config_root)
+    vacated_paths.merge_entries(service, data, normalized)
+    apply_saved_child_paths(service, normalized, payloads, config_root, keymap_set_path)
     normalized[service.INTERNAL_LEGACY_TRIGGER_SET] = {
         "state": "none", "path": "", "keymap_id": "",
     }
@@ -284,7 +286,10 @@ def save_runtime_data(service,
         else:
             post_save_warnings.append(cleanup_warning)
 
-    _apply_runtime_save_state(service, data, normalized, payloads, resolved_config_root)
+    _apply_runtime_save_state(
+        service, data, normalized, payloads, resolved_config_root,
+        migration_source_keymap_set_path,  # 保存前に開いていた構成セット（keymap_set_io.py の保存の入口で取る値）
+    )
     return normalized, payloads["startup"]
 
 
@@ -648,7 +653,9 @@ def apply_saved_child_paths(service,
     runtime: dict[str, Any],
     payloads: dict[str, Any],
     config_root: str,
+    keymap_set_path: str = "",
 ) -> None:
+    _record_saved_child_leaves(service, runtime, payloads, config_root, keymap_set_path)
     paths_by_keymap_id = {
         str(item["id"]): str(item["path"])
         for item in payloads["keymaps"]
@@ -676,3 +683,47 @@ def apply_saved_child_paths(service,
                 trigger[service.INTERNAL_SEQUENCE_SOURCE_PATH] = item["path"]
                 if service.PARENT_REFS_KEY in item["payload"]:
                     trigger[service.INTERNAL_SEQUENCE_PARENT_REFS] = safe_deepcopy(item["payload"][service.PARENT_REFS_KEY])
+
+
+def _record_saved_child_leaves(
+    service: Any, runtime: dict[str, Any], payloads: dict[str, Any],
+    config_root: str, keymap_set_path: str,
+) -> None:
+    keymaps = {str(item["id"]): item for item in payloads["keymaps"] if not item["skip"]}
+    for keymap in runtime.get("keymaps", []):
+        item = keymaps.get(str(keymap.get("id") or "")) if isinstance(keymap, dict) else None
+        if item:
+            vacated_paths.record_path_change(
+                service, runtime, path=keymap.get(service.INTERNAL_KEYMAP_SOURCE_PATH, ""),
+                new_path=item["path"], kind=CHILD_KEYMAP,
+                parent_paths=vacated_paths.keymap_parents(keymap_set_path), config_root=config_root,
+            )
+    sets = {item["key"]: item for item in payloads["trigger_sets"] if not item["skip"]}
+    sequences = {item["key"]: item for item in payloads["sequences"] if not item["skip"]}
+    for owner, members, triggers in iter_trigger_sets(runtime):
+        key = str(owner["id"])
+        previous = owner.get(service.INTERNAL_TRIGGER_SET_SOURCE_PATH, "")
+        item = sets.get(key)
+        if item:
+            vacated_paths.record_path_change(
+                service, runtime, path=previous, new_path=item["path"], kind=CHILD_TRIGGER_SET,
+                parent_paths=vacated_paths.trigger_set_parents(
+                    service, runtime, holder_keymaps=members,
+                    keymap_set_path=keymap_set_path, config_root=config_root), config_root=config_root,
+            )
+        _record_saved_sequence_leaves(service, runtime, triggers, key, previous, sequences, config_root)
+
+
+def _record_saved_sequence_leaves(
+    service: Any, runtime: dict[str, Any], triggers: list[dict], key: str,
+    previous: str, sequences: dict, config_root: str,
+) -> None:
+    for trigger, trigger_key, occurrence in sequence_rows(triggers):
+        item = sequences.get(compose_sequence_key(key, trigger_key, occurrence))
+        if item:
+            vacated_paths.record_path_change(
+                service, runtime, path=trigger.get(service.INTERNAL_SEQUENCE_SOURCE_PATH, ""),
+                new_path=item["path"], kind=CHILD_SEQUENCE,
+                parent_paths=vacated_paths.sequence_parents(service, runtime, trigger_set_source=previous),
+                config_root=config_root,
+            )

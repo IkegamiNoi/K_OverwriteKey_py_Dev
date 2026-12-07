@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import os
 import shutil
+from collections.abc import Iterable
 from typing import Any
 
 from keyseq.shared.i18n import tr
@@ -33,6 +34,7 @@ from keyseq.domain.keymap_triggers import (
 )
 from keyseq.infrastructure.json_repository import JsonRepository
 from . import child_file_io, child_save_location, hotkey_presets_files, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import vacated_paths
 
 from keyseq.application.save_plan import RelocationPlan, SavePlan
 
@@ -60,6 +62,7 @@ class ConfigService:
     INTERNAL_SEQUENCE_PARENT_REFS = "_sequence_parent_refs"
     INTERNAL_TRIGGER_SET_PARENT_REFS = INTERNAL_TRIGGER_SET_PARENT_REFS
     INTERNAL_LEGACY_TRIGGER_SET = "_legacy_trigger_set"
+    INTERNAL_VACATED_PATHS = "_vacated_paths"
 
     def __init__(
         self, repository: JsonRepository, *,
@@ -100,6 +103,60 @@ class ConfigService:
 
     def normalize_runtime_data(self, data: Any) -> dict[str, Any]:
         return ensure_config_compatibility(data, profile=self.default_profile)
+
+    def record_vacated_path_change(
+        self, runtime: dict, *, path: str, new_path: str, kind: str,
+        parent_paths: Iterable[str], config_root: str,
+    ) -> None:
+        vacated_paths.record_path_change(
+            self, runtime, path=path, new_path=new_path, kind=kind,
+            parent_paths=parent_paths, config_root=config_root,
+        )
+
+    def record_vacated_rows_leaving(
+        self, runtime: dict, before: Iterable[dict], after: Iterable[dict], *,
+        trigger_set_source: str, config_root: str,
+    ) -> None:
+        vacated_paths.record_rows_leaving(
+            self, runtime, before, after,
+            trigger_set_source=trigger_set_source, config_root=config_root,
+        )
+
+    def record_vacated_keymap_removal(
+        self, runtime: dict, keymap: dict, *, keymap_set_path: str, config_root: str,
+    ) -> None:
+        vacated_paths.record_keymap_removal(
+            self, runtime, keymap, keymap_set_path=keymap_set_path, config_root=config_root,
+        )
+
+    def record_vacated_trigger_set_replacement(
+        self, runtime: dict, *, previous_path: str, new_path: str,
+        keymap_set_path: str, config_root: str,
+    ) -> None:
+        vacated_paths.record_trigger_set_replacement(
+            self, runtime, previous_path=previous_path, new_path=new_path,
+            keymap_set_path=keymap_set_path, config_root=config_root,
+        )
+
+    def record_saved_trigger_set_vacated(
+        self, runtime: dict, triggers: list[dict], *, previous_path: str,
+        new_path: str, keymap_set_path: str, config_root: str,
+    ) -> None:
+        vacated_paths.record_saved_trigger_set(
+            self, runtime, triggers, previous_path=previous_path, new_path=new_path,
+            keymap_set_path=keymap_set_path, config_root=config_root,
+        )
+
+    def merge_vacated_paths(self, source: Any, target: dict) -> None:
+        vacated_paths.merge_entries(self, source, target)
+
+    def vacated_keymap_parents(self, keymap_set_path: str) -> tuple[str, ...]:
+        return vacated_paths.keymap_parents(keymap_set_path)
+
+    def vacated_sequence_parents(
+        self, runtime: dict, *, trigger_set_source: str,
+    ) -> tuple[str, ...]:
+        return vacated_paths.sequence_parents(self, runtime, trigger_set_source=trigger_set_source)
 
 
     def load(self, path: str) -> dict[str, Any]:
@@ -556,6 +613,7 @@ class ConfigService:
     def _sanitize_runtime_for_storage(self, data: dict[str, Any]) -> dict[str, Any]:
         sanitized = safe_deepcopy(data)
         sanitized.pop(self.INTERNAL_LEGACY_TRIGGER_SET, None)
+        sanitized.pop(self.INTERNAL_VACATED_PATHS, None)
         sanitized["triggers"] = []
 
         raw_keymaps = sanitized.get("keymaps")

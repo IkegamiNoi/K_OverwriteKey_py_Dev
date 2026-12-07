@@ -47,7 +47,7 @@ def save_keymap_with_plan(
         reservation_runtime=reservation_runtime,
     )
     _write_keymap_save_payloads(service, payloads)
-    _apply_keymap_save_payloads(service, runtime_data, payloads, config_root=root)
+    _apply_keymap_save_payloads(service, runtime_data, payloads, config_root=root, keymap_set_path=parent_ref)
     saved = safe_deepcopy(keymap)
     _apply_saved_keymap_state(service, saved, path, resolved_path, config_root, payloads)
     return saved
@@ -133,8 +133,9 @@ def _write_keymap_save_payloads(service, payloads: dict[str, Any]) -> None:
 
 def _apply_keymap_save_payloads(
     service, runtime_data: dict[str, Any], payloads: dict[str, Any], *, config_root: str,
+    keymap_set_path: str,
 ) -> None:
-    save_plan_execution.apply_saved_child_paths(service, runtime_data, payloads, config_root)
+    save_plan_execution.apply_saved_child_paths(service, runtime_data, payloads, config_root, keymap_set_path)
     _clear_saved_keymap_child_state(service, runtime_data, payloads)
 
 

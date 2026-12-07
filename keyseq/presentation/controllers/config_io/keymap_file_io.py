@@ -115,6 +115,15 @@ class KeymapFileIo:
             self._app._set_flash_message(tr("config_io.keymap.save_cancelled"))
             return False
         saved = self._save_keymap_file(path, keymap, runtime_data, save_plan)
+        self._app.config_service.record_vacated_path_change(
+            self._app.data,
+            path=previous_path,
+            new_path=str(saved.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH) or ""),
+            kind=CHILD_KEYMAP,
+            parent_paths=self._app.config_service.vacated_keymap_parents(self._app.keymap_set_path or ""),
+            config_root=self._app.config_root,
+        )
+        self._app.config_service.merge_vacated_paths(runtime_data, self._app.data)
         self._sync_saved_keymap(keymap, saved)
         self._app.keymap_panel.refresh_keymap_list_ui(preferred_index=index)
         self._app.layout.refresh_keyboard_window()

@@ -352,6 +352,12 @@ class KeymapPanelController:
             self._app.sequence_runner.cancel_pending_waits()
             self._app.sequence_runner.release_all_held()
 
+        self._app.config_service.record_vacated_keymap_removal(
+            self._app.data,
+            target,
+            keymap_set_path=self._app.keymap_set_path or "",
+            config_root=self._app.config_root,
+        )
         deleted, next_active_id = self._app.keymap_service.delete_keymap(self._app.data, target.get("id", ""))
         if not deleted:
             messagebox.showerror(tr("keymap_panel.delete.error_title"), tr("keymap_panel.delete.failed"))

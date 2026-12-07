@@ -154,6 +154,50 @@ class DiskReferenceChainTest(unittest.TestCase):
             result = self._collect(root, "new-set.json", {"keymaps": []})
             self.assertIn(self.service.canonical_path(root_path, root), result.read_files)
 
+    def test_reached_files_includes_unread_references_but_not_unreferenced_files(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._save(root, "set.json", {"keymaps": ["map.json", "missing.json"]})
+            self._save(root, "map.json", {
+                "mappings": {},
+                "trigger_set_path": "triggers.json",
+            })
+            self._save(root, "triggers.json", {
+                "triggers": [{"sequence_path": "sequence.json"}],
+            })
+            self._save(root, "unreferenced.json", {})
+
+            result = self._collect(root, "set.json")
+            reached = result.reached_files
+            expected_reached = {
+                self.service.canonical_path(os.path.join(root, path), root)
+                for path in (
+                    "set.json", "map.json", "missing.json",
+                    "triggers.json", "sequence.json",
+                )
+            }
+            self.assertTrue(expected_reached.issubset(reached))
+            self.assertNotIn(
+                self.service.canonical_path(
+                    os.path.join(root, "unreferenced.json"), root,
+                ),
+                reached,
+            )
+
+    def test_reached_files_includes_written_payload_children_and_unread_root(self):
+        with tempfile.TemporaryDirectory() as root:
+            written_path = os.path.join(root, "map.json")
+            written = WrittenFile(written_path, CHILD_KEYMAP, {"trigger_set_path": "missing.json"})
+            result = self._collect(root, "set.json", {"keymaps": ["map.json"]}, [written])
+            self.assertEqual(result.reached_files, frozenset(
+                self.service.canonical_path(os.path.join(root, path), root)
+                for path in ("set.json", "map.json", "missing.json")
+            ))
+            unread = self._collect(root, "absent-set.json")
+            self.assertFalse(unread.root_read)
+            self.assertEqual(unread.reached_files, frozenset({
+                self.service.canonical_path(os.path.join(root, "absent-set.json"), root),
+            }))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,11 +14,13 @@ from keyseq.application.save_plan import (
     ACTION_SAVE,
     ACTION_SAVE_AS,
     ACTION_SKIP,
+    CHILD_KEYMAP,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
     ChildSaveEntry,
     SavePlan,
 )
+from keyseq.application.config_service.vacated_paths import record_leave
 from keyseq.presentation import app as app_module
 from keyseq.presentation import message_box as message_box_module
 from keyseq.presentation import modal as modal_module
@@ -2464,6 +2466,300 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             existing_path = second[self.app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH]
             self._load_trigger_set_path(os.path.join(root, existing_path))
             self.assertIs(first["triggers"], second["triggers"])
+
+    def test_sequence_path_departure_is_recorded_only_after_successful_save(self):
+        with tempfile.TemporaryDirectory() as root:
+            old_path = os.path.join(root, "old-sequence.json")
+            new_path = os.path.join(root, "new-sequence.json")
+            parent_path = os.path.join(root, "trigger-set.json")
+            source_key = self.app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH
+            trigger = {"key": "a", "label": "Run", "actions": [], source_key: old_path}
+            self.app.config_root = root
+            self.app.data = {
+                "keymaps": [{"id": "km1", "triggers": [trigger]}],
+                "active_keymap_id": "km1",
+                "triggers": [],
+            }
+            self.app.dirty_tracker.set_trigger_set_source_path(parent_path)
+            saved_sequence = {source_key: new_path}
+            with patch.object(
+                self.app.config_service, "save_sequence_file", return_value=saved_sequence,
+            ) as save_sequence, patch.object(
+                self.app.dirty_tracker, "mark_trigger_set_dirty",
+            ), patch.object(
+                self.app.trigger_panel, "refresh_triggers",
+            ), patch.object(self.app.trigger_panel, "refresh_actions"), patch.object(
+                self.app, "_set_flash_message",
+            ), patch.object(tkinter.messagebox, "showinfo"):
+                self.assertTrue(_sequence_io(self.app).save_sequence_to_path(trigger, new_path))
+            save_sequence.assert_called_once()
+
+            entries = self.app.data[self.app.config_service.INTERNAL_VACATED_PATHS]
+            self.assertEqual(len(entries), 1)
+            self.assertEqual(entries[0]["path"], self.app.config_service.resolve_config_path(old_path, root))
+            self.assertEqual(entries[0]["kind"], CHILD_SEQUENCE)
+            self.assertEqual(
+                entries[0]["parent_path"],
+                self.app.config_service.resolve_config_path(parent_path, root),
+            )
+
+            failed_trigger = {"key": "b", "label": "Failed", "actions": [], source_key: old_path}
+            self.app.data.pop(self.app.config_service.INTERNAL_VACATED_PATHS)
+            with patch.object(
+                self.app.config_service, "save_sequence_file", side_effect=OSError("disk full"),
+            ) as failed_save_sequence, patch.object(self.app, "_set_flash_message"), patch.object(
+                tkinter.messagebox, "showerror",
+            ):
+                self.assertFalse(_sequence_io(self.app).save_sequence_to_path(failed_trigger, new_path))
+            failed_save_sequence.assert_called_once()
+            self.assertNotIn(self.app.config_service.INTERNAL_VACATED_PATHS, self.app.data)
+
+    def test_trigger_set_save_records_shared_parents_and_moved_sequence(self):
+        with tempfile.TemporaryDirectory() as root:
+            keymap_paths = [os.path.join(root, name) for name in ("km1.json", "km2.json")]
+            for path in keymap_paths:
+                Path(path).touch()
+            old_set_path = os.path.join(root, "old-set.json")
+            new_set_path = os.path.join(root, "new-set.json")
+            old_sequence_path = os.path.join(root, "old-sequence.json")
+            new_sequence_path = os.path.join(root, "new-sequence.json")
+            service = self.app.config_service
+            shared_triggers = [{
+                "key": "a", "label": "Run", "actions": [],
+                service.INTERNAL_SEQUENCE_SOURCE_PATH: old_sequence_path,
+            }]
+            keymaps = [
+                {"id": f"km{index}", "triggers": shared_triggers,
+                 service.INTERNAL_KEYMAP_SOURCE_PATH: keymap_paths[index - 1],
+                 service.INTERNAL_TRIGGER_SET_SOURCE_PATH: old_set_path}
+                for index in (1, 2)
+            ]
+            self.app.data = {
+                "keymaps": keymaps, "active_keymap_id": "km1", "triggers": [],
+            }
+            self.app.config_root = root
+            self.app.keymap_set_path = os.path.join(root, "keymap-set.json")
+            self.app.dirty_tracker.set_trigger_set_source_path(old_set_path)
+            saved_triggers = [{
+                "key": "a", "label": "Run", "actions": [],
+                service.INTERNAL_SEQUENCE_SOURCE_PATH: new_sequence_path,
+            }]
+            with patch.object(
+                service, "save_trigger_set_file", return_value=(saved_triggers, {}),
+            ), patch.object(self.app.dirty_tracker, "mark_keymap_dirty"), patch.object(
+                self.app.dirty_tracker, "set_dirty",
+            ), patch.object(self.app.dirty_tracker, "sync_dirty_state"), patch.object(
+                self.app.trigger_panel, "refresh_triggers",
+            ), patch.object(self.app.trigger_panel, "refresh_actions"):
+                self.assertTrue(_trigger_set_io(self.app)._save_trigger_set(new_set_path, SavePlan()))
+
+            entries = self.app.data[service.INTERNAL_VACATED_PATHS]
+            expected = {
+                (service.resolve_config_path(old_set_path, root), CHILD_TRIGGER_SET,
+                 service.resolve_config_path(path, root))
+                for path in (*keymap_paths, self.app.keymap_set_path)
+            }
+            expected.add((service.resolve_config_path(old_sequence_path, root), CHILD_SEQUENCE,
+                          service.resolve_config_path(old_set_path, root)))
+            self.assertEqual(
+                {(entry["path"], entry["kind"], entry["parent_path"]) for entry in entries},
+                expected,
+            )
+
+    def test_sequence_load_records_previous_source_path(self):
+        with tempfile.TemporaryDirectory() as root:
+            old_path = os.path.join(root, "old-sequence.json")
+            new_path = os.path.join(root, "loaded-sequence.json")
+            parent_path = os.path.join(root, "trigger-set.json")
+            service = self.app.config_service
+            trigger = {
+                "key": "a", "label": "Before", "actions": [],
+                service.INTERNAL_SEQUENCE_SOURCE_PATH: old_path,
+            }
+            self.app.data = {
+                "keymaps": [{"id": "km1", "triggers": [trigger]}],
+                "active_keymap_id": "km1", "triggers": [],
+            }
+            self.app.config_root = root
+            self.app.dirty_tracker.set_trigger_set_source_path(parent_path)
+            with patch.object(self.app.trigger_panel, "selected_trigger", return_value=trigger), patch.object(
+                tkinter.filedialog, "askopenfilename", return_value=new_path,
+            ), patch.object(
+                service,
+                "load_sequence_file",
+                return_value={service.INTERNAL_SEQUENCE_SOURCE_PATH: new_path, "actions": []},
+            ), patch.object(self.app.dirty_tracker, "mark_trigger_set_dirty"), patch.object(
+                self.app.trigger_panel, "refresh_triggers",
+            ), patch.object(self.app.trigger_panel, "refresh_actions"), patch.object(
+                self.app, "_set_flash_message",
+            ), patch.object(tkinter.messagebox, "showinfo"):
+                _sequence_io(self.app).load_sequence_file()
+
+            entry = self.app.data[service.INTERNAL_VACATED_PATHS][0]
+            self.assertEqual(entry["path"], service.resolve_config_path(old_path, root))
+            self.assertEqual(entry["kind"], CHILD_SEQUENCE)
+            self.assertEqual(entry["parent_path"], service.resolve_config_path(parent_path, root))
+
+    def test_trigger_set_load_records_detached_trigger_set_and_sequence(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.app.config_service
+            old_set_path = os.path.join(root, "old-set.json")
+            new_set_path = os.path.join(root, "new-set.json")
+            old_sequence_path = os.path.join(root, "old-sequence.json")
+            keymap_path = os.path.join(root, "map.json")
+            old_trigger = {
+                "key": "a", "label": "Before", "actions": [],
+                service.INTERNAL_SEQUENCE_SOURCE_PATH: old_sequence_path,
+            }
+            keymap = {
+                "id": "km1", "triggers": [old_trigger],
+                service.INTERNAL_KEYMAP_SOURCE_PATH: keymap_path,
+                service.INTERNAL_TRIGGER_SET_SOURCE_PATH: old_set_path,
+            }
+            self.app.data = {"keymaps": [keymap], "active_keymap_id": "km1", "triggers": []}
+            self.app.config_root = root
+            self.app.keymap_set_path = os.path.join(root, "set.json")
+            self.app.dirty_tracker.set_trigger_set_source_path(old_set_path)
+            with patch.object(
+                service, "load_trigger_set_file", return_value=[{"key": "b", "actions": []}],
+            ), patch.object(_trigger_set_io(self.app), "_refresh_after_load"):
+                _trigger_set_io(self.app)._apply_loaded_trigger_set(new_set_path)
+
+            entries = self.app.data[service.INTERNAL_VACATED_PATHS]
+            expected = {
+                (service.resolve_config_path(old_set_path, root), CHILD_TRIGGER_SET,
+                 service.resolve_config_path(keymap_path, root)),
+                (service.resolve_config_path(old_set_path, root), CHILD_TRIGGER_SET,
+                 service.resolve_config_path(self.app.keymap_set_path, root)),
+                (service.resolve_config_path(old_sequence_path, root), CHILD_SEQUENCE,
+                 service.resolve_config_path(old_set_path, root)),
+            }
+            self.assertEqual(
+                {(entry["path"], entry["kind"], entry["parent_path"]) for entry in entries},
+                expected,
+            )
+
+    def test_trigger_set_load_records_shared_detachment_without_orphaning_shared_rows(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.app.config_service
+            old_set_path = os.path.join(root, "shared-old-set.json")
+            new_set_path = os.path.join(root, "new-set.json")
+            keymap_paths = [os.path.join(root, f"map{index}.json") for index in (1, 2)]
+            old_trigger = {"key": "a", "actions": [],
+                           service.INTERNAL_SEQUENCE_SOURCE_PATH: os.path.join(root, "sequence.json")}
+            shared_rows = [old_trigger]
+            self.app.data = {
+                "keymaps": [
+                    {"id": f"km{index}", "triggers": shared_rows,
+                     service.INTERNAL_KEYMAP_SOURCE_PATH: keymap_paths[index - 1],
+                     service.INTERNAL_TRIGGER_SET_SOURCE_PATH: old_set_path}
+                    for index in (1, 2)
+                ],
+                "active_keymap_id": "km1", "triggers": [],
+            }
+            self.app.config_root = root
+            self.app.keymap_set_path = os.path.join(root, "keymap-set.json")
+            self.app.dirty_tracker.set_trigger_set_source_path(old_set_path)
+            with patch.object(
+                service, "load_trigger_set_file", return_value=[{"key": "b", "actions": []}],
+            ), patch.object(_trigger_set_io(self.app), "_refresh_after_load"):
+                _trigger_set_io(self.app)._apply_loaded_trigger_set(new_set_path)
+
+            self.assertIs(self.app.data["keymaps"][1]["triggers"], shared_rows)
+            entries = self.app.data[service.INTERNAL_VACATED_PATHS]
+            expected = {
+                (service.resolve_config_path(old_set_path, root), CHILD_TRIGGER_SET,
+                 service.resolve_config_path(keymap_paths[0], root)),
+                (service.resolve_config_path(old_set_path, root), CHILD_TRIGGER_SET,
+                 service.resolve_config_path(self.app.keymap_set_path, root)),
+            }
+            self.assertEqual(
+                {(entry["path"], entry["kind"], entry["parent_path"]) for entry in entries},
+                expected,
+            )
+
+    def test_keymap_save_records_previous_keymap_source_path(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.app.config_service
+            old_path = os.path.join(root, "old-map.json")
+            new_path = os.path.join(root, "new-map.json")
+            set_path = os.path.join(root, "set.json")
+            child_path = os.path.join(root, "old-sequence.json")
+            keymap = {
+                "id": "km1", "mappings": {},
+                "triggers": [{"key": "a", service.INTERNAL_SEQUENCE_SOURCE_PATH: child_path}],
+                service.INTERNAL_KEYMAP_SOURCE_PATH: old_path,
+            }
+            self.app.data = {"keymaps": [keymap], "active_keymap_id": "km1", "triggers": []}
+            self.app.config_root = root
+            self.app.keymap_set_path = set_path
+            def save_keymap(_path, _keymap, runtime_data, _save_plan):
+                record_leave(
+                    service,
+                    runtime_data,
+                    path=child_path,
+                    kind=CHILD_SEQUENCE,
+                    parent_paths=(set_path,),
+                    config_root=root,
+                )
+                return {service.INTERNAL_KEYMAP_SOURCE_PATH: new_path}
+
+            with patch.object(_keymap_io(self.app), "_collect_keymap_save_plan", return_value=SavePlan()), patch.object(
+                _keymap_io(self.app), "_save_keymap_file",
+                side_effect=save_keymap,
+            ) as save_keymap_mock, patch.object(self.app.keymap_panel, "refresh_keymap_list_ui"), patch.object(
+                self.app.layout, "refresh_keyboard_window",
+            ), patch.object(self.app.dirty_tracker, "sync_dirty_state"), patch.object(
+                tkinter.messagebox, "showinfo",
+            ):
+                self.assertTrue(_keymap_io(self.app)._perform_keymap_save(0, keymap, new_path))
+            save_keymap_mock.assert_called_once()
+
+            entries = self.app.data[service.INTERNAL_VACATED_PATHS]
+            expected = {
+                (service.resolve_config_path(old_path, root), CHILD_KEYMAP,
+                 service.resolve_config_path(set_path, root)),
+                (service.resolve_config_path(child_path, root), CHILD_SEQUENCE,
+                 service.resolve_config_path(set_path, root)),
+            }
+            self.assertEqual(
+                {(entry["path"], entry["kind"], entry["parent_path"]) for entry in entries},
+                expected,
+            )
+
+    def test_trigger_set_and_keymap_save_failures_do_not_record_vacated_paths(self):
+        with tempfile.TemporaryDirectory() as root:
+            service = self.app.config_service
+            set_path = os.path.join(root, "old-set.json")
+            map_path = os.path.join(root, "old-map.json")
+            triggers = [{"key": "a", "actions": []}]
+            keymap = {
+                "id": "km1", "mappings": {}, "triggers": triggers,
+                service.INTERNAL_TRIGGER_SET_SOURCE_PATH: set_path,
+                service.INTERNAL_KEYMAP_SOURCE_PATH: map_path,
+            }
+            self.app.data = {"keymaps": [keymap], "active_keymap_id": "km1", "triggers": []}
+            self.app.config_root = root
+            self.app.keymap_set_path = os.path.join(root, "keymap-set.json")
+            self.app.dirty_tracker.set_trigger_set_source_path(set_path)
+            with patch.object(
+                service, "save_trigger_set_file", side_effect=OSError("disk full"),
+            ) as failed_save_trigger_set:
+                with self.assertRaises(OSError):
+                    _trigger_set_io(self.app)._save_trigger_set(os.path.join(root, "new-set.json"), SavePlan())
+            failed_save_trigger_set.assert_called_once()
+            self.assertNotIn(service.INTERNAL_VACATED_PATHS, self.app.data)
+
+            with patch.object(_keymap_io(self.app), "_collect_keymap_save_plan", return_value=SavePlan()), patch.object(
+                _keymap_io(self.app), "_save_keymap_file", side_effect=OSError("disk full"),
+            ) as failed_save_keymap, patch.object(self.app, "_set_flash_message"), patch.object(
+                tkinter.messagebox, "showerror",
+            ):
+                self.assertFalse(_keymap_io(self.app).save_keymap_to_path(
+                    0, keymap, os.path.join(root, "new-map.json"),
+                ))
+            failed_save_keymap.assert_called_once()
+            self.assertNotIn(service.INTERNAL_VACATED_PATHS, self.app.data)
 
 
 if __name__ == "__main__":
