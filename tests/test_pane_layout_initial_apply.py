@@ -99,6 +99,32 @@ class PaneLayoutInitialApplyTests(unittest.TestCase):
         self.app.geometry.assert_not_called()
         measure.assert_not_called()
 
+    def _prepare_initial_apply(self) -> None:
+        self.app.reveal_startup_window = Mock()
+        self.app._startup_settings = {}
+        self.app.winfo_width.return_value = 780
+        self.panes.winfo_width.return_value = 780
+        self.app.full_view.keymap_box.winfo_reqwidth.return_value = 200
+        self.app.full_view.trigger_box.winfo_reqwidth.return_value = 200
+        self.controller.min_widths = MinWidths(100, 100, 100)
+
+    def test_initial_apply_reveals_window_once(self) -> None:
+        self._prepare_initial_apply()
+        with patch.object(self.controller, "_measure"), \
+                patch.object(self.controller, "apply_layout"), \
+                patch.object(controller_module, "is_aqua", return_value=False):
+            self.controller.apply_initial_widths()
+        self.app.reveal_startup_window.assert_called_once_with()
+
+    def test_initial_apply_reveals_window_when_layout_raises(self) -> None:
+        self._prepare_initial_apply()
+        with patch.object(self.controller, "_measure"), \
+                patch.object(self.controller, "apply_layout", side_effect=RuntimeError("layout failed")), \
+                self.assertRaisesRegex(RuntimeError, "layout failed"), \
+                patch.object(controller_module, "is_aqua", return_value=False):
+            self.controller.apply_initial_widths()
+        self.app.reveal_startup_window.assert_called_once_with()
+
 
 if __name__ == "__main__":
     unittest.main()

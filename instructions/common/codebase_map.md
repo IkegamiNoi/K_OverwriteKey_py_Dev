@@ -227,6 +227,7 @@ keyseq/presentation/
 ### App
 
 - Tk ルートウィンドウ管理（title / geometry / topmost / フォント適用 / 終了処理）
+- 起動時の表示（フェーズ外・2026-12-10・`features.md` §4.6「起動時の表示」）: `super().__init__()` 直後に `-alpha` 0。`reveal_startup_window()`（1 回だけ `-alpha` 1.0・保険タイマーを `after_cancel`・`TclError` は吸収）を `pane_layout.apply_initial_widths` の `finally` が呼ぶ。保険 = `__init__` 末尾で `after(STARTUP_REVEAL_FALLBACK_MS=3000, reveal_startup_window)`（初回起動の Welcome より後に予約）。テスト = `tests/test_startup_reveal.py`・`tests/test_pane_layout_initial_apply.py`
 - 生成と配線（各サービス・コントローラの生成。コールバックはラムダで包み、実行時に `self.<コントローラ>.…` を解決）
 - View切替（`show_full_view` / `show_compact_view` と geometry の退避・復元）。`show_full_view` は表示内容の更新（選択同期・出力シーケンス一覧・ステータス）を済ませてから末尾で `pane_layout.on_full_view_shown()` を呼ぶ（最小の高さを 1 行のステータスで測るため・phase 20）。geometry の復元の前に `pane_layout.release_window_min_size()` で簡易表示の最小を外す（残ると復元した高さがそこで止まる・phase 58）。`show_compact_view` は逆に、ステータス欄・ステータスバーを 1 行化してから `compact_window.apply()` で大きさと最小の高さを当てる（簡易表示の 2 行のステータスで測るため・phase 48）
 - 調整役メソッド（キャプチャ相互排他: `toggle_stop_key_capture` / `start_stop_key_capture` / `toggle_toggle_key_capture` / `start_toggle_key_capture`、ダーティ既定解決: `mark_keymap_dirty` / `mark_sequence_dirty`、フラッシュメッセージ、`_sync_control_vars_from_data`）
@@ -383,7 +384,8 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
 - PaneLayoutController（controllers/pane_layout/ = `app.pane_layout`）: 詳細表示の幅配分（仕様は `spec_detail/features.md` §4.6「詳細表示の幅配分」・
   `data_schema.md` §5.4）。計算は `pane_width_rules.py` の純関数、最小幅の実測は `pane_measure.py`。
   - 初回適用（FullView の `PanedWindow` の最初の `<Configure>`）: 最小幅とヘッダ幅の実測 → 保存値の検証 or 既定幅（780 基準）→ 一括適用 →
-    **有効な保存値（切り詰め前）が適用後のウィンドウ幅より狭ければ、適用後の幅を 1 回 `write_startup`**（`startup_window_width_to_save`・phase 19）
+    **有効な保存値（切り詰め前）が適用後のウィンドウ幅より狭ければ、適用後の幅を 1 回 `write_startup`**（`startup_window_width_to_save`・phase 19）。
+    終わりに（失敗しても `finally` で）`app.reveal_startup_window()` を呼ぶ（起動時の透明化の解除・下記 App「起動時の表示」）
   - **ヘッダ幅** `header_window_width`: `header_area.winfo_reqwidth()` + 外側の余白。最小幅を測る 3 箇所（初回適用 / `on_font_changed` の非簡易表示経路 / `on_full_view_shown` の再測定）で一緒に測り保持する。
     ボタン幅の固定（App が先に行う）→ `update_idletasks` → 測定の順
   - ドラッグ: サッシュ上の左ボタンだけを個別バインドで処理し `"break"`（可動範囲の制限・中ボタン無効）。移動は `after_idle` で間引き、

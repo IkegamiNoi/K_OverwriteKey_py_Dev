@@ -91,28 +91,33 @@ class PaneLayoutController:
         self.header_window_width = measure_header_window_width(self.app)
 
     def apply_initial_widths(self) -> None:
-        view = self.app.full_view
-        self._measure()
-        startup = getattr(self.app, "_startup_settings", None)
-        saved = parse_saved_pane_widths(startup.get(PANE_WIDTHS_KEY)) if isinstance(startup, dict) else None
-        self.desired = saved if saved is not None else default_pane_widths(
-            main_width=default_basis_main_width(view.panes.winfo_width(), self.app.winfo_width()),
-            keymap_req=view.keymap_box.winfo_reqwidth(),
-            trigger_req=view.trigger_box.winfo_reqwidth(), sash_total=2 * SASH_WIDTH,
-            mins=self.min_widths,
-        )
-        self.apply_layout()
-        self.app.update_idletasks()
-        if is_aqua(self.app) and self.app.wm_state() == "normal":
-            height = min(max(820, measure_window_fit_height(self.app)), self.app.wm_maxsize()[1])
-            self.app.geometry(f"{self.app.winfo_width()}x{height}")
+        try:
+            view = self.app.full_view
+            self._measure()
+            startup = getattr(self.app, "_startup_settings", None)
+            saved = parse_saved_pane_widths(startup.get(PANE_WIDTHS_KEY)) if isinstance(startup, dict) else None
+            self.desired = saved if saved is not None else default_pane_widths(
+                main_width=default_basis_main_width(view.panes.winfo_width(), self.app.winfo_width()),
+                keymap_req=view.keymap_box.winfo_reqwidth(),
+                trigger_req=view.trigger_box.winfo_reqwidth(), sash_total=2 * SASH_WIDTH,
+                mins=self.min_widths,
+            )
+            self.apply_layout()
             self.app.update_idletasks()
-        self._auto_window_width = self.app.winfo_width()
-        startup = getattr(self.app, "_startup_settings", None)
-        if isinstance(startup, dict):
-            width = startup_window_width_to_save(startup.get(WINDOW_WIDTH_KEY), self.app.winfo_width())
-            if width is not None:
-                self.app.startup_io.write_startup({WINDOW_WIDTH_KEY: width})
+            if is_aqua(self.app) and self.app.wm_state() == "normal":
+                height = min(max(820, measure_window_fit_height(self.app)), self.app.wm_maxsize()[1])
+                self.app.geometry(f"{self.app.winfo_width()}x{height}")
+                self.app.update_idletasks()
+            self._auto_window_width = self.app.winfo_width()
+            startup = getattr(self.app, "_startup_settings", None)
+            if isinstance(startup, dict):
+                width = startup_window_width_to_save(startup.get(WINDOW_WIDTH_KEY), self.app.winfo_width())
+                if width is not None:
+                    self.app.startup_io.write_startup({WINDOW_WIDTH_KEY: width})
+        finally:
+            reveal = getattr(self.app, "reveal_startup_window", None)
+            if callable(reveal):
+                reveal()
 
     def apply_layout(self) -> None:
         """最終値を 1 回だけ計算して一括適用する（暫定仕様16 §3-7）。"""

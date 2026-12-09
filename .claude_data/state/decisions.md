@@ -674,3 +674,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 表示名（タイトルバー・バージョン情報・ライセンス見出し・README・配布 README・Info.plist）と exe / .app / 配布フォルダの名前を K-KeyBridge にする。
 - 内部識別子もユーザー判断で変更: Mac の設定の保存先 `~/Library/Application Support/K-KeyBridge`・bundle id `io.github.ikegaminoi.k-keybridge`・AppUserModelID `K-KeyBridge.app`。既存の設定の移行はしない（Mac のビルド版は旧 `keyseq` フォルダを読まない・アクセシビリティの許可は取り直し）。
 - 対象外: Python パッケージ名 `keyseq`・`.spec` / アイコンのファイル名（ビルド入力の内部名）・リポジトリ名。正本は features.md §551・§1104・§1118・§1436・§1457 / architecture.md §80 を直接改訂。
+### 【フェーズ外】起動時のちらつき（組み立て途中の配置が見える）を透明化で隠す（2026-12-10・ユーザー判断「Aで進めて」）
+- 起動時はメインウィンドウを `-alpha` 0 にし、初回の幅配分（`apply_initial_widths`）の後に 1.0 へ戻す。保険として画面構築後 3 秒で必ず戻す。
+- 不採用: withdraw（実寸が測れず初回適用が動かない）/ 画面外に置く（Mac の位置補正・複数モニタで不確実）/ 隠したまま要求サイズで計算（配置計算の大改修・フェーズ規模）/ 起動中の小窓（組み直しは消えない）。
+- 正本は features.md §4.6「起動時の表示」を直接改訂。透明の間のクリックは受容。

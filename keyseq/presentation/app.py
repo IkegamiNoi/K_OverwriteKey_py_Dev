@@ -115,12 +115,20 @@ from keyseq.infrastructure.os_backend import get_backend
 from keyseq.infrastructure.json_repository import JsonRepository
 from keyseq.presentation.hook_dispatcher import create_hook_dispatcher
 
+STARTUP_REVEAL_FALLBACK_MS = 3000
+
 class App(tk.Tk):
     def __init__(self, *, first_launch_welcome: bool = False):
         # The backend import loads pyautogui, which makes the process DPI aware;
         # it must happen before Tk creates its first window.
         backend = get_backend()
         super().__init__()
+        self._startup_window_revealed = False
+        self._startup_reveal_after_id = None
+        try:
+            self.attributes("-alpha", 0.0)
+        except tk.TclError:
+            logging.getLogger(__name__).exception("Could not make startup window transparent")
         window_backend = backend.window
 
         self.repository = JsonRepository()
@@ -395,6 +403,25 @@ class App(tk.Tk):
         install_minimize_grab_custody(self)
         modal.set_modal_presence_listener(self._on_modal_presence_changed)
         modal.set_modal_front_listener(self._on_modal_front_changed)
+        self._startup_reveal_after_id = self.after(
+            STARTUP_REVEAL_FALLBACK_MS, self.reveal_startup_window
+        )
+
+    def reveal_startup_window(self) -> None:
+        if self._startup_window_revealed:
+            return
+        self._startup_window_revealed = True
+        after_id = self._startup_reveal_after_id
+        self._startup_reveal_after_id = None
+        if after_id is not None:
+            try:
+                self.after_cancel(after_id)
+            except tk.TclError:
+                pass
+        try:
+            self.attributes("-alpha", 1.0)
+        except tk.TclError:
+            logging.getLogger(__name__).exception("Could not reveal startup window")
 
     def _prepare_first_launch(self) -> None:
         result = run_first_launch_welcome(self)
