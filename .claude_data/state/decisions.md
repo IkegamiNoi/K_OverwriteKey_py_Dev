@@ -103,6 +103,7 @@
 | 91_default_folder_kind_confirm | [91_default_folder_kind_confirm.md](decisions_archive/91_default_folder_kind_confirm.md) | 種類の違う既定のフォルダへ保存するときの確認（2026-12-06 完了・暫定 70 v0.6 凍結・JSON スキーマ不変・起票元 = ユーザー要望・取り込み idea_88）。ファイル選択で選んだ保存先が保存する種類と違う種類の既定のフォルダ・アプリの設定フォルダ・起動設定のファイルなら確認（全 7 入口・判定は `ConfigPaths`）。Export の既定の保存先 `user/exports/` と日時入りの初期のファイル名。正本 = `data_schema/5_08_11`・§5.4・§5.8.9・`features.md` §4.4・§4.6・`ui_terms.md` A23・`codebase_map.md`。残件 = idea_86。refactor_check: 推奨 → 提案書 34（M6・`preferred_exports_dir` の直値）を task_06_refactor で実施済。M4 は境界で非該当・同じパスの判定の共用（task_05 で保留）は M3 非該当 → `deferred_tasks.md` |
 | 92_cross_kind_child_path_reservation | [92_cross_kind_child_path_reservation.md](decisions_archive/92_cross_kind_child_path_reservation.md) | 子の保存先の予約を種類をまたいで持つ（2026-12-06 完了・暫定 71 v0.6 凍結・JSON スキーマ不変・起票元 = idea_86 案 1）。予約と使用済みの印を 3 種で 1 つにまとめ（`(種類, キー)`・種類つきの印）、自分の元ファイルの判定は同じ種類・採番は全種類。トリガーセットの個別保存の書き込み側を表示側と同じ計算に（`prepare_split_keymaps`・持ち主のキーマップの項目の補完）・R6・出力シーケンスの個別保存の照合 R1。正本 = `data_schema/5_08_03`・`5_08_07`・`codebase_map.md`。残件 = idea_84（R2・R5・R7・R8 を追記）・§5.8.7 の既知の制約（移行直後の持ち主のキーマップ）。refactor_check: 不要（D5 と keymaps フォルダの式の重複は `deferred_tasks.md`） |
 | 93_disk_reference_chain_protection | [93_disk_reference_chain_protection.md](decisions_archive/93_disk_reference_chain_protection.md) | 保存後も読まれるディスク上の参照を照合で守る（2026-12-09 完了・暫定 72 v0.8 凍結・JSON スキーマ不変〔runtime の内部キー `_vacated_paths` を追加〕・起票元 = idea_84）。保存のたびに根から再読込と同じ参照の鎖を辿り、書き込みで中身が変わらないファイルの参照 D へ別の子が書くのを、runtime 全体の離れたパスの一覧 V で判定して止める（理由 `destination_overlaps_disk_reference`）。1 段の補い `_save_as_sources_with_unsaved_parents` は削除。UX は不変。正本 = `data_schema/5_08_02`・`5_08_03`・`5_08_07`・`5_08_10`・`codebase_map.md`。残件 = §5.8.3 の既知の制約・`deferred_tasks.md`「保存先の照合・予約」の phase 93 の行。refactor_check: 不要 |
+| 94_capture_field_clipboard_guard | [94_capture_field_clipboard_guard.md](decisions_archive/94_capture_field_clipboard_guard.md) | キーの記録中に記録欄が貼り付けをしない（2026-12-09 完了・**presentation 限定・スキーマ不変**・直接改訂モード）。記録の入口 #1・#2・#5・#6 の記録中だけ記録欄のクラスの bindtag を `<<Paste>>`・`<<Cut>>`・`<<Copy>>` を除いた写しに差し替える。refactor_check 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -668,21 +669,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
-
-## phase 94（capture_field_clipboard_guard・2026-12-09〜）
-
-### 【起票】記録中の貼り付け系キーで固まる不具合をフェーズで直す（2026-12-09・ユーザー判断「フェーズを起票」）
-- 原因: 記録欄 `ttk.Entry` の `TEntry` クラスの `<<Paste>>` が窓の記録の処理より先に走り、クリップボード全体を読む（`.venv` の tk で実測: 300 万字 0.76 秒）。
-- モード: 直接改訂モード（正本 `key_input.md` §7.4 の 1 項目・タスク 3）。
-
-### 【task_01】止める範囲と部品の置き場（2026-12-09・ユーザー判断「案のとおり確定」）
-- 止める仮想イベント = `<<Paste>>`・`<<Cut>>`・`<<Copy>>` → **採用**（Cut / Copy はクリップボードを黙って書き換えるため）。`<<Paste>>` のみ → **除外**。
-- 部品 = presentation 直下の専用の小モジュールから 4 入口（#1・#2・#5・#6）が付け外し → **採用**。`key_capture_ime.py` へ入れる案 → **除外**（IME と記録用のフックの寿命の部品と責務が混ざる）。
-
-### 【task_02】実装（2026-12-09）
-- 委任 = `codex-delegating-implementer`（本体 5 ファイルで量の目安に該当・試行の記録）。**サブエージェントは起動されなかった**（Codex の申告）。Sol 単独で完了。
-- reviewer: **採用**（全終了経路が stop 関数を通り bindtag が外れることをコードで確認・必須の修正なし）。参考: Esc の経路の明示テストなし（同じ stop 関数のため許容）。
-- verifier（macOS・.venv）: compileall OK / 新規 7 件 OK / 記録の入口の既存 24 件 OK / tests 2512 件 OK。
-- 実機目視（ユーザー・macOS）: **⌘C / ⌘V / ⌘X が記録できなくなった**（⌘A・⌘T は可）。原因 = 先頭 tag の `"break"` が後続の窓の `<KeyPress>` の記録まで止めた（既存テストは仮想イベントを直接送っていて見逃し）→ 方式を「クラスの tag を 3 イベントを除いた写しの tag に同じ位置で差し替える」へ変更（メインが 4 方式を実測して選択・正本は「記録の結果は変えない」の範囲のため不変）。修正は `codex-implementer`。
-- テストの修正（メイン・軽微）: 古い tag 名の数え・macOS の `<<Paste>>` は `Mod1` で割り当て（`Command` を探して skip していた）・物理キーのテストのフォーカス・物理キーで Paste 等の proc が呼ばれないことの直接の検査（reviewer 指摘 1）。感度の確認: break 方式へ戻すと / block を無効にすると、物理キーのテスト 2 件がそれぞれ fail。
-- 再レビュー（reviewer）: **修正して採用**（指摘 1 = 上のとおり反映）。参考: クラス名を Tcl 文字列へ直接埋め込む（記録欄は ttk.Entry のみで実害なし・不変）。

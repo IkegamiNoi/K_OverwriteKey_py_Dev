@@ -4,31 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-09T15:00:00
-phase: 94_capture_field_clipboard_guard（2026-12-09 起票・直接改訂モード）。次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89
-直前の完了フェーズ = **phase 93**（`decisions_archive/93_disk_reference_chain_protection.md`）
-last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_05 のコミット）。push はユーザー
+last_updated: 2026-12-09T18:00:00
+phase: なし（phase 94 完了 2026-12-09・次フェーズ未確定）。次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89
+直前の完了フェーズ = **phase 94**（`decisions_archive/94_capture_field_clipboard_guard.md`）
+last_commit_location: worktree `claude/optimistic-aryabhata-587b4a`（task_03 のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 94 起票（キーの記録中に記録欄が貼り付けをしない）。task_01 完了・コミット済（bf189b0d）。task_02 実装済・実機目視の指摘（⌘C/V/X が記録できない）を写しの tag 方式で修正済（reviewer 修正して採用・反映済・テスト pass）・Windows での実機目視のためユーザー指示でコミット（目視前・完了扱いにしない）。macOS / Windows の再目視待ち。**
-mode: planning
+focus: **phase 94 完了（task_03 = 正本反映・完了判定前のレビューの反映・refactor_check 不要）。次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-09T15:00:00
+ts: 2026-12-09T18:00:00
 who: main
 summary: |
-  ユーザー報告「記録中に ⌘V 等で大きなクリップボードがあると固まる」を調査。原因 = 記録欄 ttk.Entry の標準の <<Paste>>（TEntry クラスの bind）がダイアログ / ルートの記録の処理より先に走りクリップボードを全部読む（300 万字で 0.76 秒・.venv の tk で実測）。
-  phase 94 を直接改訂モードで起票（phase.md・current.md）。対象の入口 = #1・#2・#5・#6。
-  task_02: codex-delegating-implementer（子は起動されず）で実装 → verifier pass（新規 7・既存 24・tests 2512）→ reviewer 採用。
-  task_01: ユーザー確定（Paste・Cut・Copy を止める / 専用の小モジュール）→ key_input.md §7.4 に項目追加・decisions 記録・reviewer 採用。
+  phase 94（キーの記録中に記録欄が貼り付けをしない）完了。task_01 正本 key_input.md §7.4 / task_02 実装（写しの tag 方式・実機目視 macOS / Windows OK）/ task_03 正本反映（codebase_map・decisions_archive/94・current.md）。
+  完了判定前のレビュー: deep-reviewer 完了可 / Codex needs-attention → ユーザー「推奨どおり」= 正本の Tk 9.1 へ修正・PRIMARY の貼り付けは対象外に明記・二重の開始は除外・テスト補強（10 件 OK）。refactor_check 不要。
 result_files:
-  - instructions/phase/94_capture_field_clipboard_guard/phase.md
-  - instructions/phase/current.md
-verified: 文書のみ
+  - keyseq/presentation/capture_field_clipboard.py
+  - instructions/common/spec_detail/key_input.md
+  - .claude_data/state/decisions_archive/94_capture_field_clipboard_guard.md
+verified: tests_ui.test_capture_field_clipboard 10 件 OK・記録の入口の既存 51 件 OK・tests 2512 件 OK（macOS）
 
 ## next_action
-- task_02 の実機目視（ユーザー）: 大きなクリップボードで hotkey 記録中に ⌘V → 固まらず command+v が記録される / 記録の終了後に記録欄で ⌘V が貼り付けられる。OK なら /task_commit → task_03。push はユーザー。
+- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

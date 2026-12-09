@@ -72,6 +72,18 @@ class CaptureFieldClipboardUiTest(ClipboardRecordingMixin, unittest.TestCase):
         finally:
             self.root.destroy()
 
+    def test_guard_tag_copies_class_bindings_except_clipboard_events(self):
+        class_name = self.entry.winfo_class()
+        block_clipboard_events(self.entry)
+        guard_tag = f"{CAPTURE_CLIPBOARD_TAG}{class_name}"
+        expected = set(self.entry.bind_class(class_name)) - set(CLIPBOARD_EVENTS)
+        self.assertEqual(set(self.entry.bind_class(guard_tag)), expected)
+        for sequence in expected:
+            self.assertEqual(
+                self.entry.bind_class(guard_tag, sequence),
+                self.entry.bind_class(class_name, sequence),
+            )
+
     def test_guard_blocks_all_events_and_restores_original_bindtags(self):
         original_tags = self.entry.bindtags()
         self._assert_clipboard_calls(self.entry, ("Paste", "Cut", "Copy"))
@@ -246,9 +258,11 @@ class CaptureFieldClipboardEntriesUiTest(ClipboardRecordingMixin, unittest.TestC
         dialog.value_entry.focus_force()
         self.app.update()
         self.app.tk.call("set", "::kc_calls", ())
+        modifier_keysym = "Meta_L" if sys.platform == "darwin" else "Control_L"
+        dialog.value_entry.event_generate("<KeyPress>", keysym=modifier_keysym, when="now")
         dialog.value_entry.event_generate("<KeyPress>", keysym="v", state=state, when="now")
         self.app.update()
         self.assertEqual(self.app.tk.splitlist(self.app.tk.call("set", "::kc_calls")), ())
         self.assertFalse(dialog._recording)
-        self.assertIn("v", dialog.value_var.get())
+        self.assertTrue(dialog.value_var.get().endswith("+v"), dialog.value_var.get())
         self._assert_paste(dialog.value_entry)
