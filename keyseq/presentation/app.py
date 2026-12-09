@@ -176,7 +176,7 @@ class App(tk.Tk):
         self.restart_requested = False
         self._closing = False
 
-        self.title("Key Replacer Sequencer (Multi Trigger)")
+        self.title("K-KeyBridge")
         self.status_icon = StatusIcon(self, status_icon_dir())
         self.status_icon.apply("off")
         width = parse_saved_window_width(

@@ -68,13 +68,13 @@ a = Analysis([os.path.join(ROOT, "main.py")], pathex=[ROOT], binaries=[], datas=
              excludes=["keyseq.infrastructure.os_backend.windows", "keyboard"],
              noarchive=False, optimize=0, module_collection_mode={"pynput": "py"})
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="keyseq", debug=False,
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="K-KeyBridge", debug=False,
           bootloader_ignore_signals=False, strip=False, upx=False, console=False,
           argv_emulation=False, target_arch="arm64")
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, upx_exclude=[], name="keyseq")
-app = BUNDLE(coll, name=os.path.join(DISTPATH, "keyseq.app"),
-             icon=icon, bundle_identifier="io.github.ikegaminoi.keyseq",
-             info_plist={"CFBundleName": "keyseq", "CFBundleDisplayName": "keyseq",
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, upx_exclude=[], name="K-KeyBridge")
+app = BUNDLE(coll, name=os.path.join(DISTPATH, "K-KeyBridge.app"),
+             icon=icon, bundle_identifier="io.github.ikegaminoi.k-keybridge",
+             info_plist={"CFBundleName": "K-KeyBridge", "CFBundleDisplayName": "K-KeyBridge",
                          "CFBundleShortVersionString": read_version(), "CFBundleVersion": read_version()},
              version=read_version())
 collect_distribution()

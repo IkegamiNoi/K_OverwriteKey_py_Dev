@@ -1,4 +1,4 @@
-# Key Replacer Sequencer
+# K-KeyBridge
 
 Python + tkinter で動作する、キーボード入力置換シーケンサーアプリです。
 
@@ -29,7 +29,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-起動すると `Key Replacer Sequencer (Multi Trigger)` ウィンドウが開きます。
+起動すると `K-KeyBridge` ウィンドウが開きます。
 
 ## 基本的な使い方
 

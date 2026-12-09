@@ -669,3 +669,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 経緯: phase 81 で Luna 単独（codex-implementer）の失敗が続いた。量が原因 = task_01（本体 9・3 層・両 OS・テスト 6 前後でテストを書き終える前に 2 回停止）。依頼文の不足が原因 = テストを既存テストの途中に差し込む・既存の期待値の直し漏れ・属性をメソッドとして呼ぶ・準備の呼び出しまで数えるテスト。
 - 決定: `agent_selection.md` に目安（本体 5 ファイル以上 / 3 層以上か両 OS の backend / テスト 3 ファイル以上か既存の期待値の変更 のどれかで delegating）と、期待値を変える既存テストの `ファイル:行` の列挙を追加。2 つの Codex 実装エージェントの転送文に「テストの書き方の注意」4 点を追加。codex / codex_medium の変種へ追随（claude_only は対象外）。
 - 試行扱い: 目安で delegating に回したタスクは、子が実際に起動されたかと結果をそのフェーズの decisions に 1 行残す。
+
+### 【フェーズ外】アプリ名を「K-KeyBridge」に統一（2026-12-09・ユーザー指示）
+- 表示名（タイトルバー・バージョン情報・ライセンス見出し・README・配布 README・Info.plist）と exe / .app / 配布フォルダの名前を K-KeyBridge にする。
+- 内部識別子もユーザー判断で変更: Mac の設定の保存先 `~/Library/Application Support/K-KeyBridge`・bundle id `io.github.ikegaminoi.k-keybridge`・AppUserModelID `K-KeyBridge.app`。既存の設定の移行はしない（Mac のビルド版は旧 `keyseq` フォルダを読まない・アクセシビリティの許可は取り直し）。
+- 対象外: Python パッケージ名 `keyseq`・`.spec` / アイコンのファイル名（ビルド入力の内部名）・リポジトリ名。正本は features.md §551・§1104・§1118・§1436・§1457 / architecture.md §80 を直接改訂。

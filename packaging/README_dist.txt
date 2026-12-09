@@ -1,4 +1,4 @@
-Key Replacer Sequencer
+K-KeyBridge
 Copyright (C) 2026 池上ノイ (Ikegami Noi)
 本ソフトウェアは GNU General Public License v3 以降で利用できます。
 対応するソースコード: https://github.com/IkegamiNoi/K_OverwriteKey_py_Dev のタグ v{version}
@@ -8,7 +8,7 @@ pynput を変更版に差し替えるには _internal/pynput/ を変更版のフ
 _internal/ の VCRUNTIME140.dll・VCRUNTIME140_1.dll は Microsoft Visual C++ ランタイムの再頒布可能ファイルで、Microsoft のライセンス条項が適用されます。本ソフトウェアを再頒布する場合は、Microsoft の再頒布可能コードに関する条件（ヘルプの「ライセンス」画面の Python の項）に従ってください。
 設定は実行ファイルの隣の config/ に保存されます。
 
-Key Replacer Sequencer
+K-KeyBridge
 Copyright (C) 2026 Ikegami Noi
 This software is licensed under the GNU General Public License v3 or later.
 Corresponding source: https://github.com/IkegamiNoi/K_OverwriteKey_py_Dev, tag v{version}

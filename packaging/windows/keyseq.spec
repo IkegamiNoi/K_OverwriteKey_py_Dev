@@ -28,7 +28,7 @@ def read_version():
 
 
 def collect_distribution():
-    dist = os.path.join(DISTPATH, "keyseq")
+    dist = os.path.join(DISTPATH, "K-KeyBridge")
     with open(os.path.join(dist, "README.txt"), "w", encoding="utf-8", newline="\n") as output:
         with open(os.path.join(ROOT, "packaging", "README_dist.txt"), encoding="utf-8") as source:
             output.write(source.read().replace("{version}", read_version()))
@@ -67,7 +67,7 @@ a = Analysis([os.path.join(ROOT, "main.py")], pathex=[ROOT], binaries=[], datas=
              hiddenimports=[], hookspath=[], hooksconfig={}, runtime_hooks=[], excludes=["keyseq.infrastructure.os_backend.macos"],
              noarchive=False, optimize=0, module_collection_mode={"pynput": "py"})
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="keyseq", debug=False,
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="K-KeyBridge", debug=False,
           bootloader_ignore_signals=False, strip=False, upx=False, console=False, icon=icon)
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, upx_exclude=[], name="keyseq")
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, upx_exclude=[], name="K-KeyBridge")
 collect_distribution()

@@ -242,13 +242,13 @@ class AppUserModelIdTests(unittest.TestCase):
         with patch.object(
             win32_window.ctypes, "WinDLL", return_value=shell32, create=True
         ):
-            value = win32_window.set_app_user_model_id("keyseq.app")
+            value = win32_window.set_app_user_model_id("K-KeyBridge.app")
         return value, function
 
     def test_success_and_failure_hresult(self):
         success, function = self._call(0)
         self.assertTrue(success)
-        function.assert_called_once_with("keyseq.app")
+        function.assert_called_once_with("K-KeyBridge.app")
         self.assertEqual(function.argtypes, [win32_window.wintypes.LPCWSTR])
         self.assertIs(function.restype, win32_window.ctypes.c_long)
         with self.assertLogs("keyseq.infrastructure.os_backend.windows.win32_window", level="WARNING") as logs:
@@ -259,12 +259,12 @@ class AppUserModelIdTests(unittest.TestCase):
         with patch.object(
             win32_window.ctypes, "WinDLL", side_effect=OSError("failed"), create=True
         ), self.assertLogs("keyseq.infrastructure.os_backend.windows.win32_window", level="ERROR") as logs:
-            self.assertFalse(win32_window.set_app_user_model_id("keyseq.app"))
-            self.assertFalse(win32_window.set_app_user_model_id("keyseq.app"))
+            self.assertFalse(win32_window.set_app_user_model_id("K-KeyBridge.app"))
+            self.assertFalse(win32_window.set_app_user_model_id("K-KeyBridge.app"))
         self.assertEqual(len(logs.records), 1)
 
     def test_unavailable_windll_returns_false(self):
         with patch.object(
             win32_window.ctypes, "WinDLL", side_effect=OSError("unavailable"), create=True
         ):
-            self.assertFalse(win32_window.set_app_user_model_id("keyseq.app"))
+            self.assertFalse(win32_window.set_app_user_model_id("K-KeyBridge.app"))

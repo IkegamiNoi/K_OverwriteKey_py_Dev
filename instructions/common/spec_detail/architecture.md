@@ -77,7 +77,7 @@ Windows と macOS（Apple Silicon）で動かすため、OS に依存する実�
   * 窓を受ける API は Tk の窓オブジェクトを引数にする（HWND / NSWindow を Protocol に出さない）。モニタの座標は左上原点・Tk と同じ座標系
   * `Capabilities` は OS ごとに無い機能を宣言する（クリック透過・窓の重なり順は両 OS とも True。macOS は `status_icon` / `ime_control` を False と宣言しているが、今はどこからも参照されない。無効化の UI は、動かない機能が見つかったときに作る）
   * `OsBackend` の項目: `default_profile`（既定データ・`data_schema.md`）・`queued_hook_dispatch`（フックから UI への受け渡しの方式・`key_input.md` §7.9）・`platform_key`（`win32` / `darwin`。ライセンスの表の OS 列に使う）
-* **設定のルート**（`AppIdentity.app_data_root`）: 開発実行はリポジトリの直下・ビルド後は Windows = exe のあるフォルダ・Mac = `~/Library/Application Support/keyseq/`。どちらもその下に `config/` を置く（相対の構造を OS で揃える）
+* **設定のルート**（`AppIdentity.app_data_root`）: 開発実行はリポジトリの直下・ビルド後は Windows = exe のあるフォルダ・Mac = `~/Library/Application Support/K-KeyBridge/`。どちらもその下に `config/` を置く（相対の構造を OS で揃える）
   * レイアウトの見本は同梱物（`bundled_root()` の `config/user/keylayout/`）で、設定のルートに `config/user/keylayout/` のフォルダが**無いときだけ**全部コピーする（一時フォルダへ全件コピーしてから改名・失敗したら一時フォルダを消す・上書きしない）。消した見本は戻さない・更新で増えた見本は既にフォルダがある利用者には届かない。開発実行では同梱物と設定のルートが同じなので何もしない
 * **再起動**（`AppIdentity.relaunch`）: ビルド後は argv[0] の重複を除いて起動し直す（Mac の `.app` も `open -n` は使わない・実測で 1 つだけ起き直る）
 * ビルドは PyInstaller の onedir（各 OS で実行・クロスビルドしない）。定義と手順は `packaging/`（`packaging/README.md`）。配布物の中身は `features.md` §4.6「バージョン情報・ライセンス」

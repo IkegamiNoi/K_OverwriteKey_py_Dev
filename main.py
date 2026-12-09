@@ -5,7 +5,7 @@ from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.app import App
 from keyseq.shared.i18n import tr
 
-APP_USER_MODEL_ID = "keyseq.app"
+APP_USER_MODEL_ID = "K-KeyBridge.app"
 
 
 def main() -> None:

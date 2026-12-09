@@ -17,5 +17,5 @@ class MacAppIdentity:
 
     def app_data_root(self, dev_root: Path) -> Path:
         if getattr(sys, "frozen", False):
-            return Path.home() / "Library" / "Application Support" / "keyseq"
+            return Path.home() / "Library" / "Application Support" / "K-KeyBridge"
         return dev_root

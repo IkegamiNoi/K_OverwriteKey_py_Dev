@@ -325,12 +325,12 @@ class OsBackendContractTests(unittest.TestCase):
             self.assertEqual(translator.vk_to_scan_code(65), 30)
             self.assertEqual(translator.vk_to_char(65), "a")
             self.assertEqual(translator.numpad_name(13, 0x40000), "num enter")
-            self.assertTrue(app.apply_process_identity("keyseq.app"))
+            self.assertTrue(app.apply_process_identity("K-KeyBridge.app"))
             self.assertIsNone(app.relaunch("C:/work"))
         scan.assert_called_once_with(65)
         char.assert_called_once_with(65)
         numpad.assert_called_once_with(13, 0x40000)
-        identity.assert_called_once_with("keyseq.app")
+        identity.assert_called_once_with("K-KeyBridge.app")
         relaunch.assert_called_once_with("C:/work")
 
     def test_windows_app_data_roots(self) -> None:
@@ -339,7 +339,7 @@ class OsBackendContractTests(unittest.TestCase):
         dev_root = Path("/dev/root")
         with patch("sys.frozen", False, create=True):
             self.assertEqual(WindowsAppIdentity().app_data_root(dev_root), dev_root)
-        with patch("sys.frozen", True, create=True), patch("sys.executable", "C:/app/keyseq.exe"):
+        with patch("sys.frozen", True, create=True), patch("sys.executable", "C:/app/K-KeyBridge.exe"):
             self.assertEqual(WindowsAppIdentity().app_data_root(dev_root), Path("C:/app"))
 
     def test_macos_app_data_roots(self) -> None:
@@ -348,7 +348,7 @@ class OsBackendContractTests(unittest.TestCase):
         with patch("sys.frozen", False, create=True):
             self.assertEqual(MacAppIdentity().app_data_root(dev_root), dev_root)
         with patch("sys.frozen", True, create=True), patch("pathlib.Path.home", return_value=Path("/Users/test")):
-            self.assertEqual(MacAppIdentity().app_data_root(dev_root), Path("/Users/test/Library/Application Support/keyseq"))
+            self.assertEqual(MacAppIdentity().app_data_root(dev_root), Path("/Users/test/Library/Application Support/K-KeyBridge"))
 
     def test_macos_relaunch_delegates_to_shared_function(self) -> None:
         from keyseq.infrastructure.os_backend.macos.app_identity import MacAppIdentity

@@ -250,7 +250,7 @@ class HelpWindowTest(unittest.TestCase):
             self.app.update_idletasks()
             self.assertIs(self.app.license.open(), window)
             content = window.text.get("1.0", "end-1c")
-            self.assertTrue(content.startswith("Key Replacer Sequencer\n"))
+            self.assertTrue(content.startswith("K-KeyBridge\n"))
             notices, error = load_third_party()
             self.assertEqual(content.count(" — "), len(notices))
             self.assertEqual(error, "")

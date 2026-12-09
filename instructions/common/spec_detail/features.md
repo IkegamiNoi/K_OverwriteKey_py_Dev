@@ -548,7 +548,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
     使える画像が 0 枚・合成に失敗したときは印だけのアイコン（16 / 32）。対象外・読めない画像は使わずログに残す
   * 印の寸法（四捨五入は `int(x + 0.5)`）: 辺 `s = max(7, int(辺 × 0.45 + 0.5))`（印だけのアイコンでは `s = 辺`）の正方形を右上に置き白で塗る。フチ `b` = 1（辺 32 未満）/ 2。内側 `iw = s − 2b` に、円（直径 `iw`）/ 正方形（`iw × iw`）/ 棒 2 本（すき間 `max(1, int(iw × 0.2 + 0.5))`・棒の幅 `(iw − すき間) // 2`・余りは左に `余り // 2`）。
     色: 緑 `#1E9E3E` / 赤 `#D93025` / 黄 `#F2B400`
-  * タスクバーに出すため、起動時（最初の窓を作る前）にアプリ固有の AppUserModelID `keyseq.app` を設定する（設定しないと python.exe の窓としてまとめられ、アイコンの差し替えがタスクバーに出ない）。失敗しても起動は止めない。
+  * タスクバーに出すため、起動時（最初の窓を作る前）にアプリ固有の AppUserModelID `K-KeyBridge.app` を設定する（設定しないと python.exe の窓としてまとめられ、アイコンの差し替えがタスクバーに出ない）。失敗しても起動は止めない。
     このためタスクバーのボタンは python の他の窓とはまとまらない。Windows のみ（Mac の Dock は対象外）
 * **押下中の表示**（phase 51・4.2.12）: key_hold で押したままのものがあれば、ステータス欄に「押下中: shift, マウス左」（押した順・同じキーは 1 つ）を足す。詳細表示は既存の 1 行の末尾・簡易表示は 1 行目（フック / キーマップ）の末尾に ` / 押下中: ...`。無ければ出さない
 * **一時的な案内**（連続実行中の切替不可・重複キーの案内・戻す / 先頭への対象が無い / 待機中〔§4.2.6〕・一時停止中の実行の破棄と 2 回押しの案内〔§4.2.10〕・選んでから実行の選ぶだけの案内〔§4.2.11〕）は**ステータスバー中央の一時メッセージ領域**に出す（上部の「ステータス」枠には出さない）
@@ -1101,7 +1101,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
 
 #### バージョン情報・ライセンス
 
-* **バージョン情報**は小さなモーダルダイアログ（開いている間フックを一時停止し、Escape と「閉じる」で閉じる）。`keyseq/__init__.py` の `__version__` を表示し、初期値は `0.1.0`。表示内容 = アプリ名「Key Replacer Sequencer」・版・「Copyright (C) 2026 池上ノイ (Ikegami Noi)」・「GNU General Public License v3 以降」（英語は「... v3 or later」・本体は `GPL-3.0-or-later`・phase 75）・実行環境の Python と Tk の版。不具合報告用に文字を選択・コピーできる
+* **バージョン情報**は小さなモーダルダイアログ（開いている間フックを一時停止し、Escape と「閉じる」で閉じる）。`keyseq/__init__.py` の `__version__` を表示し、初期値は `0.1.0`。表示内容 = アプリ名「K-KeyBridge」・版・「Copyright (C) 2026 池上ノイ (Ikegami Noi)」・「GNU General Public License v3 以降」（英語は「... v3 or later」・本体は `GPL-3.0-or-later`・phase 75）・実行環境の Python と Tk の版。不具合報告用に文字を選択・コピーできる
 * **ライセンス**はモーダルでない単一の窓で、再度開くと既存窓を前面化する。内容は本体の著作権表記・GPL v3 の全文、同梱物の名前・版・ライセンス名の一覧、各ライセンス全文。本文は読み取り専用・縦スクロールし、選択して Ctrl+C でコピーできる（右クリックのメニューは無い）
 * 同梱物の正本は `keyseq/presentation/help/content/third_party/third_party.json`。行ごとに配布物に入る OS（`platforms`。無い行は両 OS）を持ち、**ライセンスの窓は実行中の OS の行だけを出す**（実行中の OS は os_backend の `platform_key` から受け取る・phase 75）。ライセンス名は英語の固有名で、言語で切り替えない。
   * 両 OS（11 件）: pyautogui (BSD 3-Clause License)、pynput (GNU LGPL v3)、pyscreeze (BSD 3-Clause License)、pymsgbox (BSD 3-Clause License)、pytweening (BSD 3-Clause License)、mouseinfo (GNU GPL v3 or later)、pygetwindow (BSD 3-Clause License)、pyrect (BSD 3-Clause License)、pyperclip (BSD 3-Clause License)、six (MIT License)、PyInstaller (GNU GPL v2 or later (with bootloader exception) / Apache-2.0)
@@ -1115,7 +1115,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
     * VC++ ランタイム（Windows の `VCRUNTIME140*.dll`）は行にしない（再頒布の条件は `python.txt` の Microsoft の条項で読める）。配布物の README に条項が適用される旨を書く（下の「同梱の README」）
   * 一覧と各全文の順はこの JSON に従い、各全文は同じ `third_party/` 内に置く。ライブラリの版が変わったら該当するライセンス全文と JSON の記録を更新する（Python のパッケージの行は `.venv` に入っている版、Python / Tcl / Tk と C ライブラリの OpenSSL・Zstandard・mpdecimal〔`_decimal.__libmpdec_version__`〕・expat は実行中の版と照合するテスト `tests/test_third_party.py` で検出する。C ライブラリの行は PyPI の版の照合から外す）
   * テストは開発用の `.venv` の値を見るだけで、配布物の中身との一致は保証しない。**出荷ごとに各 OS の配布物を棚卸しする**（手順は `packaging/README.md`）: 配布物のバイナリ（`.dll`・`.pyd`・`.so`・`.dylib`・実行ファイル）と Tcl / Tk のデータ・拡張を一覧にして、各項目を表の行か表示しない理由に対応づけ、静的に入る第三者のコードをビルドの定義から洗い出す。版の根拠は配布物そのものから読んだ値か、収集元と同じだと確かめたビルドの入力にする。対応づけられない物があるか表の版と合わなければ出荷しない。結果（一覧・対応づけ・版の根拠・義務の判定）は `packaging/inventory/<版>.md` に OS ごとの節で残す
-* **配布物**（phase 75・PyInstaller の onedir・定義と手順は `packaging/`）: Windows = `keyseq/`（`keyseq.exe`・`_internal/`・`README.txt`・`sources/`）/ macOS = `keyseq.app`・`README.txt`・`sources/`（README と sources は `.app` の外・§4.8）
+* **配布物**（phase 75・PyInstaller の onedir・定義と手順は `packaging/`）: Windows = `K-KeyBridge/`（`K-KeyBridge.exe`・`_internal/`・`README.txt`・`sources/`）/ macOS = `K-KeyBridge.app`・`README.txt`・`sources/`（README と sources は `.app` の外・§4.8）
   * 同梱の README（日英 1 ファイル）に書くこと: 本体（GPL v3 以降）の対応するソースの公開リポジトリと**その配布物の git のタグ**（`v<__version__>`）・PyInstaller のブートローダの例外・第三者ライセンスはヘルプのライセンスの窓で見られること・`sources/` の中身・`pynput` の差し替え方（macOS は未公証の `.app` の開き方と再許可も・Windows は `_internal/` の `VCRUNTIME140*.dll` に Microsoft の条項が適用され、再頒布するなら Microsoft の再頒布可能コードの条件〔ライセンスの窓の Python の項〕に従うこと・phase 79）
   * `sources/`: 同梱する GPL / LGPL の依存（今は `mouseinfo`・`pynput`）の**同梱した版のソースのアーカイブ**（PyPI の sdist）。ビルドのたびに空にして、ファイル名全体が `<名前>-<版>.tar.gz` / `.zip` のものだけを入れ、無ければビルドを止める。ビルド用の依存は `packaging/requirements-build.txt` で版を固定する（版を上げたら `requirements-build.txt`・`third_party.json`・`sources/`・2 つの `.spec` を揃える）
   * `pynput`（LGPL v3）は埋め込みのアーカイブに入れず `.py` のファイルで置き、利用者が差し替えられる（各 OS で差し替えが効くことを実測済み）
@@ -1433,7 +1433,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
 
 対象は Apple Silicon（arm64）の macOS・Python 3.13 + Tk 9.1。機能は Windows と同じで、下の差だけを持つ（入力の差は `key_input.md` §7.9・OS 境界は `architecture.md` §3.6）。OS 間の設定の共有は保証しない（各 OS で作った設定だけを保証・`\` 区切りの相対パスや `C:\` の絶対パスは変換しない）。
 
-* **設定の保存先**: ビルド後の `.app` は `~/Library/Application Support/keyseq/config/`（Windows は exe の隣の `config/`・開発実行はリポジトリの `config/`）。レイアウトの見本のコピーは `architecture.md` §3.6
+* **設定の保存先**: ビルド後の `.app` は `~/Library/Application Support/K-KeyBridge/config/`（Windows は exe の隣の `config/`・開発実行はリポジトリの `config/`）。レイアウトの見本のコピーは `architecture.md` §3.6
 * **キー名**: Command / Option は `command` / `option` 系（画面にもキー名をそのまま出す・Windows の名前は拒否・`key_input.md` §7.9）。Caps Lock は割り当てられない（常に素通し）。既定のプリセットとサンプルは Command 系（`data_schema.md` §5.14）
 * **Tk の差**（判定は `tk windowingsystem` = aqua・presentation の `tk_platform.py`）:
   * メニューのアクセラレータと範囲選択等の `Control` のバインドは `Command`。右クリックは `<Button-3>`（Windows と同じ）
@@ -1454,7 +1454,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
       * 当て直す時点 = モーダルの有無が変わったとき・いちばん前のモーダルが替わったとき（グリッド編集の出入り）・終了の流れを受け付けたとき・中止したとき・メニューを作り直したとき。メッセージの窓の出入りでは当て直さない（ダイアログの上でメッセージの窓が開いている間は「ガイド」「FAQ」が押せる表示のままだが、押しても上の判定で捨てる）
       * モーダルの無い終了（`on_close` を直接通す）で開く保存のダイアログはモーダルの間として扱う（終了の流れの間ではないので「ガイド」「FAQ」は押せる・害はない）
 * **アイコン**: 状態のアイコンは `iconphoto` で Dock に出る。AppUserModelID は設定しない（§4.5 のタスクバーの条項は Windows のみ）
-* **配布物**（`.app`）: 識別子 `io.github.ikegaminoi.keyseq`（権限が識別子と署名に結びつくため変えない）・ad-hoc 署名のみ（公証しない）。README と依存のソースは `.app` の外に置く（署名を壊さない）。再ビルドで署名が変わったらアクセシビリティの許可を取り直す（`tccutil reset`）。未公証の `.app` の開き方を配布物の README に書く（中身は §4.6「バージョン情報・ライセンス」の配布物の条項）
+* **配布物**（`.app`）: 識別子 `io.github.ikegaminoi.k-keybridge`（権限が識別子と署名に結びつくため変えない）・ad-hoc 署名のみ（公証しない）。README と依存のソースは `.app` の外に置く（署名を壊さない）。再ビルドで署名が変わったらアクセシビリティの許可を取り直す（`tccutil reset`）。未公証の `.app` の開き方を配布物の README に書く（中身は §4.6「バージョン情報・ライセンス」の配布物の条項）
 * スコープ外: 公証・App Store・インストーラ（`.dmg` 等）・Intel Mac・Linux・CI でのビルド
 
 ---
