@@ -15,17 +15,18 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 92 完了 2026-12-06・次フェーズ未確定）。
-   次採番 = phase 93 / 暫定 72 / decisions 93 / 提案書 35 / idea 89（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 94 完了 2026-12-09・次フェーズ未確定）。
+   次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜71）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜72）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 92 完了（task_05 = 正本反映・task_05a = 完了判定前のレビューの退行の修正）。次フェーズ未確定。** worktree `claude/laughing-kilby-9b180b`（最新 = c038cc88・push はユーザー）。
-phase 92 の要点（子の保存先の予約を種類をまたいで持つ・idea_86 案 1）: `save_path_resolution.PathReservations` は 1 回の保存で 3 種（キーマップ・トリガーセット・出力シーケンス）が共有し、子は `ChildRef = (種類, キー)`、使用済みの印は種類つき（`used_paths` / `explicit_only_paths` = パス → 種類の集合）。`can_use_source_path`（上書き保存の子の source_path）は同じ種類だけ・`can_use_path`（採番）は全種類。予約は `split_payloads.prepare_split_keymaps` が最初に 1 つ作る（`build_split_save_payloads` とトリガーセットの個別保存の書き込み側が共用）。トリガーセットの個別保存は書き込み側を表示側と同じ計算に（持ち主のキーマップの項目の補完・予約と照合は正規化後の runtime・照合の K には生の入力の子の元パスも入れる）。R6 = `trigger_set_file_io.py` で再確認と計画の組み立てに渡す行を出力シーケンスの行だけに。R1 = 出力シーケンスの個別保存の照合で K から外すのは出力シーケンスの参照だけ。正本 = `data_schema/5_08_03`・`5_08_07`・`5_08_11`・`codebase_map.md`。判断は `decisions_archive/92_cross_kind_child_path_reservation.md`。残件 = idea_84（ディスク上の親の古い参照・R2・R5・R7・R8 を追記）・idea_85（一時ファイル名の固定）・§5.8.7 の既知の制約（移行直後の持ち主のキーマップ）。
+**フェーズ外: 起動時のちらつき（組み立て途中の配置が見える）を透明化で修正・コミット済み・実機目視 OK（2026-12-10）。次フェーズ未確定。** worktree `claude/determined-austin-96aa32`（最新 = 95a14ba1・push はユーザー）。
+フェーズ外の要点: 起動時に App を `-alpha` 0 → `PaneLayoutController.apply_initial_widths` の `finally` で `App.reveal_startup_window()`（1 回だけ・保険 3 秒 `STARTUP_REVEAL_FALLBACK_MS`）。withdraw は実寸が測れず不可。正本 = `features.md` §4.6「起動時の表示」・判断 = `decisions.md` 末尾。
+直前の phase 94 の要点（キーの記録中に記録欄が貼り付けをしない）: 記録の入口 #1・#2・#5・#6 の記録中だけ、記録欄のクラスの bindtag を `<<Paste>>`・`<<Cut>>`・`<<Copy>>` を除いた写しの tag に差し替える（`presentation/capture_field_clipboard.py`）。先頭 tag で `"break"` する方式は窓の記録まで止めるので不可。正本 = `key_input.md` §7.4。判断は `decisions_archive/94_capture_field_clipboard_guard.md`。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -39,6 +40,7 @@ phase 92 の要点（子の保存先の予約を種類をまたいで持つ・id
 ../../../.venv/Scripts/python.exe -m tests.smoke_app
 ```
 Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで走らせない**（`mac_test_baseline.md` の手順でモジュールごと）。
+**Mac（フェーズ外の起動時の透明化・2026-12-10）**: compile clean / tests 2516・skip 35 / tests_ui は幅保存の 2 モジュール 43 件 OK / smoke pass。
 **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
 **Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
 直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
@@ -60,8 +62,8 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- 次フェーズの方針をユーザーに確認（候補 = idea_84〔ディスク上の親の古い参照〕・idea_85〔JSON の書き込みの一時ファイル名〕・idea_39 ほか `instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
-- push はユーザー（`claude/laughing-kilby-9b180b` 未 push）。
+- 次フェーズの方針をユーザーに確認（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
+- push はユーザー（`claude/determined-austin-96aa32` 未 push）。
 
 ## 運用インフラ
 
@@ -139,7 +141,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 92_cross_kind_child_path_reservation / 91_default_folder_kind_confirm / 90_save_destination_check_covers_all_writes）。
+  （直近 3 件: 94_capture_field_clipboard_guard / 93_disk_reference_chain_protection / 92_cross_kind_child_path_reservation）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/
