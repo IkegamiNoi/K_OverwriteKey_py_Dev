@@ -11,7 +11,7 @@ last_commit_location: worktree `claude/optimistic-aryabhata-587b4a`（phase 94 t
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **フェーズ外: 起動時のちらつき（組み立て途中の配置が見える）を透明化で修正・コミット済み・実機目視は未。次フェーズ未確定。**
+focus: **フェーズ外: 起動時のちらつき（組み立て途中の配置が見える）を透明化で修正・コミット済み・実機目視 OK（2026-12-10）。次フェーズ未確定。**
 mode: completed
 
 ## last_action
@@ -30,10 +30,9 @@ result_files:
   - instructions/common/spec_detail/features.md
   - instructions/common/codebase_map.md
   - .claude_data/state/decisions.md
-verified: compileall clean・tests 2516 件 OK（skip 35）・tests_ui の幅保存 2 モジュール 43 件 OK・smoke OK（macOS）
+verified: 実機目視でちらつき解消（ユーザー確認 2026-12-10）・compileall clean・tests 2516 件 OK（skip 35）・tests_ui の幅保存 2 モジュール 43 件 OK・smoke OK（macOS）
 
 ## next_action
-- ユーザーに Windows / Mac の実機で起動時のちらつきが消えたかの目視を依頼（ちらつきが残れば decisions の不採用案 C〔隠したまま要求サイズで計算〕を再検討）。
 - 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」）。push はユーザー。
 
 ## blockers
