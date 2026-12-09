@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 93 完了 2026-12-09・次フェーズ未確定。下の「次フェーズ候補」と `backlog/INDEX.md` から選ぶ）。
+- **アクティブなフェーズ = [phase 94](94_capture_field_clipboard_guard/phase.md)**（キーの記録中に記録欄が貼り付けをしない・2026-12-09 起票）。キーの記録中に ⌘V / Ctrl+V を押すと記録欄の Entry の標準の貼り付けが記録の処理より先に走り、大きなクリップボードで固まる不具合を直す。起票元 = ユーザー要望（2026-12-09）。**直接改訂モード**（正本 `key_input.md` §7.4）。番号対応: phase 94 / 暫定なし / decisions 94。
 - 直近の一連の作業の領域（phase 93）= 保存後も読まれるディスク上の参照の照合（`disk_reference_chain.collect_disk_references`・`disk_reference_check`・正本 `data_schema` §5.8.3）と runtime の離れたパスの一覧 V（`vacated_paths`・§5.8.2）。残件 = §5.8.3 の既知の制約（元のパスへ戻す保存・候補を区別しない止めすぎ・共有の行の片方が離れた後の上書き・予約は D を避けない・途中の失敗）・[deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」の phase 93 の行・判断は [decisions_archive/93](../../.claude_data/state/decisions_archive/93_disk_reference_chain_protection.md)。
-  **次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件は各 `decisions_archive/<phase>.md`（phase 92 = [deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」・§5.8.7 の既知の制約〔旧形式から移行した直後の持ち主のキーマップ〕・[idea_83](../backlog/idea_83_case_insensitive_child_path_collision.md) / phase 91 = [deferred_tasks](../backlog/deferred_tasks.md)「保存先のフォルダの種類の確認」 / phase 90 = [idea_85](../backlog/idea_85_json_write_unique_temp_file.md)・[deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」 / phase 89 = [idea_81](../backlog/idea_81_startup_write_failure_runtime_paths.md)・[idea_82](../backlog/idea_82_implicit_save_deferred_parent_refs.md)・[idea_83](../backlog/idea_83_case_insensitive_child_path_collision.md) / phase 88 = §5.8.10 の既知の制約 / phase 87 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」/ phase 86 = 残る挙動〔50ms の見張りより先の押下・パネルに入ってからボタンまでのキー〕 / phase 85 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・[idea_76](../backlog/idea_76_mac_grid_editor_panel_buttons_focus.md)・残る挙動〔L7・X1・復元の待ちの打ち切り〕 / phase 84 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)・残存リスク〔macOS の目視なし・既存の利用者のフォルダに見本が入らない〕/ phase 83 = 残存リスク〔Tk 9.1 の deiconify の回避・開いた順と違う順で閉じると grab が戻らない〕/ phase 82 = [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)・[idea_71](../backlog/idea_71_unreadable_config_overwritten_on_save.md) / phase 81 = [idea_68](../backlog/idea_68_shift_layer_replacement_source.md)・[idea_69](../backlog/idea_69_mac_premod_lost_on_mapped_send.md) / phase 80 = [idea_67](../backlog/idea_67_win_d_with_os_file_dialog.md) / phase 75 = 検討段階の idea〔idea_45・59・63〜66〕ほか）。
 - 直前の完了フェーズ = [phase 93](93_disk_reference_chain_protection/phase.md)（2026-12-09・判断は [decisions_archive/93](../../.claude_data/state/decisions_archive/93_disk_reference_chain_protection.md)・refactor_check は decisions_archive/93 を参照）。
 - その前の完了フェーズ = [phase 92](92_cross_kind_child_path_reservation/phase.md)（2026-12-06・判断は [decisions_archive/92](../../.claude_data/state/decisions_archive/92_cross_kind_child_path_reservation.md)・refactor_check 不要）。
@@ -20,7 +20,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`94_<topic>`**・decisions も **94**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`95_<topic>`**・decisions も **95**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`73_<topic>`**（72 = 保存後も読まれるディスク上の参照を照合で守る・phase 93 で凍結）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_89`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。

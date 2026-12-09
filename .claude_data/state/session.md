@@ -4,31 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-09T12:00:00
-phase: なし（phase 93 完了 2026-12-09・次フェーズ未確定）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
+last_updated: 2026-12-09T15:00:00
+phase: 94_capture_field_clipboard_guard（2026-12-09 起票・直接改訂モード）。次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 93**（`decisions_archive/93_disk_reference_chain_protection.md`）
 last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_05 のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 93 完了（task_05 = 正本反映・暫定 72 v0.8 凍結・refactor_check 不要）。次フェーズ未確定。**
-mode: completed
+focus: **phase 94 起票（キーの記録中に記録欄が貼り付けをしない）。task_01 完了（正本 key_input.md §7.4 に項目を追加・reviewer 採用）。次は task_02（実装とテスト）。**
+mode: planning
 
 ## last_action
-ts: 2026-12-09T12:00:00
+ts: 2026-12-09T15:00:00
 who: main
 summary: |
-  task_04 の実機目視 1〜4 がユーザー OK。task_05: 正本 data_schema §5.8.2・§5.8.3・§5.8.7・§5.8.10・INDEX の要約・codebase_map を更新、暫定 72 を凍結、idea_84 → INDEX_done、deferred_tasks・current.md・decisions_archive/93（索引 1 行）。
-  完了判定前のレビュー: deep-reviewer 修正して採用 / Codex 敵対的 needs-attention。ユーザー判断 = 掃除の条件は正本を実装に合わせる・リンクのフォルダ越しの `..` は既知の制約（どちらもコードは不変）。ほかは文言の修正として反映。
-  refactor_check: 不要（verifier 測定・境界事例は deferred_tasks）。
+  ユーザー報告「記録中に ⌘V 等で大きなクリップボードがあると固まる」を調査。原因 = 記録欄 ttk.Entry の標準の <<Paste>>（TEntry クラスの bind）がダイアログ / ルートの記録の処理より先に走りクリップボードを全部読む（300 万字で 0.76 秒・.venv の tk で実測）。
+  phase 94 を直接改訂モードで起票（phase.md・current.md）。対象の入口 = #1・#2・#5・#6。
+  task_01: ユーザー確定（Paste・Cut・Copy を止める / 専用の小モジュール）→ key_input.md §7.4 に項目追加・decisions 記録・reviewer 採用。
 result_files:
-  - instructions/common/spec_detail/data_schema/5_08_02_runtime_internal_keys.md
-  - instructions/common/spec_detail/data_schema/5_08_03_save_plan.md
-  - .claude_data/state/decisions_archive/93_disk_reference_chain_protection.md
-verified: 文書のみ（task_04a 時点で tests 2512 pass・tests_ui 97 モジュール pass・smoke OK）
+  - instructions/phase/94_capture_field_clipboard_guard/phase.md
+  - instructions/phase/current.md
+verified: 文書のみ
 
 ## next_action
-- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。push はユーザー。
+- task_01 をコミット（/task_commit）→ task_02 のタスク定義を起票し codex-implementer へ委任。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
