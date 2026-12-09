@@ -7,6 +7,7 @@ from keyseq.shared.i18n import tr
 
 from keyseq.domain.config import HOOK_STOP_KEY, HOOK_TOGGLE_KEY
 from keyseq.domain.key_hold import is_modifier_key
+from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
 from keyseq.presentation.controllers.button_width import apply_fixed_button_width
 from keyseq.presentation.hook_button_texts import (
     capture_active_text, capture_idle_text,
@@ -38,6 +39,7 @@ class SingleKeyCaptureController:
         self._data_key = data_key
         self._var = var
         self._entry = None
+        self._clipboard_blocked_entry = None
         self._capture_btn = None
         self._clear_btn = None
         self._label = label
@@ -75,6 +77,9 @@ class SingleKeyCaptureController:
         self._app.hook.suspend_hook_for_dialog()
 
         # フォーカスは表示欄に（入力はしないが、キーを拾いやすくする）
+        unblock_clipboard_events(self._clipboard_blocked_entry)
+        self._clipboard_blocked_entry = self._entry
+        block_clipboard_events(self._clipboard_blocked_entry)
         if self._entry is not None:
             self._entry.focus_set()
 
@@ -85,6 +90,8 @@ class SingleKeyCaptureController:
         if not self.capturing:
             return
         self.capturing = False
+        unblock_clipboard_events(self._clipboard_blocked_entry)
+        self._clipboard_blocked_entry = None
         end_key_capture(self)
         try:
             self._app.unbind("<KeyPress>")

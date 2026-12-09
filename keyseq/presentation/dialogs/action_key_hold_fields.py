@@ -5,6 +5,7 @@ from tkinter import ttk
 from typing import Callable
 
 from keyseq.domain.key_hold import wants_repeat
+from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
 from keyseq.presentation.hook_button_texts import unknown_capture_key_hint_text
 from keyseq.presentation.key_capture_ime import begin_key_capture, end_key_capture
 from keyseq.presentation.tk_keys import (
@@ -217,6 +218,7 @@ class ActionKeyHoldFields:
         begin_key_capture(self, self.dialog, self._record_key)
         self.record_button.configure(text=tr("action_dialog.key_hold.recording"))
         self.key_hint.configure(text=tr("action_dialog.key_hold.recording_hint"))
+        block_clipboard_events(self.key_entry)
         self.key_entry.focus_set()
         self._key_press_bind_id = self.dialog.bind("<KeyPress>", self._on_key_press, add="+")
 
@@ -224,6 +226,7 @@ class ActionKeyHoldFields:
         if not self.recording:
             return
         self.recording = False
+        unblock_clipboard_events(self.key_entry)
         end_key_capture(self)
         self.record_button.configure(text=tr("action_dialog.key_hold.record"))
         self.key_hint.configure(text=tr("action_dialog.key_hold.record_hint"))

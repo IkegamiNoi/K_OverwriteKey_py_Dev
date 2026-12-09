@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from keyseq.domain.config import normalize_key_name
 from keyseq.domain.key_hold import is_modifier_key
+from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
 from keyseq.presentation.controllers.button_width import apply_fixed_button_width
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.hook_button_texts import (
@@ -96,6 +97,7 @@ class TriggerDialog(tk.Toplevel):
         self._capturing = True
         self.capture_btn.configure(text=capture_active_text())
         self.hint.configure(text=tr("trigger_dialog.capture_hint"))
+        block_clipboard_events(self.key_entry)
         self.key_entry.focus_set()
         # ダイアログ全体で拾う（Entryにフォーカスが無くてもOK）
         self.bind("<KeyPress>", self._on_capture_keypress, add="+")
@@ -104,6 +106,7 @@ class TriggerDialog(tk.Toplevel):
         if not getattr(self, "_capturing", False):
             return
         self._capturing = False
+        unblock_clipboard_events(self.key_entry)
         end_key_capture(self)
         self.capture_btn.configure(text=capture_idle_text())
         self.hint.configure(text=tr("trigger_dialog.hint"))

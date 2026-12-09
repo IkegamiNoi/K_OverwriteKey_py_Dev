@@ -9,6 +9,7 @@ from keyseq.domain.config import DEFAULT_DRAG_SPEED_PX_PER_SEC
 from keyseq.domain.key_hold import is_modifier_key, parse_key_hold
 from keyseq.domain.mouse_scroll import parse_mouse_scroll
 from keyseq.infrastructure.os_backend import get_backend
+from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.dialogs.action_control_fields import ActionControlFields
 from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFields
@@ -448,6 +449,7 @@ class ActionDialog(tk.Toplevel):
         self._last_nonmod = None
         self.capture_btn.configure(text=tr("action_dialog.capture.stop"))
         # 記録モード中は Entry にフォーカスしておく（表示を分かりやすく）
+        block_clipboard_events(self.value_entry)
         self.value_entry.focus_set()
         # キーイベントは dialog 全体で拾う（Entry 以外をクリックしても記録できる）
         self.bind("<KeyPress>", self._on_key_press, add="+")
@@ -458,6 +460,7 @@ class ActionDialog(tk.Toplevel):
         if not getattr(self, "_recording", False):
             return
         self._recording = False
+        unblock_clipboard_events(self.value_entry)
         end_key_capture(self)
         self.capture_btn.configure(text=tr("hook_button.capture_idle"))
         try:
