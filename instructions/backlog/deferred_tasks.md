@@ -81,7 +81,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 ### application / config_service
 
-- `keyseq/application/config_service/__init__.py` は **840 行**（phase 36 で 1135 → 840。2026-09-27 実測）。残る実ロジックは起動時ロード・個別キーマップの読込と計画なし保存・
+- `keyseq/application/config_service/__init__.py` は **981 行**（phase 93 で +47 = V の委譲メソッド。2026-12-09 実測）。以前は **840 行**（phase 36 で 1135 → 840。2026-09-27 実測）。残る実ロジックは起動時ロード・個別キーマップの読込と計画なし保存・
   シーケンスの正規化・パス基盤・`relocate_individual_hotkey_presets`。**パス基盤は動かしてよい**（`config_service.os.path` の patch は `os.path` をプロセス全体で
   差し替えるため名前空間の位置に依存しない。制約は「`__init__.py` が `os` を import」「`from os.path import` で事前束縛しない」だけ・phase 36 で判明）。
   次に増えたら、パス基盤（`__init__.py` の 1017-1121 行付近だった約 105 行）の切り出しを検討（phase 09〜11 / 36 由来）
@@ -136,17 +136,23 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   （phase 31 で 1 箇所追加）。うち 2 箇所は直前に index を 0 へ戻し、phase 31 の 1 箇所は**意図して戻さない**（不正な行に残す）。
   共通部は既存メソッド 2 つの呼び出しのみのため `/refactor_check` は**不要**と判定。停止時の後処理が増えたら集約を再判定（phase 31 由来）
 
-### 保存先の照合・予約（phase 90・92 由来・/refactor_check で項目にしなかったもの）
+### 保存先の照合・予約（phase 90・92・93 由来・/refactor_check で項目にしなかったもの）
 
 - 再確認のループ（`config_io/individual_save_recheck.confirm_recalculated_overwrites` と `keymap_set_child_save_collection._confirm_recalculated_overwrites`）・元パスの収集（`original_source_paths` と `_original_source_paths`）がそれぞれ 2 か所で同じ形（M3 の 2 箇所・3 か所目が出たら共通化）。個別保存側は `rebuild` の閉包が呼び出し元の `rows` のその場の書き換えに依存している（暗黙の依存・`rebuild(selected, rows)` の形が候補）
 - `child_save_plan.build_child_rows` が `child_save_rows` の私的な `_append_keymap_save_rows` / `_append_trigger_set_save_rows` を呼ぶ（公開の行の組み立て関数を設ける候補）
 - キーマップの識別子の書き方の揺れ（`keymap_set_child_save_collection._original_source_paths` は `str(item["id"])`・`individual_save_recheck.original_source_paths` は `normalize_identifier`）
-- `save_plan_execution._save_as_sources_with_unsaved_parents`: 別名保存の保存先が自分の旧パスで親を書かないと中止する（安全側の誤検知の余地・直すなら挙動の変更）
 - `child_file_io` の K の絞り込み（`_validate_sequence_destination`）と `_validate_trigger_set_destinations` のタプル展開が 1 行に詰まっている（提案書 33 の項目 2 を実施すれば一部解消）
 
 - phase 92: runtime の子の元パスを集める形が 2 か所（`save_plan_execution.outside_child_source_paths` と `child_file_io._validate_sequence_destination`。後者は出力シーケンスの自分の元パスだけを外す・統合レビュー D5・M3 の 2 箇所）。3 か所目が出たら、種類ごとに外す述語を渡せる形へ共通化
 - phase 92: `child_file_io._validate_trigger_set_destinations` が生の入力の `keymaps` の型を 3 か所で判定し、30 行の目安を超える（生の入力の K の収集を補助関数に切り出す候補・task_05a の reviewer の任意指摘）
 - phase 92: キーマップのフォルダを `os.path.join(split_base_dir, "keymaps") if split_base_dir else ""` で組む式が 2 か所（`child_path_reservation.reserve_existing_children` と `split_payloads.prepare_split_keymaps`）
+- phase 93: 鎖の既読のキー（`disk_reference_chain.collect_disk_references`）は `canonical_path`（リンクを解決しない）なので、`..` の手前がリンクのフォルダになっている参照が別の参照と同じキーになると、実際は別のファイルでもその先を辿らず、その先の古いパスが D から漏れて上書きできる（正本 §5.8.3 の既知の制約・phase 93 完了判定前の Codex 敵対的レビュー指摘 1・ユーザー判断 2026-12-09 = 既知の制約。直すなら既読のキーを実体のパスで作る）
+- phase 93: 個別のトリガーセット保存で、V\* は行の位置のキー（`disk_reference_check.planned_vacated`・raw の入力）、保存後の記録は source_path の突き合わせ（`vacated_paths.record_saved_trigger_set`）で求める。正規化で行が落ちる・並びが変わる・ID が文字列でない場合にずれうる（未実測・統合レビュー M5）
+- phase 93: `vacated_paths.merge_entries` が `save_runtime_data` と `_apply_runtime_save_state` で 2 回呼ばれる（冗長・L3）/ 表記違いの同じ組を重ねうる（害なし・task_02）
+- phase 93: 個別のトリガーセット保存で W の並びが「トリガーセット → 出力シーケンス」になり、`destination_duplicate` の文言の `{path}` が変わりうる（同じファイル・L4）
+- phase 93: `sequence_file_io.py` の個別読込で presentation が「後の行」の一覧を組み立てて `record_vacated_rows_leaving` に渡す（判定の材料を presentation が作る・L5）
+- phase 93（/refactor_check 境界）: `disk_reference_chain.collect_disk_references` が 68 行（目安 30 行・M2 の 80 行未満。根の読込と `visit` の切り出し候補）/ `vacated_paths.vacated_entries` が `VacatedPath` の全フィールドを名前で列挙（新しい型の内側 1 か所・M4 非該当）/ `child_file_io` の照合の流れ（payloads → `prepare_disk_check` → `_validate_destination_overlaps`）が出力シーケンスとトリガーセットで 2 か所（M3 の 2 箇所）
+- phase 93: 構成セットの保存の `keep_legacy_copy`（旧形式の写し）の書き込み（`save_plan_execution.py:213-215`）は W にも D の「実際に書く先」にも入らない（phase 93 より前からの抜け・完了判定前の deep-reviewer L13）
 
 ### 保存先のフォルダの種類の確認（phase 91 由来・/refactor_check で項目にしなかったもの）
 

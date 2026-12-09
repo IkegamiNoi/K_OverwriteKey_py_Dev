@@ -4,38 +4,37 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-08T00:30:00
-phase: instructions/phase/93_disk_reference_chain_protection（暫定 72 v0.7・task_01〜03 完了・task_04 実施中）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
-直前の完了フェーズ = **phase 92**（`decisions_archive/92_cross_kind_child_path_reservation.md`）
-last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_03 = 47908b52）。push はユーザー
+last_updated: 2026-12-09T12:00:00
+phase: なし（phase 93 完了 2026-12-09・次フェーズ未確定）。次採番 = phase 94 / 暫定 73 / decisions 94 / 提案書 35 / idea 89
+直前の完了フェーズ = **phase 93**（`decisions_archive/93_disk_reference_chain_protection.md`）
+last_commit_location: worktree `claude/modest-mcnulty-5bad61`（task_05 のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 93 task_01〜04 完了（統合退行なし・統合レビュー 2 系統の採否済み・暫定 72 v0.8）。task_04a（統合レビューの指摘 6 点）完了。ユーザーの実機目視待ち。ユーザーからタスクの連続実行を許可済み。**
-mode: pending_review
+focus: **phase 93 完了（task_05 = 正本反映・暫定 72 v0.8 凍結・refactor_check 不要）。次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-08T00:30:00
+ts: 2026-12-09T12:00:00
 who: main
 summary: |
-  task_03: disk_reference_check（照合・V*・prepare_disk_check）を 4 つの保存とプレビューへ適用・1 段の補いを削除・保存成功後の prune・理由キー追加。実測 8 件失敗 → 7 件は修正、1 件はユーザー判断で暫定 72 v0.7（共有の行の片方が離れても同じ実体に残る行があれば記録しない）。
-  tests 2498 pass（skip 35）・tests_ui 関連モジュール pass。reviewer 採用。コミット 47908b52。
-  task_04 を起票（tasks/task_04_integration_check.md・未コミット）し、verifier（tests・tests_ui モジュールごと・smoke）・deep-reviewer・codex-reviewer を並行で起動。
+  task_04 の実機目視 1〜4 がユーザー OK。task_05: 正本 data_schema §5.8.2・§5.8.3・§5.8.7・§5.8.10・INDEX の要約・codebase_map を更新、暫定 72 を凍結、idea_84 → INDEX_done、deferred_tasks・current.md・decisions_archive/93（索引 1 行）。
+  完了判定前のレビュー: deep-reviewer 修正して採用 / Codex 敵対的 needs-attention。ユーザー判断 = 掃除の条件は正本を実装に合わせる・リンクのフォルダ越しの `..` は既知の制約（どちらもコードは不変）。ほかは文言の修正として反映。
+  refactor_check: 不要（verifier 測定・境界事例は deferred_tasks）。
 result_files:
-  - keyseq/application/config_service/disk_reference_check.py
-  - instructions/history/72_disk_reference_chain_protection.md
-  - instructions/phase/93_disk_reference_chain_protection/tasks/task_04_integration_check.md
-verified: compile clean / tests pass 2498（skip 35）/ tests_ui 関連モジュール pass（全体は task_04 で実測中）
+  - instructions/common/spec_detail/data_schema/5_08_02_runtime_internal_keys.md
+  - instructions/common/spec_detail/data_schema/5_08_03_save_plan.md
+  - .claude_data/state/decisions_archive/93_disk_reference_chain_protection.md
+verified: 文書のみ（task_04a 時点で tests 2512 pass・tests_ui 97 モジュール pass・smoke OK）
 
 ## next_action
-- ユーザーに実機目視を依頼中（`tasks/task_04_integration_check.md` の目視項目 1〜4）。OK なら task_04 を完了扱いにして task_05（正本 §5.8.2・§5.8.3・§5.8.7・§5.8.10・codebase_map・暫定 72 の凍結〔§3.8 の v0.7 の既知の制約は deep-reviewer M4 の書き方で〕・decisions_archive/93・idea_84 → INDEX_done・current.md の完了記載・/refactor_check）。push はユーザー。
+- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
 - **【解消・2026-11-22】Codex の書き込み実行（2026-10-14 以降の不具合）**: ユーザーが `~/.codex/config.toml` の `[windows] sandbox` を `elevated` に戻し、Codex 0.171.0 で書き込みのテスト OK（`setup refresh ... errors=[]`）。再発したら `unelevated` に変えて回避（ユーザー操作・常駐の broker〔`app-server-broker.mjs`〕と app-server を止めないと効かない）
 
 ## resume_hints
-- **【phase 93】暫定 72 の要点**: 照合は「実際に書く先」×「書かないファイルが記録する参照 D」。D との一致は「保存後に読まれる中身が変わるか」（§3.1 の項目判定）で、W・K は今どおり `_paths_refer_to_same_file`。V に足す呼び出しの漏れが最大のリスク（単一 / 範囲の削除・共有の解除・個別読込）。
 - **ユーザーへの提示は日本語で行う**（2026-09-16 指示）。
 - **phase 78 の要点**: hotkey のアクションの OK は `action_dialog.py` の `on_ok` で `accepts_key_name`（他方 OS の修飾キー・phase 75 の文言）→ `self.parent.validate_hotkey`（`App.validate_hotkey` → `HotkeyService.validate`）→ 正規化値を保存。tests_ui の fake root で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する（`test_action_dialog_key_hold.py` / `labels.py` の setUp）。
 - **phase 77 の要点**: 初回のサンプルは `config/user/`（`sample_install.SAMPLE_DIR = "user"`）。構成セットが無いときは `_find_conflicting_children` が `save_plan_execution.preview_child_payloads` と既存の子を照合（lexists・sort_keys の json 文字列比較）。旧 `config/sample/` は書かない・孤児の掃除の経路 5 で参照だけ残す。symlink のテストは Windows の特権不足で skip（Mac で一度流すと確証）。
