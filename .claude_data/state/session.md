@@ -4,20 +4,22 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T19:00:00
-phase: なし（phase 95 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 92
+last_updated: 2026-12-10T21:00:00
+phase: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）起票 2026-12-10・直接改訂モード・task_01 未着手**。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 95**（`decisions_archive/95_key_symbols_minor_cleanups.md`）
-last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 の完了のコミット）。push はユーザー
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（idea_89〜91 の起票・phase 96 の起票）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 95（レイアウトの key_symbols まわりの小さな整理・idea_73）完了 2026-12-10・Windows の実機目視 OK。次フェーズ未確定。**
-mode: completed
+focus: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）起票済み。次は task_01（正本 features.md §4.6・data_schema.md §5.4 の改訂 → 実装）のタスク定義の起票から。**
+mode: phase_started
 
 ## last_action
-ts: 2026-12-10T19:00:00
-who: user
+ts: 2026-12-10T21:00:00
+who: main
 summary: |
+  idea_89〜91 を起票（簡易表示のキーマップ欄・Import の OS 読み替え・設定値を config.json へ）。idea_89 の方針をユーザーと確定し、phase 96 を直接改訂モードで起票（phase.md・current.md・INDEX の着手）。reviewer の整合確認 = 修正して採用（task_01 で決めて明記する点・task_02 の正本照合を追記）。
+  （以下は phase 95 の完了時の記録）
   ユーザーが Windows で実機目視 OK（切替・追加・選んでいる外部レイアウトの削除）。macOS の目視は不要とメインが判断（OS 差の無い presentation のロジックのみ）。
   current.md を完了の記載へ切り替え（直前の完了 = 95・94・93）・decisions_archive/95 の残件を更新。
   ユーザー指示「フェーズ完了時は handoff.md も更新」→ `.claude/rules/task_execution.md`「フェーズ完了時」・CLAUDE.md・`/phase_start` の参考の節に `/save_state` → `/save_handoff` を追加し、handoff.md を再生成。
@@ -32,7 +34,7 @@ result_files:
 verified: Windows 実機目視 OK（ユーザー）・テストは 99e88d2f の時点で実測済み（tests 全体は既存の 39 件の失敗のみ）
 
 ## next_action
-- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」と `backlog/INDEX.md`）。push はユーザー。
+- phase 96 task_01 のタスク定義を `/task_new` で起票する（正本の改訂で決める点 = 足す値のキー名・既定の非対称・一覧の行数ほか・phase.md「タスク」）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

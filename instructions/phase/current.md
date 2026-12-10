@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 95 完了 2026-12-10・次フェーズ未確定。下の「次フェーズ候補」と `backlog/INDEX.md` から選ぶ）。
+- **アクティブなフェーズ = [phase 96](96_compact_keymap_list/phase.md)（簡易表示のキーマップ一覧の欄・2026-12-10 起票）**。起票元 = [idea_89](../backlog/idea_89_compact_view_keymap_pane.md)。直接改訂モード（正本 `features.md` §4.6・`data_schema.md` §5.4 の `compact_header_view`）。確定: 中身 = キーマップの一覧・置き場 = 「表示」の下 / トリガー一覧の上の単体の欄・開閉できて既定は閉・`compact_header_view` に値を足す（無い / 不正なら閉）・選ぶ = 有効化。番号対応: phase 96 / 暫定なし / decisions 96。
 - 直近の一連の作業の領域（phase 95）= レイアウトの `key_symbols` まわり（`presentation/controllers/layout_controller.py` の `current_key_symbols`・`_layout_display_label`・描き直しの入口 `_refresh_lists_after_layout_change`・正本 `features.md` §4.6）。残件 = 受容した挙動（同じ id の外部レイアウトを追加したときの警告の名前ほか）・macOS の目視なし（OS 差の無い変更のため不要と判断）・判断は [decisions_archive/95](../../.claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md)。
-  **次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件は各 `decisions_archive/<phase>.md`（phase 94 = 残件なし / phase 93 = §5.8.3 の既知の制約・[deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」の phase 93 の行 / phase 92 = [deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」・§5.8.7 の既知の制約〔旧形式から移行した直後の持ち主のキーマップ〕・[idea_83](../backlog/idea_83_case_insensitive_child_path_collision.md) / phase 91 = [deferred_tasks](../backlog/deferred_tasks.md)「保存先のフォルダの種類の確認」 / phase 90 = [idea_85](../backlog/idea_85_json_write_unique_temp_file.md)・[deferred_tasks](../backlog/deferred_tasks.md)「保存先の照合・予約」 / phase 89 = [idea_81](../backlog/idea_81_startup_write_failure_runtime_paths.md)・[idea_82](../backlog/idea_82_implicit_save_deferred_parent_refs.md)・[idea_83](../backlog/idea_83_case_insensitive_child_path_collision.md) / phase 88 = §5.8.10 の既知の制約 / phase 87 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」/ phase 86 = 残る挙動〔50ms の見張りより先の押下・パネルに入ってからボタンまでのキー〕 / phase 85 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・[idea_76](../backlog/idea_76_mac_grid_editor_panel_buttons_focus.md)・残る挙動〔L7・X1・復元の待ちの打ち切り〕 / phase 84 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)・残存リスク〔macOS の目視なし・既存の利用者のフォルダに見本が入らない〕/ phase 83 = 残存リスク〔Tk 9.1 の deiconify の回避・開いた順と違う順で閉じると grab が戻らない〕/ phase 82 = [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)・[idea_71](../backlog/idea_71_unreadable_config_overwritten_on_save.md) / phase 81 = [idea_68](../backlog/idea_68_shift_layer_replacement_source.md)・[idea_69](../backlog/idea_69_mac_premod_lost_on_mapped_send.md) / phase 80 = [idea_67](../backlog/idea_67_win_d_with_os_file_dialog.md) / phase 75 = 検討段階の idea〔idea_45・59・63〜66〕ほか）。
 - 直前の完了フェーズ = [phase 95](95_key_symbols_minor_cleanups/phase.md)（2026-12-10・判断は [decisions_archive/95](../../.claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 94](94_capture_field_clipboard_guard/phase.md)（2026-12-09・判断は [decisions_archive/94](../../.claude_data/state/decisions_archive/94_capture_field_clipboard_guard.md)・refactor_check 不要）。
@@ -20,10 +20,10 @@
 
 ## 次採番
 
-- **phase**: 次は **`96_<topic>`**・decisions も **96**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`97_<topic>`**・decisions も **97**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`73_<topic>`**（72 = 保存後も読まれるディスク上の参照を照合で守る・phase 93 で凍結）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_89`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 
