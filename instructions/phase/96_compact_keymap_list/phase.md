@@ -8,7 +8,7 @@
 
 簡易表示（小さくしたとき）に、キーマップの一覧を見て選べる欄を足す。
 **対象は presentation 層・文言（`ja.json` / `en.json`）・テストのみ。domain / application 不変。
-config.json の `compact_header_view` に値を 1 つ足す（後方互換。構成セットの JSON は変えない）。**
+config.json の `compact_header_view` に値を 1 つ（`keymap`）足し、一覧の高さ用に新しいキー `compact_keymap_view` を足す（後方互換。構成セットの JSON は変えない）。**
 
 - 起票元: [idea_89](../../backlog/idea_89_compact_view_keymap_pane.md)（ユーザー要望 2026-12-10）。
 - 主入力（暫定仕様）: なし（直接改訂モード）。
@@ -22,14 +22,19 @@ config.json の `compact_header_view` に値を 1 つ足す（後方互換。構
 - **開閉の状態は `compact_header_view` に値を足して保存する**（新しいキーは作らない）。
   **足す値だけは、無い・bool 以外・`compact_header_view` が dict でないとき閉じると読む**。既存の `hook` / `display` は今どおり「開く」。
 - **行を選ぶ = そのキーマップを有効にする**（詳細表示の一覧と同じ）。並べ替え・範囲選択・コピー / 貼り付け・ダブルクリックの編集はしない。
-- 進め方 = 直接改訂モード・2 タスク。
+- **一覧の高さは境界のドラッグで変えられ、伸び縮みするのはトリガー一覧側。既定は 4 行・収まらない分はスクロール**。
+  **変えた高さは config.json の新しいキー `compact_keymap_view` = `{"height": <px>}` に保存する**（`compact_header_view` は開閉の bool だけのまま）。
+- `compact_header_view` に足す値の名前 = **`keymap`**。
+- 進め方 = 直接改訂モード・3 タスク（境界と高さの保存を task_02 に分ける・2026-12-10 の確認で範囲が広がったため）。
+- メインが決めた細部（正本の改訂に記載）: 一覧の最小 = 2 行・収まらないときはトリガー一覧の欄の最小を先に確保。
 
 ## スコープ
 
 ### 含む
 
-- 正本の改訂: `features.md` §4.6「簡易表示の上部の開閉」（とその前後の簡易表示の節）・`data_schema.md` §5.4 の `compact_header_view`
+- 正本の改訂: `features.md` §4.6「簡易表示の上部の開閉」・新節「簡易表示のキーマップ一覧」・「簡易表示のウィンドウ」の最小の高さ・`data_schema.md` §5.4 の `compact_header_view` と新キー `compact_keymap_view`（task_01 の着手時に改訂済み）
 - 簡易表示のキーマップ一覧の欄（Widget の追加・`CompactHeaderController` への登録・開閉と保存・最小の高さの測り直し）
+- 一覧とトリガー一覧の欄の間の境界のドラッグ・希望の高さの保存（`compact_keymap_view`）・収まらないときの縮め方
 - 一覧の描画（詳細表示と同じ整形）と、両表示の一覧の内容・選択の同期・選んで有効化
 - 文言（見出し）の `ja.json` / `en.json`
 - `codebase_map.md` の追従・記録
@@ -55,12 +60,14 @@ config.json の `compact_header_view` に値を 1 つ足す（後方互換。構
 
 ## タスク
 
-1. task_01: 正本の改訂（`features.md` §4.6・`data_schema.md` §5.4 をメインが先に）→ 簡易表示のキーマップ一覧の欄の実装とテスト。正本の改訂で決めて明記するもの = 足す値のキー名・「足す値だけ既定は閉 / 既存 2 値は開」の非対称・一覧の高さ（行数）・上部の開閉の作法（キー操作・フォーカスの退避）を新しい欄にも当てること・並び順と最小の高さの記述への追加。実装では `parse_compact_header_view` と `CompactHeaderController` の初期化・`register_section`（見出しの初期の表示）を既定が閉の欄に対応させる。実装は `codex-delegating-implementer` の見込み（本体 5 ファイル前後・既存のテストの期待値の変更あり）
-2. task_02: 統合の確認とフェーズの締め（正本と実装の照合・`codebase_map.md` の追従・`decisions_archive/96_compact_keymap_list.md`・current.md の完了記載・idea_89 を `INDEX_done.md` へ移動・`/refactor_check`・実機目視）
+1. task_01: 正本の改訂（済）→ キーマップの欄の追加・開閉と `compact_header_view` の `keymap`・一覧の描画と同期・選んで有効化・文言・テスト（高さは既定の 4 行で固定・境界なし）。実装は `codex-delegating-implementer`（本体 5 ファイル以上・既存のテストの期待値の変更あり）
+2. task_02: 境界のドラッグ・希望の高さの保存（`compact_keymap_view`）・収まらないときの縮め方・最小の高さ
+3. task_03: 統合の確認とフェーズの締め（正本と実装の照合・`codebase_map.md` の追従・`decisions_archive/96_compact_keymap_list.md`・current.md の完了記載・idea_89 を `INDEX_done.md` へ移動・`/refactor_check`・実機目視・`/save_state` → `/save_handoff`）
 
 ## レビュー方針
 
 - 開閉: 既定（保存値なし・不正）で閉じること / `hook` / `display` の既定の「開く」を変えていないこと / 書き込みで 3 値を書くこと / 開閉で最小の高さを測り直すこと / 閉じるときフォーカスをトリガー一覧へ逃がすこと
 - 同期: キーマップの追加・削除・名前の変更・切替キーでの切替・読込・新規作成の後、簡易表示の一覧も同じ内容と選択になること。詳細表示の一覧の挙動（範囲選択・ドラッグ・コピー / 貼り付け）を壊していないこと
 - 選択: 簡易表示の一覧で選ぶと有効化し、未保存にしない（詳細表示と同じ）。編集の操作が簡易表示の一覧から起きないこと
+- 高さ: 境界のドラッグでトリガー一覧の欄だけが伸び縮みし、ウィンドウの大きさが変わらないこと / 高さが変わったときだけ書くこと / 既定 4 行・最小 2 行・保存値を勝手に書き換えないこと
 - 依存方向: presentation 内に閉じること（domain / application を触らない）
