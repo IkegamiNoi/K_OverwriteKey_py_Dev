@@ -682,3 +682,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 不採用: withdraw（実寸が測れず初回適用が動かない）/ 画面外に置く（Mac の位置補正・複数モニタで不確実）/ 隠したまま要求サイズで計算（配置計算の大改修・フェーズ規模）/ 起動中の小窓（組み直しは消えない）。
 - 正本は features.md §4.6「起動時の表示」を直接改訂。透明の間のクリックは受容。
 - 実機目視でちらつきが消えたことをユーザーが確認（2026-12-10）。
+
+## 2026-12-10〜 (phase 98 予定: 構成セットの設定値を config.json へ・idea_91・暫定 74)
+- ユーザー確定（2026-12-10）: 移すキー = keyboard_layout・external_keyboard_layouts・keyboard_show_physical_key_labels・debug_jis_special_key_events・select_before_run（全体）/ config.json へ完全に移す / 構成セットの既存の値は常に無視。scroll_invert はすでに config.json（対象外）。モード = 暫定仕様先行（複数の正本・探索的）。
+- 起票時 deep-reviewer = 修正して採用（中 7・低 9）→ v0.2。主な修正: 適用点を `_sync_control_vars_from_data` の 1 点に（`apply_global_defaults` は読込の 3 経路を通らない・実測）/ 正は `_startup_settings`（構成セットの保存も config.json を書き直すため）/ 入口台帳 §5.8.8 / キーボードUIに配列の選択は無い / 物理キー名はメニューの遅延 / bool は厳密に / Export は `_sanitize_runtime_for_storage` で外す（旧形式の写しにも）/ Import の読み替えは `load_import_candidate` で落とす / 整理の参照は今のまま。
