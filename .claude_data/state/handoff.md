@@ -15,17 +15,17 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 96 完了 2026-12-10・次フェーズ未確定）。
-   次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 97 完了 2026-12-10・次フェーズ未確定）。
+   次採番 = phase 98 / 暫定 74 / decisions 98 / 提案書 35 / idea 92（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜72）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜73）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 96（簡易表示のキーマップ一覧の欄・idea_89）完了 2026-12-10・Windows の実機目視 OK・refactor_check 不要。次フェーズ未確定。** worktree `claude/adoring-kowalevski-3de9a1`（push はユーザー）。
-直前の phase 96 の要点: 欄 = `views/compact_view/keymap_frame.py` の `CompactKeymapFrame`（「表示」の下・開閉は `CompactHeaderController` に `keymap` で登録・既定は閉・`compact_header_view.keymap`）/ 一覧は `KeymapPanelController._draw_keymap_rows` を詳細表示と共用・選ぶ = `activate_keymap_by_id` / 高さ = `controllers/compact_keymap_layout.py` の `CompactKeymapLayout`（既定 4 行・最小 2 行・トリガー一覧の欄が伸び縮み・離したとき変わっていれば `compact_keymap_view` に保存）・最小の窓の高さは `extra_height()` を引いて見出し + 2 行で数える / つまみはトリガー一覧の境界と同じ 4px・`#E8E8E8`。保留 4 点と判断は `decisions_archive/96_compact_keymap_list.md`。
+**phase 97（Import 時の OS への読み替え・idea_90・暫定 73 v0.6 凍結）完了 2026-12-10・Windows の実機目視 OK・refactor_check 不要。次フェーズ未確定。** worktree `claude/adoring-kowalevski-3de9a1`（push はユーザー）。
+直前の phase 97 の要点: 規則の本体は正本 `key_input.md` §7.10。domain `keyseq/domain/os_adaptation/`（`names.py` = 修飾キー・押す側 / 出す側・例外表と `MAC_ONLY_MODIFIER_NAMES` / `WINDOWS_ONLY_MODIFIER_NAMES`〔両 backend の `accepts_key_name` が使う〕/ `adapt.py` = `AdaptationDecision` の判定と読み替え〔重なり・キー置換の 1 対・件数 = 書き換えた文字列の数〕/ `paths.py`）・application `config_service/import_adaptation.py`（`load_import_candidate` は `load_legacy_runtime_data` 経由・`adapt_import_data`・Export の `apply_export_source_os`）・presentation `controllers/config_io/import_os_adaptation.py`（今の OS は `get_backend().platform_key`・`sys.platform` は境界テストで禁止）。ui_terms §4 は「問いと別の操作を はい / いいえ に割り当てない」の意図を明記済み。保留 P2・L4 と判断は `decisions_archive/97_import_os_adaptation.md`。
 **運用の追加（2026-12-10）**: フェーズ完了時は `/save_state` → `/save_handoff` で handoff.md も再生成する（`.claude/rules/task_execution.md`「フェーズ完了時」）。
 **Windows の tests 全体の既知の失敗 39 件**（2026-12-10 実測・phase 95 の前の HEAD でも同じ）: パス予約・保存先の重なり系 9 モジュール（`test_save_destination_overlap` 10 / `test_child_path_reservation` 9 / `test_cross_kind_child_path_reservation` 4 / `test_final_review_application_fixes` 4 / `test_save_nearby_relocation` 4 / `test_vacated_paths` 4 / `test_disk_reference_check` 2 / `test_disk_reference_chain` 1 / `test_integration_review_fixes` 1）。パス区切り `\` と `/` の期待値。回帰判定はこの件数と比べる。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
@@ -44,6 +44,7 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 **Mac（フェーズ外の起動時の透明化・2026-12-10）**: compile clean / tests 2516・skip 35 / tests_ui は幅保存の 2 モジュール 43 件 OK / smoke pass。
 **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
 **Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
+**Windows（phase 97 完了時・2026-12-10）**: compile clean / tests 2656・failures は既知の 39 件のみ / tests_ui 1641・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ（task_03 時点）。
 **Windows（phase 96 完了時・2026-12-10）**: compile clean / tests 全体は既知の 39 件のみ（task_01 時点）/ tests_ui の簡易表示 4 モジュール pass。
 **Windows（phase 95 完了時・2026-12-10）**: compile clean / tests 2591・failures 39（上の既知）・skip 21 / tests_ui は layout 関連の 2 モジュール OK / smoke pass。
 直近の全体の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
@@ -66,7 +67,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 
 ## 次アクション（session.md.next_action より）
 - 次フェーズの方針をユーザーに確認（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
-- push はユーザー（`claude/adoring-kowalevski-3de9a1` 未 push）。候補: idea_90（Import の OS 読み替え）・idea_91（設定値を config.json へ）。
+- push はユーザー（`claude/adoring-kowalevski-3de9a1` 未 push）。候補: idea_91（設定値を config.json へ）。
 
 ## 運用インフラ
 
@@ -144,7 +145,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 96_compact_keymap_list / 95_key_symbols_minor_cleanups / 94_capture_field_clipboard_guard）。
+  （直近 3 件: 97_import_os_adaptation / 96_compact_keymap_list / 95_key_symbols_minor_cleanups）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/

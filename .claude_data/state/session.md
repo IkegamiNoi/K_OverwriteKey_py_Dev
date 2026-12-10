@@ -4,32 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-11T01:30:00
-phase: **phase 97（Import 時の OS への読み替え・idea_90・暫定 73 v0.6）・暫定仕様先行モード・task_01〜03 完了・task_04 の統合レビューと正本反映まで完了（2c993281）・次はユーザーの実機目視 → 締め**。次採番 = phase 98 / 暫定 74 / decisions 98 / 提案書 35 / idea 92
-直前の完了フェーズ = **phase 96**（簡易表示のキーマップ一覧の欄・`decisions_archive/96_compact_keymap_list.md`）
-last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 97 の task_01〜04 途中）。push はユーザー
+last_updated: 2026-12-10T23:50:00
+phase: **アクティブなフェーズ = なし**（phase 97 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 98 / 暫定 74 / decisions 98 / 提案書 35 / idea 92
+直前の完了フェーズ = **phase 97**（Import 時の OS への読み替え・`decisions_archive/97_import_os_adaptation.md`）
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 97 完了まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 97: 実装（domain os_adaptation・application import_adaptation・presentation import_os_adaptation）・統合レビュー 2 本の採否反映・正本反映（key_input §7.10 新設ほか）・refactor_check = 不要 まで完了。ユーザーの実機目視待ち。**
-mode: in_progress
+focus: **phase 97（Import 時の OS への読み替え・idea_90・暫定 73 v0.6 凍結）完了 2026-12-10・Windows の実機目視 OK・refactor_check 不要。次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-11T01:30:00
+ts: 2026-12-10T23:50:00
 who: main
 summary: |
-  phase 97 task_01（b533b5c9）・task_02（96bf0407）・task_03（6adde110・0da8e634 確認の本文の割り当て行の削除〔ui_terms §4 の意図をユーザーと確認〕）を Codex 実装 → verifier → reviewer 採用で完了。
-  task_04: deep-reviewer + codex-reviewer → ユーザー判断（P3・L5 を直す / M1・M2・L1〜L3・data_schema 3 点を正本へ / P2・L4 保留 / L6 除外）→ 修正・正本反映（b2daba4b・2c993281）。正本反映の reviewer = 採用。refactor_check = 不要（M1〜M6 該当なし・12 ファイル）。
+  ユーザーの実機目視 OK を受けて phase 97 を締めた: 暫定 73 の凍結・history/README・decisions_archive/97（phase 97 の判断を decisions.md から移し索引に 1 行）・current.md の完了記載（直近 3 件 = 97/96/95）・idea_90 を INDEX_done へ・handoff の再生成。
 result_files:
-  - keyseq/domain/os_adaptation/
-  - keyseq/application/config_service/import_adaptation.py
-  - keyseq/presentation/controllers/config_io/import_os_adaptation.py
-  - instructions/common/spec_detail/key_input.md（§7.10）
-verified: tests 全体 = 既知 39 件のみ / tests_ui 全体 = 既知 2 件（test_save_nearby_relocation_rows）のみ（task_03 時点）・修正後の対象モジュール pass
+  - .claude_data/state/decisions_archive/97_import_os_adaptation.md
+  - instructions/phase/current.md
+  - instructions/history/73_import_os_adaptation.md
+verified: 文書のみ（コードは b1bb2835 から不変。tests 全体 = 既知 39 件のみ / tests_ui 全体 = 既知 2 件のみ）
 
 ## next_action
-- ユーザーの Windows 実機目視の結果を待つ（Export のファイルに source_os・他方の OS のキー名を含むファイルの Import で確認 はい / いいえ / キャンセル・結果の知らせ）。
-- OK なら締め: 暫定 73 の凍結・history/README の 73・decisions_archive/97_import_os_adaptation.md + decisions の索引・current.md の完了記載（次採番 98/74/98/35/92・直近 3 件）・idea_90 を INDEX_done へ・refactor_check 不要を記録・/save_state → /save_handoff・コミット。push はユーザー。
+- 次フェーズの方針をユーザーに確認（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`。候補: idea_91〔設定値を config.json へ〕）。決まったら `/phase_start`。
+- push はユーザー（`claude/adoring-kowalevski-3de9a1` 未 push）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
