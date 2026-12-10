@@ -83,6 +83,7 @@ description: 新フェーズを instructions/phase/NN_<topic>/ に起票し curr
 ## フェーズ完了時（参考・本コマンドの範囲外）
 
 - 正本反映タスク完了後に `/refactor_check` を実行してから完了扱いにする（CLAUDE.md）。
+- 完了の記載の後に `/save_state` → `/save_handoff` で handoff.md を再生成する（`.claude/rules/task_execution.md`「フェーズ完了時」）。
 - `decisions_archive/<NN_topic>.md` の作成・current.md の完了記載・暫定仕様の凍結は
   最終タスク（正本反映）に含める。
 

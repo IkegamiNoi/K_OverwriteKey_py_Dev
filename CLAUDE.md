@@ -24,7 +24,7 @@
 セッション中断時にトークン消費を抑えて再開できるよう、以下を維持する:
 
 - `.claude_data/state/session.md` — 現在状態。`/save_state` で手動セーブ
-- `.claude_data/state/handoff.md` — 再開プロンプト。`/save_handoff` で再生成
+- `.claude_data/state/handoff.md` — 再開プロンプト。`/save_handoff` で再生成（**フェーズ完了時は必ず再生成**・`.claude/rules/task_execution.md`「フェーズ完了時」）
 - `.claude_data/state/decisions.md` — 採用/修正採用/保留/除外 の判断履歴
 
 フェーズ / タスクの進捗記録は `instructions/phase/current.md` へ一本化する。

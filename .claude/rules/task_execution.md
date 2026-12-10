@@ -49,6 +49,8 @@
 - 起票元 idea がある場合: `instructions/backlog/INDEX.md` の該当行を完了 / クローズ状態に
   更新して `instructions/backlog/INDEX_done.md` へ移動する
 - `/refactor_check` の実行と、判定結果の完了報告への記載（CLAUDE.md）
+- 最後に `/save_state` → `/save_handoff` で session.md と **handoff.md** を完了状態へ更新し、完了のコミットに含める
+  （実機目視待ちなどで完了の記載を後から切り替えた場合も、その切替のときに再生成する。2026-12-10 ユーザー指示）
 
 ---
 

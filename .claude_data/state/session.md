@@ -20,10 +20,15 @@ who: user
 summary: |
   ユーザーが Windows で実機目視 OK（切替・追加・選んでいる外部レイアウトの削除）。macOS の目視は不要とメインが判断（OS 差の無い presentation のロジックのみ）。
   current.md を完了の記載へ切り替え（直前の完了 = 95・94・93）・decisions_archive/95 の残件を更新。
+  ユーザー指示「フェーズ完了時は handoff.md も更新」→ `.claude/rules/task_execution.md`「フェーズ完了時」・CLAUDE.md・`/phase_start` の参考の節に `/save_state` → `/save_handoff` を追加し、handoff.md を再生成。
 result_files:
   - instructions/phase/current.md
   - .claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md
   - .claude_data/state/session.md
+  - .claude/rules/task_execution.md
+  - CLAUDE.md
+  - .claude/skills/phase_start/SKILL.md
+  - .claude_data/state/handoff.md
 verified: Windows 実機目視 OK（ユーザー）・テストは 99e88d2f の時点で実測済み（tests 全体は既存の 39 件の失敗のみ）
 
 ## next_action

@@ -15,8 +15,8 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 94 完了 2026-12-09・次フェーズ未確定）。
-   次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89（暫定 47 は idea_53 で保留中の番号）
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = なし**・phase 95 完了 2026-12-10・次フェーズ未確定）。
+   次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
@@ -24,9 +24,10 @@
    **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜72）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**フェーズ外: 起動時のちらつき（組み立て途中の配置が見える）を透明化で修正・コミット済み・実機目視 OK（2026-12-10）。次フェーズ未確定。** worktree `claude/determined-austin-96aa32`（最新 = 95a14ba1・push はユーザー）。
-フェーズ外の要点: 起動時に App を `-alpha` 0 → `PaneLayoutController.apply_initial_widths` の `finally` で `App.reveal_startup_window()`（1 回だけ・保険 3 秒 `STARTUP_REVEAL_FALLBACK_MS`）。withdraw は実寸が測れず不可。正本 = `features.md` §4.6「起動時の表示」・判断 = `decisions.md` 末尾。
-直前の phase 94 の要点（キーの記録中に記録欄が貼り付けをしない）: 記録の入口 #1・#2・#5・#6 の記録中だけ、記録欄のクラスの bindtag を `<<Paste>>`・`<<Cut>>`・`<<Copy>>` を除いた写しの tag に差し替える（`presentation/capture_field_clipboard.py`）。先頭 tag で `"break"` する方式は窓の記録まで止めるので不可。正本 = `key_input.md` §7.4。判断は `decisions_archive/94_capture_field_clipboard_guard.md`。
+**phase 95（レイアウトの key_symbols まわりの小さな整理・idea_73）完了 2026-12-10・Windows の実機目視 OK。次フェーズ未確定。** worktree `claude/zealous-ellis-54eae4`（push はユーザー）。
+直前の phase 95 の要点: 表を取る公開の入口 = `LayoutController.current_key_symbols()`（例外は記録して None）/ 警告とその追加の一時メッセージの名前 = `_layout_display_label`（ドロップダウンの表示と同じ・正本 `features.md` §4.6）/ レイアウトの変更の後の描き直しの唯一の入口 = `_refresh_lists_after_layout_change`（キーボードUIは `refresh_triggers` の末尾が描き直す・`reload_keyboard_layouts` / `sync_keyboard_layout_controls` の `refresh_window`・`set_keyboard_layout_selection` の `refresh`）。選んでいるレイアウトの削除は描き直してから保存。判断は `decisions_archive/95_key_symbols_minor_cleanups.md`。
+**運用の追加（2026-12-10）**: フェーズ完了時は `/save_state` → `/save_handoff` で handoff.md も再生成する（`.claude/rules/task_execution.md`「フェーズ完了時」）。
+**Windows の tests 全体の既知の失敗 39 件**（2026-12-10 実測・phase 95 の前の HEAD でも同じ）: パス予約・保存先の重なり系 9 モジュール（`test_save_destination_overlap` 10 / `test_child_path_reservation` 9 / `test_cross_kind_child_path_reservation` 4 / `test_final_review_application_fixes` 4 / `test_save_nearby_relocation` 4 / `test_vacated_paths` 4 / `test_disk_reference_check` 2 / `test_disk_reference_chain` 1 / `test_integration_review_fixes` 1）。パス区切り `\` と `/` の期待値。回帰判定はこの件数と比べる。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
 **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 **Mac の注意（phase 83 で実測）**: 画面のロック中は Tk が止まり、フォーカスを見るテストが落ちる。Python が落ちると次の起動で「ウインドウを再度開きますか？」の確認で止まる。
@@ -43,7 +44,8 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 **Mac（フェーズ外の起動時の透明化・2026-12-10）**: compile clean / tests 2516・skip 35 / tests_ui は幅保存の 2 モジュール 43 件 OK / smoke pass。
 **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
 **Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
-直近の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
+**Windows（phase 95 完了時・2026-12-10）**: compile clean / tests 2591・failures 39（上の既知）・skip 21 / tests_ui は layout 関連の 2 モジュール OK / smoke pass。
+直近の全体の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
 **Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 **Mac（phase 88 完了時・2026-12-02）**: tests 2343・skip 35 / tests_ui は phase 88 の対象 12 モジュール中 11 pass（`test_keymap_set_history_flow` の 1 件はフォーカスの期待で phase 88 前から失敗・ほかに `test_action_dialog_control` 5・`test_dialog_initial_focus` 1・`test_preset_manager_range_drag` 1 も既存）/ smoke pass。
 **Mac（phase 87 完了時・2026-11-30・`../../../.venv/bin/python`・Homebrew 3.13 + Tk 9.1.0）**: compile clean / tests 2324 件・失敗 0・skip 35 / tests_ui はモジュールごと（task_04 で 87 本中 81 pass・揺れ 4 本は再実行で pass・退行 2 本は task_04a で解消。task_04b で help / modal 系など 16 モジュール pass）/ smoke pass。**Mac の窓の不具合は実際の App で本物のクリック（Quartz の CGEventPost）を送る probe で実測する**（プログラムからの呼び出しでは再現しないことが多い・scratchpad の probe は消える）。**画面のロック中は `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
@@ -63,7 +65,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 
 ## 次アクション（session.md.next_action より）
 - 次フェーズの方針をユーザーに確認（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`）。決まったら `/phase_start`。
-- push はユーザー（`claude/determined-austin-96aa32` 未 push）。
+- push はユーザー（`claude/zealous-ellis-54eae4` 未 push）。
 
 ## 運用インフラ
 
@@ -141,7 +143,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
   **sed の区切り文字が置換文字列に含まれると壊れる**（`/` を含むなら `|` を使う）。複数行のコミットメッセージは `git commit -F -`。
   **heredoc で書いた行は LF になる**（CRLF のファイルへ差し込んだら `sed -i 's/\r$//; s/$/\r/'` で揃える）。
 - 完了フェーズの詳細・判断は `decisions.md`「アーカイブ索引」+ `decisions_archive/<phase>.md` が正
-  （直近 3 件: 94_capture_field_clipboard_guard / 93_disk_reference_chain_protection / 92_cross_kind_child_path_reservation）。
+  （直近 3 件: 95_key_symbols_minor_cleanups / 94_capture_field_clipboard_guard / 93_disk_reference_chain_protection）。
 - 未着手・保留の idea は `instructions/backlog/INDEX.md` を見る。モデル ID の更新は `/model_update`（系統ごとに版が独立・稼働側とモード変種を揃える）。
 - 別タスク化候補: 「同型スケルトンの共通化」（単純な `bind("<Escape>", destroy)` 等）/ M4（`_apply_initial_focus` の位置・保留）/
   `tests_ui/test_minimize_grab_custody.py`（603 行）の分割 / 「キーがあれば coerce_label」5 箇所（提案書 12 見送り）/
