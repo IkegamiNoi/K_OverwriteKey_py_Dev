@@ -4,31 +4,31 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T23:59:00
-phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4 ユーザー確定済）・暫定仕様先行モード・起票済み・task_01 未着手**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
+last_updated: 2026-12-11T00:55:00
+phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4）・暫定仕様先行モード・task_01〜03 完了（a98625a3・591a16fa・ad620874）・task_04 の統合レビュー 2 本まで済・採否のユーザー判断待ち**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 97**（Import 時の OS への読み替え・`decisions_archive/97_import_os_adaptation.md`）
-last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 起票まで）。push はユーザー
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 task_03 + 統合レビューの記録まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98: task_01〜03（application の API・presentation の適用・操作の書き込み先を config.json へ）完了。次は task_04（統合レビュー・正本反映・実機目視）。**
+focus: **phase 98: task_01〜03 完了・task_04 の統合レビュー（deep-reviewer = 採用 / codex-reviewer = 指摘 3）の採否をユーザーに確認中（不在のため停止）。**
 mode: in_progress
 presence: away（戻る予定 未定）
 
 ## last_action
-ts: 2026-12-10T23:59:00
+ts: 2026-12-11T00:55:00
 who: main
 summary: |
-  phase 97 の締め（0753c5a7）の後、idea_91 に着手。codex-explorer で構成セットの最上位キーを洗い出し（実測で debug_jis_special_key_events も発見）→ ユーザー確定（5 キー・config.json へ完全に移す・既存の値は常に無視）→ 暫定 74 起票。
-  deep-reviewer = 修正して採用（適用点・`_startup_settings` が正・入口台帳 §5.8.8 等）→ Q1〜Q3 ユーザー確定 → Codex 敵対的レビュー = needs-attention（high 3・medium 3）→ ユーザー判断 ①〜④ 反映・⑤⑥ 受容 → v0.4 確定。phase 98 起票・reviewer 整合チェック = 採用。
+  不在モードで phase 98 を連続実行。task_01（application の 5 キーの正規化・適用 API・構成セット / Export / Import から外す）・task_02（`App.replace_runtime_data` で App.data に入れるときに当てる・Welcome の配列を config.json へ）・task_03（4 つの操作を config.json に書いてから当てる・`StartupIo.write_environment_settings`）を各 codex-delegating-implementer → verifier → reviewer 採用でコミット。task_03 は reviewer の修正 1 件（未使用の `apply_keyboard_show_physical_key_labels` 削除）をメインで反映。
+  task_04 の統合レビュー 2 本: deep-reviewer = 採用（条件 8 △）/ codex-reviewer = 指摘 3。採否 Q1〜Q6 を decisions.md の phase 98 節末尾にまとめて停止。
 result_files:
-  - instructions/history/74_settings_out_of_keymap_set.md
-  - instructions/phase/98_settings_out_of_keymap_set/phase.md
-verified: 文書のみ（コードは phase 97 完了時から不変）
+  - .claude_data/state/decisions.md（phase 98 節・task_04 統合レビューの確認事項 Q1〜Q6）
+verified: tests 2669・失敗 39 = 既知のみ / tests_ui 1665・失敗 2 = 既知のみ（task_03 時点・verifier）
 
 ## next_action
-- phase 98 task_01 を `/task_new` で起票（application: 5 つの値の正規化と適用の API・split 読込と `load_import_candidate` で 5 キーを読まない・`build_keymap_set_payload` と `_sanitize_runtime_for_storage` から外す・サンプルの中身から配列を外す・`adapt.py:141-142` の要否）→ `codex-delegating-implementer` → verifier → reviewer。
-- push はユーザー。
+- **【ユーザー判断待ち】phase 98 task_04 の統合レビューの採否 Q1〜Q6**（`.claude_data/state/decisions.md` の phase 98 節末尾「task_04 統合レビュー」）。推奨: Q1 採用（キーボードUIは runtime の値を読む）/ Q2 受容 / Q3 採用（新規 tests_ui 2 本で `install_bundled_layouts` を差し替え）/ Q4 採用（条件 8 の保存のテスト）/ Q5 採用（起きない入力の Var の assert を消す）/ Q6 保留（refactor_check へ）。
+- 採否が決まったら: 採用分を task_04 の修正として `codex-delegating-implementer`（または量が少なければ `codex-implementer`）→ verifier（tests / tests_ui 全体）→ reviewer。
+- その後 task_04 の正本反映（暫定 74 §11 + 統合レビュー M1 の追加箇所 + codebase_map・L6）→ ユーザーの実機目視（配列の選択・外部配列の追加 / 削除・物理キー名・選んでから実行で構成セットが未保存にならず config.json に入る / 再起動で残る / Welcome で JIS を選ぶ）→ 締め（暫定 74 凍結・decisions_archive/98・current.md・idea_91 を INDEX_done・refactor_check・/save_state → /save_handoff）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
