@@ -683,9 +683,10 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 正本は features.md §4.6「起動時の表示」を直接改訂。透明の間のクリックは受容。
 - 実機目視でちらつきが消えたことをユーザーが確認（2026-12-10）。
 
-## 2026-12-10〜 (phase 98 予定: 構成セットの設定値を config.json へ・idea_91・暫定 74)
+## 2026-12-10〜 (phase 98: 構成セットの設定値を config.json へ・idea_91・暫定 74)
 - ユーザー確定（2026-12-10）: 移すキー = keyboard_layout・external_keyboard_layouts・keyboard_show_physical_key_labels・debug_jis_special_key_events・select_before_run（全体）/ config.json へ完全に移す / 構成セットの既存の値は常に無視。scroll_invert はすでに config.json（対象外）。モード = 暫定仕様先行（複数の正本・探索的）。
 - 起票時 deep-reviewer = 修正して採用（中 7・低 9）→ v0.2。主な修正: 適用点を `_sync_control_vars_from_data` の 1 点に（`apply_global_defaults` は読込の 3 経路を通らない・実測）/ 正は `_startup_settings`（構成セットの保存も config.json を書き直すため）/ 入口台帳 §5.8.8 / キーボードUIに配列の選択は無い / 物理キー名はメニューの遅延 / bool は厳密に / Export は `_sanitize_runtime_for_storage` で外す（旧形式の写しにも）/ Import の読み替えは `load_import_candidate` で落とす / 整理の参照は今のまま。
 - §8 Q1〜Q3 ユーザー確定（推奨どおり）→ v0.3。敵対的レビュー（codex-adversarial-reviewer = needs-attention・high 3 / medium 3）。実測で high ①（保存の戻り値が `App.data` へ直接入り同期を通らない・`keymap_set_io.py:199`）・②（起動時に読む構成セットの指定は差し替え → write_startup → 同期の順・`UiVars` は最初の同期より前・`app.py:179`）を確認。
   ユーザー判断: ①〜④ を反映（runtime の正規化は変えずファイルを読む側だけ止める / 適用は `App.data` に入れるとき / 書いてから当てる / 物理キー名は切り替えた時点の値）・⑤（Welcome の失敗後の別の保存で配列も保存）= 受容・⑥（候補フォルダに置いた配列 JSON の退避）= 受容（Q3 は今のまま）→ v0.4。
   メインの誤り: Q3 の確認で「どちらでも結果は同じ」と伝えたが厳密には違った（⑥）。訂正してユーザーが受容を選択。
+- 暫定 74 v0.4 をユーザー確定（2026-12-10）→ phase 98 起票（4 タスク: application / presentation の適用 / presentation の書き込み / 統合と正本反映）。

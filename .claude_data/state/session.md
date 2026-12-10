@@ -4,30 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T23:50:00
-phase: **アクティブなフェーズ = なし**（phase 97 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 98 / 暫定 74 / decisions 98 / 提案書 35 / idea 92
+last_updated: 2026-12-10T23:59:00
+phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4 ユーザー確定済）・暫定仕様先行モード・起票済み・task_01 未着手**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 97**（Import 時の OS への読み替え・`decisions_archive/97_import_os_adaptation.md`）
-last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 97 完了まで）。push はユーザー
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 起票まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 97（Import 時の OS への読み替え・idea_90・暫定 73 v0.6 凍結）完了 2026-12-10・Windows の実機目視 OK・refactor_check 不要。次フェーズ未確定。**
-mode: completed
+focus: **phase 98: 暫定 74 v0.4 確定（起票時 deep-reviewer・敵対的レビュー〔Codex〕の採否まで反映）・phase.md 起票（reviewer 採用）。次は task_01（application）の起票と実装。**
+mode: in_progress
 
 ## last_action
-ts: 2026-12-10T23:50:00
+ts: 2026-12-10T23:59:00
 who: main
 summary: |
-  ユーザーの実機目視 OK を受けて phase 97 を締めた: 暫定 73 の凍結・history/README・decisions_archive/97（phase 97 の判断を decisions.md から移し索引に 1 行）・current.md の完了記載（直近 3 件 = 97/96/95）・idea_90 を INDEX_done へ・handoff の再生成。
+  phase 97 の締め（0753c5a7）の後、idea_91 に着手。codex-explorer で構成セットの最上位キーを洗い出し（実測で debug_jis_special_key_events も発見）→ ユーザー確定（5 キー・config.json へ完全に移す・既存の値は常に無視）→ 暫定 74 起票。
+  deep-reviewer = 修正して採用（適用点・`_startup_settings` が正・入口台帳 §5.8.8 等）→ Q1〜Q3 ユーザー確定 → Codex 敵対的レビュー = needs-attention（high 3・medium 3）→ ユーザー判断 ①〜④ 反映・⑤⑥ 受容 → v0.4 確定。phase 98 起票・reviewer 整合チェック = 採用。
 result_files:
-  - .claude_data/state/decisions_archive/97_import_os_adaptation.md
-  - instructions/phase/current.md
-  - instructions/history/73_import_os_adaptation.md
-verified: 文書のみ（コードは b1bb2835 から不変。tests 全体 = 既知 39 件のみ / tests_ui 全体 = 既知 2 件のみ）
+  - instructions/history/74_settings_out_of_keymap_set.md
+  - instructions/phase/98_settings_out_of_keymap_set/phase.md
+verified: 文書のみ（コードは phase 97 完了時から不変）
 
 ## next_action
-- 次フェーズの方針をユーザーに確認（`instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`。候補: idea_91〔設定値を config.json へ〕）。決まったら `/phase_start`。
-- push はユーザー（`claude/adoring-kowalevski-3de9a1` 未 push）。
+- phase 98 task_01 を `/task_new` で起票（application: 5 つの値の正規化と適用の API・split 読込と `load_import_candidate` で 5 キーを読まない・`build_keymap_set_payload` と `_sanitize_runtime_for_storage` から外す・サンプルの中身から配列を外す・`adapt.py:141-142` の要否）→ `codex-delegating-implementer` → verifier → reviewer。
+- push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
