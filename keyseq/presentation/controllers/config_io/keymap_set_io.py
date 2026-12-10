@@ -16,6 +16,11 @@ from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets
 from keyseq.domain.config import normalize_identifier
 from keyseq.presentation.controllers.config_io import choice_dialog
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
+from keyseq.presentation.controllers.config_io.import_os_adaptation import (
+    confirm_adaptation,
+    current_os_name,
+    format_adaptation_report,
+)
 from keyseq.presentation.config_paths import FOLDER_KIND_EXPORT, FOLDER_KIND_KEYMAP_SET
 from keyseq.presentation.controllers.config_io.keymap_set_child_save_collection import KeymapSetChildSaveCollector
 from keyseq.presentation.controllers.config_io.save_location_decision import (
@@ -355,7 +360,18 @@ class KeymapSetIo:
         if not path:
             return
         try:
-            self._app.data = self._app.config_service.load_legacy_runtime_data(path)
+            current_os = current_os_name()
+            candidate = self._app.config_service.load_import_candidate(path, current_os)
+            data = candidate.data
+            report_message = ""
+            if candidate.decision is not None:
+                answer = confirm_adaptation(candidate.decision, current_os)
+                if answer is None:
+                    return
+                if answer:
+                    data, report = self._app.config_service.adapt_import_data(data, candidate.decision, current_os)
+                    report_message = format_adaptation_report(report)
+            self._app.data = data
             self._app.config_service.clear_individual_hotkey_presets(self._app.data)
             self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
             self._app.keymap_set_path = ""
@@ -365,7 +381,10 @@ class KeymapSetIo:
             self._app.trigger_panel.refresh_actions()
             self._app.dirty_tracker.set_dirty(True)
             self._app._set_flash_message(tr("config_io.keymap_set.imported_flash"))
-            messagebox.showinfo("Import", tr("config_io.keymap_set.imported_info", path=path))
+            message = tr("config_io.keymap_set.imported_info", path=path)
+            if report_message:
+                message += "\n" + report_message
+            messagebox.showinfo("Import", message)
         except Exception as e:
             self._app._set_flash_message(tr("config_io.keymap_set.import_failed_flash", error=e), auto_clear=False)
             messagebox.showerror(tr("config_io.keymap_set.import_failed_title"), str(e))
@@ -386,7 +405,7 @@ class KeymapSetIo:
         ):
             return
         try:
-            self._app.config_service.export_runtime_data(path, self._app.data)
+            self._app.config_service.export_runtime_data(path, self._app.data, source_os=current_os_name())
             self._app._set_flash_message(tr("config_io.keymap_set.exported_flash"))
             messagebox.showinfo("Export", tr("config_io.keymap_set.exported_info", path=path))
         except Exception as e:

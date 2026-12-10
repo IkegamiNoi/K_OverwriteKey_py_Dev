@@ -64,10 +64,11 @@ class ExportDefaultDestinationTest(unittest.TestCase):
         with patch.object(filedialog, "asksaveasfilename", return_value=path) as dialog, \
                 patch.object(choice_dialog, "ask_choice") as ask, \
                 patch.object(keymap_set_io_module.messagebox, "showinfo") as info, \
+                patch.object(keymap_set_io_module, "current_os_name", return_value="macos"), \
                 patch.object(self.service, "export_runtime_data", wraps=self.service.export_runtime_data) as export:
             self.io.export_config()
         dialog.assert_called_once()
-        export.assert_called_once_with(path, self.app.data)
+        export.assert_called_once_with(path, self.app.data, source_os="macos")
         ask.assert_not_called()
         info.assert_called_once()
         self.assertTrue(os.path.isfile(path))

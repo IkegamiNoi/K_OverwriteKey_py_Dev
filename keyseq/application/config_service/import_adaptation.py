@@ -13,7 +13,7 @@ class ImportCandidate:
 
 
 def load_import_candidate(service, path: str, current_os: str) -> ImportCandidate:
-    data = service.load(path)
+    data = service.load_legacy_runtime_data(path)
     source_os = data.pop("source_os", None)
     return ImportCandidate(data, decide_adaptation(data, source_os, current_os))
 
