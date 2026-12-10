@@ -4,39 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T18:00:00
-phase: instructions/phase/95_key_symbols_minor_cleanups（2026-12-10 起票・直接改訂モード・起票元 idea_73）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89
-直前の完了フェーズ = **phase 94**（`decisions_archive/94_capture_field_clipboard_guard.md`）
-last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 task_02 のコミット）。push はユーザー
+last_updated: 2026-12-10T19:00:00
+phase: なし（phase 95 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89
+直前の完了フェーズ = **phase 95**（`decisions_archive/95_key_symbols_minor_cleanups.md`）
+last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 の完了のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 95（key_symbols の小さな整理）: task_01・task_02 完了・締め済み（archive・codebase_map・INDEX_done・refactor_check 不要）。残り = 実機目視（ユーザー）。**
-mode: pending_review
+focus: **phase 95（レイアウトの key_symbols まわりの小さな整理・idea_73）完了 2026-12-10・Windows の実機目視 OK。次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-10T18:00:00
-who: main
+ts: 2026-12-10T19:00:00
+who: user
 summary: |
-  task_02（L1）: 描き直しの入口を `_refresh_lists_after_layout_change` 1 つにし、切替 / 追加 / 削除で 1 回に（codex-delegating-implementer・既存の期待値の書き漏らしで 2 回停止 → メインが規則で承認）。
-  完了判定前レビュー: deep-reviewer = 修正して採用 / Codex 敵対的 = needs-attention。ユーザー判断「推奨どおり」= 選んでいるレイアウトの削除を「描き直し → 保存」の順へ戻す（codex-implementer）・Codex 指摘 2 は受容。reviewer の指摘で順序のテストをメインが追加。
-  締め: codebase_map 追従・decisions_archive/95・INDEX_done へ idea_73・current.md。refactor_check = 不要。
+  ユーザーが Windows で実機目視 OK（切替・追加・選んでいる外部レイアウトの削除）。macOS の目視は不要とメインが判断（OS 差の無い presentation のロジックのみ）。
+  current.md を完了の記載へ切り替え（直前の完了 = 95・94・93）・decisions_archive/95 の残件を更新。
 result_files:
-  - keyseq/presentation/controllers/layout_controller.py
-  - tests/test_layout_controller_registration.py
-  - tests/test_layout_controller_scan_code.py
-  - tests_ui/test_key_hold_presentation.py
-  - instructions/phase/95_key_symbols_minor_cleanups/tasks/task_02_l1_single_refresh.md
-  - instructions/common/codebase_map.md
-  - .claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md
-  - .claude_data/state/decisions.md
-  - instructions/backlog/INDEX.md
-  - instructions/backlog/INDEX_done.md
   - instructions/phase/current.md
-verified: compileall clean・layout_controller 3 モジュール OK・tests_ui key_hold_presentation 17 / config_io_characterization 62 OK・smoke OK・tests 全体は既存の 39 件の失敗のみ・感度の確認 OK
+  - .claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md
+  - .claude_data/state/session.md
+verified: Windows 実機目視 OK（ユーザー）・テストは 99e88d2f の時点で実測済み（tests 全体は既存の 39 件の失敗のみ）
 
 ## next_action
-- ユーザーの実機目視の結果を受ける: レイアウトのドロップダウンの切替・外部レイアウトの追加・選んでいる外部レイアウトの削除の後に、キーボードUIと一覧が新しいレイアウトの表示になること。OK なら current.md の phase 95 の行を「完了」の記載（直前の完了フェーズ = phase 95・完了フェーズのリンクは直近 3 件）へ切り替え、decisions_archive/95 の残件の実機目視を OK に、session.md を完了状態にしてコミット。NG なら原因を調べて修正タスク。
+- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」と `backlog/INDEX.md`）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
