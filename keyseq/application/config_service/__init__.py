@@ -33,7 +33,7 @@ from keyseq.domain.keymap_triggers import (
     migrate_single_json_triggers,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
-from . import child_file_io, child_save_location, hotkey_presets_files, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
+from . import child_file_io, child_save_location, hotkey_presets_files, import_adaptation, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
 from . import vacated_paths
 
 from keyseq.application.save_plan import RelocationPlan, SavePlan
@@ -192,10 +192,20 @@ class ConfigService:
             return path
 
 
-    def export_runtime_data(self, path: str, data: Any) -> dict[str, Any]:
+    def export_runtime_data(self, path: str, data: Any, *, source_os: str = "") -> dict[str, Any]:
         normalized = ensure_config_compatibility(data, profile=self.default_profile)
-        self.repository.save_json(path, self._sanitize_runtime_for_storage(normalized))
+        payload = self._sanitize_runtime_for_storage(normalized)
+        import_adaptation.apply_export_source_os(payload, source_os)
+        self.repository.save_json(path, payload)
         return normalized
+
+    def load_import_candidate(self, path: str, current_os: str) -> import_adaptation.ImportCandidate:
+        return import_adaptation.load_import_candidate(self, path, current_os)
+
+    def adapt_import_data(
+        self, data: dict[str, Any], decision: import_adaptation.AdaptationDecision, current_os: str,
+    ) -> tuple[dict, import_adaptation.AdaptationReport]:
+        return import_adaptation.adapt_import_data(data, decision, current_os)
 
     def load_keymap_file(
         self,

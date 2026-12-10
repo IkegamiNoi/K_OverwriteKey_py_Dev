@@ -689,3 +689,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - phase.md の整合チェック（reviewer）= 修正して採用（key_hold は入れ替えだけ・task_01 に §6・task_03 に特性テストの行・task_04 に README 凍結と handoff）→ 反映。
 - task_01（2026-12-10）: `codex-delegating-implementer`・テストはサブエージェント（gpt-6-luna）に委任と自己申告。verifier: 対象 10 モジュール 214 件 pass・tests 全体 2643 件の失敗は既知の 39 件のみ。reviewer = 完了可（採用）。
   Codex の判断「キー置換は 1 対単位・片側が残れば対ごと残す」を採用し暫定 73 §5.5 に明記（v0.5）。参考: 件数は変更した文字列フィールド数（1 対 = 2・target も数える）→ task_03 の文言で留意 / 重なりの理由が unmapped 等を上書きしうる（見た目のみ・受容）。
+- task_02（2026-12-10）: `codex-implementer`（Luna 単独）。テストの不足（分離保存・foreign_only の推定・load との一致・実際の読み替え）を 2 回の再開で補わせた。Export の戻り値は入力の runtime の正規化なので古い `source_os` が残るのが正しく、テストの誤った期待をメインが直した。verifier: 対象 9 モジュール pass・tests 全体は既知の 39 件のみ。reviewer = 完了可。任意の指摘（`ConfigService.adapt_import_data` の型注釈）は反映。task_03 で Export の呼び出し元へ今の OS を渡す配線を忘れないこと。
