@@ -272,6 +272,34 @@ class EnvironmentSettingsTest(unittest.TestCase):
         self.assertNotIn(external_path, repr(candidate.data))
         self.assertNotIn(external_path, repr(report))
 
+    def test_save_preserves_startup_environment_settings_on_disk_and_in_returned_payload(self):
+        with tempfile.TemporaryDirectory() as root:
+            startup_data = {
+                "keyboard_layout": "startup_layout",
+                "external_keyboard_layouts": [{"path": "user/keylayouts/startup.json"}],
+                "keyboard_show_physical_key_labels": True,
+                "debug_jis_special_key_events": True,
+                "select_before_run": True,
+            }
+            runtime = self.service.new_default_data()
+            runtime.update({
+                "keyboard_layout": "runtime_layout",
+                "external_keyboard_layouts": [{"path": "user/keylayouts/runtime.json"}],
+                "keyboard_show_physical_key_labels": False,
+                "debug_jis_special_key_events": False,
+                "select_before_run": False,
+            })
+
+            _saved, startup = self.service.save_runtime_data(
+                "", runtime, config_root=root, startup_data=startup_data,
+            )
+            disk_payload = self.service.repository.load_json(os.path.join(root, "config.json"))
+
+        for payload_name, payload in (("config.json", disk_payload), ("startup", startup)):
+            with self.subTest(payload=payload_name):
+                for key, value in startup_data.items():
+                    self.assertEqual(payload[key], value, key)
+
 
 if __name__ == "__main__":
     unittest.main()

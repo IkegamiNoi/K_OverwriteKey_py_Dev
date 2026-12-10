@@ -323,6 +323,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
       `write_global_hook_keys(*, stop_key, toggle_key) -> bool`（hook キーの全体既定書き込み）。
       **全体既定を書くのはこの 1 本のみ**。ConfigService 側に read-modify-write な保存 API を
       作らない（`_startup_settings` と config.json が乖離すると次の `write_startup` が hook キーを消す）
+    - `write_environment_settings(updates) -> bool`（phase 98）: キーボード配列などの 5 キーのうち `_startup_settings`（正規化済み）と違うキーだけを 1 回の `write_startup` で書き、成功したら `_startup_settings` と runtime に当てる（失敗時は当てない・呼び出し元が画面の部品だけ戻す）
     - `write_startup` の保存失敗表示（`showerror`）は `hook.suspend_hook_for_dialog()` → `finally: resume_hook_after_dialog()` で囲む
       （表示中はフック停止。フォント変更・幅の保存など全呼び出し元に効く。phase 18）
   - HotkeyPresetsIo（hotkey_presets_io.py = `app.hotkey_presets_io`）: プリセットの即時保存。
@@ -949,7 +950,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
 - phase 84（レイアウトごとのキー名の記号の上書き。仕様 = `features.md` §4.6「レイアウトの JSON の `key_symbols`」「記号キーのキー名の表示」・§4.5「一時的な案内」の下敷き。判断 = `decisions_archive/84_layout_key_symbols.md`）:
   - 読込: `keyboard_layouts._read_key_symbols`（不正なら例外にせず表を空・理由を 1 つ）→ `KeyboardLayout.key_symbols`（正規化済みの組の tuple）・`key_symbols_invalid_reason`（空 = 不正でない・翻訳済みの理由）・`key_symbol_map`（dict を返すプロパティ）
   - 表示: domain の `key_symbols.display_key_name(name, key_symbols)`（表を `normalize_key_name` で引く → `KEY_SYMBOLS` → キー名）・`config.format_trigger_list_item` / `format_action_list_item` / `key_hold.format_key_hold_value` はキーワード引数 `key_symbols`（既定 None・domain はレイアウトを参照しない）。presentation は `LayoutController.current_key_symbols()`（選んでいるレイアウトの `key_symbol_map`・例外は `_LOG.exception` で記録して None・phase 95）を公開の入口にし、`TriggerPanelController._current_key_symbols`（`app.layout` が無ければ None・あれば委譲）から `refresh_triggers`・`refresh_actions`（`build_action_rows`）・「次に実行」の要約（`format_next_action_summary`）へ、`CallViewController._render_rows` は `app.layout.current_key_symbols()` を直接（`layout` が無ければ None）渡す。`keyboard_window.redraw` は表をループの前に 1 回だけ取り（phase 95）、`key_display_name` → `display_key_name(display, key_symbols)`
-  - 描き直し: `LayoutController._refresh_lists_after_layout_change` がレイアウトの変更の後の描き直しの唯一の入口（`trigger_panel` があれば `refresh_triggers` + `refresh_actions`〔キーボードUIは `refresh_triggers` の末尾で描き直す〕・無ければ `refresh_keyboard_window` だけ・phase 95 で 1 操作 1 回に）。`on_keyboard_layout_selected`・`add_external_keyboard_layout`・選んでいないレイアウトの `delete_keyboard_layout` は `reload_keyboard_layouts(refresh_window=False)` の直後に 1 回、`set_keyboard_layout_selection` は `refresh=True`（既定）なら `persist` の判定の前に 1 回。選んでいるレイアウトの削除は `set_keyboard_layout_selection(persist=True)`（保存のダイアログより前に描き直す）→ 成功なら `reload_keyboard_layouts(refresh_window=False)` だけ。`sync_keyboard_layout_controls` / `reload_keyboard_layouts` は `refresh_window=True`（既定・起動と構成の読込）でキーボードUIだけ描き直し、一覧は描き直さない
+  - 描き直し: `LayoutController._refresh_lists_after_layout_change` がレイアウトの変更の後の描き直しの唯一の入口（`trigger_panel` があれば `refresh_triggers` + `refresh_actions`〔キーボードUIは `refresh_triggers` の末尾で描き直す〕・無ければ `refresh_keyboard_window` だけ・phase 95 で 1 操作 1 回に）。`on_keyboard_layout_selected`・`add_external_keyboard_layout`・`delete_keyboard_layout`（選んでいるレイアウトの削除も・phase 98 から config.json に書いて成功した後）は `reload_keyboard_layouts(refresh_window=False)` の直後に 1 回、`set_keyboard_layout_selection` は `refresh=True`（既定）なら id を決めた後に 1 回。`sync_keyboard_layout_controls` / `reload_keyboard_layouts` は `refresh_window=True`（既定・起動と構成の読込）でキーボードUIだけ描き直し、一覧は描き直さない
   - 警告: `App.set_flash_underlay` / `_flash_underlay`（一時メッセージ領域の下敷き・欄の文言は `App._show_flash_area`〔一時メッセージ、無ければ下敷き・提案書 30〕の 1 か所で決め、`_set_flash_message` / `_clear_flash_message` / `_refresh_status_bar` / `set_flash_underlay` から呼ぶ・`_flash_message` の意味は不変）。`LayoutController._refresh_active_layout` の末尾で選んでいるレイアウトの理由から決め直す（警告の中の名前は `_layout_display_label` = ドロップダウンの表示と同じ・追加の一時メッセージも同じ・phase 95）。追加は `keyboard.layout.added_key_symbols_ignored`
   - 見本: `config/user/keylayout/jis.json`（`backslash` / `\` / `ro` → `＼`）・`us_tkl.json`（空の `{}`）・`git add -f`。逆引き（`tk_keys.py` の `KEY_SYMBOLS` の逆引き）は不変
   - テスト: `tests/test_key_symbols.py`・`test_domain_config.py`・`test_key_hold.py`・`test_keyboard_layout_files.py`・`test_layout_controller_registration.py`・`test_app_control_sync.py`・`tests_ui/test_action_list_rendering.py`・`test_keyboard_key_text.py`・`test_key_hold_presentation.py`
@@ -1094,6 +1095,19 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
 - 構造テストの区分: `GridEditorWindow` は `tests_ui/test_dialog_teardown_flows.py` の `NESTED_CHILD_DIALOGS`（親のダイアログがフックを止める子）
 
 ---
+
+## キーボード配列などの 5 つの設定（phase 98）
+
+- 仕様 = `data_schema.md` §5.1・§5.4・§5.8.8（A1）/ `features.md` §4.6「キーボード配列などの設定の保存」。
+  5 キー = `keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`（全体）。
+- **正は `App._startup_settings`（config.json の写し）**。runtime にも同名で載せる（読む側は runtime を読む）。
+- application `config_service/environment_settings.py`: `ENVIRONMENT_SETTING_KEYS`・`normalize_environment_settings`（値ごと・bool は厳密）・`apply_environment_settings`（runtime の 5 キーを上書き）。
+  split 読込・`build_keymap_set_payload`・`_sanitize_runtime_for_storage`（Export・旧形式の写し）・`load_import_candidate` は 5 キーを読まない / 書かない。
+- presentation: **`App.data` への代入は `App.replace_runtime_data(data)` を通す**（適用してから代入・本番の代入はすべてここ。`data` は property にしていない）。
+  書き込みは `StartupIo.write_environment_settings`（上記）→ `LayoutController.on_keyboard_layout_selected`・`add_external_keyboard_layout`・`delete_keyboard_layout`・
+  `persist_keyboard_show_physical_key_labels(value)`（`menu_bar._toggle_physical_labels` が切り替えた時点の値を `menu_commands.defer` で渡す）・`App.toggle_select_before_run`。構成セットを未保存にしない。
+  キーボードUIの物理キー名は `refresh_keyboard_window` が runtime の値を読む（Var ではない）。Welcome は選んだ配列を `_startup_settings` に入れ `_finish_first_launch` の `write_startup` で書く。
+- テスト: `tests/test_environment_settings.py`・`test_startup_environment_settings_write.py`・`test_layout_controller_physical_labels.py` / `tests_ui/test_environment_settings_apply.py`・`test_environment_settings_write.py`。
 
 ## Import の OS への読み替え（phase 97）
 

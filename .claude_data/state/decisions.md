@@ -700,4 +700,6 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
   - Q4（deep L1）受け入れ条件 8 の前半（実際の保存で config.json に 5 キー・手書きの `debug_jis_special_key_events` が残る）の専用テストを 1 件足す。推奨 = 採用。
   - Q5（deep L4）`tests_ui/test_environment_settings_apply.py:239-259` が起きない入力で「Var と runtime がずれる」を期待値に固定。推奨 = 採用（Var の assert を消す）。
   - Q6（deep L5）`set_keyboard_layout_selection` に本番の呼び出し元が無い（テストのみ）。推奨 = 保留（`/refactor_check` で判断）。
+  - **ユーザー判断（2026-12-11）: 推奨どおり**（Q1・Q3・Q4・Q5 採用 / Q2 受容 / Q6 保留 = refactor_check で判断）。
+  - 反映（2026-12-11）: codex-delegating-implementer（Sol medium・サブエージェント不使用）→ verifier（4 モジュール 33 OK・tests 2670 失敗 39 = 既知・tests_ui 1665 失敗 2 = 既知・config/ 変化なし）→ reviewer = 採用。Q3 は apply 側が差し替え済みだったため write 側の 1 ファイルのみ（Codex の「2 本」は 1 本が該当）。正本反映（data_schema §5.1・§5.2・§5.3・§5.4・§5.5・§5.9.1・§5.14・5_08_08 A1・5_08_09 / features §4.2.11・§4.4・§4.6 新節「キーボード配列などの設定の保存」・Welcome・§4.8 / key_input §7.10 / codebase_map）はメイン。
   - 確認不要で task_04 に入れる: M1（正本の改訂箇所の追加・`data_schema.md:64・83-90・275・408`・`features.md:359-361・525・1080・1083`・`key_input.md:396`・codebase_map）・L6（codebase_map に「代入は `replace_runtime_data` を通す」）。除外: L7（KeyError は呼び出し元が 5 キーのみ・外部配列の書き直しは §3 違反でない）。

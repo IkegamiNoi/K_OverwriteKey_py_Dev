@@ -12,8 +12,12 @@
 **「削除禁止」の例外＝生成停止（能動削除ではない）**: 役目を終えたキーは
 **payload の生成を止める**ことで、再保存時に自然に消える形にしてよい。
 既存ファイルから**能動的に削除（`pop` 等）はしない**。
-**現在、恒久的に生成を止めているキーは無い**（構成セットの `hotkey_presets_path` は
-**構成セット専用プリセットの指定**として `hotkey_presets_individual` とともに**常に出力する**。§5.10.1）。
+**恒久的に生成を止めているキー**（phase 98）= 構成セット・単一 JSON（Export・構成セットの保存で残す旧形式の写し）の最上位の
+`keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`
+（`config/config.json` へ移した・§5.4）。**読込（split・Import・読み込み履歴）もこれらを読まない**（読まなくなる点だけが意味の変更・ユーザー判断 2026-12-10）。
+キーを持つ既存の構成セットは次に保存したとき消える。旧ビルドで新しい構成セットを開くとキーが無いので既定で動き、旧ビルドで保存し直すとキーが戻る（新ビルドは読まないので無害・受容）。
+トリガーごとの `select_before_run`（出力シーケンス・§5.3）は対象外。
+構成セットの `hotkey_presets_path` は**構成セット専用プリセットの指定**として `hotkey_presets_individual` とともに**常に出力する**（§5.10.1）。
 ただし §5.11.3 のドラッグ用 4 キーは **`drag` が false のとき条件付きで出力しない**
 （同じく能動削除はしない。条件が変われば再び出力される点が上記の「役目を終えたキー」とは異なる）。
 構成セットの `child_save_location`（§5.3）も**書く値が無い保存では出力しない**（同じく条件付き）。
@@ -61,7 +65,7 @@
 * 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）と、構成セットの保存で残す旧形式の単一 JSON の写し（`keep_legacy_copy`・`save_plan_execution.py`）には書かない（Import で取り除くため runtime に残らない）。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
 * `triggers[].actions`（`keymaps[].triggers[].actions` を含む）の要素のスキーマは §5.11（アクション要素）
 * `keymaps[].grid`（任意・phase 56）は個別 JSON と同じ規則（§5.6.1）。単一 JSON の正規化でも保持する
-* 最上位キー `select_before_run`（phase 50）・`counter_starts`（phase 76）は構成セットと同じ規則（§5.3）
+* 最上位キー `counter_starts`（phase 76）は構成セットと同じ規則（§5.3）。最上位の `select_before_run`（全体）と配列等の 5 キーは phase 98 から書かず、あっても読まない（§5.1・`config/config.json` の値を使う・§5.4）
 * `triggers[].key` / `triggers[].label` / `keymaps[].id` / `keymaps[].label` の型が不正な場合は
   §5.1「型不正の共通規則」に従う
 * ただし **`keymaps[].id` の扱いだけは個別 JSON と異なる**。単一 JSON にはファイル名が無く
@@ -82,10 +86,9 @@
 
 #### select_before_run（phase 50）
 
-UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構成セット）とトリガーごと（出力シーケンス）の 2 か所に持ち、**どちらかが真なら対象**。
+UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（`config/config.json`）とトリガーごと（出力シーケンス）の 2 か所に持ち、**どちらかが真なら対象**。
 
-* **構成セット**（全体）: bool・**既定 false**。**bool 型でなければ false**（`hotkey_presets_individual` と同じ・キーの有無や他の値から推論しない）。保存では**常に出力する**。
-  単一 JSON（Import / Export）では**最上位キー** `select_before_run` に同じ規則で持つ（§5.2）
+* **全体**（phase 98 から `config/config.json`・§5.4）: bool・**既定 false**。**bool 型でなければ false**。構成セット・単一 JSON には書かず、最上位にあっても読まない（§5.1）
 * **出力シーケンス**（トリガーごと）: bool・**既定 false**。`run_to_end` と同じ解釈（キーが無ければ false・値があれば `bool()`）。保存（一括・個別）では**常に出力する**
 * **トリガーセット内のトリガー / 単一 JSON のトリガー**（インライン）: `run_to_end` と同じくトリガーの `select_before_run` も読む。トリガーセット内のトリガーは、**参照先の出力シーケンスを読めたら出力シーケンス側の値で上書き**する（出力シーケンスにキーが無ければ false・`run_to_end` と同じ）
 * キーを持たない既存ファイルは false（OFF）として読む。複製・貼り付け・Export はトリガーを丸ごと写すため値を保つ
@@ -132,7 +135,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
 | 保存 | split |
 | 読込 | split |
 | 起動 | split |
-| Import | 単一JSON（読込 → 旧形式の移行 → `source_os` の取り除き・OS への読み替えの確認〔`key_input.md` §7.10・`features.md` §4.4〕→ runtime へ入れる → 個別プリセットの破棄・全体の既定の適用〔個別指定でない停止 / トグルキー・`hotkey_presets` は読み替えの後に全体の既定で上書きされる〕） |
+| Import | 単一JSON（読込〔最上位の配列等の 5 キーを落とす・§5.1・phase 98〕 → 旧形式の移行 → `source_os` の取り除き・OS への読み替えの確認〔`key_input.md` §7.10・`features.md` §4.4〕→ runtime へ入れる → 個別プリセットの破棄・全体の既定の適用〔個別指定でない停止 / トグルキー・`hotkey_presets` は読み替えの後に全体の既定で上書きされる〕） |
 | Export | 単一JSON |
 
 #### 構成セットの保存先と「ファイルなし」状態
@@ -149,7 +152,27 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
   （構成セットの保存 / フォントサイズ変更 / 起動時に読む構成セットの指定 /
   詳細表示の境界線のドラッグを離したとき / 詳細表示のウィンドウ幅を変えたとき / 呼び出し先の表示枠の境界線のドラッグを離したとき〔phase 45〕 /
   簡易表示の出力シーケンス欄の開閉・境界のドラッグを離したとき / 簡易表示のウィンドウの大きさを変えたとき〔phase 48〕 /
-  簡易表示の上部（フック・表示）の開閉〔phase 58〕 / キーボードUIの大きさを変えたとき〔phase 69〕 / 設定メニューで言語を選んだとき〔phase 72〕 / 設定メニューでスクロールの向きを切り替えたとき〔phase 82〕）
+  簡易表示の上部（フック・表示）の開閉〔phase 58〕 / キーボードUIの大きさを変えたとき〔phase 69〕 / 設定メニューで言語を選んだとき〔phase 72〕 / 設定メニューでスクロールの向きを切り替えたとき〔phase 82〕 /
+  Welcome の「はじめる」・キーボード配列の選択・外部配列の追加 / 削除・物理キー名の表示の切り替え・「全トリガーを選んでから実行」の切り替え〔phase 98〕）
+* **`config/config.json` はキーボード配列などの 5 つの設定を持つ**（phase 98・構成セットから移した・§5.1）。キー名は構成セットのときと同じ。
+  **値ごとに判定し、不正・欠けていればその値だけ既定**（エラー表示なし・ファイルは書き換えない）。config.json が無い / 読めないときも既定。bool は `scroll_invert` と同じ厳密な判定（bool 以外は false）
+
+  | キー | 形 | 既定 | 不正の扱い |
+  | --- | --- | --- | --- |
+  | `keyboard_layout` | 文字列（レイアウトの id） | `us_tkl` | 文字列でない・空 → 既定。登録されていない id → 既定のレイアウトへ落とす（`get_fallback_keyboard_layout_id`）。落とした値は書き戻さない |
+  | `external_keyboard_layouts` | 配列（要素は `{"path": <str>}`。文字列の要素も `path` として受ける） | `[]` | 配列でない → 空。dict でも文字列でもない要素・`path` が空の要素は除く。パスは `config_root` 基準の相対か絶対（§5.7） |
+  | `keyboard_show_physical_key_labels` | bool | false | bool 以外 → false |
+  | `debug_jis_special_key_events` | bool | false | bool 以外 → false。**アプリは書かない**（手で書く値。他の書き込み・構成セットの保存は読んだ値をそのまま残す） |
+  | `select_before_run` | bool | false | bool 以外 → false（全体の「全トリガーを選んでから実行」・§5.3） |
+
+  * **正は起動時に読んだ config.json のメモリ上の写し（`_startup_settings`）**。runtime にも同名のキーで載せる（読む側は runtime を読む）。
+    **runtime を `App.data` に入れるとき**（起動・新規作成・サンプル設定に戻す・Welcome・読込・読み込み履歴・Import・起動時に読む構成セットの指定・構成セットの保存が返す runtime）に、写しの 5 つの値で上書きしてから入れる（[§5.8.8](data_schema/5_08_08_runtime_entry_points.md)）。runtime の正規化（`domain/config.py`）は変えない
+  * **書き込みは起動設定の書き出し経路を通す**（`write_startup`）。比較相手は写しの値（正規化したもの）で、同じなら書かない。1 つの操作で変わったキーは 1 回の書き込みにまとめる。
+    **書いてから当てる**: 成功してから写し・runtime・選んでいるレイアウトに当てる。失敗したら当てず、画面の部品（ドロップダウン・チェック）だけ操作の前の値へ戻す（知らせは書き込みのエラー表示）。
+    どの書き込みも**構成セットを保存しない・未保存にしない**（グローバル設定）。操作と書くキーは `features.md` §4.6「キーボード配列などの設定の保存」
+  * Welcome の「はじめる」は選んだ配列（JIS なら `keyboard_layout` = jis.json の id・`external_keyboard_layouts` に `user/keylayout/jis.json`）を写しに入れ、起動設定の書き出し 1 回で書く（失敗したらその起動中は選んだ配列で動く）。
+    受容: 失敗の後に別の設定の書き込みや構成セットの保存が成功すると、配列も一緒に書かれる（`ui_language` と同じ）
+  * 受容: 同じ設定フォルダで 2 つ起動すると片方の書き込みがもう片方の値を消すことがある（[idea_70](../../backlog/idea_70_config_overwrite_on_multiple_instances.md)・config.json の全設定に共通）
 * **`config/config.json` は詳細表示の幅配分の保存値を持つ**（`features.md` §4.6「詳細表示の幅配分」）。
   書き込みは起動設定の書き出し経路 1 本を通す（`orphan_sweep_scan_dirs` と同じ機構。構成セットの保存で
   config.json が書き直されても値は残る）。**キーが無ければ既定で動く**（後方互換）:
@@ -272,8 +295,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
   **参照エントリでは旧記法の文字列を落とさない**（互換のため）
 * **`switch_key` はキー名なので trim + 小文字化**、**パスは（読込時の型正規化としては）trim のみで
   小文字化しない**（§5.7。記録時の区切り文字 `/` への正規化は別途 §5.7 が定める）
-* `external_keyboard_layouts[]` も同様に、要素は dict（`path` を持つ）と文字列の両方を受け、
-  **パスが空になる要素は除去する**（§5.1）
+* `external_keyboard_layouts[]` は phase 98 から構成セットに書かず、split 読込でも読まない（§5.1）。要素の規則（dict と文字列の両方を受け、パスが空になる要素は除去）は `config/config.json` の値に当てる（§5.4）
 
 ### 5.6 個別JSON
 
@@ -405,7 +427,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
 
 * **`config/config.json`（全体既定）**: `hook_stop_key` / `hook_toggle_key` を持つ。
   **正規化して保持**し、空文字を許す（**初期値は空**）。未設定のときは空として扱う
-* **構成セット（個別）**: `hook_keys_individual`（bool・**既定 false**）+ 既存キー（同じ構成セットに持つ「選んでから実行」の全体の設定 `select_before_run` は §5.3）
+* **構成セット（個別）**: `hook_keys_individual`（bool・**既定 false**）+ 既存キー（「選んでから実行」の全体の設定 `select_before_run` は phase 98 から `config/config.json`・§5.3・§5.4）
   `hook_stop_key` / `hook_toggle_key`
 * 構成セットの保存では**この 3 キーを常に出力する**（値が空でも省略しない・§5.1 の既存キー削除禁止）
 
@@ -945,7 +967,7 @@ hotkey の検証エラー・`x` / `y` 不正（§5.11.2）・`to_x` / `to_y` 不
 JSON スキーマは変えない。
 
 * **既定データ = サンプル**: `domain/config.py` の `build_sample_config()` が呼び出しのたびに今の言語のラベルで組み立てる（同梱の原本ファイルは無い）。土台（キーマップ・トリガーなし）は `build_base_config()`。application の入口は `new_default_data()` = サンプル / `new_base_data()` = 土台 / `new_empty_data()` = 土台から作る空
-* **中身**: `hook_keys_individual: true`・`hook_stop_key: "f12"`・`hook_toggle_key: "f1"`・`keyboard_layout: "us_tkl"`（Welcome では選んだ配列に差し替える。JIS なら `external_keyboard_layouts` に `user/keylayout/jis.json` を登録）
+* **中身**: `hook_keys_individual: true`・`hook_stop_key: "f12"`・`hook_toggle_key: "f1"`（キーボード配列は持たない。Welcome で選んだ配列は `config/config.json` に書く・§5.4・phase 98）
 
 | キーマップ | 切替キー | 内容 |
 | --- | --- | --- |

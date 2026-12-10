@@ -31,6 +31,7 @@ class EnvironmentSettingsWriteTest(unittest.TestCase):
         cls.addClassCleanup(stack.close)
         stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
+        stack.enter_context(patch.object(app_module, "install_bundled_layouts"))
         stack.enter_context(patch.object(ConfigService, "load_keymap_set_history",
                                         return_value=({"recent": [], "categories": []}, contracts.HISTORY_OK)))
         stack.enter_context(patch.object(ConfigService, "save_keymap_set_history",

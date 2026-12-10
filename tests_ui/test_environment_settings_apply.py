@@ -255,8 +255,6 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
         for key, value in updated.items():
             self.assertEqual(self.app._startup_settings[key], value, key)
             self.assertEqual(self.app.data[key], value, key)
-        self.assertTrue(self.app.ui_vars.select_before_run_var.get())
-        self.assertTrue(self.app.ui_vars.keyboard_show_physical_key_labels_var.get())
 
     def test_save_as_keeps_environment_settings_and_ui_values(self):
         path = str(Path(self.temporary.name) / "new-set.json")

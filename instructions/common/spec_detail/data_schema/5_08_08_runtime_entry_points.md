@@ -31,6 +31,7 @@
 | L1〜L3 | 構成セットの読込 / 構成セットの変更 / 起動時の構成セット読込 | 通常読込（split 読込）が供給 |
 | N1 | 新規作成直後の再正規化 | 供給不要（E2 の直後に同一 runtime を正規化するだけ）|
 | P1 | **プリセットマネージャでの切替（ON / OFF の両方向）と、OFF でダイアログを開いた時点**の再読込（§5.10.3 の UI 契約）| **注入 API を使わない**。ダイアログ内で切替先（個別 / 共通プリセット）を読み直して**表示を更新するだけ**で、runtime へ反映されるのは **OK を押したときの 1 本**（§5.10.3 の書き手）|
+| A1 | **キーボード配列などの 5 キー**（`keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`・phase 98）| 注入 API・通常読込では**供給しない**。E1〜E5・L1〜L3 と構成セットの保存が返す runtime のどれも、**`App.data` に入れるとき**（`App.replace_runtime_data`）に `config/config.json` の写しの値で上書きする（§5.4）。ファイルの値は読まない |
 
 * **通常読込（L1〜L3）は注入 API を経由しない**。hook キーが §5.9.3 の移行判定を通す
   条件付き注入のため。ただし**供給規則は注入 API と一致させる**（§5.10 の `list | None` 規則）

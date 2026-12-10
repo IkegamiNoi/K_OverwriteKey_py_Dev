@@ -50,6 +50,25 @@ class LayoutControllerPhysicalLabelsTests(unittest.TestCase):
         app.ui_vars.keyboard_show_physical_key_labels_var.set.assert_called_once_with(True)
         controller.refresh_keyboard_window.assert_not_called()
 
+    def test_refresh_uses_app_data_when_physical_label_var_differs(self):
+        controller, app = self.make_controller()
+        del controller.refresh_keyboard_window
+        controller._active_layout = Mock()
+        controller.keyboard_window = Mock()
+        controller.keyboard_window.winfo_exists.return_value = True
+
+        for value in (False, True):
+            with self.subTest(value=value):
+                app.data["keyboard_show_physical_key_labels"] = value
+                app.ui_vars.keyboard_show_physical_key_labels_var.get.return_value = not value
+                controller.keyboard_window.update_from_config.reset_mock()
+
+                controller.refresh_keyboard_window()
+
+                controller.keyboard_window.update_from_config.assert_called_once_with(
+                    app.data, custom_enabled=True, show_physical_key_labels=value,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

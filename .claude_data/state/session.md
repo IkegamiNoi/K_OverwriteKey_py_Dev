@@ -5,15 +5,14 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-11T00:55:00
-phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4）・暫定仕様先行モード・task_01〜03 完了（a98625a3・591a16fa・ad620874）・task_04 の統合レビュー 2 本まで済・採否のユーザー判断待ち**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
+phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4）・暫定仕様先行モード・task_01〜03 完了（a98625a3・591a16fa・ad620874）・task_04 の採否の反映・正本反映まで済・ユーザーの実機目視待ち**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 97**（Import 時の OS への読み替え・`decisions_archive/97_import_os_adaptation.md`）
 last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 task_03 + 統合レビューの記録まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98: task_01〜03 完了・task_04 の統合レビュー（deep-reviewer = 採用 / codex-reviewer = 指摘 3）の採否をユーザーに確認中（不在のため停止）。**
+focus: **phase 98: task_01〜03 完了・task_04 の統合レビューの採否（推奨どおり）の反映と正本反映まで完了。ユーザーの Windows 実機目視待ち → 締め。**
 mode: in_progress
-presence: away（戻る予定 未定）
 
 ## last_action
 ts: 2026-12-11T00:55:00
@@ -26,9 +25,8 @@ result_files:
 verified: tests 2669・失敗 39 = 既知のみ / tests_ui 1665・失敗 2 = 既知のみ（task_03 時点・verifier）
 
 ## next_action
-- **【ユーザー判断待ち】phase 98 task_04 の統合レビューの採否 Q1〜Q6**（`.claude_data/state/decisions.md` の phase 98 節末尾「task_04 統合レビュー」）。推奨: Q1 採用（キーボードUIは runtime の値を読む）/ Q2 受容 / Q3 採用（新規 tests_ui 2 本で `install_bundled_layouts` を差し替え）/ Q4 採用（条件 8 の保存のテスト）/ Q5 採用（起きない入力の Var の assert を消す）/ Q6 保留（refactor_check へ）。
-- 採否が決まったら: 採用分を task_04 の修正として `codex-delegating-implementer`（または量が少なければ `codex-implementer`）→ verifier（tests / tests_ui 全体）→ reviewer。
-- その後 task_04 の正本反映（暫定 74 §11 + 統合レビュー M1 の追加箇所 + codebase_map・L6）→ ユーザーの実機目視（配列の選択・外部配列の追加 / 削除・物理キー名・選んでから実行で構成セットが未保存にならず config.json に入る / 再起動で残る / Welcome で JIS を選ぶ）→ 締め（暫定 74 凍結・decisions_archive/98・current.md・idea_91 を INDEX_done・refactor_check・/save_state → /save_handoff）。push はユーザー。
+- **ユーザーの Windows 実機目視の結果を待つ**: 配列の選択・外部配列の追加 / 削除・物理キー名の表示・全トリガーを選んでから実行で、構成セットが未保存にならず config.json に入る / 再起動で残る / 構成セットの読込・新規作成・Import で値が変わらない / Welcome（初回）で JIS を選ぶと config.json に入る。
+- OK なら締め: 暫定 74 の凍結・`instructions/history/README.md` の 74・`decisions_archive/98_settings_out_of_keymap_set.md` + decisions の索引・current.md の完了記載（次採番 99/75/99/35/92・直近 3 件）・idea_91 を INDEX_done へ・`/refactor_check`（Q6 `set_keyboard_layout_selection` の要否もここで判断）・/save_state → /save_handoff・コミット。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

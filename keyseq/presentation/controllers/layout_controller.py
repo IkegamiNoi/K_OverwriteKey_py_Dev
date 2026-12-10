@@ -214,7 +214,7 @@ class LayoutController:
             window.update_from_config(
                 self._app.data,
                 custom_enabled=True,
-                show_physical_key_labels=bool(self._app.ui_vars.keyboard_show_physical_key_labels_var.get()),
+                show_physical_key_labels=bool(self._app.data.get("keyboard_show_physical_key_labels", False)),
             )
         except Exception:
             pass
