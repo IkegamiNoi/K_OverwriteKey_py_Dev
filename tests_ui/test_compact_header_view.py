@@ -58,8 +58,8 @@ class CompactHeaderViewTest(unittest.TestCase):
         }
         self.addCleanup(self._restore)
         self.app._startup_settings = {}
-        for name in ("hook", "display"):
-            if not self.app.compact_header.open[name]:
+        for name, desired in (("hook", True), ("display", True), ("keymap", False)):
+            if self.app.compact_header.open[name] != desired:
                 self.app.compact_header.toggle(name)
         self.app.show_compact_view()
         self.app.update()
@@ -69,7 +69,7 @@ class CompactHeaderViewTest(unittest.TestCase):
         if self.app._compact_mode:
             self.app.show_full_view()
         self.app._startup_settings = self.saved["startup"]
-        for name in ("hook", "display"):
+        for name in ("hook", "display", "keymap"):
             if self.app.compact_header.open[name] != self.saved["open"][name]:
                 self.app.compact_header.toggle(name)
         self.app.minsize(*self.saved["minsize"])
@@ -78,6 +78,9 @@ class CompactHeaderViewTest(unittest.TestCase):
 
     def test_default_sections_are_open_with_clickable_expander_headings(self):
         view = self.app.compact_view
+        self.assertTrue(self.app.compact_header.open["hook"])
+        self.assertTrue(self.app.compact_header.open["display"])
+        self.assertFalse(self.app.compact_header.open["keymap"])
         self.assertEqual(view.hook_frame.heading.cget("text"), "▾ フック")
         self.assertEqual(view.display_frame.heading.cget("text"), "▾ 表示")
         self.assertEqual(view.hook_frame.cget("text"), "")
@@ -97,7 +100,7 @@ class CompactHeaderViewTest(unittest.TestCase):
         self.assertTrue(app.compact_header.open["display"])
         self._assert_focus(app, view.display_frame.heading)
         write.assert_called_once_with({
-            COMPACT_HEADER_VIEW_KEY: {"hook": True, "display": True},
+            COMPACT_HEADER_VIEW_KEY: {"hook": True, "display": True, "keymap": False},
         })
 
     def test_space_on_open_hook_heading_closes_and_keeps_focus_on_collapsed_heading(self):
@@ -126,6 +129,8 @@ class CompactHeaderViewTest(unittest.TestCase):
             view.hook_heading,
             view.display_frame.heading,
             view.display_heading,
+            view.keymap_frame.heading,
+            view.keymap_heading,
         ):
             with self.subTest(heading=heading):
                 self.assertTrue(heading.cget("takefocus"))
@@ -159,12 +164,12 @@ class CompactHeaderViewTest(unittest.TestCase):
         with patch.object(app.startup_io, "write_startup", return_value=True) as write:
             app.compact_header.toggle("hook")
             write.assert_called_once_with({
-                COMPACT_HEADER_VIEW_KEY: {"hook": False, "display": True},
+                COMPACT_HEADER_VIEW_KEY: {"hook": False, "display": True, "keymap": False},
             })
             write.reset_mock()
             app.compact_header.toggle("display")
             write.assert_called_once_with({
-                "compact_header_view": {"hook": False, "display": False},
+                "compact_header_view": {"hook": False, "display": False, "keymap": False},
             })
 
     def test_saved_invalid_section_value_starts_closed_without_saving(self):
@@ -177,8 +182,10 @@ class CompactHeaderViewTest(unittest.TestCase):
         try:
             self.assertFalse(app.compact_header.open["hook"])
             self.assertTrue(app.compact_header.open["display"])
+            self.assertFalse(app.compact_header.open["keymap"])
             self.assertEqual(app.compact_view.hook_heading.cget("text"), "▸ フック")
             self.assertEqual(app.compact_view.display_frame.heading.cget("text"), "▾ 表示")
+            self.assertEqual(app.compact_view.keymap_heading.cget("text"), "▸ キーマップ")
             write.assert_not_called()
         finally:
             app.destroy()
@@ -234,6 +241,8 @@ class CompactHeaderViewTest(unittest.TestCase):
 
     def test_collapsed_and_reopened_sections_keep_original_padding_and_order(self):
         view = self.app.compact_view
+        if not self.app.compact_header.open["keymap"]:
+            self.app.compact_header.toggle("keymap")
 
         def normalized_pady(widget):
             pady = widget.pack_info()["pady"]
@@ -244,6 +253,7 @@ class CompactHeaderViewTest(unittest.TestCase):
         sections = (
             ("hook", view.hook_frame, view.hook_heading),
             ("display", view.display_frame, view.display_heading),
+            ("keymap", view.keymap_frame, view.keymap_heading),
         )
         original_siblings = view.header_area.pack_slaves()
         original_order = {
@@ -287,7 +297,7 @@ class CompactHeaderViewTest(unittest.TestCase):
         self.assertFalse(app.compact_header.open["hook"])
         self.assertIn(app.compact_view.hook_heading, app.compact_view.header_area.pack_slaves())
         write.assert_called_once_with({
-            COMPACT_HEADER_VIEW_KEY: {"hook": False, "display": True},
+            COMPACT_HEADER_VIEW_KEY: {"hook": False, "display": True, "keymap": False},
         })
         refresh.assert_called_once_with()
 
@@ -314,3 +324,50 @@ class CompactHeaderViewTest(unittest.TestCase):
         app.hook.hook_active = False
         app.hook.sync_hook_toggle_buttons()
         self.assertEqual(hook.hook_toggle_btn.cget("text"), tr(HOOK_START_TEXT))
+
+    def test_keymap_is_closed_by_default_after_display_and_before_trigger_list(self):
+        app = self.app
+        view = app.compact_view
+        self.assertFalse(app.compact_header.open["keymap"])
+        self.assertEqual(view.keymap_heading.cget("text"), "▸ キーマップ")
+        siblings = view.header_area.pack_slaves()
+        self.assertLess(siblings.index(view.display_frame), siblings.index(view.keymap_heading))
+        outer = view.pack_slaves()
+        self.assertLess(outer.index(view.header_area), outer.index(view.main_area))
+        self.assertIn(view.trigger_box, view.main_area.pack_slaves())
+
+    def test_open_keymap_shows_heading_and_list_in_hook_display_keymap_order(self):
+        app = self.app
+        view = app.compact_view
+        app.compact_header.toggle("keymap")
+        app.update_idletasks()
+
+        self.assertEqual(view.keymap_frame.heading.cget("text"), "▾ キーマップ")
+        self.assertTrue(view.keymap_frame.keymap_listbox.winfo_ismapped())
+        siblings = view.header_area.pack_slaves()
+        self.assertLess(siblings.index(view.hook_frame), siblings.index(view.display_frame))
+        self.assertLess(siblings.index(view.display_frame), siblings.index(view.keymap_frame))
+        outer = view.pack_slaves()
+        self.assertLess(outer.index(view.header_area), outer.index(view.main_area))
+        self.assertIn(view.trigger_box, view.main_area.pack_slaves())
+
+    def test_keymap_toggle_saves_all_three_values_once(self):
+        app = self.app
+        with patch.object(app.startup_io, "write_startup", return_value=True) as write:
+            app.compact_header.toggle("keymap")
+            write.assert_called_once_with({
+                COMPACT_HEADER_VIEW_KEY: {"hook": True, "display": True, "keymap": True},
+            })
+            write.reset_mock()
+            app.compact_header.toggle("keymap")
+            write.assert_called_once_with({
+                COMPACT_HEADER_VIEW_KEY: {"hook": True, "display": True, "keymap": False},
+            })
+
+    def test_closing_keymap_moves_focus_to_trigger_list(self):
+        app = self.app
+        app.compact_header.toggle("keymap")
+        app.update()
+        acquire_focus(app, app.compact_view.keymap_frame.keymap_listbox)
+        app.compact_header.toggle("keymap")
+        self._assert_focus(app, app.compact_view.trigger_box.trigger_list)

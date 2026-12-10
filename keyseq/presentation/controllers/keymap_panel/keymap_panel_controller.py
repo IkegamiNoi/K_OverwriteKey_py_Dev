@@ -97,31 +97,20 @@ class KeymapPanelController:
         """keymap 管理一覧の表示内容と選択を更新する。"""
         keymap_box = getattr(getattr(self._app, "full_view", None), "keymap_box", None)
         listbox = getattr(keymap_box, "keymap_listbox", None)
-        if listbox is None:
-            return
-
-        try:
-            listbox.delete(0, tk.END)
-        except Exception:
-            self.sync_keymap_manage_buttons()
+        compact_listbox = self._compact_keymap_listbox()
+        if listbox is None and compact_listbox is None:
             return
 
         keymaps = self._app.keymap_service.get_keymaps(self._app.data)
         if overlap is None:
             overlap = self._app._refresh_key_overlap_report()
-        if not keymaps:
-            listbox.insert(tk.END, tr("keymap_panel.empty"))
-            listbox.selection_clear(0, tk.END)
+        active_id = self._app.keymap_service.get_active_keymap_id(self._app.data)
+        self._refresh_compact_keymap_list(compact_listbox, keymaps, overlap, active_id)
+        if listbox is None:
+            return
+        if not self._draw_keymap_rows(listbox, keymaps, overlap) or not keymaps:
             self.sync_keymap_manage_buttons()
             return
-
-        active_id = self._app.keymap_service.get_active_keymap_id(self._app.data)
-        for index, keymap in enumerate(keymaps):
-            listbox.insert(tk.END, self.format_keymap_list_entry(index, keymap, overlap))
-            keymap_id = normalize_identifier(keymap.get("id", ""))
-            switch_key = self._app.keymap_service.find_switch_key_for_keymap(self._app.data, keymap_id)
-            conflict = overlap.keymap_switch_conflict(keymap_id, switch_key)
-            self._set_keymap_row_color(listbox, index, conflict is not None)
 
         target_index = preferred_index
         if target_index is None:
@@ -146,6 +135,56 @@ class KeymapPanelController:
             select_range(listbox, *select, active=active_index)
             listbox.see(select[1])
         self.sync_keymap_manage_buttons()
+
+    def _compact_keymap_listbox(self):
+        frame = getattr(getattr(self._app, "compact_view", None), "keymap_frame", None)
+        return getattr(frame, "keymap_listbox", None)
+
+    def _draw_keymap_rows(self, listbox, keymaps: list[dict], overlap: KeyOverlapAnalysis) -> bool:
+        try:
+            listbox.delete(0, tk.END)
+        except Exception:
+            return False
+        if not keymaps:
+            listbox.insert(tk.END, tr("keymap_panel.empty"))
+            listbox.selection_clear(0, tk.END)
+            return True
+        for index, keymap in enumerate(keymaps):
+            listbox.insert(tk.END, self.format_keymap_list_entry(index, keymap, overlap))
+            keymap_id = normalize_identifier(keymap.get("id", ""))
+            switch_key = self._app.keymap_service.find_switch_key_for_keymap(self._app.data, keymap_id)
+            conflict = overlap.keymap_switch_conflict(keymap_id, switch_key)
+            self._set_keymap_row_color(listbox, index, conflict is not None)
+        return True
+
+    def _refresh_compact_keymap_list(
+        self, listbox, keymaps: list[dict], overlap: KeyOverlapAnalysis, active_id: str,
+    ) -> None:
+        if listbox is None or not self._draw_keymap_rows(listbox, keymaps, overlap):
+            return
+        listbox.selection_clear(0, tk.END)
+        for index, keymap in enumerate(keymaps):
+            if normalize_identifier(keymap.get("id", "")) == active_id:
+                listbox.selection_set(index)
+                listbox.activate(index)
+                listbox.see(index)
+                break
+
+    def on_compact_keymap_list_select(self, _event=None) -> None:
+        listbox = self._compact_keymap_listbox()
+        if listbox is None:
+            return
+        selection = listbox.curselection()
+        if not selection:
+            return
+        index = int(selection[0])
+        keymaps = self._app.keymap_service.get_keymaps(self._app.data)
+        if not 0 <= index < len(keymaps):
+            return
+        key = normalize_identifier(keymaps[index].get("id", ""))
+        active = self._app.keymap_service.get_active_keymap_id(self._app.data)
+        if key != active:
+            self.activate_keymap_by_id(key, preferred_index=index, show_flash=False)
 
     def on_keymap_list_select(self, _event=None, *, prefer_selection: bool = True) -> None:
         self._keymap_list_edit.commit_selection()

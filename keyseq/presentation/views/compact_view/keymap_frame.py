@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+import tkinter as tk
+from tkinter import ttk
+from typing import TYPE_CHECKING
+
+from keyseq.presentation.tk_platform import primary_modifier
+from keyseq.shared.i18n import tr
+
+if TYPE_CHECKING:
+    from keyseq.presentation.app import App
+
+
+class CompactKeymapFrame(ttk.LabelFrame):
+    def __init__(self, parent, app: App):
+        super().__init__(parent, padding=(10, 6))
+        self.heading = ttk.Label(
+            self, text=tr("view.compact_keymap.heading_open"), anchor="w",
+            cursor="hand2", style="TLabelframe.Label",
+        )
+        self.configure(labelwidget=self.heading)
+        self.keymap_listbox = tk.Listbox(
+            self, height=4, exportselection=False, selectmode="browse",
+        )
+        self.keymap_listbox.bind(
+            "<<ListboxSelect>>", app.keymap_panel.on_compact_keymap_list_select,
+        )
+        self._bind_disabled_operations(primary_modifier(app))
+        scrollbar = ttk.Scrollbar(self, orient="vertical", command=self.keymap_listbox.yview)
+        scrollbar.pack(side="right", fill="y")
+        self.keymap_listbox.pack(side="left", fill="both", expand=True)
+        self.keymap_listbox.configure(yscrollcommand=scrollbar.set)
+
+    def _bind_disabled_operations(self, modifier: str) -> None:
+        for sequence in (
+            "<B1-Motion>", "<Shift-Button-1>", "<Control-Button-1>",
+            "<Double-Button-1>", "<Delete>",
+            f"<{modifier}-c>", f"<{modifier}-C>",
+            f"<{modifier}-v>", f"<{modifier}-V>",
+        ):
+            self.keymap_listbox.bind(sequence, lambda _event: "break")

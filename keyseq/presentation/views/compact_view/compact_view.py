@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from keyseq.presentation.views.compact_view.display_frame import CompactDisplayFrame
 from keyseq.presentation.views.compact_view.hook_frame import CompactHookFrame
+from keyseq.presentation.views.compact_view.keymap_frame import CompactKeymapFrame
 from keyseq.presentation.views.compact_view.trigger_box import CompactTriggerBox
 
 
@@ -31,6 +32,10 @@ class CompactView(ttk.Frame):
         self.display_frame = CompactDisplayFrame(self.header_area, app)
         self.display_frame.pack(side="top", fill="x", expand=False, pady=(8, 0))
         self.display_heading = ttk.Label(self.header_area, text=tr("view.display.heading_closed"), anchor="w", cursor="hand2")
+
+        self.keymap_frame = CompactKeymapFrame(self.header_area, app)
+        self.keymap_frame.pack(side="top", fill="x", expand=False, pady=(8, 0))
+        self.keymap_heading = ttk.Label(self.header_area, text=tr("view.compact_keymap.heading_closed"), anchor="w", cursor="hand2")
 
         # トリガー一覧のみ
         self.main_area = ttk.Frame(self)

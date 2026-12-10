@@ -535,6 +535,10 @@ class App(tk.Tk):
             "display", self.compact_view.display_frame, self.compact_view.display_frame.heading,
             self.compact_view.display_heading, tr("view.display.title"),
         )
+        self.compact_header.register_section(
+            "keymap", self.compact_view.keymap_frame, self.compact_view.keymap_frame.heading,
+            self.compact_view.keymap_heading, tr("view.compact_keymap.title"),
+        )
         self.compact_header.apply_initial_state()
 
         self.full_view.pack(fill="both", expand=True)
