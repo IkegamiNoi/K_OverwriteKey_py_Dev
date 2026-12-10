@@ -57,6 +57,8 @@ class CompactWindowController:
         outer_y = 2 * padding[0] if len(padding) == 1 else padding[1] + padding[-1]
         # 枠の要求高さから子の要求高さを引くので、開閉・割り当て高さに依存しない。
         box_chrome = box.winfo_reqheight() - box.call_view_column.winfo_reqheight()
+        keymap_layout = getattr(app, "compact_keymap_layout", None)
+        keymap_extra = keymap_layout.extra_height() if keymap_layout is not None else 0
         return (
             outer_y + view.header_area.winfo_reqheight() + self._pack_y(view.header_area)
             + self._pack_y(view.main_area) + box_chrome
@@ -64,6 +66,7 @@ class CompactWindowController:
             + list_minimum_height(box.trigger_list)
             + box.sequence_frame.heading.winfo_reqheight() + box.call_view_frame.heading.winfo_reqheight()
             + sum(frame.winfo_reqheight() + self._pack_y(frame) for frame in self.status_frames)
+            - keymap_extra
         )
 
     def apply(self) -> None:

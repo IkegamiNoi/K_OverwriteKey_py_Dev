@@ -687,3 +687,5 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - task_01: `codex-delegating-implementer`・サブエージェント（Luna high）でテストを分担と自己申告。reviewer 採用（参考 1 点 = テスト名の改名を反映）。
   `tests_ui/test_compact_sequence_view.py:488` の窓の高さを 860 → 900（閉じたキーマップの見出し 1 行分。単独では通り、モジュール内で落ちていた）。
   全体の `tests` 39 件・`tests_ui` 2 件（`test_save_nearby_relocation_rows`）の失敗は変更前の HEAD でも同じ = 既存（パス区切り）・本フェーズの範囲外。
+- task_02: `codex-delegating-implementer`・サブエージェント（Luna high）で新規テスト 2 ファイルを分担と自己申告。reviewer 採用。メインが `tests_ui/test_compact_keymap_height.py` に `fix_language("ja")` を追加（言語固定の規約テスト）。
+  受容した参考指摘: `toggle`・フォント変更での `apply()` の 2 回呼び（害なし）/ ドラッグ中に詳細表示へ切り替えると `_press_y` が残りうる（release で戻るため通常操作では起きない）。

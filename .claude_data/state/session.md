@@ -5,19 +5,20 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-10T21:00:00
-phase: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）・直接改訂モード・task_01 完了 2026-12-10・次は task_02**。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
+phase: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）・直接改訂モード・task_02 完了 2026-12-10・次は task_03（締め）**。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 95**（`decisions_archive/95_key_symbols_minor_cleanups.md`）
 last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（idea_89〜91 の起票・phase 96 の起票）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 96 task_01（キーマップの欄・開閉・一覧の同期・選んで有効化）完了・reviewer 採用。次は task_02（境界のドラッグ・`compact_keymap_view` の高さの保存・最小 2 行）のタスク定義の起票から。**
+focus: **phase 96 task_02（境界のドラッグ・`compact_keymap_view` の高さの保存・最小 2 行）完了・reviewer 採用。次は task_03（統合の確認・codebase_map・decisions_archive・実機目視・refactor_check）。**
 mode: in_progress
 
 ## last_action
 ts: 2026-12-10T21:00:00
 who: main
 summary: |
+  phase 96 task_02 完了: Codex（delegating）で実装 → verifier（新規の失敗は言語固定の 1 件のみ・メインが修正）→ reviewer 採用。
   phase 96 task_01 完了: 正本改訂（bb05d6c5）→ Codex（delegating）で実装 → verifier・HEAD との比較で既存の失敗を切り分け → test_compact_sequence_view の窓の高さを 900 に → reviewer 採用。
   idea_89〜91 を起票（簡易表示のキーマップ欄・Import の OS 読み替え・設定値を config.json へ）。idea_89 の方針をユーザーと確定し、phase 96 を直接改訂モードで起票（phase.md・current.md・INDEX の着手）。reviewer の整合確認 = 修正して採用（task_01 で決めて明記する点・task_02 の正本照合を追記）。
   （以下は phase 95 の完了時の記録）
@@ -35,7 +36,7 @@ result_files:
 verified: Windows 実機目視 OK（ユーザー）・テストは 99e88d2f の時点で実測済み（tests 全体は既存の 39 件の失敗のみ）
 
 ## next_action
-- phase 96 task_02 のタスク定義を `/task_new` で起票する（正本 features.md §4.6「簡易表示のキーマップ一覧」の大きさの項・data_schema.md §5.4 `compact_keymap_view` は改訂済み）。全体の tests 39 件・tests_ui 2 件の失敗は既存（パス区切り）。push はユーザー。
+- phase 96 task_03 を起票して進める（統合レビュー = deep-reviewer + codex-reviewer・codebase_map 追従・decisions_archive/96・ユーザーの実機目視）。全体の tests 39 件・tests_ui 2 件の失敗は既存（パス区切り）。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

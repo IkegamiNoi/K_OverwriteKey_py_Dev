@@ -49,6 +49,7 @@ from keyseq.presentation.controllers.call_view_controller import CallViewControl
 from keyseq.presentation.controllers.compact_sequence_controller import CompactSequenceController
 from keyseq.presentation.controllers.compact_header_controller import CompactHeaderController
 from keyseq.presentation.controllers.compact_pane_layout import CompactPaneLayout
+from keyseq.presentation.controllers.compact_keymap_layout import CompactKeymapLayout
 from keyseq.presentation.controllers.compact_window_controller import CompactWindowController
 from keyseq.presentation.controllers.pane_layout import PaneLayoutController
 from keyseq.presentation.controllers.trigger_panel import TriggerPanelController
@@ -343,6 +344,7 @@ class App(tk.Tk):
         self.compact_sequence = CompactSequenceController(self)
         self.compact_header = CompactHeaderController(self)
         self.compact_pane_layout = CompactPaneLayout(self)
+        self.compact_keymap_layout = CompactKeymapLayout(self)
         self.compact_window = CompactWindowController(self)
         self.hook = HookController(self, dispatch=self.hook_dispatcher)
         self.help = HelpWindowController(self)
@@ -388,6 +390,7 @@ class App(tk.Tk):
         self.compact_pane_layout.install()
         self.pane_layout.install()
         self.compact_window.install()
+        self.compact_keymap_layout.install()
         self.startup_io.load_startup_and_config()
         if self._first_launch:
             self._finish_first_launch()
@@ -625,7 +628,9 @@ class App(tk.Tk):
         self._apply_fixed_button_widths()
         self.call_view.on_font_changed()
         self.pane_layout.on_font_changed()
+        self.compact_keymap_layout.apply()
         self.compact_window.on_font_changed()
+        self.compact_keymap_layout.apply()
         self.screen_grid.on_font_changed()
         self.help.on_font_changed()
         self.startup_io.write_startup({"ui_font_delta_pt": new_delta})
@@ -776,6 +781,7 @@ class App(tk.Tk):
 
     def _apply_compact_geometry(self):
         self.compact_window.apply()
+        self.compact_keymap_layout.apply()
 
     def _restore_full_geometry(self):
         """省略表示に入る前のサイズへ復元（取れていれば）"""
