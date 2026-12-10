@@ -157,7 +157,7 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         order = []
         controller._app.ui_vars.keyboard_layout_var.get.return_value = "New"
         controller.reload_keyboard_layouts = Mock(
-            side_effect=lambda: order.append(("reload", controller._app.data["keyboard_layout"]))
+            side_effect=lambda **_kwargs: order.append(("reload", controller._app.data["keyboard_layout"]))
         )
         controller.persist_keyboard_layout_selection = Mock(
             side_effect=lambda: order.append(("persist", controller._app.data["keyboard_layout"]))
@@ -176,7 +176,7 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         controller.on_keyboard_layout_selected()
 
         self.assertEqual(controller._app.data["keyboard_layout"], "old")
-        controller.reload_keyboard_layouts.assert_called_once_with()
+        controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
         controller.persist_keyboard_layout_selection.assert_called_once_with()
 
     def test_set_selection_releases_before_changing_id(self):

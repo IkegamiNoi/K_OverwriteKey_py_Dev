@@ -222,7 +222,9 @@ class LayoutController:
     def _refresh_lists_after_layout_change(self) -> None:
         trigger_panel = getattr(self._app, "trigger_panel", None)
         if trigger_panel is None:
+            self.refresh_keyboard_window()
             return
+        # キーボードUIも refresh_triggers の中で描き直される。
         trigger_panel.refresh_triggers()
         trigger_panel.refresh_actions()
 
@@ -268,13 +270,13 @@ class LayoutController:
                 return layout_id
         return DEFAULT_LAYOUT_ID
 
-    def reload_keyboard_layouts(self):
+    def reload_keyboard_layouts(self, *, refresh_window: bool = True):
         self._release_held_inputs_before_layout_change()
         self._keyboard_layout_entries = collect_keyboard_layouts(
             self._app.data.get("external_keyboard_layouts", []),
             base_dir=self._app.paths.config_root,
         )
-        self.sync_keyboard_layout_controls()
+        self.sync_keyboard_layout_controls(refresh_window=refresh_window)
 
     def _release_held_inputs_before_layout_change(self) -> None:
         held_inputs = getattr(self._app, "held_inputs", None)
@@ -290,7 +292,7 @@ class LayoutController:
                 RuntimeError("\n".join(str(error) for error in errors)),
             )
 
-    def sync_keyboard_layout_controls(self):
+    def sync_keyboard_layout_controls(self, *, refresh_window: bool = True):
         self.rebuild_keyboard_layout_display_maps()
         display_values = list(self._keyboard_layout_display_to_id.keys())
         selected = str(self._app.data.get("keyboard_layout", self.keyboard_layout_id or DEFAULT_LAYOUT_ID)).strip()
@@ -312,7 +314,8 @@ class LayoutController:
             except Exception:
                 pass
 
-        self.refresh_keyboard_window()
+        if refresh_window:
+            self.refresh_keyboard_window()
 
     def persist_keyboard_layout_selection(self):
         if not self._app.keymap_set_path:
@@ -334,7 +337,9 @@ class LayoutController:
         self.apply_keyboard_show_physical_key_labels()
         self.persist_keyboard_layout_selection()
 
-    def set_keyboard_layout_selection(self, layout_id: str, *, persist: bool = False):
+    def set_keyboard_layout_selection(
+        self, layout_id: str, *, persist: bool = False, refresh: bool = True
+    ):
         selected = str(layout_id or "").strip()
         if selected not in self._keyboard_layout_entries:
             selected = self.get_fallback_keyboard_layout_id()
@@ -352,8 +357,8 @@ class LayoutController:
             except Exception:
                 pass
 
-        self.refresh_keyboard_window()
-        self._refresh_lists_after_layout_change()
+        if refresh:
+            self._refresh_lists_after_layout_change()
         if persist:
             return self.persist_keyboard_layout_selection()
         return True
@@ -363,7 +368,7 @@ class LayoutController:
         if not selected:
             selected = self.get_fallback_keyboard_layout_id()
         self._app.data["keyboard_layout"] = selected
-        self.reload_keyboard_layouts()
+        self.reload_keyboard_layouts(refresh_window=False)
         self._refresh_lists_after_layout_change()
         return self.persist_keyboard_layout_selection()
 
@@ -388,7 +393,7 @@ class LayoutController:
             messagebox.showerror(tr("keyboard.layout.add_failed_title"), str(e))
             return
 
-        self.reload_keyboard_layouts()
+        self.reload_keyboard_layouts(refresh_window=False)
         self._refresh_lists_after_layout_change()
         self.persist_keyboard_layout_selection()
         if layout.key_symbols_invalid_reason:
@@ -440,12 +445,12 @@ class LayoutController:
             )
             if not changed:
                 return
+            self.reload_keyboard_layouts(refresh_window=False)
         else:
             if not self.persist_keyboard_layout_selection():
                 return
-
-        self.reload_keyboard_layouts()
-        self._refresh_lists_after_layout_change()
+            self.reload_keyboard_layouts(refresh_window=False)
+            self._refresh_lists_after_layout_change()
         self._app._set_flash_message(tr("keyboard.layout.deleted", layout_id=target_id))
 
     def rebuild_keyboard_layout_display_maps(self):

@@ -104,6 +104,7 @@
 | 92_cross_kind_child_path_reservation | [92_cross_kind_child_path_reservation.md](decisions_archive/92_cross_kind_child_path_reservation.md) | 子の保存先の予約を種類をまたいで持つ（2026-12-06 完了・暫定 71 v0.6 凍結・JSON スキーマ不変・起票元 = idea_86 案 1）。予約と使用済みの印を 3 種で 1 つにまとめ（`(種類, キー)`・種類つきの印）、自分の元ファイルの判定は同じ種類・採番は全種類。トリガーセットの個別保存の書き込み側を表示側と同じ計算に（`prepare_split_keymaps`・持ち主のキーマップの項目の補完）・R6・出力シーケンスの個別保存の照合 R1。正本 = `data_schema/5_08_03`・`5_08_07`・`codebase_map.md`。残件 = idea_84（R2・R5・R7・R8 を追記）・§5.8.7 の既知の制約（移行直後の持ち主のキーマップ）。refactor_check: 不要（D5 と keymaps フォルダの式の重複は `deferred_tasks.md`） |
 | 93_disk_reference_chain_protection | [93_disk_reference_chain_protection.md](decisions_archive/93_disk_reference_chain_protection.md) | 保存後も読まれるディスク上の参照を照合で守る（2026-12-09 完了・暫定 72 v0.8 凍結・JSON スキーマ不変〔runtime の内部キー `_vacated_paths` を追加〕・起票元 = idea_84）。保存のたびに根から再読込と同じ参照の鎖を辿り、書き込みで中身が変わらないファイルの参照 D へ別の子が書くのを、runtime 全体の離れたパスの一覧 V で判定して止める（理由 `destination_overlaps_disk_reference`）。1 段の補い `_save_as_sources_with_unsaved_parents` は削除。UX は不変。正本 = `data_schema/5_08_02`・`5_08_03`・`5_08_07`・`5_08_10`・`codebase_map.md`。残件 = §5.8.3 の既知の制約・`deferred_tasks.md`「保存先の照合・予約」の phase 93 の行。refactor_check: 不要 |
 | 94_capture_field_clipboard_guard | [94_capture_field_clipboard_guard.md](decisions_archive/94_capture_field_clipboard_guard.md) | キーの記録中に記録欄が貼り付けをしない（2026-12-09 完了・**presentation 限定・スキーマ不変**・直接改訂モード）。記録の入口 #1・#2・#5・#6 の記録中だけ記録欄のクラスの bindtag を `<<Paste>>`・`<<Cut>>`・`<<Copy>>` を除いた写しに差し替える。refactor_check 不要 |
+| 95_key_symbols_minor_cleanups | [95_key_symbols_minor_cleanups.md](decisions_archive/95_key_symbols_minor_cleanups.md) | レイアウトの key_symbols まわりの小さな整理（2026-12-10 完了・**presentation 限定・スキーマ不変**・直接改訂モード・idea_73）。警告の名前をドロップダウンの表示に揃える・表を取る補助を `LayoutController.current_key_symbols` へ・レイアウトの切替 / 追加 / 削除の描き直しを 1 回に。refactor_check 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -679,9 +680,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 不採用: withdraw（実寸が測れず初回適用が動かない）/ 画面外に置く（Mac の位置補正・複数モニタで不確実）/ 隠したまま要求サイズで計算（配置計算の大改修・フェーズ規模）/ 起動中の小窓（組み直しは消えない）。
 - 正本は features.md §4.6「起動時の表示」を直接改訂。透明の間のクリックは受容。
 - 実機目視でちらつきが消えたことをユーザーが確認（2026-12-10）。
-
-## 2026-12-10〜 (phase 95: レイアウトの key_symbols まわりの小さな整理・idea_73・直接改訂モード)
-
-- 起票（ユーザー判断「この案で起票して」）: 2 タスク（task_01 = L2〜L4 / task_02 = L1 + 締め）。L4 の警告の名前はドロップダウンの表示と同じ作り方（空なら id・重なれば `表示名 [id]`）。
-- 起票の整合チェック（reviewer）で `tests_ui/test_key_hold_presentation.py` の破損の漏れを検出 → `_render_rows` も `layout` が無ければ `None` に落とす案 (b) を採用し、task_01 にテストの直しを追加。既存の期待値の変更があるため codex-delegating-implementer。
-- task_01 完了（2026-12-10）: 正本 features.md §4.6 の警告の 1 文をメインが改訂。実装 = codex-delegating-implementer（**サブエージェント未使用**・自己申告）。verifier: 対象のテスト pass（registration 18・tests_ui 3 モジュール 48）。tests 全体の 39 failures は変更前の HEAD でも同じ 9 モジュールで 39 件（Windows のパス区切りの期待値・既存の失敗・今回と無関係）。reviewer = 採用（参考 2 件・対応不要: 長い 1 行 / 表に無いときの fallback は `[id]` を付けないが到達しない）。

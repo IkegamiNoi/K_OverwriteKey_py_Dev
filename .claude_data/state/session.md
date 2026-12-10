@@ -4,40 +4,39 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T15:00:00
+last_updated: 2026-12-10T18:00:00
 phase: instructions/phase/95_key_symbols_minor_cleanups（2026-12-10 起票・直接改訂モード・起票元 idea_73）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 94**（`decisions_archive/94_capture_field_clipboard_guard.md`）
-last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 task_01 のコミット）。push はユーザー
+last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 task_02 のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 95（key_symbols の小さな整理）: task_01（L2〜L4）完了・reviewer 採用。次は task_02（L1 の二重の描き直し + フェーズの締め）の起票。**
-mode: implementing
+focus: **phase 95（key_symbols の小さな整理）: task_01・task_02 完了・締め済み（archive・codebase_map・INDEX_done・refactor_check 不要）。残り = 実機目視（ユーザー）。**
+mode: pending_review
 
 ## last_action
-ts: 2026-12-10T15:00:00
+ts: 2026-12-10T18:00:00
 who: main
 summary: |
-  phase 95 を /phase_start で起票（phase.md・task_01・current.md・backlog INDEX）。整合チェックの指摘（tests_ui の破損の漏れ・行番号）を反映。
-  task_01: 正本 features.md §4.6 の警告の名前を改訂 → codex-delegating-implementer で実装（LayoutController.current_key_symbols / _layout_display_label・trigger_panel と call_view は公開名で呼ぶ・keyboard_window は dict をループ前に 1 回）。presentation のみ。
-  reviewer = 採用（参考 2 件・対応不要）。tests 全体の 39 failures は HEAD でも同じ（既存）。
+  task_02（L1）: 描き直しの入口を `_refresh_lists_after_layout_change` 1 つにし、切替 / 追加 / 削除で 1 回に（codex-delegating-implementer・既存の期待値の書き漏らしで 2 回停止 → メインが規則で承認）。
+  完了判定前レビュー: deep-reviewer = 修正して採用 / Codex 敵対的 = needs-attention。ユーザー判断「推奨どおり」= 選んでいるレイアウトの削除を「描き直し → 保存」の順へ戻す（codex-implementer）・Codex 指摘 2 は受容。reviewer の指摘で順序のテストをメインが追加。
+  締め: codebase_map 追従・decisions_archive/95・INDEX_done へ idea_73・current.md。refactor_check = 不要。
 result_files:
-  - instructions/phase/95_key_symbols_minor_cleanups/phase.md
-  - instructions/phase/95_key_symbols_minor_cleanups/tasks/task_01_l2_l4_cleanups.md
-  - instructions/phase/current.md
-  - instructions/backlog/INDEX.md
-  - instructions/common/spec_detail/features.md
   - keyseq/presentation/controllers/layout_controller.py
-  - keyseq/presentation/controllers/trigger_panel/trigger_panel_controller.py
-  - keyseq/presentation/controllers/call_view_controller.py
-  - keyseq/presentation/keyboard_window.py
   - tests/test_layout_controller_registration.py
+  - tests/test_layout_controller_scan_code.py
   - tests_ui/test_key_hold_presentation.py
+  - instructions/phase/95_key_symbols_minor_cleanups/tasks/task_02_l1_single_refresh.md
+  - instructions/common/codebase_map.md
+  - .claude_data/state/decisions_archive/95_key_symbols_minor_cleanups.md
   - .claude_data/state/decisions.md
-verified: compileall clean・tests.test_layout_controller_registration 18 OK・tests_ui（key_hold_presentation / call_view_frame / action_list_rendering）48 OK・tests 全体 fail 39（変更前の HEAD でも同じ 39 件・Windows のパス区切りの既存の失敗）
+  - instructions/backlog/INDEX.md
+  - instructions/backlog/INDEX_done.md
+  - instructions/phase/current.md
+verified: compileall clean・layout_controller 3 モジュール OK・tests_ui key_hold_presentation 17 / config_io_characterization 62 OK・smoke OK・tests 全体は既存の 39 件の失敗のみ・感度の確認 OK
 
 ## next_action
-- task_02 を /task_new で起票する: L1 = `layout_controller.py` の `set_keyboard_layout_selection`（refresh_keyboard_window の後に `_refresh_lists_after_layout_change` → `refresh_triggers` 末尾〔trigger_panel_controller.py:258 付近〕で再度描き直し）・`on_keyboard_layout_selected`（reload → sync で描き直し + 一覧の描き直し）・`delete_keyboard_layout`（選んでいるレイアウトの削除で set_keyboard_layout_selection と末尾の reload + 一覧の描き直しが重なる）の二重を 1 回にする。`refresh_triggers` の他の呼び出し元は変えない。締め = codebase_map（LayoutController.current_key_symbols）・decisions_archive/95・current.md 完了記載・idea_73 を INDEX_done へ・/refactor_check。
+- ユーザーの実機目視の結果を受ける: レイアウトのドロップダウンの切替・外部レイアウトの追加・選んでいる外部レイアウトの削除の後に、キーボードUIと一覧が新しいレイアウトの表示になること。OK なら current.md の phase 95 の行を「完了」の記載（直前の完了フェーズ = phase 95・完了フェーズのリンクは直近 3 件）へ切り替え、decisions_archive/95 の残件の実機目視を OK に、session.md を完了状態にしてコミット。NG なら原因を調べて修正タスク。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

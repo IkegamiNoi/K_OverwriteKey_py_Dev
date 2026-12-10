@@ -307,3 +307,11 @@ class LayoutKeySymbolsPresentationTests(unittest.TestCase):
                     counters={}, counter_starts={}, position=0,
                 ))
                 frame.action_list.insert.assert_called_once_with("end", "▶ 01. [press] -")
+
+    def test_refresh_triggers_refreshes_keyboard_window(self):
+        layout = KeyboardLayout("symbols", "Symbols", (), key_symbols=(("-", "−"),))
+        app, panel = self._panel(layout)
+
+        panel.refresh_triggers()
+
+        app.layout.refresh_keyboard_window.assert_called_once_with()
