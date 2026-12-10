@@ -8,6 +8,7 @@ import keyboard
 
 from keyseq.domain.config import is_uppercase_mapping_target
 from keyseq.domain.numpad_keys import numpad_key_spec
+from keyseq.domain.os_adaptation.names import MAC_ONLY_MODIFIER_NAMES
 from keyseq.infrastructure.os_backend.contracts import KeySend, ResolveLayoutScanCode
 from .send_input import _INPUT, _INPUT_KEYBOARD, _KEYBDINPUT, _send_input_api
 
@@ -39,10 +40,6 @@ _SPI_GETKEYBOARDSPEED = 0x000A
 _SPI_GETKEYBOARDDELAY = 0x0016
 _DEFAULT_REPEAT_DELAY_MS = 500
 _DEFAULT_REPEAT_INTERVAL_MS = 33
-_REJECTED_MAC_MODIFIER_NAMES = frozenset({
-    "command", "left command", "right command", "cmd", "option",
-    "left option", "right option",
-})
 
 
 def _keyboard_name(send: KeySend) -> str:
@@ -146,7 +143,7 @@ class WindowsKeyboardBackend:
         self._hook_failure_listener: Callable[[], None] | None = None
 
     def accepts_key_name(self, name: str) -> bool:
-        return _normalize_key_name(name) not in _REJECTED_MAC_MODIFIER_NAMES
+        return _normalize_key_name(name) not in MAC_ONLY_MODIFIER_NAMES
 
     def input_permission_granted(self) -> bool:
         return True

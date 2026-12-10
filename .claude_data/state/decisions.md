@@ -687,3 +687,5 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 起票時 deep-reviewer = 修正して採用（target の漏れ・hotkey は `value`・旧形式の triggers は読込で移行済み等 → v0.2）。ユーザー Q1〜Q4 = 推奨どおり（置換先は押す側 / macOS → Windows の ctrl はそのまま / 例外表 5 行 + windows+d / 混在でも確認）→ v0.3。
 - 敵対的レビュー: Codex が利用上限（2026-12-12 まで）で実行不可 → 報告のうえ deep-reviewer へ縮退 = 修正して採用。ユーザー H1（推定のときは他方の名前を含む値だけ）・M1（ctrl だけの古いファイルは受容）・M8（askyesnocancel）= 推奨どおり → v0.4 でユーザー確定。
 - phase.md の整合チェック（reviewer）= 修正して採用（key_hold は入れ替えだけ・task_01 に §6・task_03 に特性テストの行・task_04 に README 凍結と handoff）→ 反映。
+- task_01（2026-12-10）: `codex-delegating-implementer`・テストはサブエージェント（gpt-6-luna）に委任と自己申告。verifier: 対象 10 モジュール 214 件 pass・tests 全体 2643 件の失敗は既知の 39 件のみ。reviewer = 完了可（採用）。
+  Codex の判断「キー置換は 1 対単位・片側が残れば対ごと残す」を採用し暫定 73 §5.5 に明記（v0.5）。参考: 件数は変更した文字列フィールド数（1 対 = 2・target も数える）→ task_03 の文言で留意 / 重なりの理由が unmapped 等を上書きしうる（見た目のみ・受容）。

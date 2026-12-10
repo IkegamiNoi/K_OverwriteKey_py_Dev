@@ -8,6 +8,7 @@ from threading import Lock, RLock
 from typing import Callable, Sequence
 
 from keyseq.domain.config import is_uppercase_mapping_target
+from keyseq.domain.os_adaptation.names import WINDOWS_ONLY_MODIFIER_NAMES
 from keyseq.infrastructure.os_backend.contracts import KeySend, ResolveLayoutScanCode
 
 from .event_tap import EventTap, KeyEvent, OWN_EVENT_MARK, load_quartz
@@ -22,10 +23,6 @@ _LOG = logging.getLogger(__name__)
 _PHYSICAL_FLAGS_FAILURE_LOGGED = False
 _EXTENDED_VKS = frozenset((54, 55, 61, 62, 75, 76, 114, 115, 116, 117,
                            119, 121, 123, 124, 125, 126))
-_REJECTED_WINDOWS_MODIFIER_NAMES = frozenset({
-    "windows", "left windows", "right windows", "win", "left win",
-    "right win", "alt", "left alt", "right alt", "left menu",
-})
 
 
 def _normalize_key_name(name: str) -> str:
@@ -85,7 +82,7 @@ class MacKeyboardBackend:
         self._sent_modifiers_lock = Lock()
 
     def accepts_key_name(self, name: str) -> bool:
-        return _normalize_key_name(name) not in _REJECTED_WINDOWS_MODIFIER_NAMES
+        return _normalize_key_name(name) not in WINDOWS_ONLY_MODIFIER_NAMES
 
     def set_layout_key_ids(self, key_ids: frozenset[str]) -> None:
         self._jis = is_jis_layout(key_ids)
