@@ -114,8 +114,9 @@ keyseq/presentation/
         call_view_controller.py    # CallViewController: 呼び出し先の表示枠（詳細表示 / 簡易表示の 2 つの置き場〔_CallViewHost〕・開閉はトリガーごとに共有・高さは置き場ごと・要約の問い合わせと描画・境界線の高さの保存。phase 45。置き場ごとの配置役 = `_FullCallViewLayout`〔詳細表示の測定・配置の予約・境界線イベント〕/ `_CompactCallViewLayout`〔簡易表示は配置・ドラッグ・保存を `CompactPaneLayout` へ委ねる〕・phase 48）
         compact_sequence_controller.py  # CompactSequenceController（`app.compact_sequence`）: 簡易表示の出力シーケンス欄の描画（`refresh_actions` から `render`）・見出しの開閉・押した行で離したときだけ次に実行を変える / キー操作（共有処理 `TriggerPanelController.set_next_action_index(idx, refuse_running_callee=True)` を呼ぶ）・押している間の取り消し（phase 48）
         compact_pane_layout.py     # CompactPaneLayout（`app.compact_pane_layout`）: 簡易表示の縦の PanedWindow（トリガー一覧 / 出力シーケンス欄 / 呼び出し先の枠）の配置・ドラッグ・高さの保存を 1 か所で受け持つ（欄の高さは paneconfigure height で明示し、境界を置く前に update_idletasks・phase 48）
-        compact_window_controller.py  # CompactWindowController（`app.compact_window`）: 簡易表示のウィンドウの大きさの適用・最小の高さ（`refresh_minimum_height`）・500ms の遅延保存（`compact_window_size`・phase 48）
-        compact_header_controller.py  # CompactHeaderController（`app.compact_header`）: 簡易表示の上部の「フック」「表示」の開閉（見出しのクリック / Tab で選んで Enter・Space〔キー操作ではフォーカスを同じ区画の見出しへ・task_06a〕・閉じる枠の中のフォーカスをトリガー一覧へ・最小の高さの測り直し）と `compact_header_view` の保存（両方の値・起動時は書かない・phase 58）
+        compact_window_controller.py  # CompactWindowController（`app.compact_window`）: 簡易表示のウィンドウの大きさの適用・最小の高さ（`refresh_minimum_height`）・500ms の遅延保存（`compact_window_size`・phase 48）。最小の高さは開いたキーマップの欄を一覧 2 行で数える（`compact_keymap_layout.extra_height()` を引く・phase 96）
+        compact_keymap_layout.py   # CompactKeymapLayout（`app.compact_keymap_layout`）: 簡易表示のキーマップ一覧の高さ（既定 4 行・最小 2 行・上限 = 窓の空き）の当て直し（`apply`: 簡易表示へ入る・窓の高さの変化・欄の開閉・フォント変更の後）・境界のドラッグ（伸び縮みはトリガー一覧の欄）・`compact_keymap_view` の保存（離したとき高さが変わった場合のみ・phase 96）
+        compact_header_controller.py  # CompactHeaderController（`app.compact_header`）: 簡易表示の上部の「フック」「表示」の枠と「キーマップ」の欄（phase 96）の開閉（見出しのクリック / Tab で選んで Enter・Space〔キー操作ではフォーカスを同じ区画の見出しへ・task_06a〕・閉じる枠の中のフォーカスをトリガー一覧へ・最小の高さの測り直し）と `compact_header_view` の保存（3 つの値・起動時は書かない・phase 58 / 96）。開閉のたびに測り直した後で `compact_keymap_layout.apply()`
         action_list_rendering.py   # build_action_rows / format_next_action_summary: 出力シーケンス一覧の 1 行の文字列と背景色（tkinter 非依存・phase 37）
     views/                     # 種類別フォルダ（__init__.py は空のパッケージマーカー）
         menu_bar.py            # build_menu_bar(app) / bind_menu_shortcuts(app)
@@ -135,6 +136,7 @@ keyseq/presentation/
             compact_view.py    # CompactView
             hook_frame.py      # CompactHookFrame（表示のみ）
             display_frame.py   # CompactDisplayFrame
+            keymap_frame.py    # CompactKeymapFrame: 簡易表示のキーマップ一覧の欄（高さ固定の `list_area` に一覧 + スクロールバー・下端の境界のつまみ `sash`・範囲選択 / ドラッグ / コピー・貼り付け / ダブルクリック / Delete / `<B1-Leave>` は何もしない・phase 96）
             trigger_box.py     # CompactTriggerBox（一覧 + 出力シーケンス欄 + 呼び出し先の表示枠〔縦の PanedWindow・phase 45 / 48〕）
             sequence_frame.py  # CompactSequenceFrame: 簡易表示の出力シーケンス欄の Widget（見出しの Expander・一覧・閉じた見出しの置き場の移動・Tk 既定の選択 / ドラッグ系イベントの無効化・phase 48）
     config_paths.py            # 以下は presentation 直下（複数種から使われる共有モジュール）
@@ -191,7 +193,8 @@ keyseq/presentation/
       cell_label.py            # マスのキーの描画（中央 / 左上 + 下地・文字の収まり）。カーソルグリッドの窓と編集の窓で共用
     call_view_heights.py       # 呼び出し先の表示枠の希望の高さの検証・既定・表示の高さ（`call_view_heights`・tkinter 非依存・phase 45）
     compact_pane_heights.py    # 簡易表示の 3 段の表示の高さの計算（下の欄の最小を優先・見出しを残す）と `compact_sequence_view` の検証（tkinter 非依存・phase 48）
-    compact_header_view.py     # `compact_header_view` の検証（`parse_compact_header_view`: 値ごとに bool 以外は開く・dict でなければ両方開く・tkinter 非依存・phase 58）
+    compact_header_view.py     # `compact_header_view` の検証（`parse_compact_header_view`: 値ごとに bool 以外は `hook` / `display` は開く・`keymap` は閉じる・dict でなければ同じ既定・tkinter 非依存・phase 58 / 96）
+    compact_keymap_view.py     # `compact_keymap_view` の検証（`parse_compact_keymap_view`: 正の int 以外は None）と `fit_keymap_list_height`（最小〜上限へ収める・tkinter 非依存・phase 96）
     compact_window_size.py     # `compact_window_size` の検証と簡易表示の大きさの計算（最小の高さ・主モニタへの切り詰め・tkinter 非依存・phase 48）
     hover_tooltip.py           # HoverTooltip / bind_hover_tooltip: callable の全文をホバーで表示・refresh で差し替え / 閉じる（phase 49）
     status_text.py             # one_line: 簡易表示中のステータス欄・ステータスバーの文言の改行を空白へ（phase 48）/ hook_display_state・HOOK_STATE_LABELS: フックの 3 状態の判定（OFF 優先）と文言。ステータス欄とアイコンで共用（phase 71）
@@ -403,7 +406,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
     **判定は予約の実行時**（`wm_state() != "normal"` / 簡易表示中 / 初回適用前は何もせず自動決定幅も触らない →
     自動決定幅と同じなら書かない → 異なれば無効化 → 保存値と同じなら書かない）。
     予約は `on_close`（`cancel_window_width_save`）と App の `<Destroy>` で取り消す。**終了時には書かない**
-- KeymapPanelController（controllers/keymap_panel/keymap_panel_controller.py）: キーマップ管理パネル。追加フローは `KeymapAddFlow`（同フォルダ `keymap_add_flow.py`）へ委譲
+- KeymapPanelController（controllers/keymap_panel/keymap_panel_controller.py）: キーマップ管理パネル。`refresh_keymap_list_ui` は詳細表示と簡易表示の両方の一覧を同じ行で描く（簡易表示は有効な行だけ選択・phase 96）。簡易表示の一覧の選択 = `on_compact_keymap_list_select`（有効化）・離した後の起点の合わせ直し = `sync_compact_keymap_active_row`。追加フローは `KeymapAddFlow`（同フォルダ `keymap_add_flow.py`）へ委譲
 - TriggerPanelController（controllers/trigger_panel/trigger_panel_controller.py）: トリガー/出力シーケンスパネルとステータス表示。アクション編集は `ActionEditFlow`（同フォルダ `action_edit.py`）、詳細表示のトリガー範囲操作は `TriggerListEditFlow`（`trigger_list_edit.py`）、トリガー行の追加・改名・削除は `TriggerRowEditFlow`（`trigger_row_edit.py`）へ遅延生成して委譲。編集再描画では範囲と下線の行を維持し、実行による選択は単一選択へ戻す
 - HookController（controllers/hook_controller.py）: フック開始/停止・サスペンド・入力イベント入口。終了の流れの口 = `hold_for_quit`（一時停止を 1 つ持ち開始を断る印を立てる・印は例外でも立てる）/ `release_for_quit`（印があればその 1 つだけ外す）。`start_hook` は `_shutting_down` か印の間は何もしない（phase 85・`key_input.md` §7.2）
 - QuitFlowController（controllers/quit_flow_controller.py = `app.quit_flow`・phase 85・`features.md` §4.6「モーダルの間の終了」）: `request_quit()` が App の ✕（`app.py` の `WM_DELETE_WINDOW`）とメニューの「終了」の入口。受け付け（流れの途中 `_pending` / `_active`・`app._closing`・`modal.message_box_open()` なら捨てる。`on_close` の処理中は `on_close` が先に `_closing` を立てるのでここで捨てる）→ モーダルでなく `wm_state()` が `iconic` でなければ `on_close` を直に呼ぶ / それ以外は段を `after` で予約: `_prepare`（`menu_commands.hold` / `discard_quit`・`hook.hold_for_quit`）→ `_close_next` / `_close_window` / `_observe`（窓ごとに `modal.mark_closed_unchosen` → 観測の予約を先に入れて `modal.close_with_original` を 1 回・`_called` で 2 回呼ばない）→ `_restore`（`wm_state` が `iconic` なら `deiconify`）→ `_wait_restored`（`iconic` でなく `modal.app_minimized()` も偽になるまで 50 ms ごと・2 秒で打ち切り）→ `_confirm`（メッセージボックスなら待つ・台帳に窓があれば `_close_next` へ戻る・`on_close`）。`_abort` = 世代を進めて印を外し `release_for_quit` → `discard_quit` → `resume` → `modal.present_innermost`。段の例外はログして中止。App の窓の状態は `wm_state()` で見る（`App.state` は `AppState`）。phase 87 = `in_progress`（`_pending` / `_active` / `_confirming`〔`_confirm` の `on_close` の間・`finally` と `_abort` で戻す〕）と `on_state_changed`（App が `apply_menu_item_state` を渡す・受け付けの直後と `_abort` の最後に呼ぶ・例外はログ）
@@ -705,7 +708,8 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
   - CompactHookFrame（hook_frame.py）: フック開始/停止・キーマップ一時停止 / 再開・停止/一時停止・再開キーの**表示のみ**
     （「フックキーをこの構成セット専用にする」チェックも `state="disabled"` の状態表示のみ）・「全トリガーを選んでから実行」チェック
   - CompactDisplayFrame（display_frame.py）: 最前面に表示・詳細表示・キーボードUI・レイアウト選択・キーボードUIを最前面に表示（phase 55）
-  - フック・表示の枠は見出し（`▾` / `▸`）のクリックで開閉する（開 = 枠の `labelwidget`・閉 = 枠を外して同じ位置に見出しの Label。制御と保存は CompactHeaderController・phase 58。仕様 = `features.md` §4.6「簡易表示の上部の開閉」）
+  - CompactKeymapFrame（keymap_frame.py・phase 96）: キーマップの一覧（選ぶ = 有効化）。表示の枠の下・既定は閉。高さは CompactKeymapLayout。仕様 = `features.md` §4.6「簡易表示のキーマップ一覧」
+  - フック・表示の枠とキーマップの欄は見出し（`▾` / `▸`）のクリックで開閉する（開 = 枠の `labelwidget`・閉 = 枠を外して同じ位置に見出しの Label。制御と保存は CompactHeaderController・phase 58。仕様 = `features.md` §4.6「簡易表示の上部の開閉」）
   - CompactTriggerBox（trigger_box.py）: 上から トリガー一覧 / 出力シーケンス欄（CompactSequenceFrame・phase 48）/ 呼び出し先の表示枠（phase 45）。仕様 = `features.md` §4.6「簡易表示の出力シーケンス欄」「簡易表示のウィンドウ」
 
 ### メニュー / ステータス
