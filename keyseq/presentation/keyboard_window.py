@@ -467,6 +467,7 @@ class KeyboardWindow(tk.Toplevel):
         canvas.delete("all")
         self._key_bounds = []
         font_family = key_label_font_family(self)
+        key_symbols = self._layout.key_symbol_map
         for spec in key_specs:
             x1 = spec.x * unit + pad
             y1 = spec.y * unit + pad
@@ -478,7 +479,7 @@ class KeyboardWindow(tk.Toplevel):
                 is_uppercase_letter = is_uppercase_mapping_target(display)
                 if not is_uppercase_letter:
                     display = self._layout.key_display_name(display) or display_key_name(
-                        display, self._layout.key_symbol_map
+                        display, key_symbols
                     )
             sub_display = spec.label if self._show_physical_key_labels else ""
             kind = self._kind_map.get(lookup_key, "normal")

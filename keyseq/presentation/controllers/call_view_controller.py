@@ -221,13 +221,14 @@ class CallViewController:
             self._render_rows(frame, summary)
 
     def _render_rows(self, frame: CallViewFrame, summary: CallViewSummary) -> None:
+        layout = getattr(self.app, "layout", None)
         rows = build_action_rows(
             summary.actions,
             loop_iterations={loop.start: loop.iteration for loop in summary.loop_frames},
             counters=summary.counters,
             counter_starts=summary.counter_starts,
             resolve_call=self.app.trigger_panel._resolve_call_target,
-            key_symbols=getattr(self.app.trigger_panel, "_current_key_symbols", lambda: None)(),
+            key_symbols=layout.current_key_symbols() if layout is not None else None,
         )
         frame.action_list.delete(0, tk.END)
         for index, (text, background) in enumerate(rows):

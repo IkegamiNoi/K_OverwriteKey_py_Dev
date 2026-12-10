@@ -4,36 +4,40 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T12:00:00
-phase: なし（phase 94 完了 2026-12-09・次フェーズ未確定）。次採番 = phase 95 / 暫定 73 / decisions 95 / 提案書 35 / idea 89
+last_updated: 2026-12-10T15:00:00
+phase: instructions/phase/95_key_symbols_minor_cleanups（2026-12-10 起票・直接改訂モード・起票元 idea_73）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89
 直前の完了フェーズ = **phase 94**（`decisions_archive/94_capture_field_clipboard_guard.md`）
-last_commit_location: worktree `claude/optimistic-aryabhata-587b4a`（phase 94 task_03 のコミット）。今回のフェーズ外修正は worktree `claude/determined-austin-96aa32` でコミット。push はユーザー
+last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 task_01 のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **フェーズ外: 起動時のちらつき（組み立て途中の配置が見える）を透明化で修正・コミット済み・実機目視 OK（2026-12-10）。次フェーズ未確定。**
-mode: completed
+focus: **phase 95（key_symbols の小さな整理）: task_01（L2〜L4）完了・reviewer 採用。次は task_02（L1 の二重の描き直し + フェーズの締め）の起票。**
+mode: implementing
 
 ## last_action
-ts: 2026-12-10T12:00:00
+ts: 2026-12-10T15:00:00
 who: main
 summary: |
-  ユーザー動画（Mac）で起動時に配置が段階的に変わるちらつきを確認。ユーザー判断「Aで進めて」= 起動時に `-alpha` 0 → `apply_initial_widths` の finally で `reveal_startup_window()`・保険 3 秒。
-  正本 features.md §4.6「起動時の表示」を直接改訂・codebase_map（App / PaneLayoutController）・decisions.md 追記。
-  実装 = codex-implementer（Luna high）。新テスト 2 件の Mock の幅の設定漏れはメインが修正。reviewer = 採用（指摘なし）。
-  実測（Mac）: 初期 alpha 0 → 約 1.0 秒で 1.0・そのとき初回適用済み。
+  phase 95 を /phase_start で起票（phase.md・task_01・current.md・backlog INDEX）。整合チェックの指摘（tests_ui の破損の漏れ・行番号）を反映。
+  task_01: 正本 features.md §4.6 の警告の名前を改訂 → codex-delegating-implementer で実装（LayoutController.current_key_symbols / _layout_display_label・trigger_panel と call_view は公開名で呼ぶ・keyboard_window は dict をループ前に 1 回）。presentation のみ。
+  reviewer = 採用（参考 2 件・対応不要）。tests 全体の 39 failures は HEAD でも同じ（既存）。
 result_files:
-  - keyseq/presentation/app.py
-  - keyseq/presentation/controllers/pane_layout/pane_layout_controller.py
-  - tests/test_pane_layout_initial_apply.py
-  - tests/test_startup_reveal.py
+  - instructions/phase/95_key_symbols_minor_cleanups/phase.md
+  - instructions/phase/95_key_symbols_minor_cleanups/tasks/task_01_l2_l4_cleanups.md
+  - instructions/phase/current.md
+  - instructions/backlog/INDEX.md
   - instructions/common/spec_detail/features.md
-  - instructions/common/codebase_map.md
+  - keyseq/presentation/controllers/layout_controller.py
+  - keyseq/presentation/controllers/trigger_panel/trigger_panel_controller.py
+  - keyseq/presentation/controllers/call_view_controller.py
+  - keyseq/presentation/keyboard_window.py
+  - tests/test_layout_controller_registration.py
+  - tests_ui/test_key_hold_presentation.py
   - .claude_data/state/decisions.md
-verified: 実機目視でちらつき解消（ユーザー確認 2026-12-10）・compileall clean・tests 2516 件 OK（skip 35）・tests_ui の幅保存 2 モジュール 43 件 OK・smoke OK（macOS）
+verified: compileall clean・tests.test_layout_controller_registration 18 OK・tests_ui（key_hold_presentation / call_view_frame / action_list_rendering）48 OK・tests 全体 fail 39（変更前の HEAD でも同じ 39 件・Windows のパス区切りの既存の失敗）
 
 ## next_action
-- 次フェーズの方針をユーザーに確認する（`instructions/phase/current.md`「次フェーズ候補」）。push はユーザー。
+- task_02 を /task_new で起票する: L1 = `layout_controller.py` の `set_keyboard_layout_selection`（refresh_keyboard_window の後に `_refresh_lists_after_layout_change` → `refresh_triggers` 末尾〔trigger_panel_controller.py:258 付近〕で再度描き直し）・`on_keyboard_layout_selected`（reload → sync で描き直し + 一覧の描き直し）・`delete_keyboard_layout`（選んでいるレイアウトの削除で set_keyboard_layout_selection と末尾の reload + 一覧の描き直しが重なる）の二重を 1 回にする。`refresh_triggers` の他の呼び出し元は変えない。締め = codebase_map（LayoutController.current_key_symbols）・decisions_archive/95・current.md 完了記載・idea_73 を INDEX_done へ・/refactor_check。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
@@ -55,4 +59,5 @@ verified: 実機目視でちらつき解消（ユーザー確認 2026-12-10）�
 - `tests_ui/test_action_dialog_control.py` の 2 件は Tk ルートを作るモジュールの後に同じプロセスで走らせると落ちる（既存の実行順依存・current.md「テスト負債」）。
 - 過去の判断は `decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜59）の条項を実装の根拠に引かない（正本 `spec_detail/` が正）。
 - **【Codex のプロセス】** companion は作業フォルダごとに `app-server-broker.mjs serve` を常駐させ、`codex app-server` は呼び出し後も残る。worktree を多く使うと codex.exe が溜まる。`codex-delegating-implementer` は 180 秒を超えるとバックグラウンドへ移る → 出力ファイルの更新時刻で進み具合を見る。
+- **Windows の tests 全体の既知の失敗（2026-12-10 実測）**: path 予約・保存先の重なり系 9 モジュールで 39 件（パス区切り `\` と `/` の期待値）。HEAD でも同じなので回帰判定はこの件数と比べる。
 - **【罠・phase 58】ttk.LabelFrame の `labelwidget` に既定の ttk.Label を使うと枠の要求高さが 4px 増える**（`style="TLabelframe.Label"` なら同じ）

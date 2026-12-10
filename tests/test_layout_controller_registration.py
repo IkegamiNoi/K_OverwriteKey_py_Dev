@@ -3,12 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 from keyseq.application.config_service import ConfigService
 from keyseq.infrastructure.json_repository import JsonRepository
 from keyseq.presentation.config_paths import ConfigPaths
 from keyseq.presentation.controllers.layout_controller import LayoutController
+from keyseq.presentation.keyboard_layouts import KeyboardLayout
 
 
 class LayoutControllerRegistrationTest(unittest.TestCase):
@@ -274,6 +275,7 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
         controller._keyboard_layout_entries = {
             "normal": SimpleNamespace(
                 layout=SimpleNamespace(
+                    layout_id="normal",
                     display_name="Normal",
                     keys=(),
                     key_symbols_invalid_reason="",
@@ -281,6 +283,7 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             ),
             "invalid": SimpleNamespace(
                 layout=SimpleNamespace(
+                    layout_id="invalid",
                     display_name="Invalid layout",
                     keys=(),
                     key_symbols_invalid_reason="Invalid value",
@@ -343,7 +346,7 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
 
         self.assertEqual(controller._active_layout.display_name, "Invalid layout")
 
-    def _add_layout(self, invalid_reason):
+    def _add_layout(self, invalid_reason, display_label: str | None = None):
         controller = self._controller()
         controller.keyboard_layouts_dir = ""
         controller._app.base_dir = "."
@@ -351,6 +354,8 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             to_config_relative_or_absolute=Mock(return_value="external.json")
         )
         controller._keyboard_layout_entries = {}
+        if display_label is not None:
+            controller._keyboard_layout_id_to_display["new_external"] = display_label
         controller._refresh_lists_after_layout_change = Mock()
         loaded_layout = SimpleNamespace(
             layout_id="new_external",
@@ -394,6 +399,84 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
         controller._app._set_flash_message.assert_called_once_with(
             tr("keyboard.layout.added", layout_id="new_external")
         )
+
+    def test_duplicate_display_name_is_used_in_active_layout_warning(self) -> None:
+        from keyseq.shared.i18n import tr
+
+        controller = self._controller()
+        controller._keyboard_layout_entries["normal"].layout.display_name = "Invalid layout"
+        controller._app.data["keyboard_layout"] = "invalid"
+        backend = SimpleNamespace(keyboard=SimpleNamespace(set_layout_key_ids=Mock()))
+
+        with patch(
+            "keyseq.presentation.controllers.layout_controller.get_backend",
+            return_value=backend,
+        ):
+            controller.sync_keyboard_layout_controls()
+
+        controller._app.ui_vars.keyboard_layout_var.set.assert_called_once_with(
+            "Invalid layout [invalid]"
+        )
+        controller._app.set_flash_underlay.assert_called_once_with(
+            tr(
+                "keyboard.layout.key_symbols.ignored",
+                name="Invalid layout [invalid]",
+                reason="Invalid value",
+            )
+        )
+
+    def test_duplicate_display_name_is_used_in_added_layout_warning(self) -> None:
+        from keyseq.shared.i18n import tr
+
+        controller = self._add_layout(
+            "Invalid value", display_label="New external [new_external]"
+        )
+
+        controller.reload_keyboard_layouts.assert_called_once_with()
+        controller._app._set_flash_message.assert_called_once_with(
+            tr(
+                "keyboard.layout.added_key_symbols_ignored",
+                layout_id="new_external",
+                name="New external [new_external]",
+                reason="Invalid value",
+            )
+        )
+
+    def test_current_key_symbols_returns_selected_layout_map(self) -> None:
+        controller = self._controller()
+        controller._keyboard_layout_entries["normal"].layout = KeyboardLayout(
+            "normal", "Normal", (), key_symbols=(("-", "−"),)
+        )
+        controller._keyboard_layout_entries["invalid"].layout = KeyboardLayout(
+            "invalid", "Invalid layout", (), key_symbols=(("-", "－"),)
+        )
+        backend = SimpleNamespace(keyboard=SimpleNamespace(set_layout_key_ids=Mock()))
+
+        with patch(
+            "keyseq.presentation.controllers.layout_controller.get_backend",
+            return_value=backend,
+        ):
+            controller.set_keyboard_layout_selection("normal")
+            self.assertEqual(controller.current_key_symbols(), {"-": "−"})
+            controller.set_keyboard_layout_selection("invalid")
+            self.assertEqual(controller.current_key_symbols(), {"-": "－"})
+
+    def test_current_key_symbols_logs_failure_and_returns_none(self) -> None:
+        controller = self._controller()
+        controller._active_layout = KeyboardLayout("normal", "Normal", ())
+
+        with patch.object(
+            KeyboardLayout, "key_symbol_map", new_callable=PropertyMock,
+            side_effect=RuntimeError("unavailable"),
+        ) as key_symbol_map, self.assertLogs(
+            "keyseq.presentation.controllers.layout_controller", level="ERROR"
+        ) as logs:
+            self.assertIsNone(controller.current_key_symbols())
+
+        key_symbol_map.assert_called_once_with()
+        self.assertEqual(len(logs.records), 1)
+        self.assertIsNotNone(logs.records[0].exc_info)
+        self.assertIn("RuntimeError: unavailable", logs.output[0])
 
 
 if __name__ == "__main__":

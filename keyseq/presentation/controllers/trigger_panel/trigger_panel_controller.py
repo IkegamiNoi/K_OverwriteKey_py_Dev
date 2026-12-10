@@ -185,10 +185,8 @@ class TriggerPanelController:
     # ---------------- 表示系 ----------------
     def _current_key_symbols(self) -> Mapping[str, str] | None:
         """選択中レイアウトの表を返す。未初期化・取得失敗時は従来表示にする。"""
-        try:
-            return self._app.layout.get_current_keyboard_layout().key_symbol_map
-        except Exception:
-            return None
+        layout = getattr(self._app, "layout", None)
+        return layout.current_key_symbols() if layout is not None else None
 
     def _sync_trigger_selection_preserving_range(self, listbox):
         bounds = selected_range(listbox)

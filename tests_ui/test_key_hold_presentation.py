@@ -243,6 +243,9 @@ class LayoutKeySymbolsPresentationTests(unittest.TestCase):
                 {"id": "main", "triggers": [trigger]},
             ]},
             layout=SimpleNamespace(get_current_keyboard_layout=Mock(return_value=layout),
+                                   current_key_symbols=Mock(return_value=(
+                                       layout.key_symbol_map if layout is not None else None
+                                   )),
                                    refresh_keyboard_window=Mock()),
             full_view=SimpleNamespace(action_list=Mock()),
             compact_sequence=SimpleNamespace(render=Mock()),
@@ -293,7 +296,7 @@ class LayoutKeySymbolsPresentationTests(unittest.TestCase):
                 if failure == "missing":
                     del app.layout
                 else:
-                    app.layout.get_current_keyboard_layout.side_effect = RuntimeError("unavailable")
+                    app.layout.current_key_symbols.return_value = None
                 self.assertIsNone(panel._current_key_symbols())
                 panel.refresh_actions()
                 app.full_view.action_list.insert.assert_called_once_with("end", "▶ 01. [press] -")

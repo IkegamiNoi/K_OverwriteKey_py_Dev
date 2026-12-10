@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+from collections.abc import Mapping
 from tkinter import filedialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation import modal
@@ -14,6 +15,7 @@ from keyseq.presentation.dialogs import LayoutDeleteDialog
 from keyseq.presentation.keyboard_layouts import (
     BUILTIN_LAYOUTS,
     DEFAULT_LAYOUT_ID,
+    KeyboardLayout,
     collect_keyboard_layouts,
     load_layout_from_json,
     resolve_layout_scan_code_from_key_name,
@@ -227,6 +229,18 @@ class LayoutController:
     def get_current_keyboard_layout(self):
         return self._active_layout
 
+    def current_key_symbols(self) -> Mapping[str, str] | None:
+        try:
+            return self._active_layout.key_symbol_map
+        except Exception:
+            _LOG.exception("Could not read active layout key symbols")
+            return None
+
+    def _layout_display_label(self, layout: KeyboardLayout) -> str:
+        return self._keyboard_layout_id_to_display.get(layout.layout_id) or (
+            (layout.display_name or "").strip() or layout.layout_id
+        )
+
     def _refresh_active_layout(self) -> None:
         entry = self._keyboard_layout_entries.get(self.keyboard_layout_id)
         self._active_layout = (
@@ -241,7 +255,7 @@ class LayoutController:
         if hasattr(self._app, "set_flash_underlay"):
             reason = self._active_layout.key_symbols_invalid_reason
             self._app.set_flash_underlay(
-                tr("keyboard.layout.key_symbols.ignored", name=self._active_layout.display_name, reason=reason)
+                tr("keyboard.layout.key_symbols.ignored", name=self._layout_display_label(self._active_layout), reason=reason)
                 if reason else ""
             )
 
@@ -381,7 +395,7 @@ class LayoutController:
             message = tr(
                 "keyboard.layout.added_key_symbols_ignored",
                 layout_id=layout.layout_id,
-                name=layout.display_name,
+                name=self._layout_display_label(layout),
                 reason=layout.key_symbols_invalid_reason,
             )
         else:
