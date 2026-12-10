@@ -41,7 +41,11 @@ class CompactKeymapFrame(ttk.LabelFrame):
         self.keymap_listbox.pack(side="left", fill="both", expand=True)
         self.keymap_listbox.configure(yscrollcommand=scrollbar.set)
         self.list_area.configure(height=self.keymap_listbox.winfo_reqheight())
-        self.sash = ttk.Frame(self, height=4, cursor="sb_v_double_arrow")
+        # トリガー一覧の境界（trigger_box の PanedWindow のつまみ）と同じ見た目の帯。
+        self.sash = tk.Frame(
+            self, height=4, background="#E8E8E8", borderwidth=0,
+            highlightthickness=0, cursor="sb_v_double_arrow",
+        )
         self.sash.pack(fill="x")
         self.sash.bind("<Button-1>", app.compact_keymap_layout.on_sash_press)
         self.sash.bind("<B1-Motion>", app.compact_keymap_layout.on_sash_drag)
