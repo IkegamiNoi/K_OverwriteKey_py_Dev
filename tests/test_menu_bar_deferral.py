@@ -61,33 +61,44 @@ class MenuBarDeferralTests(unittest.TestCase):
         self.assertEqual(len(scroll_checks), 2)
         self.assertEqual(len(deferred), 23 + len(available_languages()))
 
-    def test_physical_label_apply_is_immediate_and_save_skips_changed_path(self):
+    def test_physical_label_value_is_captured_then_saved_even_if_path_changes(self):
         scheduled = []
+        variable = Mock()
+        variable.get.return_value = True
         app = SimpleNamespace(
             keymap_set_path="first.json",
             layout=SimpleNamespace(
-                apply_keyboard_show_physical_key_labels=Mock(),
-                persist_keyboard_layout_selection=Mock(),
+                persist_keyboard_show_physical_key_labels=Mock(),
             ),
+            ui_vars=SimpleNamespace(keyboard_show_physical_key_labels_var=variable),
             menu_commands=SimpleNamespace(defer=lambda callback: lambda: scheduled.append(callback)),
         )
+        app.layout.persist_keyboard_show_physical_key_labels(False)
+        app.layout.persist_keyboard_show_physical_key_labels.assert_called_once_with(False)
+        app.layout.persist_keyboard_show_physical_key_labels.reset_mock()
         _toggle_physical_labels(app)
-        app.layout.apply_keyboard_show_physical_key_labels.assert_called_once_with()
-        app.layout.persist_keyboard_layout_selection.assert_not_called()
+        variable.get.assert_called_once_with()
+        app.layout.persist_keyboard_show_physical_key_labels.assert_not_called()
         app.keymap_set_path = "second.json"
         scheduled[0]()
-        app.layout.persist_keyboard_layout_selection.assert_not_called()
+        app.layout.persist_keyboard_show_physical_key_labels.assert_called_once_with(True)
 
-    def test_physical_label_save_runs_when_path_is_unchanged(self):
+    def test_physical_label_saved_value_is_deferred_without_applying_first(self):
         scheduled = []
         app = SimpleNamespace(
             keymap_set_path="same.json",
-            layout=SimpleNamespace(apply_keyboard_show_physical_key_labels=Mock(), persist_keyboard_layout_selection=Mock()),
+            layout=SimpleNamespace(persist_keyboard_show_physical_key_labels=Mock()),
+            ui_vars=SimpleNamespace(keyboard_show_physical_key_labels_var=Mock()),
             menu_commands=SimpleNamespace(defer=lambda callback: lambda: scheduled.append(callback)),
         )
+        app.ui_vars.keyboard_show_physical_key_labels_var.get.return_value = False
+        app.layout.persist_keyboard_show_physical_key_labels(True)
+        app.layout.persist_keyboard_show_physical_key_labels.assert_called_once_with(True)
+        app.layout.persist_keyboard_show_physical_key_labels.reset_mock()
         _toggle_physical_labels(app)
+        app.layout.persist_keyboard_show_physical_key_labels.assert_not_called()
         scheduled[0]()
-        app.layout.persist_keyboard_layout_selection.assert_called_once_with()
+        app.layout.persist_keyboard_show_physical_key_labels.assert_called_once_with(False)
 
     def test_build_menu_bar_registers_created_menubar(self):
         app = Mock()

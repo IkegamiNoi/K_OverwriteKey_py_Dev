@@ -61,7 +61,9 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
             held_inputs=held_inputs,
             hook=hook,
             ui_vars=SimpleNamespace(keyboard_layout_var=Mock()),
+            startup_io=SimpleNamespace(write_environment_settings=Mock()),
         )
+        app.startup_io.write_environment_settings.side_effect = lambda updates: app.data.update(updates) or True
         controller = LayoutController.__new__(LayoutController)
         controller._app = app
         controller.keyboard_layout_id = "old"
@@ -152,32 +154,38 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         self.assertEqual(controller.keyboard_layout_id, DEFAULT_LAYOUT_ID)
         self.assertIs(controller._active_layout, BUILTIN_LAYOUTS[DEFAULT_LAYOUT_ID])
 
-    def test_dropdown_selection_reloads_before_persisting(self):
+    def test_dropdown_selection_writes_before_reloading(self):
         controller, _held_inputs, _hook = self._selection_controller()
         order = []
         controller._app.ui_vars.keyboard_layout_var.get.return_value = "New"
         controller.reload_keyboard_layouts = Mock(
             side_effect=lambda **_kwargs: order.append(("reload", controller._app.data["keyboard_layout"]))
         )
-        controller.persist_keyboard_layout_selection = Mock(
-            side_effect=lambda: order.append(("persist", controller._app.data["keyboard_layout"]))
-        )
+        controller._app.startup_io.write_environment_settings.side_effect = lambda updates: (
+            order.append(("write", updates["keyboard_layout"])),
+            controller._app.data.update(updates),
+            True,
+        )[-1]
 
         controller.on_keyboard_layout_selected()
 
-        self.assertEqual(order, [("reload", "new"), ("persist", "new")])
+        self.assertEqual(order, [("write", "new"), ("reload", "new")])
 
     def test_dropdown_selection_with_unknown_display_uses_fallback(self):
         controller, _held_inputs, _hook = self._selection_controller(selected="old")
         controller._app.ui_vars.keyboard_layout_var.get.return_value = "unknown"
         controller.reload_keyboard_layouts = Mock()
-        controller.persist_keyboard_layout_selection = Mock()
+        controller._app.startup_io.write_environment_settings = Mock(
+            side_effect=lambda updates: controller._app.data.update(updates) or True
+        )
 
         controller.on_keyboard_layout_selected()
 
         self.assertEqual(controller._app.data["keyboard_layout"], "old")
         controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
-        controller.persist_keyboard_layout_selection.assert_called_once_with()
+        controller._app.startup_io.write_environment_settings.assert_called_once_with(
+            {"keyboard_layout": "old"}
+        )
 
     def test_set_selection_releases_before_changing_id(self):
         controller, held_inputs, _hook = self._selection_controller()
@@ -360,6 +368,36 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
                         "muhenkan",
                     )
                 )
+
+    def test_dropdown_selection_write_failure_keeps_selection_and_skips_reload(self):
+        controller, _held_inputs, _hook = self._selection_controller(selected="old")
+        controller._app.ui_vars.keyboard_layout_var.get.return_value = "New"
+        controller.reload_keyboard_layouts = Mock()
+        controller._refresh_lists_after_layout_change = Mock()
+        writer = controller._app.startup_io.write_environment_settings
+        writer({"keyboard_layout": "old"})
+        writer.assert_called_once_with({"keyboard_layout": "old"})
+        writer.reset_mock()
+        writer.side_effect = None
+        writer.return_value = False
+        reload_layouts = controller.reload_keyboard_layouts
+        reload_layouts()
+        reload_layouts.assert_called_once_with()
+        reload_layouts.reset_mock()
+        refresh_lists = controller._refresh_lists_after_layout_change
+        refresh_lists()
+        refresh_lists.assert_called_once_with()
+        refresh_lists.reset_mock()
+
+        result = controller.on_keyboard_layout_selected()
+
+        self.assertFalse(result)
+        self.assertEqual(controller._app.data["keyboard_layout"], "old")
+        self.assertEqual(controller.keyboard_layout_id, "old")
+        writer.assert_called_once_with({"keyboard_layout": "new"})
+        controller._app.ui_vars.keyboard_layout_var.set.assert_called_once_with("Old")
+        reload_layouts.assert_not_called()
+        refresh_lists.assert_not_called()
 
 
 if __name__ == "__main__":

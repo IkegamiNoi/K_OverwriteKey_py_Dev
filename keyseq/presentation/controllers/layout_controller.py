@@ -317,28 +317,19 @@ class LayoutController:
         if refresh_window:
             self.refresh_keyboard_window()
 
-    def persist_keyboard_layout_selection(self):
-        if not self._app.keymap_set_path:
-            self._app.dirty_tracker.set_dirty(True)
-            return True
-        try:
-            return self._app.keymap_set_io.save_keymap_set(show_success_dialog=False)
-        except Exception as e:
-            self._app._set_flash_message(tr("keyboard.layout.save_failed_message", error=e), auto_clear=False)
-            messagebox.showerror(tr("keyboard.layout.save_failed_title"), str(e))
+    def persist_keyboard_show_physical_key_labels(self, value: bool) -> bool:
+        if not self._app.startup_io.write_environment_settings({"keyboard_show_physical_key_labels": value}):
+            saved = self._app.config_service.normalize_environment_settings(
+                self._app._startup_settings, config_root=self._app.config_root,
+            )
+            self._app.ui_vars.keyboard_show_physical_key_labels_var.set(saved["keyboard_show_physical_key_labels"])
             return False
-
-    def apply_keyboard_show_physical_key_labels(self):
-        self._app.data["keyboard_show_physical_key_labels"] = bool(self._app.ui_vars.keyboard_show_physical_key_labels_var.get())
+        self._app.ui_vars.keyboard_show_physical_key_labels_var.set(value)
         self.refresh_keyboard_window()
-        self._app.dirty_tracker.set_dirty(True)
-
-    def toggle_keyboard_show_physical_key_labels(self):
-        self.apply_keyboard_show_physical_key_labels()
-        self.persist_keyboard_layout_selection()
+        return True
 
     def set_keyboard_layout_selection(
-        self, layout_id: str, *, persist: bool = False, refresh: bool = True
+        self, layout_id: str, *, refresh: bool = True
     ):
         selected = str(layout_id or "").strip()
         if selected not in self._keyboard_layout_entries:
@@ -359,18 +350,24 @@ class LayoutController:
 
         if refresh:
             self._refresh_lists_after_layout_change()
-        if persist:
-            return self.persist_keyboard_layout_selection()
         return True
 
     def on_keyboard_layout_selected(self, _event=None):
         selected = self._keyboard_layout_display_to_id.get(str(self._app.ui_vars.keyboard_layout_var.get() or "").strip(), "")
         if not selected:
             selected = self.get_fallback_keyboard_layout_id()
-        self._app.data["keyboard_layout"] = selected
+        if not self._app.startup_io.write_environment_settings({"keyboard_layout": selected}):
+            display = self._keyboard_layout_id_to_display.get(self.keyboard_layout_id, "")
+            self._app.ui_vars.keyboard_layout_var.set(display)
+            for combo in self._layout_combos:
+                try:
+                    combo.set(display)
+                except Exception:
+                    pass
+            return False
         self.reload_keyboard_layouts(refresh_window=False)
         self._refresh_lists_after_layout_change()
-        return self.persist_keyboard_layout_selection()
+        return True
 
     def add_external_keyboard_layout(self):
         path = filedialog.askopenfilename(
@@ -383,19 +380,22 @@ class LayoutController:
 
         try:
             layout = load_layout_from_json(path, existing_layout_ids=set(self._keyboard_layout_entries.keys()))
-            registrations = list(self._app.data.get("external_keyboard_layouts", []))
+            saved = self._app.config_service.normalize_environment_settings(
+                self._app._startup_settings, config_root=self._app.config_root,
+            )
+            registrations = list(saved["external_keyboard_layouts"])
             stored_path = self._app.paths.to_config_relative_or_absolute(path)
             if any(str(item.get("path") or "").strip() == stored_path for item in registrations if isinstance(item, dict)):
                 raise ValueError(tr("keyboard.layout.already_registered"))
             registrations.append({"path": stored_path})
-            self._app.data["external_keyboard_layouts"] = registrations
         except Exception as e:
             messagebox.showerror(tr("keyboard.layout.add_failed_title"), str(e))
             return
 
+        if not self._app.startup_io.write_environment_settings({"external_keyboard_layouts": registrations}):
+            return
         self.reload_keyboard_layouts(refresh_window=False)
         self._refresh_lists_after_layout_change()
-        self.persist_keyboard_layout_selection()
         if layout.key_symbols_invalid_reason:
             message = tr(
                 "keyboard.layout.added_key_symbols_ignored",
@@ -431,26 +431,22 @@ class LayoutController:
         if not messagebox.askyesno(tr("keyboard.layout.confirm_title"), tr("keyboard.layout.delete_confirm", layout_id=target_id)):
             return
 
-        registrations = list(self._app.data.get("external_keyboard_layouts", []))
-        self._app.data["external_keyboard_layouts"] = [
+        saved = self._app.config_service.normalize_environment_settings(
+            self._app._startup_settings, config_root=self._app.config_root,
+        )
+        registrations = [
             item
-            for item in registrations
+            for item in saved["external_keyboard_layouts"]
             if str(item.get("path") or "").strip() != str(entry.path or "").strip()
         ]
 
+        updates = {"external_keyboard_layouts": registrations}
         if target_id == self.keyboard_layout_id:
-            changed = self.set_keyboard_layout_selection(
-                self.get_fallback_keyboard_layout_id(exclude=target_id),
-                persist=True,
-            )
-            if not changed:
-                return
-            self.reload_keyboard_layouts(refresh_window=False)
-        else:
-            if not self.persist_keyboard_layout_selection():
-                return
-            self.reload_keyboard_layouts(refresh_window=False)
-            self._refresh_lists_after_layout_change()
+            updates["keyboard_layout"] = self.get_fallback_keyboard_layout_id(exclude=target_id)
+        if not self._app.startup_io.write_environment_settings(updates):
+            return
+        self.reload_keyboard_layouts(refresh_window=False)
+        self._refresh_lists_after_layout_change()
         self._app._set_flash_message(tr("keyboard.layout.deleted", layout_id=target_id))
 
     def rebuild_keyboard_layout_display_maps(self):

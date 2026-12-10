@@ -1,4 +1,5 @@
 import os
+from typing import Any
 from keyseq.presentation import message_box as messagebox
 
 from keyseq.domain.config import normalize_hook_key_pair
@@ -65,6 +66,20 @@ class StartupIo:
             finally:
                 self._app.hook.resume_hook_after_dialog()
             return False
+
+    def write_environment_settings(self, updates: dict[str, Any]) -> bool:
+        saved = self._app.config_service.normalize_environment_settings(
+            self._app._startup_settings, config_root=self._app.config_root,
+        )
+        changed = {key: value for key, value in updates.items() if value != saved[key]}
+        if not changed:
+            return True
+        if not self.write_startup(changed):
+            return False
+        self._app.config_service.apply_environment_settings(
+            self._app.data, self._app._startup_settings, config_root=self._app.config_root,
+        )
+        return True
 
     def write_global_hook_keys(self, *, stop_key: str, toggle_key: str) -> bool:
         """hook キーの全体デフォルトを config/config.json へ保存する（成否を返す）。"""

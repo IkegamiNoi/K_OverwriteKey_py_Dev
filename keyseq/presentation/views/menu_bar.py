@@ -123,12 +123,8 @@ def _open_version_dialog(app: tk.Misc) -> None:
 
 
 def _toggle_physical_labels(app):
-    path = app.keymap_set_path
-    app.layout.apply_keyboard_show_physical_key_labels()
-    def persist():
-        if app.keymap_set_path == path:
-            app.layout.persist_keyboard_layout_selection()
-    app.menu_commands.defer(persist)()
+    value = bool(app.ui_vars.keyboard_show_physical_key_labels_var.get())
+    app.menu_commands.defer(lambda: app.layout.persist_keyboard_show_physical_key_labels(value))()
 
 
 def bind_menu_shortcuts(app):

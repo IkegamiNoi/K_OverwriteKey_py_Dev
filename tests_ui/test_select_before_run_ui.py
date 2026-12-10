@@ -57,6 +57,10 @@ class SelectBeforeRunUiTest(unittest.TestCase):
             }],
             "hook_stop_key": "", "hook_toggle_key": "", "keymap_switch_keys": {},
         })
+        app._startup_settings = {
+            **app._startup_settings,
+            "select_before_run": False,
+        }
         app._selected_trigger_idx = 0
         app._sync_control_vars_from_data()
         app.trigger_panel.refresh_triggers()
@@ -88,33 +92,64 @@ class SelectBeforeRunUiTest(unittest.TestCase):
         self.app.trigger_panel.sync_trigger_selection_to_views()
         self.app.trigger_panel.refresh_actions()
 
-    def test_global_operation_updates_data_and_config_dirty(self):
-        for expected in (True, False):
-            self.app.dirty_tracker.set_dirty(False)
-            self.global_check.invoke()
-            self.assertIs(self.app.data["select_before_run"], expected)
-            self.assertTrue(self.app.dirty_tracker.config_dirty)
-            self.assertTrue(self.app.dirty_tracker.is_dirty)
+    def test_global_operation_writes_startup_config_without_dirty_or_keymap_save(self):
+        with patch.object(
+            self.app.config_service, "save_startup",
+            wraps=self.app.config_service.save_startup,
+        ) as save_startup, patch.object(
+            self.app.config_service, "save_runtime_data",
+        ) as save_runtime_data:
+            save_runtime_data()
+            save_runtime_data.assert_called_once_with()
+            save_runtime_data.reset_mock()
+            for expected in (True, False):
+                self.global_check.invoke()
+                self.assertIs(self.app.data["select_before_run"], expected)
+                self.assertIs(self.app._startup_settings["select_before_run"], expected)
+                self.assertFalse(self.app.dirty_tracker.config_dirty)
+                self.assertFalse(self.app.dirty_tracker.is_dirty)
 
-    def test_compact_global_check_is_operable_and_syncs_full_view(self):
+        self.assertEqual(save_startup.call_count, 2)
+        self.assertEqual(
+            [call.args[1]["select_before_run"] for call in save_startup.call_args_list],
+            [True, False],
+        )
+        save_runtime_data.assert_not_called()
+
+    def test_compact_global_check_writes_startup_config_without_dirty_or_keymap_save(self):
         compact = self.app.compact_view.hook_frame.select_before_run_check
         self.app.show_compact_view()
         self.assertFalse(compact.instate(["disabled"]))
         self.assertEqual(str(compact.cget("variable")),
                          str(self.app.ui_vars.select_before_run_var))
         full = self.global_check
-        self.app.dirty_tracker.set_dirty(False)
-        compact.invoke()
-        self.assertIs(self.app.data["select_before_run"], True)
-        self.assertTrue(self.app.dirty_tracker.config_dirty)
-        self.assertTrue(self.app.dirty_tracker.is_dirty)
-        self.assertTrue(full.instate(["selected"]))
-        self.app.dirty_tracker.set_dirty(False)
-        compact.invoke()
-        self.assertIs(self.app.data["select_before_run"], False)
-        self.assertTrue(self.app.dirty_tracker.config_dirty)
-        self.assertTrue(self.app.dirty_tracker.is_dirty)
-        self.assertFalse(full.instate(["selected"]))
+        with patch.object(
+            self.app.config_service, "save_startup",
+            wraps=self.app.config_service.save_startup,
+        ) as save_startup, patch.object(
+            self.app.config_service, "save_runtime_data",
+        ) as save_runtime_data:
+            save_runtime_data()
+            save_runtime_data.assert_called_once_with()
+            save_runtime_data.reset_mock()
+            compact.invoke()
+            self.assertIs(self.app.data["select_before_run"], True)
+            self.assertTrue(self.app._startup_settings["select_before_run"])
+            self.assertFalse(self.app.dirty_tracker.config_dirty)
+            self.assertFalse(self.app.dirty_tracker.is_dirty)
+            self.assertTrue(full.instate(["selected"]))
+            compact.invoke()
+            self.assertIs(self.app.data["select_before_run"], False)
+            self.assertFalse(self.app._startup_settings["select_before_run"])
+            self.assertFalse(self.app.dirty_tracker.config_dirty)
+            self.assertFalse(self.app.dirty_tracker.is_dirty)
+            self.assertFalse(full.instate(["selected"]))
+        self.assertEqual(save_startup.call_count, 2)
+        self.assertEqual(
+            [call.args[1]["select_before_run"] for call in save_startup.call_args_list],
+            [True, False],
+        )
+        save_runtime_data.assert_not_called()
         def checks(widget):
             result = []
             for child in widget.winfo_children():

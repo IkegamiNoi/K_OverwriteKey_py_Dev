@@ -960,8 +960,12 @@ class App(tk.Tk):
 
     # ---------------- Control key capture logic (相互排他の調整役。App に残す) ----------------
     def toggle_select_before_run(self) -> None:
-        self.data["select_before_run"] = bool(self.ui_vars.select_before_run_var.get())
-        self.dirty_tracker.set_dirty(True)
+        value = bool(self.ui_vars.select_before_run_var.get())
+        if not self.startup_io.write_environment_settings({"select_before_run": value}):
+            saved = self.config_service.normalize_environment_settings(
+                self._startup_settings, config_root=self.config_root,
+            )
+            self.ui_vars.select_before_run_var.set(saved["select_before_run"])
 
     def toggle_hook_keys_individual(self):
         individual = bool(self.ui_vars.hook_keys_individual_var.get())

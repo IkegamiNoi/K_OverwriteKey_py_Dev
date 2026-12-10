@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock, call
+from unittest.mock import Mock
 
 from keyseq.presentation.controllers.layout_controller import LayoutController
 
@@ -14,21 +14,41 @@ class LayoutControllerPhysicalLabelsTests(unittest.TestCase):
         controller.refresh_keyboard_window = Mock()
         return controller, app
 
-    def test_apply_updates_data_refreshes_and_marks_dirty(self):
+    def test_persist_writes_setting_before_applying_it(self):
         controller, app = self.make_controller()
-        controller.apply_keyboard_show_physical_key_labels()
-        self.assertTrue(app.data["keyboard_show_physical_key_labels"])
-        controller.refresh_keyboard_window.assert_called_once_with()
-        app.dirty_tracker.set_dirty.assert_called_once_with(True)
+        app.startup_io = Mock()
+        app.startup_io.write_environment_settings.return_value = True
 
-    def test_toggle_applies_before_persisting(self):
-        controller, _app = self.make_controller()
-        controller.persist_keyboard_layout_selection = Mock()
-        events = []
-        controller.apply_keyboard_show_physical_key_labels = Mock(side_effect=lambda: events.append("apply"))
-        controller.persist_keyboard_layout_selection.side_effect = lambda: events.append("persist")
-        controller.toggle_keyboard_show_physical_key_labels()
-        self.assertEqual(events, ["apply", "persist"])
+        result = controller.persist_keyboard_show_physical_key_labels(False)
+
+        self.assertTrue(result)
+        app.startup_io.write_environment_settings.assert_called_once_with(
+            {"keyboard_show_physical_key_labels": False}
+        )
+        app.ui_vars.keyboard_show_physical_key_labels_var.set.assert_called_once_with(False)
+        controller.refresh_keyboard_window.assert_called_once_with()
+        app.dirty_tracker.set_dirty.assert_not_called()
+        app.keymap_set_io.save_keymap_set.assert_not_called()
+
+    def test_persist_failure_restores_saved_checkbox_value(self):
+        controller, app = self.make_controller()
+        app._startup_settings = {"keyboard_show_physical_key_labels": True}
+        app.config_service = Mock()
+        app.config_root = "config"
+        app.config_service.normalize_environment_settings.return_value = {
+            "keyboard_show_physical_key_labels": True
+        }
+        app.startup_io = Mock()
+        app.startup_io.write_environment_settings.return_value = False
+
+        result = controller.persist_keyboard_show_physical_key_labels(False)
+
+        self.assertFalse(result)
+        app.startup_io.write_environment_settings.assert_called_once_with(
+            {"keyboard_show_physical_key_labels": False}
+        )
+        app.ui_vars.keyboard_show_physical_key_labels_var.set.assert_called_once_with(True)
+        controller.refresh_keyboard_window.assert_not_called()
 
 
 if __name__ == "__main__":

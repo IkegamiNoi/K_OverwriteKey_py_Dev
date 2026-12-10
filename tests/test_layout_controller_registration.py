@@ -25,9 +25,20 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             )
             app = SimpleNamespace(
                 data={"external_keyboard_layouts": []},
+                _startup_settings={"external_keyboard_layouts": []},
                 base_dir=tmp,
                 paths=paths,
+                config_root=config_root,
+                config_service=Mock(),
+                startup_io=Mock(),
                 _set_flash_message=Mock(),
+            )
+            app.config_service.normalize_environment_settings.return_value = {
+                "external_keyboard_layouts": []
+            }
+            app.startup_io.write_environment_settings.return_value = True
+            app.startup_io.write_environment_settings.side_effect = (
+                lambda updates: app.data.update(updates) or True
             )
             controller = LayoutController.__new__(LayoutController)
             controller._app = app
@@ -35,7 +46,6 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             controller._keyboard_layout_entries = {}
             controller.keyboard_window = None
             controller.reload_keyboard_layouts = Mock()
-            controller.persist_keyboard_layout_selection = Mock()
 
             with patch(
                 "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
@@ -51,7 +61,9 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
                 [{"path": "user/keylayout/jis.json"}],
             )
             controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
-            controller.persist_keyboard_layout_selection.assert_called_once_with()
+            app.startup_io.write_environment_settings.assert_called_once_with(
+                {"external_keyboard_layouts": [{"path": "user/keylayout/jis.json"}]}
+            )
 
     def test_registration_stores_outside_config_path_as_absolute_path(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,9 +77,20 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             )
             app = SimpleNamespace(
                 data={"external_keyboard_layouts": []},
+                _startup_settings={"external_keyboard_layouts": []},
                 base_dir=tmp,
                 paths=paths,
+                config_root=config_root,
+                config_service=Mock(),
+                startup_io=Mock(),
                 _set_flash_message=Mock(),
+            )
+            app.config_service.normalize_environment_settings.return_value = {
+                "external_keyboard_layouts": []
+            }
+            app.startup_io.write_environment_settings.return_value = True
+            app.startup_io.write_environment_settings.side_effect = (
+                lambda updates: app.data.update(updates) or True
             )
             controller = LayoutController.__new__(LayoutController)
             controller._app = app
@@ -75,7 +98,6 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             controller._keyboard_layout_entries = {}
             controller.keyboard_window = None
             controller.reload_keyboard_layouts = Mock()
-            controller.persist_keyboard_layout_selection = Mock()
 
             with patch(
                 "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
@@ -91,7 +113,11 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
                 [{"path": os.path.abspath(layout_path).replace("\\", "/")}],
             )
             controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
-            controller.persist_keyboard_layout_selection.assert_called_once_with()
+            app.startup_io.write_environment_settings.assert_called_once_with(
+                {"external_keyboard_layouts": [
+                    {"path": os.path.abspath(layout_path).replace("\\", "/")}
+                ]}
+            )
 
 
 class LayoutControllerRefreshListsTest(unittest.TestCase):
@@ -103,7 +129,15 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
             ui_vars=SimpleNamespace(keyboard_layout_var=Mock()),
             paths=SimpleNamespace(config_root=""),
             _set_flash_message=Mock(),
+            startup_io=SimpleNamespace(write_environment_settings=Mock(return_value=True)),
+            config_service=Mock(),
+            _startup_settings={"keyboard_layout": "default", "external_keyboard_layouts": []},
+            config_root="",
         )
+        app.config_service.normalize_environment_settings.return_value = {
+            "keyboard_layout": "default", "external_keyboard_layouts": []
+        }
+        app.startup_io.write_environment_settings.side_effect = lambda updates: app.data.update(updates) or True
         controller = LayoutController.__new__(LayoutController)
         controller._app = app
         controller.keyboard_layout_id = "default"
@@ -125,48 +159,45 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller.refresh_keyboard_window = Mock()
         controller._refresh_active_layout = Mock()
         controller.reload_keyboard_layouts = Mock()
-        controller.persist_keyboard_layout_selection = Mock(return_value=True)
         return controller
 
     def _assert_refreshed_once(self, panel):
         panel.refresh_triggers.assert_called_once_with()
         panel.refresh_actions.assert_called_once_with()
 
-    def test_set_selection_refreshes_before_failed_persist(self):
-        controller = self._controller()
-        controller.persist_keyboard_layout_selection.return_value = False
-
-        result = controller.set_keyboard_layout_selection("external", persist=True)
-
-        self.assertFalse(result)
-        self._assert_refreshed_once(controller._app.trigger_panel)
-
     def test_set_selection_refreshes_without_persist(self):
         controller = self._controller()
+
+        result = controller.set_keyboard_layout_selection("external")
+
+        self.assertTrue(result)
+        self._assert_refreshed_once(controller._app.trigger_panel)
+
+    def test_set_selection_does_not_write_environment_settings(self):
+        controller = self._controller()
+        writer = controller._app.startup_io.write_environment_settings
+        writer({"keyboard_layout": "default"})
+        writer.assert_called_once_with({"keyboard_layout": "default"})
+        writer.reset_mock()
 
         result = controller.set_keyboard_layout_selection("default")
 
         self.assertTrue(result)
-        controller.persist_keyboard_layout_selection.assert_not_called()
-        self._assert_refreshed_once(controller._app.trigger_panel)
-
-    def test_set_selection_refreshes_after_successful_persist(self):
-        controller = self._controller()
-
-        result = controller.set_keyboard_layout_selection("default", persist=True)
-
-        self.assertTrue(result)
-        controller.persist_keyboard_layout_selection.assert_called_once_with()
+        controller._app.startup_io.write_environment_settings.assert_not_called()
         self._assert_refreshed_once(controller._app.trigger_panel)
 
     def test_dropdown_selection_refreshes_after_reload(self):
         controller = self._controller()
         controller._app.ui_vars.keyboard_layout_var.get = Mock(return_value="Default")
+        controller._app.startup_io.write_environment_settings.return_value = True
 
         controller.on_keyboard_layout_selected()
 
         controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
         self._assert_refreshed_once(controller._app.trigger_panel)
+        controller._app.startup_io.write_environment_settings.assert_called_once_with(
+            {"keyboard_layout": "default"}
+        )
 
     def test_external_layout_addition_refreshes_after_reload(self):
         controller = self._controller()
@@ -174,6 +205,9 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller._app.base_dir = "."
         controller._keyboard_layout_entries = {"default": controller._keyboard_layout_entries["default"]}
         controller._app.paths.to_config_relative_or_absolute = Mock(return_value="external.json")
+        controller._app.config_service.normalize_environment_settings.return_value = {
+            "keyboard_layout": "default", "external_keyboard_layouts": []
+        }
 
         with patch(
             "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
@@ -187,6 +221,9 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
             controller.add_external_keyboard_layout()
 
         controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
+        controller._app.startup_io.write_environment_settings.assert_called_once_with(
+            {"external_keyboard_layouts": [{"path": "external.json"}]}
+        )
         self._assert_refreshed_once(controller._app.trigger_panel)
 
     def test_external_layout_deletion_refreshes_after_reload(self):
@@ -205,14 +242,40 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
         self._assert_refreshed_once(controller._app.trigger_panel)
 
-    def test_deleting_selected_layout_refreshes_when_persist_fails(self):
+    def test_deleting_selected_layout_keeps_state_when_write_fails(self):
         controller = self._controller()
         controller.keyboard_layout_id = "external"
         controller._app.data["external_keyboard_layouts"] = [{"path": "external.json"}]
-        controller.persist_keyboard_layout_selection.return_value = False
+        controller._app.config_service.normalize_environment_settings.return_value = {
+            "keyboard_layout": "external", "external_keyboard_layouts": [{"path": "external.json"}]
+        }
+        controller._app.startup_io.write_environment_settings.side_effect = None
+        controller._app.startup_io.write_environment_settings.return_value = False
         order = []
         controller._app.trigger_panel.refresh_triggers.side_effect = lambda: order.append("refresh")
-        controller.persist_keyboard_layout_selection.side_effect = lambda: order.append("persist") or False
+        writer = controller._app.startup_io.write_environment_settings
+        writer.side_effect = lambda updates: controller._app.data.update(updates) or True
+        writer({
+            "external_keyboard_layouts": [{"path": "external.json"}],
+            "keyboard_layout": "external",
+        })
+        writer.assert_called_once_with({
+            "external_keyboard_layouts": [{"path": "external.json"}],
+            "keyboard_layout": "external",
+        })
+        writer.reset_mock()
+        writer.side_effect = None
+        writer.return_value = False
+        controller.reload_keyboard_layouts()
+        controller.reload_keyboard_layouts.assert_called_once_with()
+        controller.reload_keyboard_layouts.reset_mock()
+        controller._app.trigger_panel.refresh_triggers()
+        controller._app.trigger_panel.refresh_triggers.assert_called_once_with()
+        controller._app.trigger_panel.refresh_triggers.reset_mock()
+        controller._app.trigger_panel.refresh_actions()
+        controller._app.trigger_panel.refresh_actions.assert_called_once_with()
+        controller._app.trigger_panel.refresh_actions.reset_mock()
+        order.clear()
         controller.reload_keyboard_layouts.side_effect = lambda **_kwargs: order.append("reload")
         dialog = SimpleNamespace(result="external", wait_window=Mock())
 
@@ -225,10 +288,15 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         ):
             controller.delete_keyboard_layout()
 
-        controller.persist_keyboard_layout_selection.assert_called_once_with()
+        controller._app.startup_io.write_environment_settings.assert_called_once_with(
+            {"external_keyboard_layouts": [], "keyboard_layout": "default"}
+        )
+        self.assertEqual(controller.keyboard_layout_id, "external")
+        self.assertEqual(controller._app.data["external_keyboard_layouts"], [{"path": "external.json"}])
         controller.reload_keyboard_layouts.assert_not_called()
-        self._assert_refreshed_once(controller._app.trigger_panel)
-        self.assertEqual(order, ["refresh", "persist"])
+        controller._app.trigger_panel.refresh_triggers.assert_not_called()
+        controller._app.trigger_panel.refresh_actions.assert_not_called()
+        self.assertEqual(order, [])
 
     def test_reload_and_control_sync_do_not_refresh_lists(self):
         reload_controller = self._controller()
@@ -267,10 +335,17 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller = self._controller()
         controller.keyboard_layout_id = "external"
         controller._app.data["external_keyboard_layouts"] = [{"path": "external.json"}]
+        controller._app.config_service.normalize_environment_settings.return_value = {
+            "keyboard_layout": "external", "external_keyboard_layouts": [{"path": "external.json"}]
+        }
         order = []
         controller._app.trigger_panel.refresh_triggers.side_effect = lambda: order.append("refresh")
-        controller.persist_keyboard_layout_selection.side_effect = lambda: order.append("persist") or True
-        controller.reload_keyboard_layouts.side_effect = lambda **_kwargs: order.append("reload")
+        controller._app.startup_io.write_environment_settings.side_effect = lambda updates: (
+            order.append("persist"), controller._app.data.update(updates), True
+        )[-1]
+        controller.reload_keyboard_layouts.side_effect = lambda **_kwargs: (
+            order.append("reload"), setattr(controller, "keyboard_layout_id", "default")
+        )[-1]
         dialog = SimpleNamespace(result="external", wait_window=Mock())
 
         with patch(
@@ -284,11 +359,13 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
 
         self.assertEqual(controller.keyboard_layout_id, "default")
         self.assertEqual(controller._app.data["external_keyboard_layouts"], [])
-        controller.persist_keyboard_layout_selection.assert_called_once_with()
+        controller._app.startup_io.write_environment_settings.assert_called_once_with(
+            {"external_keyboard_layouts": [], "keyboard_layout": "default"}
+        )
         controller.reload_keyboard_layouts.assert_called_once_with(refresh_window=False)
         self._assert_refreshed_once(controller._app.trigger_panel)
         controller.refresh_keyboard_window.assert_not_called()
-        self.assertEqual(order, ["refresh", "persist", "reload"])
+        self.assertEqual(order, ["persist", "reload", "refresh"])
 
     def test_set_selection_refreshes_keyboard_once_without_trigger_panel(self):
         controller = self._controller()
@@ -336,20 +413,57 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller._app.trigger_panel.refresh_triggers.assert_not_called()
         controller._app.trigger_panel.refresh_actions.assert_not_called()
 
-    def test_set_selection_can_skip_refresh_and_still_persist(self):
+    def test_set_selection_can_skip_refresh_without_writing_environment_settings(self):
         controller = self._controller()
+        writer = controller._app.startup_io.write_environment_settings
+        writer({"keyboard_layout": "default"})
+        writer.assert_called_once_with({"keyboard_layout": "default"})
+        writer.reset_mock()
 
-        result = controller.set_keyboard_layout_selection(
-            "external", persist=True, refresh=False
-        )
+        result = controller.set_keyboard_layout_selection("external", refresh=False)
 
         self.assertTrue(result)
         self.assertEqual(controller._app.data["keyboard_layout"], "external")
         controller._refresh_active_layout.assert_called_once_with()
-        controller.persist_keyboard_layout_selection.assert_called_once_with()
+        controller._app.startup_io.write_environment_settings.assert_not_called()
         controller.refresh_keyboard_window.assert_not_called()
         controller._app.trigger_panel.refresh_triggers.assert_not_called()
         controller._app.trigger_panel.refresh_actions.assert_not_called()
+
+    def test_dropdown_write_failure_returns_false_without_refreshing(self):
+        controller = self._controller()
+        controller._keyboard_layout_display_to_id["External"] = "external"
+        controller._app.ui_vars.keyboard_layout_var.get.return_value = "External"
+        writer = controller._app.startup_io.write_environment_settings
+        writer({"keyboard_layout": "default"})
+        writer.assert_called_once_with({"keyboard_layout": "default"})
+        writer.reset_mock()
+        writer.side_effect = None
+        writer.return_value = False
+
+        reload_layouts = controller.reload_keyboard_layouts
+        reload_layouts()
+        reload_layouts.assert_called_once_with()
+        reload_layouts.reset_mock()
+        refresh_triggers = controller._app.trigger_panel.refresh_triggers
+        refresh_actions = controller._app.trigger_panel.refresh_actions
+        refresh_triggers()
+        refresh_triggers.assert_called_once_with()
+        refresh_triggers.reset_mock()
+        refresh_actions()
+        refresh_actions.assert_called_once_with()
+        refresh_actions.reset_mock()
+
+        result = controller.on_keyboard_layout_selected()
+
+        self.assertFalse(result)
+        self.assertEqual(controller.keyboard_layout_id, "default")
+        self.assertEqual(controller._app.data["keyboard_layout"], "default")
+        writer.assert_called_once_with({"keyboard_layout": "external"})
+        controller._app.ui_vars.keyboard_layout_var.set.assert_called_once_with("Default")
+        reload_layouts.assert_not_called()
+        refresh_triggers.assert_not_called()
+        refresh_actions.assert_not_called()
 
 
 class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
@@ -357,12 +471,22 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
         if app is None:
             app = SimpleNamespace(
                 data={"keyboard_layout": "normal", "external_keyboard_layouts": []},
+                _startup_settings={"keyboard_layout": "normal", "external_keyboard_layouts": []},
+                config_root="",
+                config_service=Mock(),
+                startup_io=SimpleNamespace(write_environment_settings=Mock()),
                 _set_flash_message=Mock(),
                 set_flash_underlay=Mock(),
                 ui_vars=SimpleNamespace(keyboard_layout_var=Mock()),
                 trigger_panel=SimpleNamespace(
                     refresh_triggers=Mock(), refresh_actions=Mock()
                 ),
+            )
+            app.config_service.normalize_environment_settings.return_value = {
+                "keyboard_layout": "normal", "external_keyboard_layouts": []
+            }
+            app.startup_io.write_environment_settings.side_effect = (
+                lambda updates: app.data.update(updates) or True
             )
         controller = LayoutController.__new__(LayoutController)
         controller._app = app
@@ -393,7 +517,6 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
         controller.refresh_keyboard_window = Mock()
         controller._refresh_lists_after_layout_change = Mock()
         controller.reload_keyboard_layouts = Mock()
-        controller.persist_keyboard_layout_selection = Mock(return_value=True)
         return controller
 
     def test_active_layout_warning_is_set_and_cleared(self):
