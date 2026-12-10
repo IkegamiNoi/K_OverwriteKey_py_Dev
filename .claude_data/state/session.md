@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-10T19:00:00
-phase: なし（phase 95 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 89
+phase: なし（phase 95 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 96 / 暫定 73 / decisions 96 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 95**（`decisions_archive/95_key_symbols_minor_cleanups.md`）
 last_commit_location: worktree `claude/zealous-ellis-54eae4`（phase 95 の完了のコミット）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正

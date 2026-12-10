@@ -58,3 +58,6 @@
 | idea_82 | [idea_82_implicit_save_deferred_parent_refs.md](idea_82_implicit_save_deferred_parent_refs.md) | 読み込み等の前の暗黙の保存で親を「保存しない」にすると、書いた子を指す親の参照の更新が画面から失われる。保存確認の流れで止めるか確認するかを決める。 | 未着手（検討段階・2026-12-03 暫定 68 の Codex 敵対的レビュー 5 から分離）|
 | idea_83 | [idea_83_case_insensitive_child_path_collision.md](idea_83_case_insensitive_child_path_collision.md) | 大文字小文字を区別しないファイルシステムで、大文字小文字だけが違う 2 つの子が同じ実ファイルへ書かれうる（保存先の比較が `normcase` 頼み）。予約・採番・書き込み前検証で実ファイルの同一性を見る。 | 未着手（検討段階・2026-12-04 phase 89 の Codex 敵対的レビュー high）|
 | idea_85 | [idea_85_json_write_unique_temp_file.md](idea_85_json_write_unique_temp_file.md) | JSON の書き込みが固定名の一時ファイル `<path>.tmp` を切り詰めるため、それを参照する子の中身が消える。一時ファイルを一意名で排他的に作る。 | 未着手（検討段階・2026-12-05 暫定 69 の Codex 敵対的レビューの指摘 4）|
+| idea_89 | [idea_89_compact_view_keymap_pane.md](idea_89_compact_view_keymap_pane.md) | 簡易表示（小さくしたとき）にもキーマップの表示欄を用意する。出す中身（一覧 / 割り当て）・置き方・開閉と高さの保存は要設計。 | 未着手（検討段階・2026-12-10 ユーザー要望）|
+| idea_90 | [idea_90_import_os_adaptation.md](idea_90_import_os_adaptation.md) | Export した構成セットを別の OS で Import したとき、修飾キー・レイアウト・パス等をその OS に合わせて読み替えられるようにする。 | 未着手（検討段階・2026-12-10 ユーザー要望）|
+| idea_91 | [idea_91_settings_out_of_keymap_set.md](idea_91_settings_out_of_keymap_set.md) | 構成セットに入っている「設定」相当の値（外部キーレイアウト・キーボードの配列等）を config.json へ移す。後方互換の移行規則は要設計。 | 未着手（検討段階・2026-12-10 ユーザー要望・外部キーレイアウトで気づいた）|
