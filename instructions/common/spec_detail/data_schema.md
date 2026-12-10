@@ -58,7 +58,7 @@
 
 * **トリガー一覧はキーマップごとに `keymaps[].triggers` に持つ**（phase 34・§5.13）。list 以外なら `[]` で、その場合も「キーあり」とみなす。
 * トップレベル `triggers` は**旧形式の読込元（移行用）**。Export では `[]` を書く。読込時の移行は §5.13.3
-* 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）・旧形式の写しには書かない。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
+* 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）と、構成セットの保存で残す旧形式の単一 JSON の写し（`keep_legacy_copy`・`save_plan_execution.py`）には書かない（Import で取り除くため runtime に残らない）。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
 * `triggers[].actions`（`keymaps[].triggers[].actions` を含む）の要素のスキーマは §5.11（アクション要素）
 * `keymaps[].grid`（任意・phase 56）は個別 JSON と同じ規則（§5.6.1）。単一 JSON の正規化でも保持する
 * 最上位キー `select_before_run`（phase 50）・`counter_starts`（phase 76）は構成セットと同じ規則（§5.3）
