@@ -689,3 +689,6 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
   全体の `tests` 39 件・`tests_ui` 2 件（`test_save_nearby_relocation_rows`）の失敗は変更前の HEAD でも同じ = 既存（パス区切り）・本フェーズの範囲外。
 - task_02: `codex-delegating-implementer`・サブエージェント（Luna high）で新規テスト 2 ファイルを分担と自己申告。reviewer 採用。メインが `tests_ui/test_compact_keymap_height.py` に `fix_language("ja")` を追加（言語固定の規約テスト）。
   受容した参考指摘: `toggle`・フォント変更での `apply()` の 2 回呼び（害なし）/ ドラッグ中に詳細表示へ切り替えると `_press_y` が残りうる（release で戻るため通常操作では起きない）。
+- 統合レビュー（deep-reviewer = 修正要・codex-reviewer = P2×4）→ ユーザー判断「A〜D を直してよい」で task_02b を追加。A = 最小の高さを一覧の高さに依らず 2 行で測る（`extra_height` を負も含めた reqheight − 2 行・測る前の当て直しを削除）/ B = どの欄の開閉でも一覧を当て直す / C = 一覧の `<B1-Leave>` を止める / D = 離した後に有効な行を activate。
+  保留: 開閉コントローラが欄の名前を知る点・`_press_y` が残りうる点・`activate_keymap_by_id` の早期 return で帯が戻らない点・境界のつまみが枠の内側の見た目（実機目視で確認）。正本の書き込み条件の言い方の揃えは task_03。
+- task_02b: `codex-implementer`（本体）→ テストは同じスレッドの再開で追加。メインがテスト 2 点を修正（フォント +8 のテストの後片付け漏れが後続へ漏れていた / B のテストが閉じる操作になっていた）。reviewer 採用（参考: C のテストが弱い・受容）。

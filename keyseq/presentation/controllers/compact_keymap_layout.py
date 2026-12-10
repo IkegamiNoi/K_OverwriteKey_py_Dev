@@ -63,9 +63,7 @@ class CompactKeymapLayout:
         if not self.is_open():
             return 0
         area = self.frame.list_area
-        # 簡易表示へ入るときは、最小高さの測定後にビューを pack する。
-        height = area.winfo_height() if area.winfo_ismapped() else area.winfo_reqheight()
-        return max(0, height - self.minimum_height())
+        return area.winfo_reqheight() - self.minimum_height()
 
     def _on_configure(self, event: tk.Event) -> None:
         if event.widget is not self.app or not self.app._compact_mode:

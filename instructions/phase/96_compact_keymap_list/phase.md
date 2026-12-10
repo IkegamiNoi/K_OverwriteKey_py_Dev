@@ -62,6 +62,7 @@ config.json の `compact_header_view` に値を 1 つ（`keymap`）足し、一�
 
 1. task_01: 正本の改訂（済）→ キーマップの欄の追加・開閉と `compact_header_view` の `keymap`・一覧の描画と同期・選んで有効化・文言・テスト（高さは既定の 4 行で固定・境界なし）。実装は `codex-delegating-implementer`（本体 5 ファイル以上・既存のテストの期待値の変更あり）
 2. task_02: 境界のドラッグ・希望の高さの保存（`compact_keymap_view`）・収まらないときの縮め方・最小の高さ
+2b. task_02b: 統合レビューの指摘 A〜D の修正（最小の高さを一覧の高さに関係なく測る・どの欄の開閉でも当て直す・一覧の外へのドラッグを止める・上下キーの起点を有効な行に合わせる。ユーザー判断 2026-12-10）
 3. task_03: 統合の確認とフェーズの締め（正本と実装の照合・`codebase_map.md` の追従・`decisions_archive/96_compact_keymap_list.md`・current.md の完了記載・idea_89 を `INDEX_done.md` へ移動・`/refactor_check`・実機目視・`/save_state` → `/save_handoff`）
 
 ## レビュー方針

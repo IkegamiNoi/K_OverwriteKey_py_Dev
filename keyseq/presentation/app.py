@@ -628,7 +628,6 @@ class App(tk.Tk):
         self._apply_fixed_button_widths()
         self.call_view.on_font_changed()
         self.pane_layout.on_font_changed()
-        self.compact_keymap_layout.apply()
         self.compact_window.on_font_changed()
         self.compact_keymap_layout.apply()
         self.screen_grid.on_font_changed()

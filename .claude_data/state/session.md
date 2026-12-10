@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-10T21:00:00
-phase: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）・直接改訂モード・task_02 完了 2026-12-10・次は task_03（締め）**。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
+phase: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）・直接改訂モード・task_02b（統合レビューの指摘 A〜D）完了 2026-12-10・次は task_03 の残り（codebase_map・記録・実機目視）**。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 95**（`decisions_archive/95_key_symbols_minor_cleanups.md`）
 last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（idea_89〜91 の起票・phase 96 の起票）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
@@ -18,6 +18,7 @@ mode: in_progress
 ts: 2026-12-10T21:00:00
 who: main
 summary: |
+  phase 96 統合レビュー → ユーザー判断で task_02b（A〜D）を追加・完了（Codex 実装 + メインのテスト修正・reviewer 採用）。
   phase 96 task_02 完了: Codex（delegating）で実装 → verifier（新規の失敗は言語固定の 1 件のみ・メインが修正）→ reviewer 採用。
   phase 96 task_01 完了: 正本改訂（bb05d6c5）→ Codex（delegating）で実装 → verifier・HEAD との比較で既存の失敗を切り分け → test_compact_sequence_view の窓の高さを 900 に → reviewer 採用。
   idea_89〜91 を起票（簡易表示のキーマップ欄・Import の OS 読み替え・設定値を config.json へ）。idea_89 の方針をユーザーと確定し、phase 96 を直接改訂モードで起票（phase.md・current.md・INDEX の着手）。reviewer の整合確認 = 修正して採用（task_01 で決めて明記する点・task_02 の正本照合を追記）。

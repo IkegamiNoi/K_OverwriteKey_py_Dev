@@ -28,6 +28,13 @@ class CompactKeymapFrame(ttk.LabelFrame):
         self.keymap_listbox.bind(
             "<<ListboxSelect>>", app.keymap_panel.on_compact_keymap_list_select,
         )
+        self.keymap_listbox.bind(
+            "<ButtonRelease-1>",
+            lambda _event: self.keymap_listbox.after_idle(
+                app.keymap_panel.sync_compact_keymap_active_row,
+            ),
+            add="+",
+        )
         self._bind_disabled_operations(primary_modifier(app))
         scrollbar = ttk.Scrollbar(self.list_area, orient="vertical", command=self.keymap_listbox.yview)
         scrollbar.pack(side="right", fill="y")
@@ -42,7 +49,7 @@ class CompactKeymapFrame(ttk.LabelFrame):
 
     def _bind_disabled_operations(self, modifier: str) -> None:
         for sequence in (
-            "<B1-Motion>", "<Shift-Button-1>", "<Control-Button-1>",
+            "<B1-Motion>", "<B1-Leave>", "<Shift-Button-1>", "<Control-Button-1>",
             "<Double-Button-1>", "<Delete>",
             f"<{modifier}-c>", f"<{modifier}-C>",
             f"<{modifier}-v>", f"<{modifier}-V>",

@@ -289,6 +289,53 @@ class CompactKeymapHeightTest(unittest.TestCase):
             app.compact_window.cancel_save()
             app.destroy()
 
+    def test_open_keymap_font_change_from_full_view_keeps_minimum_height(self):
+        frame = self._open()
+        self.app.show_full_view()
+        original_delta = self.app._ui_font_delta_pt
+        # 後のテストへ大きいフォントを持ち越さない（最小の高さが変わる）。
+        self.addCleanup(self.app._apply_font_delta, original_delta)
+        self.app._apply_font_delta(original_delta + 8)
+        self.app.show_compact_view()
+        self.app.update_idletasks()
+        self.assertEqual(
+            self.app.compact_window.minimum_height,
+            self.app.compact_window._measure(),
+        )
+        self.assertGreaterEqual(
+            self.app.winfo_height(), self.app.compact_window.minimum_height,
+        )
+
+    def test_measure_is_independent_of_keymap_list_height(self):
+        frame = self._open()
+        minimum = self.layout.minimum_height()
+        frame.list_area.configure(height=minimum)
+        self.app.update_idletasks()
+        two_row_measure = self.app.compact_window._measure()
+        frame.list_area.configure(height=minimum * 2)
+        self.app.update_idletasks()
+        four_row_measure = self.app.compact_window._measure()
+        self.assertEqual(two_row_measure, four_row_measure)
+
+    def test_opening_hook_refits_keymap_list_without_breaking_trigger_minimum(self):
+        frame = self._open()
+        self.app.compact_header.toggle("hook")  # 閉じた状態から開く
+        self.app.update_idletasks()
+        # 一覧が既定の 4 行でちょうど入る高さにする（フックを開くと空きが足りなくなる）。
+        slack = self.layout.default_height() - self.layout.minimum_height()
+        self.app.geometry(f"500x{self.app.compact_window.minimum_height + slack}")
+        self.app.update_idletasks()
+        before = frame.list_area.winfo_height()
+        self.assertEqual(before, self.layout.default_height())
+        self.app.compact_header.toggle("hook")
+        self.app.update_idletasks()
+        from keyseq.presentation.views.full_view.call_view_frame import list_minimum_height
+        self.assertLess(frame.list_area.winfo_height(), before)
+        self.assertGreaterEqual(
+            self.view.trigger_box.trigger_list.winfo_height(),
+            list_minimum_height(self.view.trigger_box.trigger_list),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

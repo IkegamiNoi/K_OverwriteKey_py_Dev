@@ -238,6 +238,19 @@ class CompactKeymapListTest(unittest.TestCase):
                 select.assert_called_once_with()
                 activate.assert_not_called()
 
+    def test_b1_leave_does_not_change_active_keymap(self):
+        self.compact_list.event_generate("<Button-1>", x=8, y=8)
+        self.compact_list.event_generate("<B1-Leave>", x=8, y=8, state=0x100)
+        self.app.update_idletasks()
+        self.assertEqual(self.app.keymap_service.get_active_keymap_id(self.app.data), "km1")
+
+    def test_rejected_click_release_restores_active_row_as_active_index(self):
+        with patch.object(self.app.state, "can_switch_keymap", return_value=False):
+            self.compact_list.event_generate("<Button-1>", x=8, y=45)
+            self.compact_list.event_generate("<ButtonRelease-1>", x=8, y=45)
+            self.app.update()
+        self.assertEqual(self.compact_list.index("active"), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

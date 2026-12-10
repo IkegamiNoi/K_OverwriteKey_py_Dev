@@ -115,12 +115,8 @@ class CompactHeaderController:
             self._show_collapsed(name)
         if from_keyboard:
             (heading if self.open[name] else collapsed).focus_set()
-        if name == "keymap" and self.open[name]:
-            self.app.compact_keymap_layout.apply()
         self.app.compact_window.refresh_minimum_height()
-        if name == "keymap" and self.open[name]:
-            # 開いた欄を含む最小高さで、残りの領域へ収め直す。
-            self.app.compact_keymap_layout.apply()
+        self.app.compact_keymap_layout.apply()
         self.app.startup_io.write_startup({
             COMPACT_HEADER_VIEW_KEY: dict(self.open),
         })

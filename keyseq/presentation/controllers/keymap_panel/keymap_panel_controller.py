@@ -186,6 +186,17 @@ class KeymapPanelController:
         if key != active:
             self.activate_keymap_by_id(key, preferred_index=index, show_flash=False)
 
+    def sync_compact_keymap_active_row(self) -> None:
+        listbox = self._compact_keymap_listbox()
+        if listbox is None:
+            return
+        active = self._app.keymap_service.get_active_keymap_id(self._app.data)
+        keymaps = self._app.keymap_service.get_keymaps(self._app.data)
+        for index, keymap in enumerate(keymaps):
+            if normalize_identifier(keymap.get("id", "")) == active:
+                listbox.activate(index)
+                return
+
     def on_keymap_list_select(self, _event=None, *, prefer_selection: bool = True) -> None:
         self._keymap_list_edit.commit_selection()
 
