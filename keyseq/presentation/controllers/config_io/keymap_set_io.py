@@ -79,17 +79,13 @@ class KeymapSetIo:
         self._start_new_data()
         self._app._set_flash_message(tr("config_io.keymap_set.created_flash"))
 
-    def start_empty(self, *, layout_id: str, external_layout_path: str = "") -> None:
-        self._start_new_data(layout_id=layout_id, external_layout_path=external_layout_path)
+    def start_empty(self) -> None:
+        self._start_new_data()
 
-    def _start_new_data(self, *, layout_id: str = "", external_layout_path: str = "") -> None:
-        self._app.data = self._app.config_service.new_base_data()
-        self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
-        if layout_id:
-            self._app.data["keyboard_layout"] = layout_id
-        if external_layout_path:
-            self._app.data["external_keyboard_layouts"] = [{"path": external_layout_path}]
-        self._app.data = self._app.config_service.normalize_runtime_data(self._app.data)
+    def _start_new_data(self) -> None:
+        data = self._app.config_service.new_base_data()
+        self._app.config_service.apply_global_defaults(data, config_root=self._app.config_root)
+        self._app.replace_runtime_data(self._app.config_service.normalize_runtime_data(data))
         self._app.dirty_tracker.reset_trigger_set_state()
         self._app.keymap_set_path = ""
 
@@ -196,7 +192,7 @@ class KeymapSetIo:
                 )
                 if relocated_path:
                     self._app.data["hotkey_presets_path"] = relocated_path
-            self._app.data, startup_payload = self._app.config_service.save_runtime_data(
+            saved, startup_payload = self._app.config_service.save_runtime_data(
                 save_path,
                 self._app.data,
                 config_root=self._app.config_root,
@@ -213,6 +209,7 @@ class KeymapSetIo:
             self._app.keymap_set_path = save_path
             self._app.startup_path = self._app.paths.preferred_startup_path()
             self._app._startup_settings = startup_payload
+            self._app.replace_runtime_data(saved)
             self._app.startup_io.entry_loaded = True
             self._app.dirty_tracker.sync_trigger_set_source_path_from_data()
             self._clear_saved_child_dirty_flags(*skipped_dirty_children)
@@ -310,10 +307,10 @@ class KeymapSetIo:
     def load_keymap_set_path(self, path: str) -> str:
         """パス指定で構成セットを読み込む。未保存確認は呼び出し側の責務。"""
         try:
-            self._app.data = self._app.config_service.load_runtime_data_from_keymap_set_path(
+            self._app.replace_runtime_data(self._app.config_service.load_runtime_data_from_keymap_set_path(
                 path,
                 config_root=self._app.config_root,
-            )
+            ))
             self._app.keymap_set_path = path
             self.apply_loaded_data_to_ui()
 
@@ -371,7 +368,7 @@ class KeymapSetIo:
                 if answer:
                     data, report = self._app.config_service.adapt_import_data(data, candidate.decision, current_os)
                     report_message = format_adaptation_report(report)
-            self._app.data = data
+            self._app.replace_runtime_data(data)
             self._app.config_service.clear_individual_hotkey_presets(self._app.data)
             self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
             self._app.keymap_set_path = ""
@@ -422,16 +419,8 @@ class KeymapSetIo:
         ):
             return
 
-        layout_settings = {
-            key: self._app.data[key]
-            for key in (
-                "keyboard_layout", "external_keyboard_layouts", "keyboard_show_physical_key_labels",
-            )
-            if key in self._app.data
-        }
-        self._app.data = self._app.config_service.new_default_data()
+        self._app.replace_runtime_data(self._app.config_service.new_default_data())
         self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
-        self._app.data.update(layout_settings)
         self._app.dirty_tracker.reset_trigger_set_state()
         self._app.keymap_set_path = ""
         for owner, members, triggers in iter_trigger_sets(self._app.data):
@@ -463,10 +452,10 @@ class KeymapSetIo:
             return
 
         try:
-            self._app.data = self._app.config_service.load_runtime_data_from_keymap_set_path(
+            self._app.replace_runtime_data(self._app.config_service.load_runtime_data_from_keymap_set_path(
                 path,
                 config_root=self._app.config_root,
-            )
+            ))
         except Exception as e:
             messagebox.showerror(tr("menu.settings.title"), str(e))
             return

@@ -37,6 +37,16 @@ from keyseq.shared.i18n import fix_language
 fix_language("ja")
 
 
+def _replace_runtime_data(app, data):
+    ConfigService.apply_environment_settings(
+        app.config_service,
+        data,
+        app._startup_settings,
+        config_root=app.config_root,
+    )
+    app.data = data
+
+
 class PerKeymapBulkSaveTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -524,6 +534,9 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             with self.subTest(state=state):
                 loaded = {} if state is None else {"_legacy_trigger_set": {"state": state}}
                 app = Mock()
+                app._startup_settings = {}
+                app.config_root = ""
+                app.replace_runtime_data = lambda data: _replace_runtime_data(app, data)
                 app.config_service.load_runtime_data_from_keymap_set_path.return_value = loaded
                 app.keymap_set_history_io.record.return_value = (True, "")
                 io = KeymapSetIo(app)
@@ -1123,6 +1136,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             keymap_set_history_io=SimpleNamespace(record=Mock(return_value=(True, ""))),
             _refresh_key_overlap_report=Mock(),
         )
+        app.replace_runtime_data = lambda data: _replace_runtime_data(app, data)
         app.dirty_tracker = DirtyStateTracker(
             get_data=lambda: app.data,
             keymap_service=KeymapService(),

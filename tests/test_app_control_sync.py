@@ -3,8 +3,19 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from keyseq.application.app_state import AppState
+from keyseq.application.config_service import ConfigService
 from keyseq.presentation.app import App
 from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
+
+
+def _replace_runtime_data(app, data):
+    ConfigService.apply_environment_settings(
+        app.config_service,
+        data,
+        app._startup_settings,
+        config_root=app.config_root,
+    )
+    app.data = data
 
 
 class AppControlSyncTest(unittest.TestCase):
@@ -43,12 +54,14 @@ class CounterStartsSyncTest(unittest.TestCase):
             layout=Mock(),
             config_service=Mock(),
             config_root="C:/config",
+            _startup_settings={},
             dirty_tracker=Mock(),
             trigger_panel=Mock(),
             discard_retained_hook_keys=Mock(),
             _refresh_key_overlap_report=Mock(),
             _set_flash_message=Mock(),
         )
+        self.app.replace_runtime_data = lambda data: _replace_runtime_data(self.app, data)
         self.app._sync_control_vars_from_data = lambda: App._sync_control_vars_from_data(self.app)
         self.app.state.set_counter_starts({"old": 8})
         self.app.state.counters["running"] = 13

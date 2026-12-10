@@ -8,6 +8,7 @@ from unittest.mock import Mock, call, patch
 
 from keyseq.application.config_service import ConfigService
 from keyseq.application.save_plan import SavePlan
+from keyseq.domain.config import DEFAULT_KEYBOARD_LAYOUT_ID
 from keyseq.presentation import app as app_module
 from keyseq.presentation.config_paths import SaveDestinationKind
 from keyseq.presentation.controllers.config_io import keymap_set_io, startup_io
@@ -27,6 +28,7 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
         self.app._startup_settings = {}
         self.app.data = {"keymaps": [], "triggers": []}
         self.app.config_service = ConfigService(Mock())
+        self.app.replace_runtime_data = self._replace_runtime_data
         # 保存先のフォルダの種類の確認（phase 91）は既定のフォルダでない扱いにする（確認を出さない）。
         self.app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)
         self.io = keymap_set_io.KeymapSetIo(self.app)
@@ -51,6 +53,14 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
         self.events.attach_mock(self.app._set_flash_message, "flash")
         self.events.attach_mock(self.info, "info")
         self.events.attach_mock(self.record, "record")
+
+    def _replace_runtime_data(self, data: dict[str, Any]) -> None:
+        self.app.config_service.apply_environment_settings(
+            data,
+            self.app._startup_settings,
+            config_root=self.app.config_root,
+        )
+        self.app.data = data
 
     def _patch(self, target: Any, name: str, **kwargs: Any) -> Any:
         patcher = patch.object(target, name, **kwargs)
@@ -218,7 +228,14 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
     def _assert_empty_startup(self) -> None:
         self.record.assert_not_called()
         self.empty.assert_called_once_with()
-        self.assertEqual(self.app.data, {"triggers": []})
+        self.assertEqual(self.app.data, {
+            "triggers": [],
+            "keyboard_layout": DEFAULT_KEYBOARD_LAYOUT_ID,
+            "external_keyboard_layouts": [],
+            "keyboard_show_physical_key_labels": False,
+            "debug_jis_special_key_events": False,
+            "select_before_run": False,
+        })
         self.assertFalse(self.app.startup_io.entry_loaded)
         self.assertEqual(self.app.keymap_set_path, "")
         self.app._set_flash_message.assert_not_called()

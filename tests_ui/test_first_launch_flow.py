@@ -1,7 +1,11 @@
+import json
+import tempfile
 import unittest
+from contextlib import ExitStack
+from pathlib import Path
 from unittest.mock import patch
 
-from keyseq.application.config_service import ConfigService
+from keyseq.application.config_service import ConfigService, contracts
 from keyseq.application.config_service.sample_install import SampleInstallResult
 from keyseq.domain.keymap_triggers import get_active_triggers
 from keyseq.presentation import app as app_module
@@ -16,9 +20,18 @@ fix_language("ja")
 
 class FirstLaunchFlowUiTest(unittest.TestCase):
     def setUp(self):
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
+        self.stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
+        self.stack.enter_context(patch.object(app_module, "install_bundled_layouts"))
+        self.stack.enter_context(patch.object(
+            ConfigService, "load_keymap_set_history",
+            return_value=({"recent": [], "categories": []}, contracts.HISTORY_OK),
+        ))
+        self.stack.enter_context(patch.object(ConfigService, "save_keymap_set_history"))
         self._patch(catalog, "_fixed", False)
         self._patch(catalog, "_language", "en")
-        self._patch(ConfigService, "ensure_split_config_dirs")
         self._patch(app_module, "load_startup_settings", return_value={})
         self.install_sample = self._patch(
             ConfigService, "install_sample",
@@ -38,7 +51,7 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         def load_empty(io):
             app = io._app
             self.loaded_startup = dict(app._startup_settings)
-            app.data = app.config_service.new_empty_data()
+            app.replace_runtime_data(app.config_service.new_empty_data())
             app.keymap_set_path = ""
             app.keymap_set_io.apply_loaded_data_to_ui()
 
@@ -80,7 +93,12 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
     def _assert_sample_status(self, status):
         self.install_sample.return_value = SampleInstallResult(status, "unused")
         app = self._create_app(first_launch_welcome=True)
-        expected = {"ui_language": "en", "keymap_set_path": "user/keymap_sets/sample.json"}
+        expected = {
+            "ui_language": "en",
+            "keyboard_layout": "us_tkl",
+            "external_keyboard_layouts": [],
+            "keymap_set_path": "user/keymap_sets/sample.json",
+        }
         self.assertEqual(app._startup_settings, expected)
         self.assertEqual(self.loaded_startup, expected)
         self.write_startup.assert_called_once_with(expected)
@@ -99,17 +117,23 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         self._assert_sample_status("existing")
 
     def _assert_empty_jis(self, app):
-        self.start_empty.assert_called_once_with(
-            app.keymap_set_io, layout_id="jis", external_layout_path=JIS_LAYOUT_PATH,
-        )
+        self.start_empty.assert_called_once_with(app.keymap_set_io)
         self.assertEqual(len(app.data["keymaps"]), 1)
         self.assertEqual(get_active_triggers(app.data), [])
         self.assertEqual(app.data["keyboard_layout"], "jis")
         self.assertEqual(app.data["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}])
         self.assertEqual(app.keymap_set_path, "")
         self.assertTrue(app.dirty_tracker.is_dirty)
+        self.assertEqual(app._startup_settings["keyboard_layout"], "jis")
+        self.assertEqual(
+            app._startup_settings["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}],
+        )
         self.assertNotIn("keymap_set_path", app._startup_settings)
-        self.write_startup.assert_called_once_with({"ui_language": "ja"})
+        self.write_startup.assert_called_once_with({
+            "ui_language": "ja",
+            "keyboard_layout": "jis",
+            "external_keyboard_layouts": [{"path": JIS_LAYOUT_PATH}],
+        })
 
     def test_empty_start_uses_selected_layout_without_installing_sample(self):
         self.welcome.return_value = WelcomeResult("ja", "jis", "empty")
@@ -157,7 +181,7 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         with patch.object(app.list_clipboard, "clear") as clear, patch.object(
             app.keymap_set_io, "confirm_save_if_dirty",
         ) as confirm, patch.object(app, "_set_flash_message") as flash:
-            app.keymap_set_io.start_empty(layout_id="us_tkl")
+            app.keymap_set_io.start_empty()
         clear.assert_not_called()
         confirm.assert_not_called()
         flash.assert_not_called()
@@ -165,3 +189,43 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         self.assertEqual(get_active_triggers(app.data), [])
         self.assertEqual(app.data["keyboard_layout"], "us_tkl")
         self.assertTrue(app.dirty_tracker.is_dirty)
+
+    def test_welcome_persists_selected_layout_to_config_json_for_sample_and_empty(self):
+        for start in ("sample", "empty"):
+            with self.subTest(start=start), tempfile.TemporaryDirectory() as directory:
+                config_path = Path(directory) / "config.json"
+
+                def persist(payload):
+                    config_path.write_text(json.dumps(payload), encoding="utf-8")
+                    return True
+
+                self.write_startup.reset_mock()
+                self.write_startup.side_effect = persist
+                self.welcome.return_value = WelcomeResult("ja", "jis", start)
+                app = self._create_app(first_launch_welcome=True)
+                written = json.loads(config_path.read_text(encoding="utf-8"))
+                self.write_startup.assert_called_once()
+                self.assertEqual(written["keyboard_layout"], "jis")
+                self.assertEqual(
+                    written["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}],
+                )
+                self.assertEqual(app._startup_settings["keyboard_layout"], "jis")
+                self.assertEqual(
+                    app._startup_settings["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}],
+                )
+                self.assertEqual(app.data["keyboard_layout"], "jis")
+                self.assertEqual(app.data["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}])
+
+    def test_welcome_write_failure_keeps_selected_layout_in_startup_settings(self):
+        self.welcome.return_value = WelcomeResult("ja", "jis", "empty")
+        self.write_startup.return_value = False
+        app = self._create_app(first_launch_welcome=True)
+        self.write_startup.assert_called_once_with({
+            "ui_language": "ja",
+            "keyboard_layout": "jis",
+            "external_keyboard_layouts": [{"path": JIS_LAYOUT_PATH}],
+        })
+        self.assertEqual(app._startup_settings["keyboard_layout"], "jis")
+        self.assertEqual(app._startup_settings["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}])
+        self.assertEqual(app.data["keyboard_layout"], "jis")
+        self.assertEqual(app.data["external_keyboard_layouts"], [{"path": JIS_LAYOUT_PATH}])

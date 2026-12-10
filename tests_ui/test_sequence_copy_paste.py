@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from keyseq.application.config_service import ConfigService
 from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
 from keyseq.presentation.controllers.trigger_panel import action_edit as action_edit_module
 from keyseq.presentation.controllers.trigger_panel import TriggerPanelController
@@ -11,6 +12,16 @@ from keyseq.presentation.list_clipboard import CLIP_ACTIONS, ListClipboard
 from keyseq.shared.i18n import fix_language
 
 fix_language("ja")
+
+
+def _replace_runtime_data(app, data):
+    ConfigService.apply_environment_settings(
+        app.config_service,
+        data,
+        app._startup_settings,
+        config_root=app.config_root,
+    )
+    app.data = data
 
 
 class _Listbox:
@@ -206,6 +217,8 @@ class ClipboardResetTest(unittest.TestCase):
             apply_global_defaults=Mock(),
             normalize_runtime_data=Mock(side_effect=lambda data: data),
         )
+        app._startup_settings = {}
+        app.replace_runtime_data = lambda data: _replace_runtime_data(app, data)
         app.dirty_tracker = SimpleNamespace(
             reset_trigger_set_state=Mock(), set_dirty=Mock(),
         )

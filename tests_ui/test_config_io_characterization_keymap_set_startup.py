@@ -46,6 +46,15 @@ from keyseq.shared.i18n import fix_language, tr
 fix_language("ja")
 
 
+_ENVIRONMENT_DEFAULTS = {
+    "keyboard_layout": "us_tkl",
+    "external_keyboard_layouts": [],
+    "keyboard_show_physical_key_labels": False,
+    "debug_jis_special_key_events": False,
+    "select_before_run": False,
+}
+
+
 _SAVE_LOCATION_CHOICE_KWARGS = {
     "title": "保存先の確認",
     "message": (
@@ -432,7 +441,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         self.assertTrue(ok)
         save_runtime.assert_called_once()
         self.assertEqual(self.app.keymap_set_path, "out.json")
-        self.assertEqual(self.app.data, {"saved": True})
+        self.assertEqual(self.app.data, {"saved": True, **_ENVIRONMENT_DEFAULTS})
         self.assertEqual(self.app._startup_settings, {"payload": 1})
         clear_flags.assert_called_once_with()
         set_dirty.assert_called_once_with(False)
@@ -617,7 +626,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             tkinter.messagebox, "showinfo"
         ) as showinfo, patches[0], patches[1], patches[2], patches[3]:
             _config_set_io(self.app).load_keymap_set_from()
-        self.assertEqual(self.app.data, {"loaded": True})
+        self.assertEqual(self.app.data, {"loaded": True, **_ENVIRONMENT_DEFAULTS})
         self.assertEqual(self.app.keymap_set_path, "in.json")
         apply_ui.assert_called_once_with()
         set_dirty.assert_called_once_with(False)
@@ -667,7 +676,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
     def test_restore_default_keeps_sample_hook_keys_over_global_defaults(self):
         # このテストだけは本物のサンプル（既定データ）を使う。
         self._legacy_default_patch.stop()
-        self.app.data.update({
+        self.app._startup_settings.update({
             "keyboard_layout": "jis",
             "external_keyboard_layouts": [{"path": "user/keylayout/jis.json"}],
             "keyboard_show_physical_key_labels": True,
@@ -832,7 +841,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                     "legacy": True,
                     "hotkey_presets_individual": False,
                     "hotkey_presets_path": "",
-                    "select_before_run": False,
+                    **_ENVIRONMENT_DEFAULTS,
                     "hook_keys_individual": False,
                     "hook_stop_key": "f11",
                     "hook_toggle_key": "f12",
@@ -985,7 +994,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         ask_save.assert_not_called()
 
     def test_restore_default_yes(self):
-        self.app.data.update({
+        self.app._startup_settings.update({
             "keyboard_layout": "jis",
             "external_keyboard_layouts": [{"path": "user/keylayout/jis.json"}],
             "keyboard_show_physical_key_labels": True,
@@ -1011,6 +1020,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                 "hook_stop_key": "", "hook_toggle_key": "", "keyboard_layout": "jis",
                 "external_keyboard_layouts": [{"path": "user/keylayout/jis.json"}],
                 "keyboard_show_physical_key_labels": True,
+                "debug_jis_special_key_events": False,
                 "counter_starts": {},
             },
         )
@@ -1461,7 +1471,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         # write_startup 内の保存失敗は showerror で握りつぶされる
         showerror.assert_called_once_with("startup.json保存失敗", "disk full")
         # UI 反映と dirty 解除は続行するが、成功通知は出さない。
-        self.assertEqual(self.app.data, {"loaded": True})
+        self.assertEqual(self.app.data, {"loaded": True, **_ENVIRONMENT_DEFAULTS})
         self.assertEqual(self.app.keymap_set_path, "k.json")
         apply_ui.assert_called_once_with()
         set_dirty.assert_called_once_with(False)
@@ -1689,7 +1699,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
                 self.app.config_service, "new_empty_data"
             ) as new_empty:
                 _startup_io(self.app).load_startup_and_config()
-            self.assertEqual(self.app.data, {"loaded": True})
+            self.assertEqual(self.app.data, {"loaded": True, **_ENVIRONMENT_DEFAULTS})
             self.assertEqual(self.app.keymap_set_path, existing)
             apply_ui.assert_called_once_with()
             new_empty.assert_not_called()
@@ -1707,7 +1717,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         # 空データフォールバックでも hook キーの全体デフォルトが注入される（phase 07 task_02）。
         self.assertEqual(
             self.app.data,
-            {"empty": True, "select_before_run": False, "hook_keys_individual": False, "hook_stop_key": "", "hook_toggle_key": "", "counter_starts": {}},
+            {"empty": True, **_ENVIRONMENT_DEFAULTS, "hook_keys_individual": False, "hook_stop_key": "", "hook_toggle_key": "", "counter_starts": {}},
         )
         self.assertEqual(self.app.keymap_set_path, "")
         apply_ui.assert_called_once_with()
@@ -1742,7 +1752,7 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             # （空データにも hook キーの全体デフォルトが注入される。phase 07 task_02）
             self.assertEqual(
                 self.app.data,
-                {"empty": True, "select_before_run": False, "hook_keys_individual": False, "hook_stop_key": "", "hook_toggle_key": "", "counter_starts": {}},
+                {"empty": True, **_ENVIRONMENT_DEFAULTS, "hook_keys_individual": False, "hook_stop_key": "", "hook_toggle_key": "", "counter_starts": {}},
             )
             # 読込例外時も keymap_set_path は空のまま（受入 4）
             self.assertEqual(self.app.keymap_set_path, "")

@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 import tkinter as tk
-from typing import Callable
+from typing import Any, Callable
 from tkinter import ttk
 from keyseq.presentation import message_box as messagebox
 
@@ -171,7 +171,7 @@ class App(tk.Tk):
         apply_global_theme(self, font_delta_pt=self._ui_font_delta_pt)
         if self._first_launch:
             self._prepare_first_launch()
-        self.data = self.config_service.new_base_data()
+        self.replace_runtime_data(self.config_service.new_base_data())
         self.config_service.apply_global_defaults(self.data, config_root=self.config_root)
         self._key_overlap_analysis = analyze_key_overlaps(
             self.data, self.data.get(HOOK_STOP_KEY, ""), self.data.get(HOOK_TOGGLE_KEY, "")
@@ -430,6 +430,10 @@ class App(tk.Tk):
         result = run_first_launch_welcome(self)
         set_language(result.language)
         self._startup_settings["ui_language"] = result.language
+        self._startup_settings["keyboard_layout"] = result.layout_id
+        self._startup_settings["external_keyboard_layouts"] = (
+            [{"path": JIS_LAYOUT_PATH}] if result.layout_id == JIS_LAYOUT_ID else []
+        )
         self._welcome_result = result
         self._welcome_sample_error = None
         if result.start == "sample":
@@ -444,13 +448,12 @@ class App(tk.Tk):
     def _finish_first_launch(self) -> None:
         result = self._welcome_result
         if result.start == "empty" or self._welcome_sample_error is not None:
-            self.keymap_set_io.start_empty(
-                layout_id=result.layout_id,
-                external_layout_path=(
-                    JIS_LAYOUT_PATH if result.layout_id == JIS_LAYOUT_ID else ""
-                ),
-            )
-        startup = {"ui_language": result.language}
+            self.keymap_set_io.start_empty()
+        startup = {
+            "ui_language": result.language,
+            "keyboard_layout": self._startup_settings["keyboard_layout"],
+            "external_keyboard_layouts": self._startup_settings["external_keyboard_layouts"],
+        }
         if "keymap_set_path" in self._startup_settings:
             startup["keymap_set_path"] = self._startup_settings["keymap_set_path"]
         self.startup_io.write_startup(startup)
@@ -867,6 +870,12 @@ class App(tk.Tk):
 
     def keymap_set_file_stem(self) -> str:
         return self.paths.keymap_set_file_stem(str(getattr(self, "keymap_set_path", "") or ""))
+
+    def replace_runtime_data(self, data: dict[str, Any]) -> None:
+        self.config_service.apply_environment_settings(
+            data, self._startup_settings, config_root=self.config_root,
+        )
+        self.data = data
 
     def _sync_control_vars_from_data(self) -> None:
         """data の内容を制御キー表示・レイアウト選択などの共有 Var へ反映する。"""

@@ -25,6 +25,16 @@ from keyseq.shared.i18n import fix_language
 fix_language("ja")
 
 
+def _replace_runtime_data(app, data):
+    ConfigService.apply_environment_settings(
+        app.config_service,
+        data,
+        app._startup_settings,
+        config_root=app.config_root,
+    )
+    app.data = data
+
+
 class PerKeymapDomainTest(unittest.TestCase):
     def test_normalization_preserves_shared_lists_and_internal_keys(self):
         triggers = [None, {"key": " F1 ", "actions": [{"type": " text "}],
@@ -408,6 +418,9 @@ class PerKeymapLoadingTest(unittest.TestCase):
 class LegacyNotificationTest(unittest.TestCase):
     def test_normal_load_notifies_after_completion_dialog(self):
         app = Mock()
+        app._startup_settings = {}
+        app.config_root = ""
+        app.replace_runtime_data = lambda data: _replace_runtime_data(app, data)
         app.config_service.load_runtime_data_from_keymap_set_path.return_value = {
             "_legacy_trigger_set": {
                 "state": "migrated", "path": "old.json", "keymap_id": "legacy", "auto_created": True,
@@ -446,6 +459,9 @@ class LegacyNotificationTest(unittest.TestCase):
     def test_startup_schedules_notification_once_after_loading(self):
         app = Mock()
         app._startup_settings = {"keymap_set_path": "set.json"}
+        app.config_root = ""
+        app.config_service.load_runtime_data_from_keymap_set_path.return_value = {}
+        app.replace_runtime_data = lambda data: _replace_runtime_data(app, data)
         app.paths.resolve_keymap_set_path.return_value = "set.json"
         io = StartupIo(app)
         with patch("keyseq.presentation.controllers.config_io.startup_io.os.path.exists", return_value=True):

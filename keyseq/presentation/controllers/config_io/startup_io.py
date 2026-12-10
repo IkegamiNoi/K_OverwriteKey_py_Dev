@@ -24,10 +24,10 @@ class StartupIo:
             resolved_keymap_set_path = self._app.paths.resolve_keymap_set_path(stored_keymap_set_path)
             if os.path.exists(resolved_keymap_set_path):
                 try:
-                    self._app.data = self._app.config_service.load_runtime_data_from_keymap_set_path(
+                    self._app.replace_runtime_data(self._app.config_service.load_runtime_data_from_keymap_set_path(
                         resolved_keymap_set_path,
                         config_root=self._app.config_root,
-                    )
+                    ))
                     self._app.keymap_set_path = resolved_keymap_set_path
                     self.entry_loaded = True
                     self._app.keymap_set_io.apply_loaded_data_to_ui()
@@ -36,7 +36,7 @@ class StartupIo:
                 except Exception:
                     pass
 
-        self._app.data = self._app.config_service.new_empty_data()
+        self._app.replace_runtime_data(self._app.config_service.new_empty_data())
         self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
         self._app.keymap_set_io.apply_loaded_data_to_ui()
 

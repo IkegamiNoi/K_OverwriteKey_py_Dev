@@ -11,7 +11,7 @@ last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 起
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98: task_01（application の 5 キーの正規化・適用 API と読込 / 保存 / Export / Import からの除外）完了。次は task_02（presentation の適用）。**
+focus: **phase 98: task_01・task_02（presentation の適用 `replace_runtime_data`）完了。次は task_03（操作の書き込み先を config.json へ）。**
 mode: in_progress
 presence: away（戻る予定 未定）
 
