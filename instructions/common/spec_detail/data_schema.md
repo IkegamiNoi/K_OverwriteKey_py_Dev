@@ -58,6 +58,7 @@
 
 * **トリガー一覧はキーマップごとに `keymaps[].triggers` に持つ**（phase 34・§5.13）。list 以外なら `[]` で、その場合も「キーあり」とみなす。
 * トップレベル `triggers` は**旧形式の読込元（移行用）**。Export では `[]` を書く。読込時の移行は §5.13.3
+* 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）・旧形式の写しには書かない。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
 * `triggers[].actions`（`keymaps[].triggers[].actions` を含む）の要素のスキーマは §5.11（アクション要素）
 * `keymaps[].grid`（任意・phase 56）は個別 JSON と同じ規則（§5.6.1）。単一 JSON の正規化でも保持する
 * 最上位キー `select_before_run`（phase 50）・`counter_starts`（phase 76）は構成セットと同じ規則（§5.3）
@@ -131,7 +132,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（構�
 | 保存 | split |
 | 読込 | split |
 | 起動 | split |
-| Import | 単一JSON |
+| Import | 単一JSON（読込 → 旧形式の移行 → `source_os` の取り除き・OS への読み替えの確認〔`key_input.md` §7.10・`features.md` §4.4〕→ runtime へ入れる → 個別プリセットの破棄・全体の既定の適用〔個別指定でない停止 / トグルキー・`hotkey_presets` は読み替えの後に全体の既定で上書きされる〕） |
 | Export | 単一JSON |
 
 #### 構成セットの保存先と「ファイルなし」状態
@@ -607,7 +608,7 @@ hotkey の検証エラー・`x` / `y` 不正（§5.11.2）・`to_x` / `to_y` 不
 
 * 例: `{"type": "system", "op": "loop_start", "count": 3, "infinite": false, "label": ""}`。すべて `label` を持てる
 * `op` は trim し、判定は大文字小文字を区別しない。**カウンター名は大文字小文字を区別する**（trim のみ）
-* `target` は trim のみ（保存値を小文字化しない）。照合はキー名の正規化（`normalize_key_name`）で行う
+* `target` は trim のみ（保存値を小文字化しない）。照合はキー名の正規化（`normalize_key_name`）で行う。例外: 単一 JSON の Import の OS への読み替えでは、指すトリガーの読み替えの結果に揃えて書き換えることがある（`key_input.md` §7.10・phase 97）
   * `call`: 空・非文字列は実行時エラー「呼び出し先が指定されていません」
   * `back` / `rewind`（phase 46）: キーが無ければ直前のトリガー（既存データは移行しない）。キーがあるが空・非文字列（読込で空になる）なら直前のトリガーへ落とさず、
     実行時は一時メッセージ「戻す対象のトリガーがありません」で何もしない（実行時エラーではない）

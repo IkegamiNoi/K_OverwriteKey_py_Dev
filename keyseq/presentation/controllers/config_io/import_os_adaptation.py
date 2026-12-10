@@ -48,12 +48,18 @@ def _format_location(location: ItemLocation) -> str:
     )
 
 
+def _single_line_display(value: str) -> str:
+    return value.replace("\r", "\\r").replace("\n", "\\n")
+
+
 def format_adaptation_report(report: AdaptationReport) -> str:
     lines = [tr("config_io.import_os.counts", keys=report.converted_keys, paths=report.converted_paths)]
     for item in report.skipped[:_MAX_SKIPPED_LINES]:
         lines.append(tr(
             "config_io.import_os.skipped_item",
-            location=_format_location(item.location), value=item.value, reason=tr(_REASON_KEYS[item.reason]),
+            location=_single_line_display(_format_location(item.location)),
+            value=_single_line_display(item.value),
+            reason=tr(_REASON_KEYS[item.reason]),
         ))
     remaining = len(report.skipped) - _MAX_SKIPPED_LINES
     if remaining > 0:

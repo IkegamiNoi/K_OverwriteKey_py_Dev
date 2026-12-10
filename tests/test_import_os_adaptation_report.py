@@ -124,6 +124,18 @@ class ImportOsAdaptationReportTests(unittest.TestCase):
                     self.assertIs(import_os_adaptation.confirm_adaptation(decision, "macos"), outcome)
                 ask.assert_called_once_with(title, expected_message)
 
+    def test_format_report_escapes_newlines_in_values_and_locations(self):
+        skipped = (
+            SkippedItem(ItemLocation("external_layout"), "/Users/a\nb.json", REASON_ABSOLUTE_PATH),
+            SkippedItem(ItemLocation("trigger", "map-id", "Main", "f1\nshift"), "menu", REASON_UNMAPPED),
+        )
+        report = AdaptationReport(converted_keys=0, converted_paths=0, skipped=skipped)
+
+        rendered = import_os_adaptation.format_adaptation_report(report)
+
+        self.assertEqual(len(rendered.splitlines()), 3)
+        self.assertIn("\\n", rendered)
+
 
 if __name__ == "__main__":
     unittest.main()

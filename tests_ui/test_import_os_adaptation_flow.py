@@ -118,6 +118,7 @@ class ImportOsAdaptationFlowTests(unittest.TestCase):
         confirm.assert_called_once()
         showinfo.assert_called_once()
         self.assertEqual(self.app.data["keymaps"][0]["mappings"], {"windows": "ctrl"})
+        self.assertNotIn("source_os", self.app.data)
         self.assertNotIn(tr("config_io.import_os.counts", keys=1, paths=0), showinfo.call_args.args[1])
         self.assertEqual(
             showinfo.call_args.args[1],

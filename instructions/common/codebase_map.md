@@ -75,6 +75,7 @@ keyseq/presentation/
             hotkey_presets_io.py  # HotkeyPresetsIo: プリセットの即時保存（共通プリセット / 構成セット専用プリセット。唯一の書き手）+ 拒否表示 / 上書き確認の 3 択モーダル
             io_dialogs.py      # IoDialogs: 共有ダイアログヘルパ（保存パス衝突 / ラベル連動）。衝突からの「名前を付けて保存」は保存する種類を受け取り、保存先のフォルダの種類の確認を通す（phase 91）
             destination_kind_confirm.py  # 保存先のフォルダの種類の確認（phase 91・`data_schema.md` §5.8.11）: `ask_save_destination`（save / cancel / abort）と `confirm_save_destination`（bool）。判定は `ConfigPaths`、ダイアログは `choice_dialog.ask_choice` をモジュール経由で呼ぶ。全 7 入口（構成セット・Export・子の別名保存・個別の名前を付けて保存・衝突）がファイル選択の直後に呼ぶ
+            import_os_adaptation.py  # Import の OS への読み替えの確認と結果の知らせ（phase 97・`key_input.md` §7.10・`features.md` §4.4）: `current_os_name`（`get_backend().platform_key` から。`sys.platform` は使わない）/ `confirm_adaptation`（askyesnocancel・None = キャンセル）/ `format_adaptation_report`（件数 + 一覧最大 10 行・改行は `\n` 表記）。`keymap_set_io.import_config` が読込の後・runtime へ入れる前に呼ぶ。`export_config` は `source_os=current_os_name()` を渡す
             choice_dialog.py   # ask_choice: 操作名をボタンに表示する選択式モーダルダイアログ（上書き / 別名保存… / キャンセル等）。`abort=` を渡すと結果の初期値が「中止」になり、終了の流れが閉じた窓は ✕ でも `abort` を返す（phase 85）
             keymap_file_io.py  # KeymapFileIo: キーマップ個別 JSON（phase 90: 絞り込み前の `app.data` を `reservation_runtime` として渡し、依存の親の判定も同じ予約で）
             individual_save_recheck.py  # 個別保存（キーマップ・トリガーセット）の共通部（phase 90）: `resolve_targets`（絞り込み前の予約で最終の保存先）・`retarget_rows`・`original_source_paths`（一覧外の行の元パス）・`confirm_recalculated_overwrites`（表示からずれた行・一覧外の行の上書き確認。`rebuild` の閉包は呼び出し元の `rows` をその場で伸ばすことに依存）
@@ -539,6 +540,7 @@ View が App へウィジェット参照を生やす逆流（`app.hook_toggle_bt
 | `contracts.py` | **公開面**（phase 12 で新設）。**判定名・理由コード・結果型（dataclass）の唯一の定義**（定数 34 / 型 9）。**`config_service` 内の他モジュールを import しない**（依存は実装モジュール → `contracts` の一方向）。**presentation はこのモジュールと `ConfigService` の委譲メソッドだけを見る**（`spec_detail/architecture.md` §3.2）。実装モジュール側は `from . import contracts` + `contracts.NAME` で参照する（`from .contracts import NAME` は名前が再束縛され逆戻り防止テストが書けないため不可）。**内部表現（`QUARANTINE_DIR_NAME` / `UNIT_ID_PATTERN` / `ENTRY_*` / `CANDIDATE_DIRS`）はここへ置かない** |
 | `save_plan_execution.py` | 保存計画の実行（事前検証 / 保存後パスの適用 / 依存判定）。`relocate_existing=True`（nearby の付け替え・`data_schema` §5.8.10）では書き込み前の照合（`_validate_destination_overlaps`）が移す子の元ファイルと書く先（子・構成セット本体・起動設定・`additional_destination_paths`）を比較用表記・realpath・samefile で照合し、重なれば `SavePlanError`（`relocation_source_overwrite`）。`preview_child_payloads` は書かずに同じ検証を通す（個別プリセットの複製の前に使う）。phase 90: 個別保存の「アプリのファイル」（構成セット本体・起動設定・履歴）は `app_file_destinations` で組む。書き込み前の照合は `_validate_destination_overlaps` 1 本（W = 書く子・`additional_destination_paths`〔構成セット本体・起動設定・履歴・プリセット〕/ K = 書かない子・移す子の元ファイル・`additional_unsaved_source_paths`。理由は元ファイル → 書かない子 → ディスク上の参照 → W の重複の順。phase 93 で 1 段の補い `_save_as_sources_with_unsaved_parents` を削除し、`disk_reference_check.prepare_disk_check` の照合〔D・V*〕を同じ箇所で行う。保存の成功後に離れた子を V に足して `vacated_paths.prune` で掃除する）。`outside_child_source_paths` は絞り込みの外の子の source_path を集める。`resolve_child_save_targets` / `find_dependency_blocked_parents` は `reservation_runtime` で絞り込み前の予約を使える |
 | `split_payloads.py` | 保存 payload の構築（キーマップ/トリガーセット/出力シーケンス）。すべての構成セットの保存で、`reservation_runtime`（無ければ渡された runtime）の既存の子の source_path を子ごとに先に予約する（予約の関数は `child_path_reservation.py`・phase 89 → 90）。別名保存の明示先は 3 種とも採番の前に使用済みにする。phase 92: `prepare_split_keymaps` が 3 種共有の予約を 1 つ作り、先に採番するキーマップの保存先に印を付ける（`build_split_save_payloads` とトリガーセットの個別保存の書き込み側が共用）。`build_keymap_set_payload` は渡された `child_save_location` を空でなければ書く |
+| `import_adaptation.py` | **Import / Export の OS の入口**（phase 97）。`load_import_candidate`（`load_legacy_runtime_data` で読み、`source_os` を取り除いて `decide_adaptation`・`ImportCandidate(data, decision)`）/ `adapt_import_data`（domain の `adapt_runtime` へ委譲）/ `apply_export_source_os`（`export_runtime_data` が sanitize の後の payload に当てる・無効な OS なら取り除く）。`ConfigService` は委譲だけ |
 | `sample_install.py` | **初回のサンプルのインストール**（phase 77）。`install_sample` が `config/user/` へ見本の構成セットと子を保存計画つきで書く（`save_runtime_data` を直接呼ぶ・構成フォルダの中）。既存の子との衝突の確認（`_find_conflicting_children`）・`check_sample_complete` |
 | `child_save_location.py` | **構成セットの保存場所の記録の読み取り**（phase 89・`data_schema` §5.3 `child_save_location`）。`read_child_save_location`（通常のファイルでない・読めない・`RecursionError`・不正な値は `""` = 未記録）・`normalize_child_save_location`。`ConfigService.read_child_save_location` は 1 行委譲。runtime には載せない |
 | `child_path_reservation.py` | **子の保存先の予約**（phase 90 task_06_refactor で `split_payloads.py` から分離・提案書 33）。`reserve_sources`（子ごとの予約・上書き保存の持ち主・明示先の印）/ `reserve_existing_children`（3 種の予約を 1 つの `PathReservations` に入れて返す・絞り込み前の runtime・文字列でない ID のキーマップは飛ばす・phase 92）/ `release_reserved_source`（上書き保存の子が自分の予約〔`(種類, キー)`〕を外す）/ `used_save_as_paths`（別名保存の明示先を使用済みに）。`split_payloads.py` が使う（`child_file_io.py` は `split_payloads.prepare_split_keymaps` 経由）。予約の入れ物は `save_path_resolution.PathReservations` |
@@ -1092,6 +1094,12 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
 - 構造テストの区分: `GridEditorWindow` は `tests_ui/test_dialog_teardown_flows.py` の `NESTED_CHILD_DIALOGS`（親のダイアログがフックを止める子）
 
 ---
+
+## Import の OS への読み替え（phase 97）
+
+- 仕様 = `key_input.md` §7.10・`features.md` §4.4・`data_schema.md` §5.2。
+- **domain `domain/os_adaptation/`**: `names.py`（OS の値・両 backend の拒否の集合 `MAC_ONLY_MODIFIER_NAMES` / `WINDOWS_ONLY_MODIFIER_NAMES`〔両 backend の `accepts_key_name` が参照〕・別名の表・押す側 / 出力側の表・例外表・相手の無いキー）/ `paths.py`（絶対パスの文字の形の判定・相対パスの区切り）/ `adapt.py`（`decide_adaptation` → `AdaptationDecision` / `adapt_runtime` → 写しと `AdaptationReport`〔件数・`SkippedItem`（`ItemLocation`・値・reason 定数）〕。入力を書き換えない純関数）。
+- application `config_service/import_adaptation.py`・presentation `config_io/import_os_adaptation.py`（上の表と構成図）。
 
 ## キーマップとトリガーセット（phase 34）
 

@@ -521,6 +521,9 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
 
 * 分離JSON（split 構成）が本流: 保存 / 読込 / 起動はすべて split 形式
 * Import / Export は単一JSON互換機能として扱う
+  * **Import の OS への読み替え**（phase 97）: 未保存の確認 → ファイル選択 → 読込の後、`key_input.md` §7.10 の判定で読み替えが要るときだけ確認する（読んだデータは確認の後で runtime へ入れる）。確認は はい / いいえ / キャンセル（題「Importの読み替え」・本文「このファイルは <OS 名> で作られています。」または「このファイルは <OS 名> のキー名を含んでいます。」+「今のOS（<OS 名>）に合わせてキー名とパスを読み替えますか？」）。**はい** = 読み替える / **いいえ** = 読み替えずに今までどおり Import（他方の OS のキー名は使う時点で拒否）/ **キャンセル・× / Esc** = Import をやめる（runtime・未保存の状態・フラッシュを変えない）。読込・読み替えの例外は Import の失敗（既存の経路）
+  * 読み替えたときは Import 成功の知らせに、読み替えた件数（キー名・パス。書き換えた文字列の数）と、読み替えなかったものの一覧（「<場所>: <値>（<理由>）」・最大 10 行・超えた分は「ほか N 件」・0 件なら件数だけ）を足す。場所 = 「キーマップ <名前〔空なら id〕> のキー置換」「キーマップ <名前> のトリガー<キー>」「キーマップ <名前> のトリガー<キー>の<N>行目」「切替キー」「停止キー」「トグルキー」「外部レイアウト」（トリガーのキーは読み替え前の名前）。値・場所の改行は `\n` / `\r` と書いて 1 行に収める
+  * Export は単一 JSON に `source_os`（今の OS）を書く（`data_schema.md` §5.2）
   * Export のファイル選択の初期フォルダは `config/user/exports/`（無ければ `config/user/` → `<base_dir>`）、初期のファイル名は `<構成セットのファイル名の stem>_export_<YYYYMMDD_HHMM>.json`（ファイルの無い構成セットは `keymap_set`・stem は 100 文字まで）（`data_schema.md` §5.8.11・phase 91）
 * **保存先のフォルダの種類の確認**（phase 91）: ファイル選択で選んだ保存先が、保存する種類と違う種類の既定のフォルダ・アプリの設定フォルダ・起動設定のファイルなら、保存の前に確認ダイアログ（保存する / キャンセル・既定はキャンセル）を出す（規定は `data_schema.md` §5.8.11）
 * 詳細な形式・パス規則は `data_schema.md` に従う
@@ -1454,7 +1457,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
 
 ### 4.8 macOS（phase 75）
 
-対象は Apple Silicon（arm64）の macOS・Python 3.13 + Tk 9.1。機能は Windows と同じで、下の差だけを持つ（入力の差は `key_input.md` §7.9・OS 境界は `architecture.md` §3.6）。OS 間の設定の共有は保証しない（各 OS で作った設定だけを保証・`\` 区切りの相対パスや `C:\` の絶対パスは変換しない）。
+対象は Apple Silicon（arm64）の macOS・Python 3.13 + Tk 9.1。機能は Windows と同じで、下の差だけを持つ（入力の差は `key_input.md` §7.9・OS 境界は `architecture.md` §3.6）。OS 間の設定の共有は保証しない（各 OS で作った設定だけを保証・`\` 区切りの相対パスや `C:\` の絶対パスは変換しない）。例外 = 単一 JSON の Import で確認して「はい」のときのキー名と相対パスの読み替え（§4.4・`key_input.md` §7.10・phase 97。`source_os` が無く他方の OS のキー名も無いファイルは読み替えない〔受容〕）。
 
 * **設定の保存先**: ビルド後の `.app` は `~/Library/Application Support/K-KeyBridge/config/`（Windows は exe の隣の `config/`・開発実行はリポジトリの `config/`）。レイアウトの見本のコピーは `architecture.md` §3.6
 * **キー名**: Command / Option は `command` / `option` 系（画面にもキー名をそのまま出す・Windows の名前は拒否・`key_input.md` §7.9）。Caps Lock は割り当てられない（常に素通し）。既定のプリセットとサンプルは Command 系（`data_schema.md` §5.14）
