@@ -4,36 +4,33 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-10T22:30:00
-phase: **アクティブなフェーズ = なし**（phase 96 完了 2026-12-10・次フェーズ未確定）。次採番 = phase 97 / 暫定 73 / decisions 97 / 提案書 35 / idea 92
+last_updated: 2026-12-10T23:30:00
+phase: **phase 97（Import 時の OS への読み替え・idea_90・暫定 73 v0.4 ユーザー確定済）・暫定仕様先行モード・起票済 2026-12-10・次は task_01（domain の読み替えのモジュール）の起票と実装**。次採番 = phase 98 / 暫定 74 / decisions 98 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 96**（簡易表示のキーマップ一覧の欄・`decisions_archive/96_compact_keymap_list.md`）
 last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 96 の実装と完了の記録）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 96（簡易表示のキーマップ一覧の欄・idea_89）完了 2026-12-10・Windows の実機目視 OK・refactor_check 不要。次フェーズ未確定。**
-mode: completed
+focus: **phase 97 起票済（instructions/phase/97_import_os_adaptation/phase.md・主入力 暫定 73 v0.4）。次は task_01 の起票（/task_new）→ 実装（codex-delegating-implementer 想定）。**
+mode: in_progress
 
 ## last_action
-ts: 2026-12-10T22:30:00
+ts: 2026-12-10T23:30:00
 who: main
 summary: |
-  実機目視（ユーザー）: 示した 5 点に問題なし。要望「つまみの見た目をトリガー一覧の動かせる箇所のように」→ つまみを tk.Frame（4px・#E8E8E8）に（メイン直接・verifier pass・reviewer 採用・b25def91）→ 見た目 OK。
-  phase 96 の締め: decisions_archive/96 を作成・索引に追加 / current.md を完了の記載へ（直前の完了 = 96・95・94）/ idea_89 を INDEX_done へ / refactor_check = 不要（#E8E8E8 の直値 3 箇所を deferred_tasks へ 1 行）。
+  phase 96 完了（4e31e794）の後、ユーザー指示で idea_90 から暫定 73（Import 時の OS への読み替え）を起票 → 起票時 deep-reviewer → Q1〜Q4 → 敵対的レビュー（Codex 利用上限のため deep-reviewer へ縮退）→ H1・M1・M8 → v0.4 ユーザー確定。
+  phase 97 を起票（phase.md・current.md・history/README・backlog/INDEX）。reviewer の整合チェック = 修正して採用（4 点反映）。
 result_files:
-  - keyseq/presentation/views/compact_view/keymap_frame.py
-  - .claude_data/state/decisions.md
-  - .claude_data/state/decisions_archive/96_compact_keymap_list.md
+  - instructions/history/73_import_os_adaptation.md
+  - instructions/phase/97_import_os_adaptation/phase.md
   - instructions/phase/current.md
+  - instructions/history/README.md
   - instructions/backlog/INDEX.md
-  - instructions/backlog/INDEX_done.md
-  - instructions/backlog/deferred_tasks.md
-  - .claude_data/state/session.md
-  - .claude_data/state/handoff.md
-verified: Windows 実機目視 OK（ユーザー）・compileall clean・tests_ui の簡易表示 4 モジュール pass・tests.test_i18n_test_language_fixed pass
+  - .claude_data/state/decisions.md
+verified: 文書のみ（テスト不要）
 
 ## next_action
-- 次フェーズは未確定。ユーザーに方針を確認する（候補: idea_90〔Import の OS 読み替え〕・idea_91〔設定値を config.json へ〕・current.md「次フェーズ候補」）。push はユーザー。
+- phase 97 task_01 を `/task_new` で起票（暫定 73 §5・§6・§8 の domain + 両 backend の拒否の集合の参照化 + 単体テスト）→ `codex-delegating-implementer`（本体 domain 新規 + 両 OS の backend = 目安に当たる）。Codex は 2026-12-12 まで利用上限 → 使えなければユーザーに Claude の implementer への代替の許可を取る。push はユーザー。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`
