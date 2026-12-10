@@ -135,6 +135,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - `application/sequence_runner.py` の `_run_to_end_step` で `stop_run_to_end()` → `_select_trigger(key)` → `return` が **3 箇所**
   （phase 31 で 1 箇所追加）。うち 2 箇所は直前に index を 0 へ戻し、phase 31 の 1 箇所は**意図して戻さない**（不正な行に残す）。
   共通部は既存メソッド 2 つの呼び出しのみのため `/refactor_check` は**不要**と判定。停止時の後処理が増えたら集約を再判定（phase 31 由来）
+- つまみの色 `#E8E8E8` が `presentation/views/compact_view/trigger_box.py`・`views/full_view/sequence_box.py`（PanedWindow の背景）・`views/compact_view/keymap_frame.py`（キーマップ欄のつまみ）の **3 箇所**に直値（共通の定数は無いため M6 は非該当・phase 96 由来）。もう一度変えるときか 4 箇所目が出たら定数化を再判定する。
 
 ### 保存先の照合・予約（phase 90・92・93 由来・/refactor_check で項目にしなかったもの）
 

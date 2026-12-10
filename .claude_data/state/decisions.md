@@ -105,6 +105,7 @@
 | 93_disk_reference_chain_protection | [93_disk_reference_chain_protection.md](decisions_archive/93_disk_reference_chain_protection.md) | 保存後も読まれるディスク上の参照を照合で守る（2026-12-09 完了・暫定 72 v0.8 凍結・JSON スキーマ不変〔runtime の内部キー `_vacated_paths` を追加〕・起票元 = idea_84）。保存のたびに根から再読込と同じ参照の鎖を辿り、書き込みで中身が変わらないファイルの参照 D へ別の子が書くのを、runtime 全体の離れたパスの一覧 V で判定して止める（理由 `destination_overlaps_disk_reference`）。1 段の補い `_save_as_sources_with_unsaved_parents` は削除。UX は不変。正本 = `data_schema/5_08_02`・`5_08_03`・`5_08_07`・`5_08_10`・`codebase_map.md`。残件 = §5.8.3 の既知の制約・`deferred_tasks.md`「保存先の照合・予約」の phase 93 の行。refactor_check: 不要 |
 | 94_capture_field_clipboard_guard | [94_capture_field_clipboard_guard.md](decisions_archive/94_capture_field_clipboard_guard.md) | キーの記録中に記録欄が貼り付けをしない（2026-12-09 完了・**presentation 限定・スキーマ不変**・直接改訂モード）。記録の入口 #1・#2・#5・#6 の記録中だけ記録欄のクラスの bindtag を `<<Paste>>`・`<<Cut>>`・`<<Copy>>` を除いた写しに差し替える。refactor_check 不要 |
 | 95_key_symbols_minor_cleanups | [95_key_symbols_minor_cleanups.md](decisions_archive/95_key_symbols_minor_cleanups.md) | レイアウトの key_symbols まわりの小さな整理（2026-12-10 完了・**presentation 限定・スキーマ不変**・直接改訂モード・idea_73）。警告の名前をドロップダウンの表示に揃える・表を取る補助を `LayoutController.current_key_symbols` へ・レイアウトの切替 / 追加 / 削除の描き直しを 1 回に。refactor_check 不要 |
+| 96_compact_keymap_list | [96_compact_keymap_list.md](decisions_archive/96_compact_keymap_list.md) | 簡易表示のキーマップ一覧の欄（2026-12-10 完了・**presentation 限定**・直接改訂モード・idea_89）。「表示」の下に開閉できる一覧の欄（既定は閉・`compact_header_view.keymap`）・選ぶ = 有効化・つまみのドラッグで高さを変え `compact_keymap_view` に保存（既定 4 行・最小 2 行・トリガー一覧の欄が伸び縮み）。refactor_check 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -680,16 +681,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 不採用: withdraw（実寸が測れず初回適用が動かない）/ 画面外に置く（Mac の位置補正・複数モニタで不確実）/ 隠したまま要求サイズで計算（配置計算の大改修・フェーズ規模）/ 起動中の小窓（組み直しは消えない）。
 - 正本は features.md §4.6「起動時の表示」を直接改訂。透明の間のクリックは受容。
 - 実機目視でちらつきが消えたことをユーザーが確認（2026-12-10）。
-
-## 2026-12-10〜 (phase 96: 簡易表示のキーマップ一覧の欄・idea_89)
-- 確定事項は phase.md「確定」が正（中身 = 一覧 / 置き場 = 表示の下 / 既定は閉 / `compact_header_view.keymap` / 選ぶ = 有効化 / 高さはドラッグで `compact_keymap_view` / 既定 4 行）。メインが決めた細部 = 一覧の最小 2 行・収まらないときはトリガー一覧の欄の最小を先に確保。
-- 範囲が広がった（高さのドラッグ）ため 3 タスクに分けた（task_02 = 境界と高さ）。
-- task_01: `codex-delegating-implementer`・サブエージェント（Luna high）でテストを分担と自己申告。reviewer 採用（参考 1 点 = テスト名の改名を反映）。
-  `tests_ui/test_compact_sequence_view.py:488` の窓の高さを 860 → 900（閉じたキーマップの見出し 1 行分。単独では通り、モジュール内で落ちていた）。
-  全体の `tests` 39 件・`tests_ui` 2 件（`test_save_nearby_relocation_rows`）の失敗は変更前の HEAD でも同じ = 既存（パス区切り）・本フェーズの範囲外。
-- task_02: `codex-delegating-implementer`・サブエージェント（Luna high）で新規テスト 2 ファイルを分担と自己申告。reviewer 採用。メインが `tests_ui/test_compact_keymap_height.py` に `fix_language("ja")` を追加（言語固定の規約テスト）。
-  受容した参考指摘: `toggle`・フォント変更での `apply()` の 2 回呼び（害なし）/ ドラッグ中に詳細表示へ切り替えると `_press_y` が残りうる（release で戻るため通常操作では起きない）。
-- 統合レビュー（deep-reviewer = 修正要・codex-reviewer = P2×4）→ ユーザー判断「A〜D を直してよい」で task_02b を追加。A = 最小の高さを一覧の高さに依らず 2 行で測る（`extra_height` を負も含めた reqheight − 2 行・測る前の当て直しを削除）/ B = どの欄の開閉でも一覧を当て直す / C = 一覧の `<B1-Leave>` を止める / D = 離した後に有効な行を activate。
-  保留: 開閉コントローラが欄の名前を知る点・`_press_y` が残りうる点・`activate_keymap_by_id` の早期 return で帯が戻らない点・境界のつまみが枠の内側の見た目（実機目視で確認）。正本の書き込み条件の言い方の揃えは task_03。
-- task_02b: `codex-implementer`（本体）→ テストは同じスレッドの再開で追加。メインがテスト 2 点を修正（フォント +8 のテストの後片付け漏れが後続へ漏れていた / B のテストが閉じる操作になっていた）。reviewer 採用（参考: C のテストが弱い・受容）。
-- task_03 の実機目視（2026-12-10）: 示した 5 点に問題なし。ユーザー要望「つまみの見た目をトリガー一覧の動かせる箇所のように」→ つまみを `tk.Frame`（4px・`#E8E8E8`・平ら）にしてトリガー一覧の PanedWindow のつまみと揃えた（メイン直接・数行）。reviewer 採用（参考: `#E8E8E8` が 2 箇所にリテラル・定数化は今は不要）。
