@@ -99,17 +99,12 @@ class SavePlanTest(unittest.TestCase):
             "trigger_set_path",
             "hotkey_presets_path",
             "hotkey_presets_individual",
-            "select_before_run",
             "counter_starts",
             "active_keymap_path",
             "keymaps",
             "hook_stop_key",
             "hook_toggle_key",
             "hook_keys_individual",
-            "keyboard_layout",
-            "keyboard_show_physical_key_labels",
-            "debug_jis_special_key_events",
-            "external_keyboard_layouts",
         ]
         with tempfile.TemporaryDirectory() as tmp:
             for hook_keys_individual in (True, False):
@@ -168,17 +163,12 @@ class SavePlanTest(unittest.TestCase):
                     "trigger_set_path": "",
                     "hotkey_presets_path": "",
                     "hotkey_presets_individual": False,
-                    "select_before_run": False,
                     "counter_starts": {},
                     "active_keymap_path": "user/keymaps/Main.json",
                     "keymaps": [{"path": "user/keymaps/Main.json", "switch_key": "1"}],
                     "hook_stop_key": "f12",
                     "hook_toggle_key": "",
                     "hook_keys_individual": True,
-                    "keyboard_layout": "us_tkl",
-                    "keyboard_show_physical_key_labels": False,
-                    "debug_jis_special_key_events": False,
-                    "external_keyboard_layouts": [],
                 },
             )
 

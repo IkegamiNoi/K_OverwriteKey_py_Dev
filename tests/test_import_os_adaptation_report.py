@@ -46,7 +46,7 @@ class ImportOsAdaptationReportTests(unittest.TestCase):
             SkippedItem(ItemLocation("switch_key"), "windows", REASON_OVERLAP),
             SkippedItem(ItemLocation("stop_key"), "windows", REASON_UNMAPPED),
             SkippedItem(ItemLocation("toggle_key"), "windows", REASON_OVERLAP),
-            SkippedItem(ItemLocation("external_layout"), "C:/layout.json", REASON_ABSOLUTE_PATH),
+            SkippedItem(ItemLocation("action", "map-id", "Main", "f1", 3), "C:/file.txt", REASON_ABSOLUTE_PATH),
         )
         report = AdaptationReport(converted_keys=3, converted_paths=1, skipped=skipped)
         rendered = import_os_adaptation.format_adaptation_report(report)
@@ -57,7 +57,7 @@ class ImportOsAdaptationReportTests(unittest.TestCase):
             tr("config_io.import_os.location.switch_key"),
             tr("config_io.import_os.location.stop_key"),
             tr("config_io.import_os.location.toggle_key"),
-            tr("config_io.import_os.location.external_layout"),
+            tr("config_io.import_os.location.action", name="Main", key="f1", line=3),
         )
         expected_reasons = (
             tr("config_io.import_os.reason.unmapped"),
@@ -126,7 +126,7 @@ class ImportOsAdaptationReportTests(unittest.TestCase):
 
     def test_format_report_escapes_newlines_in_values_and_locations(self):
         skipped = (
-            SkippedItem(ItemLocation("external_layout"), "/Users/a\nb.json", REASON_ABSOLUTE_PATH),
+            SkippedItem(ItemLocation("action", "map-id", "Main", "f1", 1), "/Users/a\nb.txt", REASON_ABSOLUTE_PATH),
             SkippedItem(ItemLocation("trigger", "map-id", "Main", "f1\nshift"), "menu", REASON_UNMAPPED),
         )
         report = AdaptationReport(converted_keys=0, converted_paths=0, skipped=skipped)

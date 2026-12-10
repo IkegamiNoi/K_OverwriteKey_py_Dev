@@ -3,6 +3,7 @@ import tempfile
 import unittest
 
 from keyseq.application.config_service import ConfigService, split_payloads
+from keyseq.application.config_service.environment_settings import ENVIRONMENT_SETTING_KEYS
 from keyseq.domain.os_adaptation import AdaptationDecision, adapt_runtime
 from keyseq.infrastructure.json_repository import JsonRepository
 
@@ -74,6 +75,8 @@ class ImportOsAdaptationServiceTest(unittest.TestCase):
             })
             expected = self.service.load(path)
             expected.pop("source_os", None)
+            for key in ENVIRONMENT_SETTING_KEYS:
+                expected.pop(key, None)
             candidate = self.service.load_import_candidate(path, "macos")
             self.assertEqual(candidate.data, expected)
 

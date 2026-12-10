@@ -11,8 +11,9 @@ last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 起
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98: 暫定 74 v0.4 確定（起票時 deep-reviewer・敵対的レビュー〔Codex〕の採否まで反映）・phase.md 起票（reviewer 採用）。次は task_01（application）の起票と実装。**
+focus: **phase 98: task_01（application の 5 キーの正規化・適用 API と読込 / 保存 / Export / Import からの除外）完了。次は task_02（presentation の適用）。**
 mode: in_progress
+presence: away（戻る予定 未定）
 
 ## last_action
 ts: 2026-12-10T23:59:00

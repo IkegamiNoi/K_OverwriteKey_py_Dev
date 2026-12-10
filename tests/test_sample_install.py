@@ -18,11 +18,8 @@ class SampleInstallTest(unittest.TestCase):
         self.service = ConfigService(JsonRepository())
         self.path = Path(self.service.sample_keymap_set_path(str(self.root)))
 
-    def install(self, **kwargs):
-        return self.service.install_sample(
-            config_root=str(self.root), keyboard_layout_id=kwargs.pop("keyboard_layout_id", "us_tkl"),
-            **kwargs,
-        )
+    def install(self):
+        return self.service.install_sample(config_root=str(self.root))
 
     def snapshot(self):
         return {
@@ -31,7 +28,7 @@ class SampleInstallTest(unittest.TestCase):
         }
 
     def test_writes_fixed_paths_without_startup_or_sample_files(self):
-        result = self.install(keyboard_layout_id="us_full")
+        result = self.install()
         self.assertEqual(result.status, "written", result.error)
         self.assertEqual(result.error, "")
         self.assertEqual(result.keymap_set_path, str(self.path))
@@ -56,19 +53,24 @@ class SampleInstallTest(unittest.TestCase):
         self.assertEqual(loaded["hook_stop_key"], "f12")
         self.assertEqual(loaded["hook_toggle_key"], "f1")
         self.assertIs(loaded["hook_keys_individual"], True)
-        self.assertEqual(loaded["keyboard_layout"], "us_full")
+        self.assertEqual(loaded["keyboard_layout"], "us_tkl")
         self.assertTrue(self.service.check_sample_complete(config_root=str(self.root)))
 
-    def test_jis_registration_and_existing_sample_preserve_layout(self):
-        result = self.install(
-            keyboard_layout_id="jis", external_layout_path="user/keylayout/jis.json",
-        )
+    def test_sample_excludes_environment_settings(self):
+        result = self.install()
         self.assertEqual(result.status, "written", result.error)
         loaded = self.service.load_runtime_data_from_keymap_set_path(
             str(self.path), config_root=str(self.root),
         )
-        self.assertEqual(loaded["keyboard_layout"], "jis")
-        self.assertEqual(loaded["external_keyboard_layouts"], [{"path": "user/keylayout/jis.json"}])
+        self.assertEqual(loaded["keyboard_layout"], "us_tkl")
+        self.assertEqual(loaded["external_keyboard_layouts"], [])
+        payload = self.service.repository.load_json(str(self.path))
+        for key in (
+            "keyboard_layout", "external_keyboard_layouts",
+            "keyboard_show_physical_key_labels", "debug_jis_special_key_events",
+            "select_before_run",
+        ):
+            self.assertNotIn(key, payload)
         before = self.snapshot()
         self.assertEqual(self.install().status, "existing")
         self.assertEqual(self.snapshot(), before)
@@ -82,10 +84,7 @@ class SampleInstallTest(unittest.TestCase):
             with self.subTest(language=language), tempfile.TemporaryDirectory() as directory:
                 fix_language(language)
                 root = Path(directory) / "config"
-                result = self.service.install_sample(
-                    config_root=str(root), keyboard_layout_id="jis",
-                    external_layout_path="user/keylayout/jis.json",
-                )
+                result = self.service.install_sample(config_root=str(root))
                 self.assertEqual(result.status, "written", result.error)
                 loaded = self.service.load_runtime_data_from_keymap_set_path(
                     str(root / "user/keymap_sets/sample.json"), config_root=str(root),
@@ -99,9 +98,8 @@ class SampleInstallTest(unittest.TestCase):
                 self.assertIs(loaded["hook_keys_individual"], True)
                 self.assertEqual(loaded["hook_stop_key"], "f12")
                 self.assertEqual(loaded["hook_toggle_key"], "f1")
-                self.assertEqual(loaded["keyboard_layout"], "jis")
-                self.assertEqual(loaded["external_keyboard_layouts"],
-                                 [{"path": "user/keylayout/jis.json"}])
+                self.assertEqual(loaded["keyboard_layout"], "us_tkl")
+                self.assertEqual(loaded["external_keyboard_layouts"], [])
                 for keymap, name in zip(loaded["keymaps"], ("shortcuts", "right_hand", "numpad")):
                     self.assertEqual(keymap["label"], tr(f"sample.keymap.{name}"))
                 self.assertEqual(
@@ -116,7 +114,7 @@ class SampleInstallTest(unittest.TestCase):
         self.assertEqual(self.install().status, "written")
         before = self.snapshot()
         with patch.object(self.service.repository, "save_json") as save:
-            result = self.install(keyboard_layout_id="jis")
+            result = self.install()
         self.assertEqual(result.status, "existing", result.error)
         self.assertEqual(result.error, "")
         save.assert_not_called()
@@ -242,14 +240,12 @@ class SampleInstallTest(unittest.TestCase):
         self.assertEqual({k: v for k, v in self.snapshot().items() if k.startswith("sample/")},
                          before)
 
-    def test_child_paths_and_external_layout_remain_config_relative(self):
-        self.assertEqual(self.install(keyboard_layout_id="jis",
-                         external_layout_path="user/keylayout/jis.json").status, "written")
+    def test_child_paths_remain_config_relative(self):
+        self.assertEqual(self.install().status, "written")
         loaded = self.service.load_runtime_data_from_keymap_set_path(
             str(self.path), config_root=str(self.root))
         raw = self.service.repository.load_json(str(self.path))
-        self.assertEqual(loaded["external_keyboard_layouts"],
-                         [{"path": "user/keylayout/jis.json"}])
+        self.assertEqual(loaded["external_keyboard_layouts"], [])
         self.assertTrue(raw["active_keymap_path"].startswith("user/keymaps/"))
         self.assertTrue(all(item["path"].startswith("user/keymaps/")
                             for item in raw["keymaps"]))

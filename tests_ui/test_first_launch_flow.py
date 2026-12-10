@@ -85,7 +85,7 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         self.assertEqual(self.loaded_startup, expected)
         self.write_startup.assert_called_once_with(expected)
         self.install_sample.assert_called_once_with(
-            config_root=app.config_root, keyboard_layout_id="us_tkl", external_layout_path="",
+            config_root=app.config_root,
         )
         self.start_empty.assert_not_called()
         self.warning.assert_not_called()
@@ -127,8 +127,7 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         app = self._create_app(first_launch_welcome=True)
         self._assert_empty_jis(app)
         self.install_sample.assert_called_once_with(
-            config_root=app.config_root, keyboard_layout_id="jis",
-            external_layout_path=JIS_LAYOUT_PATH,
+            config_root=app.config_root,
         )
         self.warning.assert_called_once_with(
             tr_in("ja", "welcome.sample_failed.title"),

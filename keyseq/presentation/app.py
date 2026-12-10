@@ -435,10 +435,6 @@ class App(tk.Tk):
         if result.start == "sample":
             installed = self.config_service.install_sample(
                 config_root=self.config_root,
-                keyboard_layout_id=result.layout_id,
-                external_layout_path=(
-                    JIS_LAYOUT_PATH if result.layout_id == JIS_LAYOUT_ID else ""
-                ),
             )
             if installed.status in ("written", "existing"):
                 self._startup_settings["keymap_set_path"] = "user/keymap_sets/sample.json"

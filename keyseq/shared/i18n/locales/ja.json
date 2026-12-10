@@ -469,7 +469,6 @@
   "config_io.import_os.location.switch_key": "切替キー",
   "config_io.import_os.location.stop_key": "停止キー",
   "config_io.import_os.location.toggle_key": "トグルキー",
-  "config_io.import_os.location.external_layout": "外部レイアウト",
   "config_io.import_os.reason.unmapped": "相手が無い",
   "config_io.import_os.reason.absolute_path": "絶対パス",
   "config_io.import_os.reason.overlap": "重なり",

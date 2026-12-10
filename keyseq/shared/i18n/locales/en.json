@@ -469,7 +469,6 @@
   "config_io.import_os.location.switch_key": "Switch Key",
   "config_io.import_os.location.stop_key": "Stop Key",
   "config_io.import_os.location.toggle_key": "Toggle Key",
-  "config_io.import_os.location.external_layout": "External layout",
   "config_io.import_os.reason.unmapped": "No equivalent",
   "config_io.import_os.reason.absolute_path": "Absolute path",
   "config_io.import_os.reason.overlap": "Overlap",

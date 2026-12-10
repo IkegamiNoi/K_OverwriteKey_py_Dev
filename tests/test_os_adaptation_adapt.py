@@ -208,10 +208,9 @@ class OSAdaptationApplyTest(unittest.TestCase):
         actions = adapted["keymaps"][0]["triggers"][0]["actions"]
         self.assertEqual(actions[0]["path"], "data/rows.txt")
         self.assertEqual(actions[1]["path"], "C:/data/rows.txt")
-        self.assertEqual(adapted["external_keyboard_layouts"][0]["path"], "layouts/custom.json")
-        self.assertEqual(adapted["external_keyboard_layouts"][1]["path"], "~/custom.json")
-        self.assertEqual(report.converted_paths, 2)
-        self.assertEqual(sum(item.reason == REASON_ABSOLUTE_PATH for item in report.skipped), 2)
+        self.assertEqual(adapted["external_keyboard_layouts"], runtime["external_keyboard_layouts"])
+        self.assertEqual(report.converted_paths, 1)
+        self.assertEqual(sum(item.reason == REASON_ABSOLUTE_PATH for item in report.skipped), 1)
 
     def test_preserves_empty_non_string_and_unmapped_values_and_tolerates_incomplete_input(self):
         runtime = {

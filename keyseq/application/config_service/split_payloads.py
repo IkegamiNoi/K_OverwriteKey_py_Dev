@@ -6,7 +6,6 @@ from typing import Any
 from keyseq.application.save_plan import ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP, CHILD_KEYMAP, CHILD_SEQUENCE, CHILD_TRIGGER_SET, SavePlan, compose_sequence_key, sequence_row_token, sequence_rows
 from keyseq.domain.keymap_triggers import iter_trigger_sets, trigger_set_members
 from keyseq.domain.config import (
-    DEFAULT_KEYBOARD_LAYOUT_ID,
     DEFAULT_RUN_TO_END_DELAY_MS,
     HOOK_STOP_KEY,
     HOOK_TOGGLE_KEY,
@@ -513,11 +512,6 @@ def build_keymap_set_payload(service,
         "hotkey_presets_individual": (
             hotkey_presets_individual if isinstance(hotkey_presets_individual, bool) else False
         ),
-        "select_before_run": (
-            runtime.get("select_before_run", False)
-            if isinstance(runtime.get("select_before_run", False), bool)
-            else False
-        ),
         "counter_starts": sequence_control.normalize_counter_starts(
             runtime.get("counter_starts")
         ),
@@ -526,13 +520,6 @@ def build_keymap_set_payload(service,
         "hook_stop_key": normalize_key_name(runtime.get(HOOK_STOP_KEY, "")) if hook_keys_individual else "",
         "hook_toggle_key": normalize_key_name(runtime.get(HOOK_TOGGLE_KEY, "")) if hook_keys_individual else "",
         "hook_keys_individual": hook_keys_individual,
-        "keyboard_layout": str(runtime.get("keyboard_layout") or DEFAULT_KEYBOARD_LAYOUT_ID).strip()
-        or DEFAULT_KEYBOARD_LAYOUT_ID,
-        "keyboard_show_physical_key_labels": bool(runtime.get("keyboard_show_physical_key_labels", False)),
-        "debug_jis_special_key_events": bool(runtime.get("debug_jis_special_key_events", False)),
-        "external_keyboard_layouts": safe_deepcopy(runtime.get("external_keyboard_layouts", []))
-        if isinstance(runtime.get("external_keyboard_layouts"), list)
-        else [],
     }
     normalized_child_save_location = normalize_child_save_location(child_save_location)
     if normalized_child_save_location:

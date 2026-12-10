@@ -56,7 +56,7 @@ def _sample_save_plan(config_root: str) -> SavePlan:
 
 
 def install_sample(
-    service, *, config_root: str, keyboard_layout_id: str, external_layout_path: str = "",
+    service, *, config_root: str,
 ) -> SampleInstallResult:
     path = sample_keymap_set_path(config_root)
     try:
@@ -65,9 +65,6 @@ def install_sample(
                 return SampleInstallResult("existing", path)
             return SampleInstallResult("incomplete", path, "Sample references are missing or unreadable")
         data = service.new_default_data()
-        data["keyboard_layout"] = keyboard_layout_id
-        if external_layout_path:
-            data["external_keyboard_layouts"] = [{"path": external_layout_path}]
         save_plan = _sample_save_plan(config_root)
         conflicts = _find_conflicting_children(service, path, data, config_root, save_plan)
         if conflicts:

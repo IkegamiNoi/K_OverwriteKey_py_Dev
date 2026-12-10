@@ -600,12 +600,12 @@ class SelectBeforeRunStorageTest(unittest.TestCase):
                     )
                     keymap_set_path = os.path.join(root, startup["keymap_set_path"])
                     payload = self.service.repository.load_json(keymap_set_path)
-                    self.assertIs(payload["select_before_run"], value)
+                    self.assertNotIn("select_before_run", payload)
                     self.assertEqual(payload["counter_starts"], runtime["counter_starts"])
                     loaded = self.service.load_runtime_data_from_keymap_set_path(
                         keymap_set_path, config_root=root,
                     )
-                    self.assertIs(loaded["select_before_run"], value)
+                    self.assertFalse(loaded["select_before_run"])
                     self.assertEqual(loaded["counter_starts"], runtime["counter_starts"])
 
             self.assertFalse(self._load_keymap_set(root, {})["select_before_run"])
@@ -702,7 +702,8 @@ class SelectBeforeRunStorageTest(unittest.TestCase):
             imported = self.service.load(source)
             self.service.export_runtime_data(exported, imported)
             reread = self.service.load(exported)
-            self.assertTrue(reread["select_before_run"])
+            self.assertFalse(reread["select_before_run"])
+            self.assertNotIn("select_before_run", self.service.repository.load_json(exported))
             imported["counter_starts"] = {"n": -3}
             self.service.export_runtime_data(exported, imported)
             reread = self.service.load(exported)
@@ -1037,17 +1038,12 @@ class IndividualHotkeyPresetsSavingTest(unittest.TestCase):
                 "trigger_set_path",
                 "hotkey_presets_path",
                 "hotkey_presets_individual",
-                "select_before_run",
                 "counter_starts",
                 "active_keymap_path",
                 "keymaps",
                 "hook_stop_key",
                 "hook_toggle_key",
                 "hook_keys_individual",
-                "keyboard_layout",
-                "keyboard_show_physical_key_labels",
-                "debug_jis_special_key_events",
-                "external_keyboard_layouts",
             ]
             for stored_path in (
                 r"user\hotkey_presets\main.json",

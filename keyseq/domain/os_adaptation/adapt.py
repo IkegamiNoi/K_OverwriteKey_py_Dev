@@ -138,8 +138,6 @@ def _collect(runtime: dict) -> list[_Item]:
     if resolve_hook_keys_individual(runtime):
         for field, kind in (("hook_stop_key", "stop_key"), ("hook_toggle_key", "toggle_key")):
             _add(items, runtime, field, ItemLocation(kind))
-    for layout in _dicts(runtime.get("external_keyboard_layouts")):
-        _add(items, layout, "path", ItemLocation("external_layout"), side="path")
     return items
 
 

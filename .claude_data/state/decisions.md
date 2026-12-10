@@ -690,3 +690,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
   ユーザー判断: ①〜④ を反映（runtime の正規化は変えずファイルを読む側だけ止める / 適用は `App.data` に入れるとき / 書いてから当てる / 物理キー名は切り替えた時点の値）・⑤（Welcome の失敗後の別の保存で配列も保存）= 受容・⑥（候補フォルダに置いた配列 JSON の退避）= 受容（Q3 は今のまま）→ v0.4。
   メインの誤り: Q3 の確認で「どちらでも結果は同じ」と伝えたが厳密には違った（⑥）。訂正してユーザーが受容を選択。
 - 暫定 74 v0.4 をユーザー確定（2026-12-10）→ phase 98 起票（4 タスク: application / presentation の適用 / presentation の書き込み / 統合と正本反映）。
+- task_01（2026-12-11）: `codex-delegating-implementer`（Sol medium）・サブエージェント 2 体にテストを分担と自己申告。新規 `config_service/environment_settings.py`（正規化・適用）・5 キーを split 読込 / payload / `_sanitize_runtime_for_storage`（Export・旧形式の写し）/ `load_import_candidate` から外す・`adapt.py` の外部配列の収集と i18n キーを削除・`install_sample` の配列の引数を削除。列挙外のテスト 4 件（import_os の 2・orphan_scan・tests_ui/first_launch_flow）= 採用。verifier: tests 2664・失敗は既知 39 / 関係 tests_ui 15 モジュール 360 pass。reviewer = 採用（参考: Welcome の配列が config.json に入る検証を task_02 で必ず足す）。

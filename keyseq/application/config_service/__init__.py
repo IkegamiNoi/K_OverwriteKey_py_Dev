@@ -34,7 +34,7 @@ from keyseq.domain.keymap_triggers import (
 )
 from keyseq.infrastructure.json_repository import JsonRepository
 from . import child_file_io, child_save_location, hotkey_presets_files, import_adaptation, keymap_save_plan, keymap_set_history, orphan_scan, parent_refs_cleanup, quarantine, quarantine_manage, reference_scan, sample_install, save_path_resolution, save_plan_execution, split_loading, split_payloads
-from . import vacated_paths
+from . import environment_settings, vacated_paths
 
 from keyseq.application.save_plan import RelocationPlan, SavePlan
 
@@ -78,12 +78,24 @@ class ConfigService:
         return build_base_config(self.default_profile)
 
     def install_sample(
-        self, *, config_root: str, keyboard_layout_id: str,
-        external_layout_path: str = "",
+        self, *, config_root: str,
     ) -> sample_install.SampleInstallResult:
         return sample_install.install_sample(
-            self, config_root=config_root, keyboard_layout_id=keyboard_layout_id,
-            external_layout_path=external_layout_path,
+            self, config_root=config_root,
+        )
+
+    def normalize_environment_settings(
+        self, startup_settings: Any, *, config_root: str,
+    ) -> dict[str, Any]:
+        return environment_settings.normalize_environment_settings(
+            self, startup_settings, config_root=config_root,
+        )
+
+    def apply_environment_settings(
+        self, runtime: dict[str, Any], startup_settings: Any, *, config_root: str,
+    ) -> dict[str, Any]:
+        return environment_settings.apply_environment_settings(
+            self, runtime, startup_settings, config_root=config_root,
         )
 
     def check_sample_complete(self, *, config_root: str) -> bool:
@@ -611,6 +623,8 @@ class ConfigService:
 
     def _sanitize_runtime_for_storage(self, data: dict[str, Any]) -> dict[str, Any]:
         sanitized = safe_deepcopy(data)
+        for key in environment_settings.ENVIRONMENT_SETTING_KEYS:
+            sanitized.pop(key, None)
         sanitized.pop(self.INTERNAL_LEGACY_TRIGGER_SET, None)
         sanitized.pop(self.INTERNAL_VACATED_PATHS, None)
         sanitized["triggers"] = []

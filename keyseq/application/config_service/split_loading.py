@@ -112,18 +112,9 @@ def _build_runtime_data_from_keymap_set(
     for key in (
         *HOOK_KEY_FIELDS,
         "hotkey_presets_individual",
-        "select_before_run",
-        "keyboard_layout",
-        "keyboard_show_physical_key_labels",
-        "debug_jis_special_key_events",
     ):
         if key in keymap_set:
             runtime[key] = safe_deepcopy(keymap_set.get(key))
-
-    select_before_run = runtime.get("select_before_run", False)
-    runtime["select_before_run"] = (
-        select_before_run if isinstance(select_before_run, bool) else False
-    )
 
     if "hotkey_presets_individual" in keymap_set and "hotkey_presets_path" in keymap_set:
         runtime["hotkey_presets_path"] = safe_deepcopy(keymap_set.get("hotkey_presets_path"))
@@ -147,11 +138,6 @@ def _load_runtime_keyboard_layouts_and_hotkey_presets(
     *,
     config_root: str,
 ) -> None:
-    runtime["external_keyboard_layouts"] = normalize_external_keyboard_layouts(
-        service,
-        keymap_set.get("external_keyboard_layouts"),
-        config_root=config_root,
-    )
     individual_presets_path = hotkey_presets_files.resolve_individual_hotkey_presets_read_path(runtime)
     hotkey_presets = (
         hotkey_presets_files.load_hotkey_presets_file(

@@ -480,7 +480,7 @@ class OrphanScanTest(unittest.TestCase):
     def test_installed_sample_children_are_all_referenced(self):
         with tempfile.TemporaryDirectory() as root:
             service = ConfigService(JsonRepository())
-            result = service.install_sample(config_root=root, keyboard_layout_id="us_tkl")
+            result = service.install_sample(config_root=root)
             self.assertEqual(result.status, "written")
             states = self._states(self._scan(root))
             children = [path for path in states if path.startswith("user/")]

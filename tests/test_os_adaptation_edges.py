@@ -94,7 +94,7 @@ class OSAdaptationEdgeTest(unittest.TestCase):
         self.assertEqual(actions[0]["value"], "ctrl+a")
         self.assertEqual(actions[1]["value"], "ctrl+a")
         self.assertEqual(actions[2]["path"], r"data\lines.txt")
-        self.assertEqual(adapted["external_keyboard_layouts"][0]["path"], r"layouts\custom.json")
+        self.assertEqual(adapted["external_keyboard_layouts"], runtime["external_keyboard_layouts"])
         self.assertEqual(report.converted_keys, 1)
         self.assertEqual(report.converted_paths, 0)
 
