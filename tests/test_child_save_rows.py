@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from keyseq.domain.keymap_triggers import get_active_triggers, INTERNAL_TRIGGER_SET_IMPORTED
+from keyseq.domain.keymap_triggers import get_active_triggers
 from keyseq.application.config_service import ConfigService
 from keyseq.application.save_plan import (
     ACTION_SAVE,
@@ -298,7 +298,7 @@ class ChildSaveRowsTest(unittest.TestCase):
                 {"id": "auto", "mappings": {}, "triggers": []},
                 {"id": "imported", "label": "Imported", "mappings": {},
                  self.service.INTERNAL_KEYMAP_IMPORTED: True,
-                 INTERNAL_TRIGGER_SET_IMPORTED: True, "triggers": [
+                 "triggers": [
                      {"key": "f1", "actions": [], self.service.INTERNAL_SEQUENCE_IMPORTED: True},
                  ]},
             ]}

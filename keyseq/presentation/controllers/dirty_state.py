@@ -4,7 +4,6 @@ from collections.abc import Iterable
 
 from keyseq.domain.keymap_triggers import (
     iter_trigger_sets, trigger_set_members, INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
 )
 from keyseq.application.save_plan import compose_sequence_key, sequence_rows
 from keyseq.domain.config import normalize_identifier, normalize_key_name
@@ -46,27 +45,18 @@ class DirtyStateTracker:
     def trigger_set_dirty(self, value: bool) -> None:
         self._set_trigger_state(INTERNAL_TRIGGER_SET_DIRTY, bool(value))
 
-    @property
-    def trigger_set_imported(self) -> bool:
-        return bool(self._get_trigger_state(INTERNAL_TRIGGER_SET_IMPORTED, False))
-
-    @trigger_set_imported.setter
-    def trigger_set_imported(self, value: bool) -> None:
-        self._set_trigger_state(INTERNAL_TRIGGER_SET_IMPORTED, bool(value))
-
     def set_trigger_set_source_path(self, path: str, key: str | None = None) -> None:
         self._set_trigger_state(self._config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH, str(path or "").strip(), key)
 
     def reset_trigger_set_state(self, key: str | None = None) -> None:
         self.set_trigger_set_source_path("", key)
         self._set_trigger_state(INTERNAL_TRIGGER_SET_DIRTY, False, key)
-        self._set_trigger_state(INTERNAL_TRIGGER_SET_IMPORTED, False, key)
 
     def sync_trigger_set_source_path_from_data(self, key: str | None = None) -> None:
         """実体の代表値を共有要素へ揃える。状態の正は runtime にある。"""
         for field, default in (
             (self._config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH, ""),
-            (INTERNAL_TRIGGER_SET_DIRTY, False), (INTERNAL_TRIGGER_SET_IMPORTED, False),
+            (INTERNAL_TRIGGER_SET_DIRTY, False),
         ):
             self._set_trigger_state(field, self._get_trigger_state(field, default, key), key)
 
@@ -152,7 +142,6 @@ class DirtyStateTracker:
             if owner_id not in skipped_sets:
                 for member in members:
                     member[INTERNAL_TRIGGER_SET_DIRTY] = False
-                    member[INTERNAL_TRIGGER_SET_IMPORTED] = False
             for trigger, key, occurrence in sequence_rows(triggers):
                 if compose_sequence_key(owner_id, key, occurrence) not in skipped_sequences:
                     trigger[self._config_service.INTERNAL_SEQUENCE_DIRTY] = False

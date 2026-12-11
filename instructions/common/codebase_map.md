@@ -1124,7 +1124,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
   `trigger_set_owner`）、キーマップ1 つ以上の保証（`ensure_at_least_one_keymap`）、単一 JSON の移行（`migrate_single_json_triggers`）、
   読み取り専用の `keymap_trigger_list`（保存の対象の固定用）と、キーマップの写し `duplicate_keymap`（内部の値を除く深い写し・トリガー一覧を共有しない。phase 43）。
   **presentation は runtime の `"triggers"` を直接書かない**（`tests/test_keymap_triggers.py` の静的テストで固定）。
-- **runtime の形**: 各 `keymaps[]` 要素が `triggers` とトリガーセットの内部キー（`_trigger_set_source_path` / `_parent_refs` / `_dirty` / `_imported`）を持つ。
+- **runtime の形**: 各 `keymaps[]` 要素が `triggers` とトリガーセットの内部キー（`_trigger_set_source_path` / `_parent_refs` / `_dirty`）を持つ。
   トップレベル `triggers` は `[]`。移行状態はトップレベル `_legacy_trigger_set`（状態・旧値・移行先キーマップ ID・`auto_created`）。
   既定データ `build_sample_config()` は新形式（`keymaps[].triggers`）。`KeymapService.ensure_active_keymap` は `keymap_1` / label 空へ統一。
 - **読込** `config_service/split_loading.py`: キーマップファイルの `trigger_set_path` を `attach_trigger_set`（同じ解決先は同一 list を共有）で読む。

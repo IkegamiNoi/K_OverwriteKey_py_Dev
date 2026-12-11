@@ -18,7 +18,6 @@ from keyseq.application.save_plan import (
 )
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     ensure_active_triggers,
     get_active_triggers, iter_trigger_sets, set_active_triggers, trigger_set_owner,
     trigger_set_members,
@@ -146,7 +145,6 @@ class TriggerSetFileIo:
         else:
             set_active_triggers(self._app.data, triggers)
         self._app.dirty_tracker.set_trigger_set_source_path(self._stored_path(path))
-        self._app.dirty_tracker.trigger_set_imported = False
         self._app.dirty_tracker.trigger_set_dirty = False
         self._app.trigger_panel.refresh_triggers()
         self._app.trigger_panel.refresh_actions()
@@ -316,12 +314,10 @@ class TriggerSetFileIo:
 
     def _sync_loaded_trigger_set_state(self, key: str, *, existing: dict | None) -> None:
         if existing is None:
-            self._app.dirty_tracker.trigger_set_imported = True
             self._app.dirty_tracker.trigger_set_dirty = False
             return
         for member in trigger_set_members(self._app.data, key):
             member[INTERNAL_TRIGGER_SET_DIRTY] = bool(existing.get(INTERNAL_TRIGGER_SET_DIRTY, False))
-            member[INTERNAL_TRIGGER_SET_IMPORTED] = bool(existing.get(INTERNAL_TRIGGER_SET_IMPORTED, False))
 
     def _refresh_after_load(self, path: str) -> None:
         self._app.state.reset_indices()

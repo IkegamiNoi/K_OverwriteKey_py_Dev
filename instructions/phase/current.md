@@ -7,13 +7,14 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 100](100_deferred_dead_code/phase.md)**（別タスク化候補のデッドコードの整理・直接改訂モード・挙動不変・正本の改訂なし）。
-- 直近の一連の作業の領域（phase 99）= 使われていないキー別フック `register_key_hook` の削除（infrastructure の `InputGateway`・両 OS の keyboard backend・挙動不変）。残件なし。
+- **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
+- 直近の一連の作業の領域（phase 100）= 別タスク化候補のデッドコードの整理（トリガーセットの imported の印・`can_move`・使っていない引数ほか・挙動不変）。
+  残件 = `save_runtime_data` の `keep_legacy_copy` / `legacy_path`（消すなら正本 §5.2 の改訂が要る・[deferred_tasks](../backlog/deferred_tasks.md)「テスト負債」）。
   **次採番 = phase 101 / 暫定 75 / decisions 101 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
-- 直前の完了フェーズ = [phase 99](99_dead_register_key_hook/phase.md)（2026-12-11・判断は [decisions_archive/99](../../.claude_data/state/decisions_archive/99_dead_register_key_hook.md)・refactor_check スキップ）。
+- 直前の完了フェーズ = [phase 100](100_deferred_dead_code/phase.md)（2026-12-11・判断は [decisions_archive/100](../../.claude_data/state/decisions_archive/100_deferred_dead_code.md)・refactor_check スキップ）。
+- その前の完了フェーズ = [phase 99](99_dead_register_key_hook/phase.md)（2026-12-11・判断は [decisions_archive/99](../../.claude_data/state/decisions_archive/99_dead_register_key_hook.md)・refactor_check スキップ）。
 - その前の完了フェーズ = [phase 98](98_settings_out_of_keymap_set/phase.md)（2026-12-11・判断は [decisions_archive/98](../../.claude_data/state/decisions_archive/98_settings_out_of_keymap_set.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 97](97_import_os_adaptation/phase.md)（2026-12-10・判断は [decisions_archive/97](../../.claude_data/state/decisions_archive/97_import_os_adaptation.md)・refactor_check 不要）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。

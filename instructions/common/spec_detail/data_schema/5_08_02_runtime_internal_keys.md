@@ -4,7 +4,7 @@
   **内部キー**として保持する:
   * キーマップ… `INTERNAL_KEYMAP_SOURCE_PATH` / `INTERNAL_KEYMAP_DIRTY`（`keymaps[]` の各要素）
   * 出力シーケンス… `INTERNAL_SEQUENCE_SOURCE_PATH` / `INTERNAL_SEQUENCE_DIRTY`（各キーマップの `triggers[]` の各要素）
-  * トリガーセット… **`INTERNAL_TRIGGER_SET_SOURCE_PATH` / `_PARENT_REFS` / `_DIRTY` / `_IMPORTED`（`keymaps[]` の各要素）**
+  * トリガーセット… **`INTERNAL_TRIGGER_SET_SOURCE_PATH` / `_PARENT_REFS` / `_DIRTY`（`keymaps[]` の各要素）**
     （phase 34・§5.13.6。共有実体は全メンバーで同値に揃える。runtime データの直下には置かない）
   * 旧形式の移行状態 … `_legacy_trigger_set`（runtime データの直下。状態・旧値・移行先キーマップID。§5.13.3〜4）
   * 離れたパスの一覧 V … `_vacated_paths`（runtime データの直下・phase 93）。下の「離れたパスの一覧」を参照

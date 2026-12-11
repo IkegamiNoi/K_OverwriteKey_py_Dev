@@ -3,6 +3,7 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 99 = 残件なし
 - phase 98 = 受容した挙動〔登録の無い配列 id のとき runtime の `keyboard_layout` だけ古い id に戻る・整理の走査は古い構成セットの外部配列も数える〕・macOS の目視なし
 - phase 97 = 保留 P2〔target の走査の重さ〕・L4〔共有リストの二重収集〕・macOS の目視なし
 - phase 96 = 保留した 4 点〔開閉コントローラが欄の名前を知る・ドラッグ中の押した位置・`activate_keymap_by_id` の早期 return・`#E8E8E8` のリテラル〕・macOS の目視なし

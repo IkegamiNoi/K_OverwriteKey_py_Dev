@@ -44,7 +44,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 - phase 66 の /refactor_check の境界: `presentation/screen_grid/grid_editor_panel.py` の「記録先の選択が変わったら `editor._capture_target_changed()`」が 5 か所（`op_selected` 2・`sub_selected` 3）。選択の変更を 1 か所に集める余地（増えたら共通化）。直値 200 ms / 100 ms / 5 秒は `key_capture_hook.py` に名前なし（意味は既存定数と別）
 - phase 65 の /refactor_check M3（ユーザー判断で保留）: `application/held_inputs.py` の `resolve_send` → `identity_of` → `("key", scan, extended)` の 3 行組が 3 か所（`_key_identity`・`press_key`・`release_key`）。`(identity, send)` を返す内部関数 1 つにまとめられる。4 か所目が出たら実施
-- `/refactor_check` M6 の参考: 走査コードの範囲 1〜255 の直値が `infrastructure/input_gateway._resolve_key` と `presentation/keyboard_layouts.resolve_layout_scan_code_from_key_name` の 2 か所（既存の定数と同値ではなく非該当・増えたら定数化）/ `LayoutController.should_debug_special_key_event` の未使用の引数 `resolved_key`（phase 62）
+- `/refactor_check` M6 の参考: 走査コードの範囲 1〜255 の直値が `infrastructure/input_gateway._resolve_key` と `presentation/keyboard_layouts.resolve_layout_scan_code_from_key_name` の 2 か所（既存の定数と同値ではなく非該当・増えたら定数化）（phase 62）
 
 ### キーボード表示（phase 55・59 由来）
 
@@ -120,9 +120,6 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   `config_service/keymap_set_history.py:23` の `f"keymap_set_history.broken{suffix}.json"`）。
   **同値ではないため M6 非該当**だが、相対パス定数を変えると退避先の命名だけ黙ってずれる。
   語幹を定数化するか退避先を相対パス定数から導出する（挙動不変の小修正・数行）（phase 27 由来）
-- `pane_width_rules.DEFAULT_LIST_CHARS = 26` が**未使用**で、`views/full_view/keymap_box.py:19` /
-  `views/full_view/trigger_box.py:20` / `views/compact_view/trigger_box.py:18` が
-  `width=26` の直値のまま（**compact 側も同値**。2026-09-22 実測）（phase 18 由来）
 - 子カテゴリ列挙（`CHILD_KEYMAP` / `CHILD_TRIGGER_SET` / `CHILD_SEQUENCE`）が 8 ファイルに散在し、
   うち phase 10 の 2 ファイル（`config_service/parent_refs_cleanup.py` /
   `presentation/reference_cleanup_text.py`）は **`save_plan.CHILD_*` を import せず同値の文字列直値**。
@@ -164,19 +161,12 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 ### デッドコード・据え置き（実害なし）
 
-- `dirty_tracker.trigger_set_imported` が**読み手不在の残置状態**
-  （production は書き込み 3 箇所のみで読むのはテストだけ。2026-09-22 実測）（Phase β 由来）
 - `views/full_view/full_view.py:57` の `action_list` alias（`self.action_list = self.sequence_box.action_list`）は
   **据え置き**。`trigger_list` と違い production（`controllers/trigger_panel_controller.py` が
   `app.full_view.action_list` を 13 箇所で使用）の**生きた参照経路**であり、計画04 §1.3-2 の
   「App → View → Widget のパス」を満たす。所有 Widget 経由（`full_view.sequence_box.action_list`）へ
   統一したくなった場合のみ単独タスク化する
   （判断根拠は [decisions_archive/01](../../.claude_data/state/decisions_archive/01_view_ref_cleanup.md)）（phase 01 由来）
-- `presentation/app.py:77` の `self.keymap_set_path = self.paths.resolve_keymap_set_path()` と、
-  `config_paths.resolve_keymap_set_path()` の**引数なし分岐が実質デッド**
-  （起動時に `startup_io` が必ず上書きするため）。`DEFAULT_KEYMAP_SET_FILENAME` を ConfigPaths 側へ
-  寄せる代替案も挙動同値のため据え置き。まとめて触りたくなった時のみ単独タスク化する
-  （判断根拠は [decisions_archive/05](../../.claude_data/state/decisions_archive/05_keymap_set_new_and_default_dir.md)）（phase 05 由来）
 - `controllers/config_io/startup_io.py:19` の `keymap_set_path`（`str(startup.get(...) or "").strip()`）は
   config.json の生値を読むが**presentation 層**のため phase 25 のスコープ外。実害は
   「存在しないパスとして無視される」のみ。あわせて**「空」の定義が字面上非対称**
@@ -197,7 +187,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   照合が経路ごとに違い統合のリスクが高いため提案書 17 から除外）/ 完了判定前レビュー L8 キーマップの切替・削除が失敗しても一時停止中のものは捨て済み（受容）/
   `StepOutcome.wait_ms` / `resume_position` / `resume` は in_call 専用（コメント追加は任意）
 - phase 42 由来: `presentation/controllers/trigger_panel/trigger_panel_controller.py` が 606 行（M1 の基準 600 を超過・phase 42 の増分は +25 で非該当）。次に触るフェーズで分割を再判定
-- phase 43 由来（完了判定前の deep-reviewer）: `domain/sequence_editing.py` の `can_move` が未使用（`can_move_block` へ置き換え済み）/ `KeymapEditDialog` の `validate` 引数が未使用（追加フローがまとめて設定へ移ったため）/ `KeymapSwitchBatchDialog` の Escape 処理が `bind_escape_close` を使わず同じ判定順を自前で持つ
+- phase 43 由来（完了判定前の deep-reviewer）: `KeymapSwitchBatchDialog` の Escape 処理が `bind_escape_close` を使わず同じ判定順を自前で持つ
 - phase 46 由来（`/refactor_check` の M4 境界）: `(OP_BACK, OP_REWIND)` の所属判定が 3 → 8 か所（`action_control_fields.py` 4・`sequence_steps.py` 3・`sequence_control.py` 1）。戻す・先頭へのまとまりを表す定数か判定関数を `sequence_control` に置くか次に触るフェーズで再判定
 - phase 43 由来（完了判定前の Codex 敵対的レビュー）: シーケンスの個別保存（`sequence_file_io.py:54-86`）はパスのダイアログ中にアクティブが変わると、保持した A の行を保存しつつ参照元・未保存の印を現在のアクティブ B へ付ける（phase 43 より前からの挙動・キーマップの個別保存の固定なし〔decisions 43 の task_06b 保留 L1〕と同類）
 
@@ -206,7 +196,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - `tests_ui/test_action_dialog_control.py` の 2 件（`test_focus_moves_to_type_combo_when_*_is_hidden`）は、Tk のルートを作るモジュール（`test_modal_grab`・`test_action_dialog_key_hold` 等）の**後に同じプロセスで走らせると**フォーカスが取れず落ちる（実行順への依存。名前順の一括実行では先に走るので落ちない。phase 51 task_05 で判明・既存）
 - `tests_ui/test_minimize_grab_custody.py`（`MinimizeGrabCustodyTest`）が単独の実行でも 1 件落ちることがある（落ちるテストは回ごとに変わる・a4 / a6 / `test_repeated_restore_cancels_previous_reattach_reservation` 等）。2026-11-26 に phase 84 の変更の無い基準 8f1a7b8d でも 3 回中 2 回落ちたので既存の不安定さ（実際の窓の最小化・復元のタイミング・環境の状態に左右される）。phase 84 task_04 の全体の実行では通った。続くなら待ち方を見直す。 2026-11-29（phase 85 task_04）: **Windows では `test_repeated_restore_cancels_previous_reattach_reservation` が単独で 3 回とも fail**（`:232` の `assertIsNotNone(existing_id)`・最小化して戻した直後に付け直しの予約が無い）。phase 85 の前の `b4ce91e3^` でも同じく fail → phase 85 とは無関係。Mac では 39 件とも pass。Windows では「たまに」ではなく常に落ちるので、`iconify` → `update` 1 回で最小化の判定（`_deferred_check`）が走りきる前提がテストの側で合っていない見込み（待ち方の見直しが要る）。
 
-- phase 36 の完了判定前レビューで判明したテストの無い経路: `save_runtime_data` の `keep_legacy_copy=True`（本番の呼び出し元 `keymap_set_io.py:136` は常に False・実質未使用の引数）/  `post_save_warnings=None` のときの `warnings.warn`（`assertWarns` の検査なし）/ `build_runtime_data_from_split` のアクティブキーマップ補完（一覧に無い `active_keymap_path` を読む分岐・専用テスト未確認）（phase 36 由来）
+- phase 36 の完了判定前レビューで判明したテストの無い経路: `save_runtime_data` の `keep_legacy_copy=True`（本番の呼び出し元 `keymap_set_io.py:201` は常に False・実質未使用の引数。消すなら `legacy_path` と正本 §5.2 の記述も一緒に・phase 100 では対象外）/  `post_save_warnings=None` のときの `warnings.warn`（`assertWarns` の検査なし）/ `build_runtime_data_from_split` のアクティブキーマップ補完（一覧に無い `active_keymap_path` を読む分岐・専用テスト未確認）（phase 36 由来）
 - `tests/test_input_gateway_drag.py::test_initial_move_failure_restores` が `mouseUp` の
   **非呼び出し**を固定していない / ドラッグ 4 キーの**ファイル層での永続化往復**テストが無い（phase 22 由来）
 - `tests_ui/test_full_view_header_width.py` / `test_header_button_widths.py` は保存予約の遅延を

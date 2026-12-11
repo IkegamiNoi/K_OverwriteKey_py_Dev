@@ -19,7 +19,6 @@ from keyseq.domain.config import normalize_identifier
 from keyseq.shared.i18n import tr
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     iter_trigger_sets,
     trigger_set_members,
 )
@@ -310,7 +309,6 @@ class KeymapFileIo:
                 refs if isinstance(refs, list) else None,
                 source,
                 bool(owner.get(INTERNAL_TRIGGER_SET_DIRTY, False)),
-                bool(owner.get(INTERNAL_TRIGGER_SET_IMPORTED, False)),
             )
         return cache
 

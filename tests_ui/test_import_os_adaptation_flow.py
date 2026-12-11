@@ -45,7 +45,6 @@ class ImportOsAdaptationFlowTests(unittest.TestCase):
         self.app.dirty_tracker.is_dirty = False
         self.app.dirty_tracker.config_dirty = False
         self.app.dirty_tracker.set_trigger_set_source_path("")
-        self.app.dirty_tracker.trigger_set_imported = False
         self.app.dirty_tracker.trigger_set_dirty = False
 
     def _runtime(self, mapping_key="windows", *, include_source=True):

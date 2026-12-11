@@ -25,13 +25,12 @@ from . import hotkey_presets_files
 from keyseq.application.keymap_service import KeymapService
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     ensure_at_least_one_keymap,
 )
 
 
 TriggerSetCache = dict[
-    str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None, bool | None]
+    str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None]
 ]
 
 
@@ -386,21 +385,19 @@ def attach_trigger_set(
     *,
     config_root: str,
     trigger_sets: dict[
-        str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None, bool | None]
+        str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None]
     ],
 ) -> None:
     """同じ解決済みパスの trigger_set を共有し、配下 sequence も読み込む。"""
     identity = service.canonical_path(stored_path, config_root)
     if identity not in trigger_sets:
         triggers, refs = load_trigger_set(service, stored_path, config_root=config_root)
-        trigger_sets[identity] = (triggers, refs, stored_path, None, None)
-    triggers, refs, source_path, dirty, imported = trigger_sets[identity]
+        trigger_sets[identity] = (triggers, refs, stored_path, None)
+    triggers, refs, source_path, dirty = trigger_sets[identity]
     keymap["triggers"] = triggers
     keymap[service.INTERNAL_TRIGGER_SET_SOURCE_PATH] = source_path
     if dirty is not None:
         keymap[INTERNAL_TRIGGER_SET_DIRTY] = dirty
-    if imported is not None:
-        keymap[INTERNAL_TRIGGER_SET_IMPORTED] = imported
     if refs is not None:
         keymap[service.INTERNAL_TRIGGER_SET_PARENT_REFS] = refs
 

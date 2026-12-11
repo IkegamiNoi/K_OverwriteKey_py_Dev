@@ -248,7 +248,6 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
         self.app.config_root = os.getcwd()
         self.app.keymap_set_path = ""
         self.app.dirty_tracker.set_trigger_set_source_path("")
-        self.app.dirty_tracker.trigger_set_imported = False
         self.app.dirty_tracker.trigger_set_dirty = False
         self.app.dirty_tracker.is_dirty = False
         self.app.dirty_tracker.config_dirty = False
@@ -849,7 +848,6 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             "triggers": [], "active_keymap_id": "keymap_1",
         }
         self.app.dirty_tracker.set_trigger_set_source_path("C:/loaded/triggers.json")
-        self.app.dirty_tracker.trigger_set_imported = True
         self.app.dirty_tracker.trigger_set_dirty = True
         save_calls = []
         p = self._trigger_set_save_patches(save_calls)
@@ -1433,7 +1431,6 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             "keymaps": [{"id": "keymap_1", "label": "", "mappings": {}, "triggers": [trigger]}],
             "active_keymap_id": "keymap_1", "triggers": [],
         }
-        self.app.dirty_tracker.trigger_set_imported = True
         self.app.dirty_tracker.trigger_set_dirty = True
         calls = []
         with tempfile.TemporaryDirectory() as directory:
@@ -1465,7 +1462,6 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
             )
             self.assertEqual(Path(path).read_bytes(), expected)
         self.assertEqual(self.app.dirty_tracker.trigger_set_source_path, "triggers.json")
-        self.assertFalse(self.app.dirty_tracker.trigger_set_imported)
         self.assertFalse(self.app.dirty_tracker.trigger_set_dirty)
         self.assertEqual(
             calls,
@@ -1599,7 +1595,6 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 ),
             )
             self.assertTrue(os.path.isabs(self.app.dirty_tracker.trigger_set_source_path))
-            self.assertTrue(self.app.dirty_tracker.trigger_set_imported)
             self.assertFalse(self.app.dirty_tracker.trigger_set_dirty)
             refresh_triggers.assert_called_once_with()
             refresh_actions.assert_called_once_with()

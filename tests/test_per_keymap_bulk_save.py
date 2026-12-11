@@ -16,7 +16,6 @@ from keyseq.application.save_plan import (
 )
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     iter_trigger_sets,
     trigger_set_members,
     trigger_set_owner,
@@ -367,7 +366,6 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             self.service.INTERNAL_TRIGGER_SET_SOURCE_PATH: "user/trigger_sets/shared.json",
             self.service.INTERNAL_TRIGGER_SET_PARENT_REFS: ["user/keymaps/a.json"],
             INTERNAL_TRIGGER_SET_DIRTY: True,
-            INTERNAL_TRIGGER_SET_IMPORTED: False,
         }]}
         self.write("user/keymaps/b.json", {
             "id": "b", "mappings": {}, "trigger_set_path": "user/trigger_sets/shared.json",
@@ -377,7 +375,6 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         data["keymaps"].append(imported)
 
         self.assertTrue(imported[INTERNAL_TRIGGER_SET_DIRTY])
-        self.assertFalse(imported[INTERNAL_TRIGGER_SET_IMPORTED])
         KeymapService.delete_keymap(data, "a")
 
         rows = self.rows(data)
@@ -436,7 +433,6 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         setters = (
             lambda tracker: tracker.set_trigger_set_source_path("saved.json"),
             lambda tracker: tracker.mark_trigger_set_dirty(),
-            lambda tracker: setattr(tracker, "trigger_set_imported", True),
             lambda tracker: tracker.reset_trigger_set_state(),
             lambda tracker: tracker.sync_trigger_set_source_path_from_data(),
         )
@@ -447,13 +443,11 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
                                             config_service=self.service, on_change=Mock())
                 self.assertEqual(tracker.trigger_set_source_path, "")
                 self.assertFalse(tracker.trigger_set_dirty)
-                self.assertFalse(tracker.trigger_set_imported)
                 self.assertEqual(data, {"keymaps": [], "active_keymap_id": ""})
                 setter(tracker)
                 self.assertEqual(data, {"keymaps": [], "active_keymap_id": ""})
                 self.assertEqual(tracker.trigger_set_source_path, "")
                 self.assertFalse(tracker.trigger_set_dirty)
-                self.assertFalse(tracker.trigger_set_imported)
 
     def test_individual_trigger_save_as_marks_all_shared_parents_for_bulk_save(self):
         from keyseq.presentation.controllers.config_io.trigger_set_file_io import TriggerSetFileIo

@@ -26,7 +26,6 @@ from keyseq.domain.config import (
 from keyseq.domain.default_profile import DefaultProfile, WINDOWS_DEFAULT_PROFILE
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     INTERNAL_TRIGGER_SET_PARENT_REFS,
     INTERNAL_TRIGGER_SET_SOURCE_PATH,
     ensure_active_triggers,
@@ -227,7 +226,7 @@ class ConfigService:
         imported: bool = True,
         config_root: str = "",
         trigger_set_cache: dict[
-            str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None, bool | None]
+            str, tuple[list[dict[str, Any]], list[str] | None, str, bool | None]
         ] | None = None,
     ) -> dict[str, Any]:
         raw_keymap = self.repository.load_json(path)
@@ -643,7 +642,7 @@ class ConfigService:
                 for key in (
                     self.INTERNAL_TRIGGER_SET_SOURCE_PATH,
                     self.INTERNAL_TRIGGER_SET_PARENT_REFS,
-                    INTERNAL_TRIGGER_SET_DIRTY, INTERNAL_TRIGGER_SET_IMPORTED,
+                    INTERNAL_TRIGGER_SET_DIRTY,
                 ):
                     cleaned.pop(key, None)
                 for trigger in cleaned.get("triggers", []):

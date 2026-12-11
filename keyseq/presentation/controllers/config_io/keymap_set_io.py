@@ -488,7 +488,6 @@ class KeymapSetIo:
             clipboard.clear()
         self._app.discard_retained_hook_keys()
         self._app.dirty_tracker.sync_trigger_set_source_path_from_data()
-        self._app.dirty_tracker.trigger_set_imported = False
         self._app.dirty_tracker.trigger_set_dirty = False
         self._app._sync_control_vars_from_data()
         # 重なりの表は停止 / トグルキーの trace にも依存するが、読込の契機では明示的に作り直す（暫定 25 §2-27）。

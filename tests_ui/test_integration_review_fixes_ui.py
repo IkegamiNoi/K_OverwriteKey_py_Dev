@@ -50,7 +50,6 @@ class IntegrationReviewFixesUiTest(unittest.TestCase):
         self.app.startup_io.entry_loaded = False
         tracker = self.app.dirty_tracker
         tracker.set_trigger_set_source_path("")
-        tracker.trigger_set_imported = False
         tracker.trigger_set_dirty = False
         tracker.is_dirty = False
         tracker.config_dirty = False

@@ -43,7 +43,7 @@ class PerKeymapDomainTest(unittest.TestCase):
                            "_sequence_dirty": True, "_sequence_imported": False}]
         metadata = {"_trigger_set_source_path": "set.json",
                     "_trigger_set_parent_refs": ["km.json"],
-                    "_trigger_set_dirty": True, "_trigger_set_imported": False}
+                    "_trigger_set_dirty": True}
         data = {"keymaps": [{"id": name, "triggers": triggers, **metadata}
                             for name in ("a", "b")]}
         normalized = ensure_config_compatibility(data)
@@ -367,7 +367,7 @@ class PerKeymapLoadingTest(unittest.TestCase):
         expected = [safe_deepcopy(item["triggers"]) for item in data["keymaps"]]
         for item in data["keymaps"]:
             item.update(_trigger_set_source_path="set.json", _trigger_set_parent_refs=["km.json"],
-                        _trigger_set_dirty=True, _trigger_set_imported=True)
+                        _trigger_set_dirty=True)
             item["triggers"][0].update(_sequence_source_path="seq.json", _sequence_parent_refs=["set.json"],
                                        _sequence_dirty=True, _sequence_imported=True)
         data["_legacy_trigger_set"] = {"state": "none", "path": "", "keymap_id": ""}

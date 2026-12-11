@@ -15,7 +15,6 @@ from keyseq.application.save_plan import (
 from keyseq.domain.config import safe_deepcopy
 from keyseq.domain.keymap_triggers import (
     INTERNAL_TRIGGER_SET_DIRTY,
-    INTERNAL_TRIGGER_SET_IMPORTED,
     trigger_set_members,
 )
 
@@ -190,7 +189,6 @@ def _clear_saved_trigger_set_states(
             continue
         for member in trigger_set_members(runtime_data, str(item["key"])):
             member[INTERNAL_TRIGGER_SET_DIRTY] = False
-            member[INTERNAL_TRIGGER_SET_IMPORTED] = False
             refs = item["payload"].get(service.PARENT_REFS_KEY)
             if refs is not None:
                 member[service.INTERNAL_TRIGGER_SET_PARENT_REFS] = safe_deepcopy(refs)

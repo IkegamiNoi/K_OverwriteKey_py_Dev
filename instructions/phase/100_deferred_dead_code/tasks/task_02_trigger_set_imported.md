@@ -4,12 +4,13 @@
 
 トリガーセットの「読み込んだもの」の印（`DirtyStateTracker.trigger_set_imported` と runtime の内部キー `_trigger_set_imported`）を削除する。
 書く・運ぶ・消すだけで、値で動作を変える所が無い（phase.md の表）。
-**domain / application / presentation にまたがる・挙動不変・保存するファイルの内容は不変（内部キーは元から保存されない）・正本の改訂なし。**
+**domain / application / presentation にまたがる・挙動不変・保存するファイルの内容は不変（内部キーは元から保存されない）。**
+正本は `data_schema/5_08_02_runtime_internal_keys.md:7`・`data_schema.md:886,959` から印の名前を外す（メインが行う・ユーザー承認 2026-12-11）。
 
 ## 対象範囲（既存ファイルの変更のみ）
 
 ### `keyseq/domain/keymap_triggers.py:15`・`keyseq/domain/config.py:450,474`
-- 定数 `INTERNAL_TRIGGER_SET_IMPORTED` と、`ensure_config_compatibility` の import・残す内部キーの列から削除
+- 定数 `INTERNAL_TRIGGER_SET_IMPORTED` と、`ensure_config_compatibility` の import・残す内部キーの列から削除。列をほどく `_normalize_keymap_compat_fields` / `_normalize_keymaps`（357・359・369・387 行）も 3 つ組に合わせる
 
 ### `keyseq/application/config_service/__init__.py`
 - import（29 行）と、保存用に内部キーを外す列（646 行）から削除
@@ -55,7 +56,7 @@
 ## 確認
 
 - verifier: `python -m compileall -q keyseq tests tests_ui` / `python -m unittest discover -s tests`（失敗は既知の 39 件だけ・件数は task_01 で消した `CanMoveTest` の 4 件分だけ減る = 2658）/ `python -m unittest discover -s tests_ui`（失敗は既知の 2 件だけ・1665 件から減らない）
-- `grep -rniE "trigger_set_imported" keyseq tests tests_ui --include=*.py` が 0 件
+- `grep -rniE "trigger_set_imported" keyseq tests tests_ui --include=*.py` と `grep -n imported_key keyseq/domain/config.py` が 0 件
 
 ## 完了条件
 

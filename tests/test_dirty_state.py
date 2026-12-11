@@ -69,14 +69,12 @@ class DirtyStateTrackerTest(unittest.TestCase):
 
     def test_clear_individual_dirty_flags_resets_internal_keys(self):
         self.tracker.mark_trigger_set_dirty()
-        self.tracker.trigger_set_imported = True
         self.tracker.mark_sequence_dirty(get_active_triggers(self.data)[0])
         self.tracker.mark_keymap_dirty(self.data["keymaps"][0])
         self.assertTrue(self.tracker.has_individual_dirty())
 
         self.tracker.clear_individual_dirty_flags()
         self.assertFalse(self.tracker.trigger_set_dirty)
-        self.assertFalse(self.tracker.trigger_set_imported)
         self.assertFalse(get_active_triggers(self.data)[0][self.config_service.INTERNAL_SEQUENCE_DIRTY])
         self.assertFalse(get_active_triggers(self.data)[0][self.config_service.INTERNAL_SEQUENCE_IMPORTED])
         self.assertFalse(self.data["keymaps"][0][self.config_service.INTERNAL_KEYMAP_DIRTY])
@@ -96,7 +94,6 @@ class PerInstanceDirtyStateTest(unittest.TestCase):
         tracker = DirtyStateTracker(get_data=lambda: data, keymap_service=KeymapService(),
                                     config_service=ConfigService(JsonRepository()), on_change=lambda: None)
         tracker.mark_trigger_set_dirty()
-        tracker.trigger_set_imported = True
         tracker.set_trigger_set_source_path("b.json")
         tracker.mark_trigger_set_dirty("c")
         tracker.set_trigger_set_source_path("shared.json", "a")
@@ -107,13 +104,11 @@ class PerInstanceDirtyStateTest(unittest.TestCase):
         self.assertEqual(tracker.trigger_set_source_path, "b.json")
         data["active_keymap_id"] = "c"
         self.assertEqual(tracker.trigger_set_source_path, "shared.json")
-        self.assertFalse(tracker.trigger_set_imported)
         tracker.clear_individual_dirty_flags(skipped_trigger_set_ids=["b"],
                                              skipped_sequence_keys=[compose_sequence_key("b", "f1")])
         self.assertFalse(tracker.trigger_set_dirty)
         self.assertFalse(shared[0]["_sequence_dirty"])
         self.assertTrue(data["keymaps"][1]["_trigger_set_dirty"])
-        self.assertTrue(data["keymaps"][1]["_trigger_set_imported"])
         self.assertTrue(data["keymaps"][1]["triggers"][0]["_sequence_dirty"])
         self.assertTrue(tracker.has_individual_dirty())
         tracker.reset_trigger_set_state("b")

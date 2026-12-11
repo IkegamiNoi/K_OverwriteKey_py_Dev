@@ -354,9 +354,9 @@ def _normalize_keymap_compat_fields(
     normalized_keymap: dict[str, Any],
     item: dict[str, Any],
     trigger_memo: dict[int, list[dict[str, Any]]],
-    internal_trigger_keys: tuple[str, str, str, str],
+    internal_trigger_keys: tuple[str, str, str],
 ) -> None:
-    parent_refs_key, dirty_key, imported_key, source_path_key = internal_trigger_keys
+    parent_refs_key, dirty_key, source_path_key = internal_trigger_keys
     if "triggers" in item:
         raw = item["triggers"]
         if isinstance(raw, list):
@@ -366,7 +366,7 @@ def _normalize_keymap_compat_fields(
             normalized_keymap["triggers"] = trigger_memo[identity]
         else:
             normalized_keymap["triggers"] = []
-    for key in (parent_refs_key, dirty_key, imported_key):
+    for key in (parent_refs_key, dirty_key):
         if key in item:
             normalized_keymap[key] = safe_deepcopy(item[key])
     if source_path_key in item:
@@ -384,7 +384,7 @@ def _normalize_keymap_compat_fields(
 
 def _normalize_keymaps(
     raw_keymaps: Any,
-    internal_trigger_keys: tuple[str, str, str, str],
+    internal_trigger_keys: tuple[str, str, str],
 ) -> list[dict[str, Any]]:
     trigger_memo: dict[int, list[dict[str, Any]]] = {}
     normalized_keymaps: list[dict[str, Any]] = []
@@ -447,7 +447,6 @@ def ensure_config_compatibility(
 ) -> dict[str, Any]:
     from keyseq.domain.keymap_triggers import (
         INTERNAL_TRIGGER_SET_DIRTY,
-        INTERNAL_TRIGGER_SET_IMPORTED,
         INTERNAL_TRIGGER_SET_PARENT_REFS,
         INTERNAL_TRIGGER_SET_SOURCE_PATH,
     )
@@ -471,7 +470,6 @@ def ensure_config_compatibility(
         (
             INTERNAL_TRIGGER_SET_PARENT_REFS,
             INTERNAL_TRIGGER_SET_DIRTY,
-            INTERNAL_TRIGGER_SET_IMPORTED,
             INTERNAL_TRIGGER_SET_SOURCE_PATH,
         ),
     )

@@ -233,7 +233,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
         self.app._startup_settings = {}
         self.app.startup_io.entry_loaded = False
         self.app.dirty_tracker.set_trigger_set_source_path("")
-        self.app.dirty_tracker.trigger_set_imported = False
         self.app.dirty_tracker.trigger_set_dirty = False
         self.app.dirty_tracker.is_dirty = False
         self.app.dirty_tracker.config_dirty = False
@@ -719,7 +718,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
     def test_new_config_resets_trigger_set_state_and_runtime_data(self):
         previous_path = "C:/previous/triggers.json"
         self.app.dirty_tracker.set_trigger_set_source_path(previous_path)
-        self.app.dirty_tracker.trigger_set_imported = True
         self.app.dirty_tracker.mark_trigger_set_dirty()
         patches = self._silence_refresh()
 
@@ -734,7 +732,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             self.app.data,
         )
         self.assertFalse(self.app.dirty_tracker.trigger_set_dirty)
-        self.assertFalse(self.app.dirty_tracker.trigger_set_imported)
 
     def test_global_presets_are_applied_after_new_restore_and_import(self):
         expected_presets = [{"label": "Global", "value": "ctrl+g"}]
@@ -1264,7 +1261,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
     def test_restore_default_resets_trigger_set_state_and_runtime_data(self):
         previous_path = "C:/previous/triggers.json"
         self.app.dirty_tracker.set_trigger_set_source_path(previous_path)
-        self.app.dirty_tracker.trigger_set_imported = True
         self.app.dirty_tracker.mark_trigger_set_dirty()
         patches = self._silence_refresh()
 
@@ -1281,7 +1277,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             self.app.data,
         )
         self.assertTrue(self.app.dirty_tracker.trigger_set_dirty)
-        self.assertFalse(self.app.dirty_tracker.trigger_set_imported)
 
     def test_restore_default_marks_every_default_trigger_set_and_sequence_dirty(self):
         self._legacy_default_patch.stop()
@@ -1384,7 +1379,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             loaded_path,
         )
         self.assertFalse(self.app.dirty_tracker.trigger_set_dirty)
-        self.assertFalse(self.app.dirty_tracker.trigger_set_imported)
 
         imported_path = "C:/imported/triggers.json"
         imported_data = self.app.config_service.new_default_data()
@@ -1408,7 +1402,6 @@ class KeymapSetStartupCharacterizationTest(unittest.TestCase):
             imported_path,
         )
         self.assertFalse(self.app.dirty_tracker.trigger_set_dirty)
-        self.assertFalse(self.app.dirty_tracker.trigger_set_imported)
 
     # ===================== A: set_startup_keymap_set =====================
     def test_set_startup_keymap_set_confirm_false_early_return(self):
