@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-12T01:38:04
+last_updated: 2026-12-12T01:57:28
 phase: **アクティブなフェーズなし（phase 103 は追加の task_03 まで完了）**。次採番 = phase 104 / 暫定 75 / decisions 104 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/zen-villani-e86299`。push はユーザー
@@ -22,7 +22,7 @@ summary: |
 verified: 関係する tests_ui 4 モジュール 94 件 OK / 窓の大きさは不変 / reviewer 採用
 
 ## next_action
-- ユーザーの確認待ち: ①ドイツ語の画面の目視の残り（直したダイアログの大きさと選択欄を含む）②ローカルの main への取り込み（取り込みも push もユーザーが行う）。
+- ローカルの main への取り込みと push はユーザーが行う（画面の目視は 2026-12-12 に済み・問題なし）。
 - 次フェーズをユーザーに確認する。候補 = ほかの言語・ドイツ語の配列（idea_56）/ 不具合で直した方がよい順 = idea_45・75・82・70・48。ほかは `instructions/phase/current.md`「次フェーズ候補」。
 - main への取り込み後の新しい会話で、毎回の注入が worktree の session.md の内容になるかを確かめる。
 

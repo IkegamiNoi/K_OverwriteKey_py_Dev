@@ -112,7 +112,7 @@
 | 100_deferred_dead_code | [100_deferred_dead_code.md](decisions_archive/100_deferred_dead_code.md) | 別タスク化候補のデッドコードの整理（2026-12-11 完了・**挙動不変・直接改訂モード・正本は消した印の名前を外しただけ**）。トリガーセットの imported の印・`can_move`・使っていない引数ほか。`keep_legacy_copy` は対象外 |
 | 101_legacy_copy_removal | [101_legacy_copy_removal.md](decisions_archive/101_legacy_copy_removal.md) | 構成セットの保存で旧形式の写しを残す引数 `keep_legacy_copy` / `legacy_path` の削除（2026-12-11 完了・**挙動不変・直接改訂モード・正本は写しへの言及を外しただけ**） |
 | 102_language_addition_prep | [102_language_addition_prep.md](decisions_archive/102_language_addition_prep.md) | 画面の言語を足す準備（2026-12-11 完了・**日英の挙動不変・スキーマ不変・直接改訂モード**・idea_56 は開けたまま）。手順書 `rules_detail/add_language.md`・Welcome の配列の表（使える OS つき。US・JIS 以外は Windows だけ）・検査を全言語に広げた |
-| 103_german_ui | [103_german_ui.md](decisions_archive/103_german_ui.md) | 画面の言語にドイツ語を追加（2026-12-11 完了・**データの追加のみ・直接改訂モード**）。手順書だけで Codex に任せる形の初回。配列は足さない。訳の目視は残件 |
+| 103_german_ui | [103_german_ui.md](decisions_archive/103_german_ui.md) | 画面の言語にドイツ語を追加（2026-12-11 完了・**データの追加のみ・直接改訂モード**）。手順書だけで Codex に任せる形の初回。配列は足さない。目視で見つかった窓の大きさ・選択欄の幅は task_03 で修正（2026-12-12・コードの変更あり）。残件 = 訳の質の確認 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
