@@ -10,10 +10,13 @@ from keyseq.domain.key_hold import is_modifier_key, parse_key_hold
 from keyseq.domain.mouse_scroll import parse_mouse_scroll
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
+from keyseq.presentation.controllers.button_width import apply_combobox_width, apply_fixed_button_width
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.dialogs.action_control_fields import ActionControlFields
 from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFields
 from keyseq.presentation.dialogs.action_mouse_scroll_fields import ActionMouseScrollFields
+from keyseq.presentation.dialogs.coordinate_capture_hint import coordinate_capture_hint
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.dialogs.preset_manager import PresetManagerDialog
 from keyseq.presentation.modal import grab_modal
 from keyseq.presentation import modal
@@ -67,6 +70,7 @@ class ActionDialog(tk.Toplevel):
         type_codes = ["hotkey", "text", "mouse_click", "mouse_scroll", "key_hold"] + ([] if mode is None else ["system", "file_line", "counter_text"])
         self.type_var = tk.StringVar(value=self._type_labels["hotkey"])
         self.type_combo = ttk.Combobox(frm, textvariable=self.type_var, values=[self._type_labels[code] for code in type_codes], state="readonly", width=18)
+        apply_combobox_width(self.type_combo, [self._type_labels[code] for code in type_codes], minimum=18)
         self.type_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self.type_combo.bind("<<ComboboxSelected>>", self._on_type_selected)
 
@@ -78,6 +82,7 @@ class ActionDialog(tk.Toplevel):
 
         # hotkey のときだけ「記録」UIを出す
         self.capture_btn = ttk.Button(frm, text=tr("hook_button.capture_idle"), command=self._toggle_recording)
+        apply_fixed_button_width(self.capture_btn, [tr("hook_button.capture_idle"), tr("action_dialog.capture.stop")])
         self.capture_btn.grid(row=2, column=1, sticky="w", padx=(8, 0), pady=(8, 0))
         # ヒントはボタンの右側に置く（行を空けてラベル欄を下へ移すため）
         self.capture_hint = ttk.Label(frm, text=tr("action_dialog.capture.hint"))
@@ -133,6 +138,7 @@ class ActionDialog(tk.Toplevel):
         self._mouse_button_codes = {label: code for code, label in self._mouse_button_labels.items()}
         self.mouse_btn_var = tk.StringVar(value=self._mouse_button_labels["left"])
         self.mouse_btn_combo = ttk.Combobox(self.mouse_frame, textvariable=self.mouse_btn_var, values=list(self._mouse_button_labels.values()), state="readonly", width=10)
+        apply_combobox_width(self.mouse_btn_combo, list(self._mouse_button_labels.values()), minimum=10)
         self.mouse_btn_combo.grid(row=1, column=1, sticky="w", padx=(8, 0), pady=(8, 0))
 
         ttk.Label(self.mouse_frame, text=tr("action_dialog.count")).grid(row=1, column=2, sticky="w", padx=(16, 0), pady=(8, 0))
@@ -142,7 +148,7 @@ class ActionDialog(tk.Toplevel):
 
         self.mouse_capture_btn = ttk.Button(self.mouse_frame, text=tr("action_dialog.mouse.capture_click_position"), command=lambda: self._capture_mouse_position(self.mouse_x_var, self.mouse_y_var, self.mouse_capture_btn, self.mouse_hint))
         self.mouse_capture_btn.grid(row=2, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        self.mouse_hint = ttk.Label(self.mouse_frame, text=tr("action_dialog.coordinates.capture_hint"))
+        self.mouse_hint = coordinate_capture_hint(self.mouse_frame)
         self.mouse_hint.grid(row=3, column=0, columnspan=4, sticky="w", pady=(6, 0))
         self._build_drag_ui()
 
@@ -368,7 +374,7 @@ class ActionDialog(tk.Toplevel):
             self._drag_widgets.extend((label, entry))
         self.mouse_to_capture_btn = ttk.Button(self.mouse_frame, text=tr("action_dialog.mouse.capture_release_position"), command=lambda: self._capture_mouse_position(self.mouse_to_x_var, self.mouse_to_y_var, self.mouse_to_capture_btn, self.mouse_to_hint))
         self.mouse_to_capture_btn.grid(row=6, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        self.mouse_to_hint = ttk.Label(self.mouse_frame, text=tr("action_dialog.coordinates.capture_hint"))
+        self.mouse_to_hint = coordinate_capture_hint(self.mouse_frame)
         self.mouse_to_hint.grid(row=7, column=0, columnspan=4, sticky="w", pady=(6, 0))
         self._drag_widgets.extend((self.mouse_to_capture_btn, self.mouse_to_hint))
         self._sync_drag_ui()
@@ -411,13 +417,13 @@ class ActionDialog(tk.Toplevel):
         self.mouse_scroll_fields.sync_coordinates(state)
 
     def _capture_mouse_position(self, x_var: tk.StringVar, y_var: tk.StringVar,
-                                button_widget: ttk.Button, hint_widget: ttk.Label) -> None:
+                                button_widget: ttk.Button, hint_widget: FixedHint) -> None:
         """次の1クリックで画面座標を取得して X/Y に反映"""
         # 誤爆を避ける：ボタン連打防止
         if button_widget.instate(["disabled"]):
             return
         self._set_mouse_capture_state("disabled")
-        hint_widget.configure(text=tr("action_dialog.mouse.capture_in_progress"))
+        hint_widget.show(tr("action_dialog.mouse.capture_in_progress"))
 
         def on_capture(x: float, y: float) -> None:
             # 1回目の押下で確定
@@ -425,8 +431,8 @@ class ActionDialog(tk.Toplevel):
                 self.after(0, lambda: x_var.set(str(int(x))))
                 self.after(0, lambda: y_var.set(str(int(y))))
                 captured_x, captured_y = int(x), int(y)
-                self.after(0, lambda: hint_widget.configure(
-                    text=tr("action_dialog.mouse.capture_completed", x=captured_x, y=captured_y)
+                self.after(0, lambda: hint_widget.show(
+                    tr("action_dialog.mouse.capture_completed", x=captured_x, y=captured_y)
                 ))
             finally:
                 self.after(0, lambda: self._set_mouse_capture_state("normal"))

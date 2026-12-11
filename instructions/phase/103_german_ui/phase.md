@@ -42,6 +42,7 @@
 ## タスク
 
 - task_01: ドイツ語の文言とヘルプを足す
+- task_03（目視で見つかった分・2026-12-12 ユーザー指摘）: 説明の行と選択欄の幅（`tasks/task_03_dialog_hint_fixed_size.md`・**コードの変更あり**。正本 `features.md` §4.6「折り返す文」の下に 2 条項を追加）
 - task_02: 手順書へ反映・フェーズの締め（文書のみ。`decisions_archive/103`・`current.md`・idea_56・`/refactor_check`）
 
 ## レビュー方針

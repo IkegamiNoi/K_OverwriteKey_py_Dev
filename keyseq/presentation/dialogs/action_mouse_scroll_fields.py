@@ -13,6 +13,8 @@ from keyseq.domain.mouse_scroll import (
     WHEEL_DELTA,
     parse_mouse_scroll,
 )
+from keyseq.presentation.controllers.button_width import apply_combobox_width
+from keyseq.presentation.dialogs.coordinate_capture_hint import coordinate_capture_hint
 from keyseq.shared.i18n import tr
 
 
@@ -43,6 +45,9 @@ class ActionMouseScrollFields:
         self.direction_combo = ttk.Combobox(
             self.frame, textvariable=self.direction_var,
             values=tuple(self._direction_labels_by_code.values()), state="readonly", width=8,
+        )
+        apply_combobox_width(
+            self.direction_combo, tuple(self._direction_labels_by_code.values()), minimum=8,
         )
         self.direction_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
 
@@ -91,9 +96,7 @@ class ActionMouseScrollFields:
             ),
         )
         self.capture_button.grid(row=5, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        self.capture_hint = ttk.Label(
-            self.frame, text=tr("action_dialog.coordinates.capture_hint"),
-        )
+        self.capture_hint = coordinate_capture_hint(self.frame)
         self.capture_hint.grid(row=6, column=0, columnspan=4, sticky="w", pady=(4, 0))
         self.sync_amount()
         self.sync_coordinates()

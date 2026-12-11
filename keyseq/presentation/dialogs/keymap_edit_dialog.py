@@ -11,6 +11,7 @@ from keyseq.domain.config import normalize_key_name
 from keyseq.domain.key_identifiers import is_prohibited_assign_key
 from keyseq.domain.key_hold import is_modifier_key
 from keyseq.presentation.controllers.button_width import apply_fixed_button_width
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.hook_button_texts import (
     capture_active_text,
@@ -88,7 +89,12 @@ class KeymapEditDialog(tk.Toplevel):
             self.grid_editor_btn = ttk.Button(frm, text=tr("keymap_edit.grid_edit"), command=self._edit_grid)
             self.grid_editor_btn.grid(row=2, column=2, columnspan=2, sticky="e", padx=(8, 0))
 
-        self.hint = ttk.Label(frm, text=tr("keymap_edit.hint"))
+        self.hint = FixedHint(
+            frm, texts=[
+                tr("keymap_edit.hint"), tr("keymap_edit.capture_hint"),
+                unknown_capture_key_hint_text(),
+            ],
+        )
         self.hint.grid(row=3, column=0, columnspan=4, sticky="w", pady=(8, 0))
 
         btns = ttk.Frame(frm)
@@ -157,7 +163,7 @@ class KeymapEditDialog(tk.Toplevel):
         self._capturing = True
         self.capture_btn.configure(text=capture_active_text())
         self.label_entry.configure(state="disabled")
-        self.hint.configure(text=tr("keymap_edit.capture_hint"))
+        self.hint.show(tr("keymap_edit.capture_hint"))
         self.capture_btn.focus_set()
         self.bind("<KeyPress>", self._on_capture_keypress, add="+")
 
@@ -168,7 +174,7 @@ class KeymapEditDialog(tk.Toplevel):
         end_key_capture(self)
         self.capture_btn.configure(text=capture_idle_text())
         self.label_entry.configure(state="normal")
-        self.hint.configure(text=tr("keymap_edit.hint"))
+        self.hint.show(tr("keymap_edit.hint"))
         try:
             self.unbind("<KeyPress>")
         except Exception:
@@ -179,7 +185,7 @@ class KeymapEditDialog(tk.Toplevel):
             return
         key = normalize_tk_key_event(event)
         if is_unresolved_capture_key(key):
-            self.hint.configure(text=unknown_capture_key_hint_text())
+            self.hint.show(unknown_capture_key_hint_text())
             return "break"
         return self._record_key(key)
 

@@ -9,6 +9,7 @@ from keyseq.domain.config import normalize_key_name
 from keyseq.domain.key_hold import is_modifier_key
 from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
 from keyseq.presentation.controllers.button_width import apply_fixed_button_width
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.hook_button_texts import (
     capture_active_text,
@@ -60,7 +61,12 @@ class TriggerDialog(tk.Toplevel):
         self.label_entry = ttk.Entry(frm, textvariable=self.label_var, width=42)
         self.label_entry.grid(row=1, column=1, columnspan=2, sticky="we", padx=(8, 0), pady=(10, 0))
 
-        self.hint = ttk.Label(frm, text=tr("trigger_dialog.hint"))
+        self.hint = FixedHint(
+            frm, texts=[
+                tr("trigger_dialog.hint"), tr("trigger_dialog.capture_hint"),
+                unknown_capture_key_hint_text(),
+            ],
+        )
         self.hint.grid(row=2, column=0, columnspan=3, sticky="w", pady=(8, 0))
 
         btns = ttk.Frame(frm)
@@ -96,7 +102,7 @@ class TriggerDialog(tk.Toplevel):
         begin_key_capture(self, self, self._record_key)
         self._capturing = True
         self.capture_btn.configure(text=capture_active_text())
-        self.hint.configure(text=tr("trigger_dialog.capture_hint"))
+        self.hint.show(tr("trigger_dialog.capture_hint"))
         block_clipboard_events(self.key_entry)
         self.key_entry.focus_set()
         # ダイアログ全体で拾う（Entryにフォーカスが無くてもOK）
@@ -109,7 +115,7 @@ class TriggerDialog(tk.Toplevel):
         unblock_clipboard_events(self.key_entry)
         end_key_capture(self)
         self.capture_btn.configure(text=capture_idle_text())
-        self.hint.configure(text=tr("trigger_dialog.hint"))
+        self.hint.show(tr("trigger_dialog.hint"))
         try:
             self.unbind("<KeyPress>")
         except Exception:
@@ -120,7 +126,7 @@ class TriggerDialog(tk.Toplevel):
             return
         k = normalize_tk_key_event(event)
         if is_unresolved_capture_key(k):
-            self.hint.configure(text=unknown_capture_key_hint_text())
+            self.hint.show(unknown_capture_key_hint_text())
             return "break"
         return self._record_key(k)
 

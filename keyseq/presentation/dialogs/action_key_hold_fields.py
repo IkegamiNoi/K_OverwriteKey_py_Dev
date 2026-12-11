@@ -6,6 +6,9 @@ from typing import Callable
 
 from keyseq.domain.key_hold import wants_repeat
 from keyseq.presentation.capture_field_clipboard import block_clipboard_events, unblock_clipboard_events
+from keyseq.presentation.controllers.button_width import apply_combobox_width, apply_fixed_button_width
+from keyseq.presentation.dialogs.coordinate_capture_hint import coordinate_capture_hint
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.hook_button_texts import unknown_capture_key_hint_text
 from keyseq.presentation.key_capture_ime import begin_key_capture, end_key_capture
 from keyseq.presentation.tk_keys import (
@@ -65,6 +68,7 @@ class ActionKeyHoldFields:
             self.frame, textvariable=self.edge_var, values=tuple(self._edge_labels_by_code.values()),
             state="readonly", width=10,
         )
+        apply_combobox_width(self.edge_combo, tuple(self._edge_labels_by_code.values()), minimum=10)
         self.edge_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self.edge_combo.bind("<<ComboboxSelected>>", lambda _event: self.sync_repeat_visibility())
 
@@ -76,6 +80,7 @@ class ActionKeyHoldFields:
             self.frame, textvariable=self.target_var, values=tuple(self._target_labels_by_code.values()),
             state="readonly", width=16,
         )
+        apply_combobox_width(self.target_combo, tuple(self._target_labels_by_code.values()), minimum=16)
         self.target_combo.grid(row=1, column=1, sticky="w", padx=(8, 0), pady=(8, 0))
         self.target_combo.bind("<<ComboboxSelected>>", lambda _event: self.sync_target())
 
@@ -90,8 +95,16 @@ class ActionKeyHoldFields:
         self.record_button = ttk.Button(
             self.key_frame, text=tr("action_dialog.key_hold.record"), command=self.start_recording,
         )
+        apply_fixed_button_width(self.record_button, [
+            tr("action_dialog.key_hold.record"),
+            tr("action_dialog.key_hold.recording"),
+        ])
         self.record_button.grid(row=0, column=2, sticky="w", padx=(8, 0))
-        self.key_hint = ttk.Label(self.key_frame, text=tr("action_dialog.key_hold.record_hint"))
+        self.key_hint = FixedHint(self.key_frame, texts=[
+            tr("action_dialog.key_hold.record_hint"),
+            tr("action_dialog.key_hold.recording_hint"),
+            unknown_capture_key_hint_text(),
+        ])
         self.key_hint.grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 0))
 
         self.button_frame = ttk.Frame(self.frame)
@@ -102,6 +115,7 @@ class ActionKeyHoldFields:
             self.button_frame, textvariable=self.button_var,
             values=tuple(self._button_labels_by_code.values()), state="readonly", width=10,
         )
+        apply_combobox_width(self.button_combo, tuple(self._button_labels_by_code.values()), minimum=10)
         self.button_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
 
         self.coordinates_var = tk.BooleanVar(value=False)
@@ -132,10 +146,7 @@ class ActionKeyHoldFields:
             ),
         )
         self.capture_button.grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 0))
-        self.capture_hint = ttk.Label(
-            self.coordinates_frame,
-            text=tr("action_dialog.coordinates.capture_hint"),
-        )
+        self.capture_hint = coordinate_capture_hint(self.coordinates_frame)
         self.capture_hint.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
         self.repeat_var = tk.BooleanVar(value=True)
         self.repeat_frame = ttk.Frame(self.frame)
@@ -217,7 +228,7 @@ class ActionKeyHoldFields:
         self.recording = True
         begin_key_capture(self, self.dialog, self._record_key)
         self.record_button.configure(text=tr("action_dialog.key_hold.recording"))
-        self.key_hint.configure(text=tr("action_dialog.key_hold.recording_hint"))
+        self.key_hint.show(tr("action_dialog.key_hold.recording_hint"))
         block_clipboard_events(self.key_entry)
         self.key_entry.focus_set()
         self._key_press_bind_id = self.dialog.bind("<KeyPress>", self._on_key_press, add="+")
@@ -229,7 +240,7 @@ class ActionKeyHoldFields:
         unblock_clipboard_events(self.key_entry)
         end_key_capture(self)
         self.record_button.configure(text=tr("action_dialog.key_hold.record"))
-        self.key_hint.configure(text=tr("action_dialog.key_hold.record_hint"))
+        self.key_hint.show(tr("action_dialog.key_hold.record_hint"))
         if self._key_press_bind_id:
             self.dialog.unbind("<KeyPress>", self._key_press_bind_id)
             self._key_press_bind_id = None
@@ -248,7 +259,7 @@ class ActionKeyHoldFields:
         if not key:
             key = normalize_key_hold_tk_key_event(event)
         if is_unresolved_capture_key(key):
-            self.key_hint.configure(text=unknown_capture_key_hint_text())
+            self.key_hint.show(unknown_capture_key_hint_text())
             return "break"
         self._record_key(key)
         return "break"

@@ -9,6 +9,7 @@ from keyseq.domain.config import normalize_key_name
 from keyseq.domain.key_identifiers import is_prohibited_assign_key
 from keyseq.domain.key_hold import is_modifier_key
 from keyseq.presentation.controllers.button_width import apply_fixed_button_width
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.hook_button_texts import (
     capture_active_text,
     capture_idle_text,
@@ -67,7 +68,12 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
         outer.pack(fill="both", expand=True)
         single_row = len(rows) == 1
         rows_frame = self._build_rows_area(outer, rows)
-        self.hint = ttk.Label(outer, text=tr("keymap_switch_batch.hint"))
+        self.hint = FixedHint(
+            outer, texts=[
+                tr("keymap_switch_batch.hint"), tr("keymap_switch_batch.capture_hint"),
+                unknown_capture_key_hint_text(),
+            ],
+        )
         self._build_rows(rows_frame, rows, single_row, set(grid_option_rows))
         self.hint.pack(anchor="w", pady=(0, 0))
         self._build_buttons(outer)
@@ -227,7 +233,7 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
         self.capture_buttons[index].configure(text=capture_active_text())
         for label_entry in self.label_entries:
             label_entry.configure(state="disabled")
-        self.hint.configure(text=tr("keymap_switch_batch.capture_hint"))
+        self.hint.show(tr("keymap_switch_batch.capture_hint"))
         self.capture_buttons[index].focus_set()
         self.bind("<KeyPress>", self._on_capture_keypress, add="+")
 
@@ -242,7 +248,7 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
             self.capture_buttons[index].configure(text=capture_idle_text())
         for label_entry in self.label_entries:
             label_entry.configure(state="normal")
-        self.hint.configure(text=tr("keymap_switch_batch.hint"))
+        self.hint.show(tr("keymap_switch_batch.hint"))
         try:
             self.unbind("<KeyPress>")
         except tk.TclError:
@@ -256,7 +262,7 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
             return "break"
         key = normalize_tk_key_event(event)
         if is_unresolved_capture_key(key):
-            self.hint.configure(text=unknown_capture_key_hint_text())
+            self.hint.show(unknown_capture_key_hint_text())
             return "break"
         return self._record_key(key)
 

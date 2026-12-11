@@ -91,7 +91,7 @@ keyseq/presentation/
             quarantine_manage_io.py # QuarantineManageIo: 退避したファイルの管理のフロー（一覧→回の選択→復元 / 削除の確認→実行→通知）
             keymap_set_history_io.py # KeymapSetHistoryIo: 読み込み履歴の記録の単一の口 record() + 履歴ダイアログの開閉と編集 6 メソッド（phase 27・`data_schema.md` §5.12）
         dirty_state.py
-        button_width.py        # apply_fixed_button_width: TButton のフォントで文言を測り、ボタンの width を最大文言幅で固定（phase 19）
+        button_width.py        # apply_fixed_button_width: TButton のフォントで文言を測り、ボタンの width を最大文言幅で固定（phase 19）/ apply_combobox_width: 選択欄の width を一番長い項目に合わせる（今の幅が下限・phase 103）
         hook_controller.py
         quit_flow_controller.py # QuitFlowController（app.quit_flow）: App の終了の要求の受け付けと流れの段（phase 85）
         key_capture.py         # SingleKeyCaptureController: 停止キー / トグルキーの記録（記録中の IME = key_capture_ime・phase 60）
@@ -145,6 +145,7 @@ keyseq/presentation/
       __init__.py              # 公開面（明示列挙の再輸出のみ。tk / messagebox は持たない）
       action_dialog.py         # ActionDialog（+ キーキャプチャ）。mode = add / edit / edit_loop（phase 37）。種別ごとの表示 = `_sync_capture_ui` → `_sync_type_visibility` / `_sync_hotkey_controls` / `_sync_mouse_visibility`（grid_remove）・非表示の欄からのフォーカス移動 = `_focus_is_hidden_for_type`・初期フォーカス = `_initial_focus_widget`（phase 47）。key_hold のリピート設定の組み直し（phase 52）
       action_control_fields.py # system / file_line の入力欄の組み立て・値の読み取り・検証（ActionDialog 専用の補助・再輸出しない・phase 37）
+      coordinate_capture_hint.py # coordinate_capture_hint: 座標の取得の説明の行（FixedHint）を作る（mouse_click・ドラッグ・mouse_scroll・key_hold で共用・phase 103）
       preset_manager.py        # PresetManagerDialog + format_preset_manager_source_labels（純関数）
       preset_dialog.py         # PresetDialog（プリセットの追加・編集）
       trigger_dialog.py        # TriggerDialog（記録ボタンは最大文言幅で固定 = `apply_fixed_button_width`・phase 43）
@@ -205,6 +206,7 @@ keyseq/presentation/
       status_icon.py           # StatusIcon: 土台の画像の読込・印の合成（失敗は印だけ）・apply(state) でルートの既定のアイコンを差し替え（同じ状態は省略・成功時だけ記録）
       images/                  # app_icon_16.png / app_icon_32.png（サンプル・ユーザーが差し替える）
     pane_width_rules.py        # 詳細表示の幅配分の純関数（保存値の検証・最小幅・可動範囲・収まらない場合の最終値〔ヘッダ幅込み〕・ドラッグ後の最小幅・既定幅と 780 基準・起動時の保存値更新の判定。tkinter 非依存）
+    fixed_hint.py              # FixedHint: 記録・取得で文言が変わる説明の行（折り返し・取りうる文言の最大の高さで固定・`show(text)` で替える・phase 103。`dialogs/` に置くと `screen_grid/` からの import が循環する）
     button_width_rules.py      # fixed_button_width_chars: 文言幅の最大 ÷ 「0」1 文字の幅（`font.measure("0")`）の切り上げ（ttk の文字数単位。純関数・phase 19）
     key_capture_ime.py         # KeyCaptureImeTracker / begin_key_capture・end_key_capture: キーの記録中は IME を OFF にする寿命の部品（入口ごとの数と「OFF にした」印・開始 / 終了の冪等・窓自身の `<Destroy>` で終了・既定インスタンスはモジュール変数・phase 60）/ 受け取りの関数 `on_hook_key`・世代・フォーカスの窓への受け渡し `deliver`・記録用のフックの設定 `configure_capture_hook`（phase 66）
     capture_field_clipboard.py # block_clipboard_events / unblock_clipboard_events: キーの記録中だけ記録欄のクラスの bindtag を <<Paste>>・<<Cut>>・<<Copy>> を除いた写しの tag に差し替える（phase 94）

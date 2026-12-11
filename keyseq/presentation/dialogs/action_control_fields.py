@@ -26,6 +26,7 @@ from keyseq.domain.sequence_control import (
     OUT_OF_RANGE_ERROR,
     OUT_OF_RANGE_WRAP,
 )
+from keyseq.presentation.controllers.button_width import apply_combobox_width
 from keyseq.shared.i18n import tr
 
 
@@ -97,6 +98,7 @@ class ActionControlFields:
             self.system_frame, textvariable=self.system_op_var,
             values=operation_labels, state="readonly", width=20,
         )
+        apply_combobox_width(self.system_op_combo, operation_labels, minimum=20)
         ttk.Label(self.system_frame, text=tr("config_io.child_save.column.action")).grid(row=0, column=0, sticky="w")
         self.system_op_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self.system_op_combo.bind("<<ComboboxSelected>>", lambda _event: self.sync_system())
@@ -202,6 +204,9 @@ class ActionControlFields:
         self.out_of_range_combo = ttk.Combobox(
             self.file_frame, textvariable=self.out_of_range_var,
             values=list(self._out_of_range_values_by_label), state="readonly", width=18,
+        )
+        apply_combobox_width(
+            self.out_of_range_combo, list(self._out_of_range_values_by_label), minimum=18,
         )
         self.out_of_range_combo.grid(row=3, column=1, sticky="w", padx=(8, 0), pady=(6, 0))
 

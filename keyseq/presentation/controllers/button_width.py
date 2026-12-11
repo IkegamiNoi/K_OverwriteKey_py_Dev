@@ -17,3 +17,17 @@ def apply_fixed_button_width(button: ttk.Button, texts: Sequence[str]) -> None:
         [font.measure(text) for text in texts], font.measure("0")
     )
     button.configure(width=width)
+
+
+def apply_combobox_width(
+    combo: ttk.Combobox, texts: Sequence[str], *, minimum: int
+) -> None:
+    """選択項目を実際のフォントで測り、既存の最小幅以上に広げる。"""
+    font_spec = combo.cget("font") or ttk.Style(combo).lookup(
+        combo.cget("style") or "TCombobox", "font"
+    )
+    font = tkfont.Font(root=combo, font=font_spec or "TkDefaultFont")
+    width = fixed_button_width_chars(
+        [font.measure(text) for text in texts], font.measure("0")
+    )
+    combo.configure(width=max(minimum, width))

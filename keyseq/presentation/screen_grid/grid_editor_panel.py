@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from keyseq.presentation import modal, window_menubar
+from keyseq.presentation.fixed_hint import FixedHint
 from keyseq.presentation.tk_platform import screen_distance
 
 from keyseq.domain.screen_grid import GRID_OPS, OP_LABELS
@@ -59,7 +60,7 @@ class GridEditorPanel(tk.Toplevel):
         self.monitor_combo.pack(fill="x")
         self.monitor_combo.bind("<<ComboboxSelected>>", lambda _e: self._then_focus_editor(
             editor, lambda: editor.switch_monitor(editor.monitors[self.monitor_combo.current()].id)))
-        self.hint = ttk.Label(content, text=tr("screen_grid.editor.hint"))
+        self.hint = FixedHint(content, texts=[tr("screen_grid.editor.hint")], wrap_chars=38)
         self.hint.pack(anchor="w", pady=(4, 2))
         self.buttons = {}
         button_frame = ttk.Frame(content)
