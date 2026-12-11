@@ -7,7 +7,6 @@ phase 99（使われていないキー別フック `register_key_hook` の削除
 
 ## 次アクション
 - 次フェーズをユーザーに確認する。不具合で直した方がよい順 = idea_45・75・82・70・48（2026-12-11 の分類）。ほかの候補は `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
-- 正本 `key_input.md` §7.1 の「キーを個別にフックする」設定の古い記述を直すかをユーザーに確認する。
 
 ## blockers
 - なし

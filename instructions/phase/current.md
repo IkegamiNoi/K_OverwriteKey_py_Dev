@@ -8,7 +8,7 @@
 ## 現在の参照先
 
 - **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
-- 直近の一連の作業の領域（phase 99）= 使われていないキー別フック `register_key_hook` の削除（infrastructure の `InputGateway`・両 OS の keyboard backend・挙動不変）。残件 = 正本 `key_input.md` §7.1 の「キーを個別にフックする」設定の古い記述（直すかはユーザー判断）。
+- 直近の一連の作業の領域（phase 99）= 使われていないキー別フック `register_key_hook` の削除（infrastructure の `InputGateway`・両 OS の keyboard backend・挙動不変）。残件なし。
   **次採番 = phase 100 / 暫定 75 / decisions 100 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 99](99_dead_register_key_hook/phase.md)（2026-12-11・判断は [decisions_archive/99](../../.claude_data/state/decisions_archive/99_dead_register_key_hook.md)・refactor_check スキップ）。

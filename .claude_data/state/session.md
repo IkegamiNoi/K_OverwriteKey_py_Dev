@@ -27,7 +27,6 @@ verified: compile clean / tests 2662・失敗は既知の 39 件のみ / tests_u
 
 ## next_action
 - 次フェーズをユーザーに確認する（未確定）。2026-12-11 の idea の分類では、不具合で直した方がよい順 = idea_45（記号キーの取得の名前）・idea_75（Mac の Cmd+Q）・idea_82・idea_70・idea_48。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
-- 正本 `key_input.md` §7.1 の「キーを個別にフックする」設定の古い記述を直すかをユーザーに確認する。
 - 未 push（push はユーザー）。
 
 ## blockers
