@@ -15,18 +15,18 @@
 
 ## 再開手順
 1. `.claude_data/state/session.md` を読む（最重要・最新状態）
-2. `instructions/phase/current.md` を読む（**アクティブなフェーズ = phase 98**〔構成セットの設定値を config.json へ・idea_91・暫定 74 v0.4〕）。
+2. `instructions/phase/current.md` を読む（**アクティブなフェーズなし・次フェーズ未確定**〔直前の完了 = phase 98〕）。
    次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92（暫定 47 は idea_53 で保留中の番号）
 3. CLAUDE.md → `.claude/rules/` の順に必要分を読む。
    **`.claude/` 配下または `CLAUDE.md` を編集するなら、先に `.claude_data/modes/README.md` を読む**
 4. 過去の判断は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md`。
    **画面の文言を書くときは `instructions/common/spec_detail/ui_terms.md` に従い、`ja.json` と `en.json` の両方にキーを足す**。
-   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜73）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
+   **凍結済の暫定仕様（`instructions/history/` の 04〜46・48〜74）の条項を実装の根拠に引かない**（正本 `spec_detail/` が正）
 
 ## 現在の作業の 1 行サマリ
-**phase 98: task_01〜03 完了（a98625a3・591a16fa・ad620874）・task_04 の統合レビュー 2 本（deep-reviewer = 採用 / codex-reviewer = 指摘 3）の採否をユーザーに確認中（不在中に停止）。** worktree `claude/adoring-kowalevski-3de9a1`（push はユーザー）。
+**phase 98（構成セットの設定値を config.json へ・idea_91・暫定 74）完了（2026-12-11・実機目視 OK・refactor_check 不要）。アクティブなフェーズなし・次フェーズ未確定。** worktree `claude/adoring-kowalevski-3de9a1`（push はユーザー）。
 phase 98 の要点: 5 つの値（`keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`）の正は `App._startup_settings`（config.json）。正規化・適用は application `config_service/environment_settings.py`。`App.data` に新しい runtime を入れるときは必ず `App.replace_runtime_data`（本番 9 か所・`data` は property にしていない）。操作の書き込みは `StartupIo.write_environment_settings`（違うキーだけ 1 回で書く・成功してから runtime に当てる・失敗したら画面の部品だけ戻す）。構成セットの保存 / Export / 旧形式の写し / Import はこれらを書かない・読まない。
-直前の完了フェーズ phase 97（Import 時の OS への読み替え）の要点と保留は `decisions_archive/97_import_os_adaptation.md`。
+phase 98 の残件・受容は `decisions_archive/98_settings_out_of_keymap_set.md`。その前の完了 = phase 97（`decisions_archive/97_import_os_adaptation.md`）・phase 96（`96_compact_keymap_list.md`）。
 **運用の追加（2026-12-10）**: フェーズ完了時は `/save_state` → `/save_handoff` で handoff.md も再生成する（`.claude/rules/task_execution.md`「フェーズ完了時」）。
 **Windows の tests 全体の既知の失敗 39 件**（2026-12-10 実測・phase 95 の前の HEAD でも同じ）: パス予約・保存先の重なり系 9 モジュール（`test_save_destination_overlap` 10 / `test_child_path_reservation` 9 / `test_cross_kind_child_path_reservation` 4 / `test_final_review_application_fixes` 4 / `test_save_nearby_relocation` 4 / `test_vacated_paths` 4 / `test_disk_reference_check` 2 / `test_disk_reference_chain` 1 / `test_integration_review_fixes` 1）。パス区切り `\` と `/` の期待値。回帰判定はこの件数と比べる。
 **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
@@ -45,10 +45,8 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 **Mac（フェーズ外の起動時の透明化・2026-12-10）**: compile clean / tests 2516・skip 35 / tests_ui は幅保存の 2 モジュール 43 件 OK / smoke pass。
 **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
 **Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
-**Windows（phase 98 task_03・2026-12-11）**: compile clean / tests 2669・failures は既知の 39 件のみ / tests_ui 1665・failures は既知の 2 件のみ。
+**Windows（phase 98 完了時・2026-12-11）**: compile clean / tests 2670・failures は既知の 39 件のみ / tests_ui 1665・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ。
 **Windows（phase 97 完了時・2026-12-10）**: compile clean / tests 2656・failures は既知の 39 件のみ / tests_ui 1641・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ（task_03 時点）。
-**Windows（phase 96 完了時・2026-12-10）**: compile clean / tests 全体は既知の 39 件のみ（task_01 時点）/ tests_ui の簡易表示 4 モジュール pass。
-**Windows（phase 95 完了時・2026-12-10）**: compile clean / tests 2591・failures 39（上の既知）・skip 21 / tests_ui は layout 関連の 2 モジュール OK / smoke pass。
 直近の全体の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
 **Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 **Mac（phase 88 完了時・2026-12-02）**: tests 2343・skip 35 / tests_ui は phase 88 の対象 12 モジュール中 11 pass（`test_keymap_set_history_flow` の 1 件はフォーカスの期待で phase 88 前から失敗・ほかに `test_action_dialog_control` 5・`test_dialog_initial_focus` 1・`test_preset_manager_range_drag` 1 も既存）/ smoke pass。
@@ -68,8 +66,7 @@ skip 9 件は**シンボリックリンク作成の特権不足**（`WinError 13
 `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 
 ## 次アクション（session.md.next_action より）
-- **【ユーザー判断待ち】phase 98 task_04 の統合レビューの採否 Q1〜Q6**（`.claude_data/state/decisions.md` の phase 98 節末尾「task_04 統合レビュー」）。推奨: Q1 採用（キーボードUIは runtime の値を読む）/ Q2 受容 / Q3 採用（新規 tests_ui 2 本で `install_bundled_layouts` を差し替え）/ Q4 採用（条件 8 の保存のテスト）/ Q5 採用（起きない入力の Var の assert を消す）/ Q6 保留（refactor_check へ）。
-- 採否が決まったら: 採用分を修正（Codex 実装 → verifier〔tests / tests_ui 全体〕→ reviewer）→ task_04 の正本反映（暫定 74 §11 + 統合レビュー M1 の追加箇所 + codebase_map）→ ユーザーの実機目視 → 締め（暫定 74 凍結・decisions_archive/98・current.md・idea_91 を INDEX_done・refactor_check・/save_state → /save_handoff）。
+- **次フェーズをユーザーに確認する**（未確定）。候補は `instructions/backlog/INDEX.md`・`instructions/phase/current.md`「次フェーズ候補」（idea_39 ほか）。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
 - push はユーザー（`claude/adoring-kowalevski-3de9a1` 未 push）。
 
 ## 運用インフラ

@@ -4,29 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-11T00:55:00
-phase: **instructions/phase/98_settings_out_of_keymap_set（構成セットの設定値を config.json へ移す・idea_91・暫定 74 v0.4）・暫定仕様先行モード・task_01〜03 完了（a98625a3・591a16fa・ad620874）・task_04 の採否の反映・正本反映まで済・ユーザーの実機目視待ち**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
-直前の完了フェーズ = **phase 97**（Import 時の OS への読み替え・`decisions_archive/97_import_os_adaptation.md`）
-last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 task_03 + 統合レビューの記録まで）。push はユーザー
+last_updated: 2026-12-11T10:55:00
+phase: **アクティブなフェーズなし（phase 98 完了・次フェーズ未確定）**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
+直前の完了フェーズ = **phase 98**（構成セットの設定値を config.json へ・2026-12-11・`decisions_archive/98_settings_out_of_keymap_set.md`）
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 の締めまで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98: task_01〜03 完了・task_04 の統合レビューの採否（推奨どおり）の反映と正本反映まで完了。ユーザーの Windows 実機目視待ち → 締め。**
-mode: in_progress
+focus: **phase 98（構成セットの設定値を config.json へ）完了。アクティブなフェーズなし・次フェーズ未確定。**
+mode: completed
 
 ## last_action
-ts: 2026-12-11T00:55:00
+ts: 2026-12-11T10:55:00
 who: main
 summary: |
-  不在モードで phase 98 を連続実行。task_01（application の 5 キーの正規化・適用 API・構成セット / Export / Import から外す）・task_02（`App.replace_runtime_data` で App.data に入れるときに当てる・Welcome の配列を config.json へ）・task_03（4 つの操作を config.json に書いてから当てる・`StartupIo.write_environment_settings`）を各 codex-delegating-implementer → verifier → reviewer 採用でコミット。task_03 は reviewer の修正 1 件（未使用の `apply_keyboard_show_physical_key_labels` 削除）をメインで反映。
-  task_04 の統合レビュー 2 本: deep-reviewer = 採用（条件 8 △）/ codex-reviewer = 指摘 3。採否 Q1〜Q6 を decisions.md の phase 98 節末尾にまとめて停止。
+  ユーザーの Windows 実機目視 OK → phase 98 の締め: 暫定 74 の凍結・decisions_archive/98 と索引・current.md の完了記載・idea_91 を INDEX_done へ・refactor_check = 不要・session / handoff の再生成。
 result_files:
-  - .claude_data/state/decisions.md（phase 98 節・task_04 統合レビューの確認事項 Q1〜Q6）
-verified: tests 2669・失敗 39 = 既知のみ / tests_ui 1665・失敗 2 = 既知のみ（task_03 時点・verifier）
+  - instructions/phase/current.md・instructions/history/（74・README）・instructions/backlog/（INDEX・INDEX_done）
+  - .claude_data/state/（decisions.md・decisions_archive/98・session.md・handoff.md）
+verified: tests 2670・失敗 39 = 既知のみ / tests_ui 1665・失敗 2 = 既知のみ（task_04 の修正後・verifier。締めは文書のみ）
 
 ## next_action
-- **ユーザーの Windows 実機目視の結果を待つ**: 配列の選択・外部配列の追加 / 削除・物理キー名の表示・全トリガーを選んでから実行で、構成セットが未保存にならず config.json に入る / 再起動で残る / 構成セットの読込・新規作成・Import で値が変わらない / Welcome（初回）で JIS を選ぶと config.json に入る。
-- OK なら締め: 暫定 74 の凍結・`instructions/history/README.md` の 74・`decisions_archive/98_settings_out_of_keymap_set.md` + decisions の索引・current.md の完了記載（次採番 99/75/99/35/92・直近 3 件）・idea_91 を INDEX_done へ・`/refactor_check`（Q6 `set_keyboard_layout_selection` の要否もここで判断）・/save_state → /save_handoff・コミット。push はユーザー。
+- **次フェーズをユーザーに確認する**（未確定）。候補は `instructions/backlog/INDEX.md`・`instructions/phase/current.md`「次フェーズ候補」（idea_39 ほか）。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 未 push: worktree `claude/adoring-kowalevski-3de9a1`（push はユーザー）。
 
 ## blockers
 - なし。注記: Mac で落ちうる probe・GUI テストを流すときは、画面のロック中は Tk が止まる・Python が落ちると次の起動で「ウインドウを再度開きますか？」で止まる（decisions_archive/83 の残存リスク）。 **Mac で tests_ui を通しで走らせない**（モーダルで止まるモジュールがある・モジュール指定で流す。verifier にも明記）。Mac の python は `../../../.venv/bin/python`

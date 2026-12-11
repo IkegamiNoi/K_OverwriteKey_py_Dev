@@ -51,6 +51,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - `presentation/keyboard_window.py`（523 行）の「マウスのボタンが押されていれば置き直す」が `_settle_size` / `_apply_pending_ratio` で同型 2 個・表示欄 2 つの「キーボードUIを常に手前」Checkbutton が同一 2 個（3 個目が出たら共通化。Win32 問い合わせの同型 4 個は提案書 21）（phase 55）
 - phase 59 の /refactor_check の境界の候補: 切替キーの 2 つのダイアログで取得の無視の分岐（修飾キー単独・禁止のキー）が同形 / エラー文言「Windows キー・Caps Lock・AltGr は切替キーにできません」が application（`keymap_switch_batch.py:35`）と presentation（`keymap_panel_controller.py:181`）に重複。3 か所目が増えたら共通化（元からの修飾キー単独の判定 `("ctrl", "shift", "alt", "windows")` は 6 か所〔`key_capture.py`・`action_dialog.py`・`trigger_dialog.py`・`keyboard_window.py`・上の 2 つ〕）（phase 59）。
   phase 60 で再評価: 取得の入口は共通化しない（decisions_archive/60 の設計判断 #3）。`??` の判定は `tk_keys.is_unresolved_capture_key` に集約済み（案内の分岐は 4 入口だが文言は定数 1 つ）。残る同形の分岐は修飾キー単独・禁止のキーで、上の条件のまま
+- 保存済みの 5 つの設定値を読む `normalize_environment_settings(self._startup_settings, config_root=…)` の呼び出しが 5 か所（`app.py` の `toggle_select_before_run`・`layout_controller.py` 3・`config_io/startup_io.py` の `write_environment_settings`）。失敗したら画面の Var を戻す形は 2 か所。3 か所目が増えるときに `StartupIo` へ読む側の関数を 1 つ置くことを検討（phase 98・`/refactor_check` M3 の境界）。
 
 ### ダイアログ・モーダル
 
@@ -185,6 +186,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   **`entry_loaded=True` かつ値が空白のみ**という組み合わせは 3 経路のいずれからも生成されず**到達不能**
   （config.json を手編集した場合のみ）。触るなら `.strip()` 側へ揃える 1 行修正（phase 25 / 26 由来）
 - `to_x` 欠落時に一覧表示が `(100, 200)→(, )` になる（実行はエラーになる）（phase 22 由来）
+- `LayoutController.set_keyboard_layout_selection`（`layout_controller.py`）は本番の呼び出し元が無い（phase 98 で最後の 1 か所が無くなった）。テスト 3 ファイル 18 か所（`tests/test_layout_controller_registration.py`・`test_layout_controller_scan_code.py`・`tests_ui/test_prohibited_assign_keys_ui.py`）が使う。消すなら `reload_keyboard_layouts` か `on_keyboard_layout_selected` を通す形へテストを書き換える（phase 98 Q6）。
 
 ### 出力シーケンスの制御アクション（phase 37 由来）
 
