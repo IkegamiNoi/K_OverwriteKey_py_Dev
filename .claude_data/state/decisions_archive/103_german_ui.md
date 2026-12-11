@@ -1,0 +1,27 @@
+# decisions_archive: phase 103 ドイツ語の画面
+
+直接改訂モード・同梱データの追加のみ（コード・テスト・スキーマ不変・日英の挙動不変）・起票元 = [idea_56](../../../instructions/backlog/idea_56_more_ui_languages.md)（ほかの言語のために開けておく）。
+
+要点: 画面の言語にドイツ語（`locales/de.json` 1,012 キー・`help_de.json`）を足した。手順書 `add_language.md` だけで Codex に任せる形を初めて試し、足りなかった点を手順書へ戻した。
+
+## 判断の経緯
+
+- 範囲（ユーザー 2026-12-11）: 文言とヘルプだけ。キーボード配列（QWERTZ）は足さず、Welcome の初期値は US TKL。
+- 正本: `ui_terms.md` §1 の対応言語にドイツ語を追加。
+- 訳の方針: Sie・引用符 `„…“`・キー名は訳さない。用語 = Profil / Keymap / Tastenersetzung / Trigger-Satz / Ausgabesequenz / Stopptaste / Wechseltaste / Vorlage / Speicherortvermerk / Cursor-Raster ほか。
+- 実装 = codex-delegating-implementer（Sol medium。Luna の子 3 つの起動を rollout で確認）。1 回で全キーを書き終えた。途中で子の出力に未訳と単語置換の誤変換があり、主担当が直させた（自己申告）。
+- レビュー: 起票の整合 = 必須なし / deep-reviewer（全文を英語と照合）= 修正要・必須 25 件 / codex-adversarial-reviewer = needs-attention・5 件（3 件は deep-reviewer と同じ）。**必須 25 件と任意の大半をメインが反映**（訳文だけの修正）。見送り = `Taste aufnehmen`・`Neu`・`Rechte Hand`（今の訳で収まり、意味も通る）。
+- 誤訳の主な原因 = 英語の曖昧さ（`Run all call targets`・`pending`・`Next selected`）と、差し込み先の文での格の崩れ（`hook.conflict.*`・`config_io.child_save.share.shared`）。
+- **フックのボタン**: `Starten (Hook Ein)` / `Stoppen (Hook Aus)` は簡易表示の既定幅 270 px で隣のボタンが切れた（実測 263〜264 px / 限度 258 px）。`Hook starten` / `Hook stoppen` にした（224〜232 px）。文字を大きくすると既定幅で切れるのは日英も同じ（既存の挙動）。
+- macOS の項目名は Apple の公式ページで確認（`Eingabeüberwachung`・`Bedienungshilfen`）。
+- 詳細表示の最小の幅は、文言の長さに合わせて自動で広がる（英語 807 px → ドイツ語 890 px）。コードは変えていない。
+- はみ出しの測定 = tests_ui の 17 モジュールをドイツ語で動かし、表示中の部品の幅と文言の幅を英語と比べた（一度だけのスクリプト。リポジトリには入れていない）。
+- 検証: compileall clean / tests 2670・失敗は既知の 39 件のみ / tests_ui 1666・失敗は既知の 2 件のみ / smoke OK。その後に短くした 3 文言（`trigger_panel.status.compact.*` の `Folgt:`・`view.hook.select_trigger_before_run`）は、文言・ヘルプ・サンプル・Welcome の単体テストと簡易表示の幅の再測定だけ
+- `/refactor_check` = スキップ（コードの変更なし）。
+
+## 残件
+
+- 訳の質（ドイツ語を読める人の確認）と実機の見え方の目視。
+- キーボード配列（`de.json` の全キー化と Welcome の配列の表。AltGr の実機確認が要る）。
+- `features.md` §4.6「ヘルプの窓」の同梱ファイルの例が `help_ja.json` / `help_en.json` の 2 つだけ（Codex の指摘・規則は `help_<言語コード>.json` なので矛盾ではない。改訂はユーザーの判断待ち）。
+- `config_io.keymap_set.deferred_child_files_notice` は日本語（参照する側）と英語（参照される側）で向きが違う。ドイツ語は英語に合わせた（英語の訳の問題・今回の対象外）。

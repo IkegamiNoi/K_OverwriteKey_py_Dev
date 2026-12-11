@@ -8,19 +8,19 @@
 ## 現在の参照先
 
 - **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
-- 直近の一連の作業の領域（phase 102）= 画面の言語を足す準備（手順書 [add_language.md](../common/rules_detail/add_language.md)・Welcome の配列の表・全言語の検査）。残件 = 言語の追加そのもの（[idea_56](../backlog/idea_56_more_ui_languages.md)・1 言語目はドイツ語を推奨）。
-  **次採番 = phase 103 / 暫定 75 / decisions 103 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+- 直近の一連の作業の領域（phase 102〜103）= 画面の言語を足す（手順書 [add_language.md](../common/rules_detail/add_language.md)・ドイツ語の文言とヘルプ）。残件 = ドイツ語の目視・QWERTZ 配列・`features.md` §4.6 の同梱ファイルの例（[decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)「残件」）。
+  **次採番 = phase 104 / 暫定 75 / decisions 104 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
-- 直前の完了フェーズ = [phase 102](102_language_addition_prep/phase.md)（2026-12-11・判断は [decisions_archive/102](../../.claude_data/state/decisions_archive/102_language_addition_prep.md)・refactor_check スキップ）。
+- 直前の完了フェーズ = [phase 103](103_german_ui/phase.md)（2026-12-11・判断は [decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)・refactor_check スキップ）。
+- その前の完了フェーズ = [phase 102](102_language_addition_prep/phase.md)（2026-12-11・判断は [decisions_archive/102](../../.claude_data/state/decisions_archive/102_language_addition_prep.md)・refactor_check スキップ）。
 - その前の完了フェーズ = [phase 101](101_legacy_copy_removal/phase.md)（2026-12-11・判断は [decisions_archive/101](../../.claude_data/state/decisions_archive/101_legacy_copy_removal.md)・refactor_check スキップ）。
-- その前の完了フェーズ = [phase 100](100_deferred_dead_code/phase.md)（2026-12-11・判断は [decisions_archive/100](../../.claude_data/state/decisions_archive/100_deferred_dead_code.md)・refactor_check スキップ）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。
 
 ## 次採番
 
-- **phase**: 次は **`103_<topic>`**・decisions も **103**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`104_<topic>`**・decisions も **104**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`75_<topic>`**（74 = 構成セットの設定値を config.json へ移す・idea_91）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
@@ -30,7 +30,7 @@
 （`instructions/backlog/INDEX.md` の idea から着手候補を 1〜3 件リンクする。
 **完了した候補の履歴はここに残さない**〔完了 idea は `backlog/INDEX_done.md` が正〕）
 
-- [idea_56](../backlog/idea_56_more_ui_languages.md)（言語の追加・手順書あり・Codex に任せられる）
+- [idea_56](../backlog/idea_56_more_ui_languages.md)（ほかの言語の追加・ドイツ語の配列。手順書あり・Codex に任せられる）
 - [idea_39](../backlog/idea_39_back_rewind_visible_trigger.md)（直前のトリガーの廃止ほか・phase 50 で一部取り込み済みの残り）
 
 **保留中**（着手条件つき・トリガーが発生するまで着手しない）: [idea_04](../backlog/idea_04_font_settings_controller.md) /

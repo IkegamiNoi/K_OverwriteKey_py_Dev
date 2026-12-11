@@ -1,0 +1,511 @@
+{
+  "format": 1,
+  "tabs": {
+    "guide": [
+      {
+        "id": "intro", "title": "Einführung",
+        "items": [
+          {
+            "id": "intro.overview", "title": "Funktionen dieser App",
+            "body": [
+              {"type": "p", "text": "Wenn Sie eine festgelegte Taste (die Trigger-Taste) drücken, führt die App stattdessen eine gespeicherte Folge von Vorgängen (eine Ausgabesequenz) aus. Sie können Tasteneingaben, Texteingabe, Klicks, Mausradbewegungen und mehr kombinieren."},
+              {"type": "p", "text": "Sie können auch eine Taste durch eine andere ersetzen. Richten Sie Tastenersetzungen in der Tastatur-UI ein."},
+              {"type": "p", "text": "Der Hook empfängt Tastatureingaben. Trigger und Tastenersetzungen funktionieren nur, solange der Hook läuft."}
+            ]
+          },
+          {
+            "id": "intro.terms", "title": "Begriffe",
+            "body": [{"type": "list", "items": [
+              "Profil: Die gesamten Einstellungen einschließlich Keymaps, Trigger-Sätzen und Ausgabesequenzen.",
+              "Keymap: Eine Zusammenstellung aus Tastenersetzungen und einem Trigger-Satz. Mit einer Wechseltaste wechseln Sie zwischen Keymaps.",
+              "Wechseltaste: Eine Taste, die beim Drücken zur zugewiesenen Keymap wechselt.",
+              "Trigger-Satz: Eine Datei mit Triggern und ihren Ausgabesequenzen. Er ist die Einheit zum Speichern, Laden und Teilen. Sein Inhalt erscheint in der Trigger-Liste.",
+              "Trigger: Eine einzelne Taste, die beim Drücken eine Ausgabesequenz ausführt.",
+              "Ausgabesequenz: Eine Folge von Aktionen, die ein Trigger ausführt.",
+              "Aktion: Eine Zeile in einer Ausgabesequenz. Jede Aktion führt einen Vorgang ihres Typs aus, etwa das Senden von Tasten, die Eingabe von Text oder einen Klick.",
+              "Tastenersetzung: Eine Quelltaste wird durch eine Zieltaste ersetzt. Richten Sie dies in der Tastatur-UI ein; die Ersetzung wird wirksam, wenn Sie die Taste auf der physischen Tastatur drücken.",
+              "Hook: Der Mechanismus, der Eingaben der gesamten Tastatur empfängt. Solange er gestoppt ist, wird keine Taste ersetzt.",
+              "Taste drücken: Drücken Sie eine Taste auf der physischen Tastatur. Gemeint ist nicht das Anklicken einer Taste in der Tastatur-UI."
+            ]}]
+          },
+          {
+            "id": "intro.first_steps", "title": "Erste Schritte",
+            "body": [{"type": "list", "items": [
+              "Verwenden Sie „Hinzufügen…“ in der Trigger-Liste, um einen Trigger zu erstellen, und weisen Sie ihm dann mit „Taste aufzeichnen“ eine Taste zu.",
+              "Verwenden Sie „Hinzufügen…“ in der Ausgabesequenz, um die gewünschten Aktionen zusammenzustellen.",
+              "Drücken Sie „Hook starten“, um den Hook zu starten.",
+              "Drücken Sie die Trigger-Taste, um die Ausgabesequenz ab der Zeile, die als nächste markiert ist (▶), auszuführen.",
+              "Verwenden Sie „Speichern“ im Menü „Datei“, um das Profil zu speichern."
+            ]}]
+          }
+        ]
+      },
+      {
+        "id": "keymap_set", "title": "Profile und Dateien",
+        "items": [
+          {
+            "id": "keymap_set.files", "title": "Dateistruktur",
+            "body": [
+              {"type": "p", "text": "Ein Profil ist eine einzelne Datei, die untergeordnete Dateien wie Keymaps, Trigger-Sätze und Ausgabesequenzen über ihre Pfade zusammenfasst."},
+              {"type": "p", "text": "Verwalten Sie untergeordnete Dateien einzeln mit „Speichern“, „Speichern unter…“ und „Laden…“ in den Bereichen „Keymaps verwalten“, Trigger-Liste und Ausgabesequenz."}
+            ]
+          },
+          {
+            "id": "keymap_set.save", "title": "Speichern",
+            "body": [
+              {"type": "p", "text": "Verwenden Sie zum Speichern „Speichern“ (Ctrl+S) im Menü „Datei“. Mit „Speichern unter…“ (Ctrl+Shift+S) speichern Sie unter einem anderen Namen oder an einem anderen Ort."},
+              {"type": "p", "text": "Wenn sich untergeordnete Dateien geändert haben, können Sie in einem Dialog für jede Datei „Speichern“, „Speichern unter“ oder „Nicht speichern“ wählen. In der Spalte „Gemeinsame Nutzung“ sehen Sie, ob eine vorhandene Datei überschrieben wird."},
+              {"type": "p", "text": "Der Dateiname und „Ungespeichert“ oder „Gespeichert“ erscheinen links in der Statusleiste."}
+            ]
+          },
+          {
+            "id": "keymap_set.load", "title": "Laden",
+            "body": [{"type": "list", "items": [
+              "Verwenden Sie „Laden (Profil)…“ (Ctrl+O), um eine Profildatei zu öffnen.",
+              "Verwenden Sie „Aus Verlauf laden…“, um Dateien aus den 20 letzten Einträgen oder aus Ihren Kategorien erneut zu öffnen. Fehlende Dateien sind mit „(Nicht gefunden)“ gekennzeichnet.",
+              "Verwenden Sie „Beim Start zu ladendes Profil auswählen…“, um das beim Start der App geöffnete Profil festzulegen.",
+              "Verwenden Sie „Beispieleinstellungen wiederherstellen“, um zu den enthaltenen Beispieleinstellungen zurückzukehren.",
+              "Bei ungespeicherten Änderungen fragt die App, ob sie vor dem Laden gespeichert werden sollen."
+            ]}]
+          },
+          {
+            "id": "keymap_set.import_export", "title": "Import / Export",
+            "body": [
+              {"type": "p", "text": "Export... schreibt die aktuellen Einstellungen in eine einzelne JSON-Datei, und Import... lädt sie. Verwenden Sie diese Funktionen, um alle Einstellungen gemeinsam auf einen anderen PC oder in eine andere Umgebung zu übertragen. Sie ermöglichen auch die Kompatibilität mit dem Format aus einer einzelnen JSON-Datei."},
+              {"type": "p", "text": "Verwenden Sie für das alltägliche Speichern und Laden „Speichern“ und „Laden (Profil)…“."}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "keymap", "title": "Keymaps",
+        "items": [
+          {
+            "id": "keymap.about", "title": "Über Keymaps",
+            "body": [
+              {"type": "p", "text": "Eine Keymap besteht aus Tastenersetzungen und einem Trigger-Satz. Ein Profil enthält immer mindestens eine Keymap. Die in der Liste „Keymaps verwalten“ ausgewählte Keymap wird zur aktiven Keymap."},
+              {"type": "p", "text": "Die Bereiche Trigger-Liste und Ausgabesequenz zeigen den Inhalt der aktiven Keymap."}
+            ]
+          },
+          {
+            "id": "keymap.switch", "title": "Keymaps wechseln",
+            "body": [{"type": "list", "items": [
+              "Klicken Sie in der Liste „Keymaps verwalten“ auf eine Zeile oder verwenden Sie die Pfeiltasten, um die Keymap zu wechseln.",
+              "Drücken Sie eine Wechseltaste, um zu ihrer Keymap zu wechseln.",
+              "Während eines fortlaufenden Laufs können Sie nicht wechseln. Beim Wechsel der Keymap wird ein pausierter Lauf verworfen."
+            ]}]
+          },
+          {
+            "id": "keymap.manage", "title": "Hinzufügen, Bearbeiten und Löschen",
+            "body": [{"type": "list", "items": [
+              "Verwenden Sie „Hinzufügen…“, um eine Keymap hinzuzufügen. Ab der zweiten Keymap ist eine Wechseltaste erforderlich; ein Dialog wird geöffnet, in dem Sie die Wechseltasten gemeinsam festlegen.",
+              "Doppelklicken Sie auf eine Zeile in der Liste, um ihre Bezeichnung, Wechseltaste und ihr Cursor-Raster zu bearbeiten.",
+              "Die einzige Keymap kann nicht gelöscht werden.",
+              "Ziehen Sie Zeilen, um sie neu anzuordnen, und verwenden Sie Ctrl+C / Ctrl+V, um Kopien einzufügen."
+            ]}]
+          },
+          {
+            "id": "keymap.replace", "title": "Tastenersetzungen",
+            "body": [
+              {"type": "p", "text": "Richten Sie Tastenersetzungen in der Tastatur-UI ein. Klicken Sie auf die zu ersetzende Taste und drücken Sie dann die Zieltaste auf der physischen Tastatur. Klicken Sie mit der rechten Maustaste auf eine Taste in der Tastatur-UI, um ihre Tastenersetzung zu entfernen."},
+              {"type": "p", "text": "Wenn ein Trigger und eine Quelltaste identisch sind, hat der Trigger Vorrang. Ein Trigger mit leerer Ausgabesequenz gilt als nicht vorhanden, sodass die Tastenersetzung funktioniert."}
+            ]
+          },
+          {
+            "id": "keymap.pause", "title": "Keymap pausieren",
+            "body": [{"type": "p", "text": "Drücken Sie „Keymap pausieren“, um Wechseltasten, Tastenersetzungen und Trigger gemeinsam anzuhalten, während der Hook weiterläuft. Die Stopptaste und die Pause-/Fortsetzen-Taste funktionieren weiterhin. Drücken Sie „Keymap fortsetzen“, um den normalen Betrieb wiederherzustellen."}]
+          },
+          {
+            "id": "keymap.forbidden", "title": "Nicht zuweisbare Tasten",
+            "body": [
+              {"type": "p", "text": "Ausgegraute Tasten in der Tastatur-UI können nicht zugewiesen werden."},
+              {"type": "p", "text": "Dazu gehören die linke und rechte Windows-Taste, die linke und rechte Command-Taste, Caps Lock, die rechte Alt-Taste bei einem AltGr-Layout und fn. Sie können weder Quelltasten noch Wechseltasten sein. Das Unterdrücken der Windows-Tasten oder von Caps Lock verhindert deren Betriebssystemfunktion nicht; daher würden sowohl die ersetzte Taste als auch die ursprüngliche Funktion ausgelöst. Die Command-Tasten sind zum Schutz von Betriebssystem-Kurzbefehlen ausgeschlossen, und fn kann von der App nicht empfangen werden."}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "trigger", "title": "Trigger",
+        "items": [
+          {
+            "id": "trigger.add", "title": "Trigger hinzufügen",
+            "body": [
+              {"type": "p", "text": "Verwenden Sie „Hinzufügen…“ in der Trigger-Liste, um den Dialog zu öffnen. Drücken Sie „Taste aufzeichnen“ und anschließend einmal die Taste, die Sie als Trigger verwenden möchten. Die Bezeichnung ist der in der Liste angezeigte Name."},
+              {"type": "p", "text": "Trigger können nur aus einer einzelnen Taste bestehen. In derselben Trigger-Liste können Sie keine Trigger mit derselben Taste hinzufügen."}
+            ]
+          },
+          {
+            "id": "trigger.options", "title": "Trigger-Einstellungen",
+            "body": [{"type": "list", "items": [
+              "Trigger-Tasten unterdrücken (suppress): Bei EIN wird die gedrückte Taste nicht an andere Apps weitergegeben. Bei AUS erreicht sie diese ebenfalls.",
+              "Fortlaufend ausführen: Bei EIN führt ein Tastendruck die Ausgabesequenz bis zum Ende aus. Drücken Sie dieselbe Taste währenddessen, um den Lauf zu pausieren, und erneut, um ihn fortzusetzen.",
+              "Intervall (ms): Die Zeit zwischen Zeilen während eines fortlaufenden Laufs. Dieses Intervall gilt auch beim Aufrufen des Triggers.",
+              "Vor Ausführung auswählen: Bei EIN wählt der erste Tastendruck den Trigger in der Liste aus, falls er nicht ausgewählt ist; drücken Sie erneut, um ihn auszuführen. „Trigger vor Ausführung wählen“ im Hook-Bereich aktiviert dies für alle Trigger."
+            ]}]
+          },
+          {
+            "id": "trigger.gray", "title": "Ausgegraute Zeilen",
+            "body": [
+              {"type": "p", "text": "Ein Trigger, dessen Taste mit der Stopptaste, der Pause-/Fortsetzen-Taste oder einer Wechseltaste übereinstimmt, ist ausgegraut und mit einem Grund versehen. Beim Drücken dieser Taste wird die Stopp- oder andere Funktion mit höherer Priorität ausgeführt."},
+              {"type": "p", "text": "Wenn mehrere Zeilen dieselbe Taste verwenden, funktioniert nur die oberste Zeile in der Liste. Darunterliegende Zeilen sind mit „gleiche Taste wie ein Trigger weiter oben“ ausgegraut."}
+            ]
+          },
+          {
+            "id": "trigger.list", "title": "Liste verwenden",
+            "body": [{"type": "list", "items": [
+              "Verwenden Sie Shift+Klick oder Shift+Pfeiltasten, um einen Bereich auszuwählen.",
+              "Ziehen Sie Zeilen, um sie neu anzuordnen. Drücken Sie beim Ziehen Esc, um abzubrechen.",
+              "Verwenden Sie Ctrl+C / Ctrl+V, um Kopien am Ende einzufügen. Sie können sie auch in die Trigger-Liste einer anderen Keymap einfügen."
+            ]}]
+          }
+        ]
+      },
+      {
+        "id": "sequence", "title": "Ausgabesequenzen",
+        "items": [
+          {
+            "id": "sequence.run", "title": "Ablauf von Sequenzen",
+            "body": [
+              {"type": "p", "text": "Drücken Sie die Trigger-Taste einmal, um eine Ausgabezeile ab der Zeile, die als nächste markiert ist (▶), auszuführen. Dies ist ein einzelner Schritt. Ein Trigger mit aktivierter fortlaufender Ausführung läuft bis zum Ende durch. Danach springt die Markierung wieder an den Anfang."},
+              {"type": "p", "text": "Klicken Sie in der Ausgabesequenz auf eine Zeile, um festzulegen, welche Zeile als Nächstes ausgeführt wird."}
+            ]
+          },
+          {
+            "id": "sequence.actions", "title": "Aktionstypen",
+            "body": [{"type": "list", "items": [
+              "hotkey: Sendet eine Tastenkombination wie ctrl+c. Sie können eine Vorlage auswählen.",
+              "text: Gibt eine Zeichenfolge ein.",
+              "mouse_click: Klickt oder zieht.",
+              "mouse_scroll: Bewegt das Mausrad. Unter Einstellungen > Scrollrichtung können Sie die Richtung umkehren, etwa wenn Sie auf einem Mac natürliches Scrollen verwenden.",
+              "file_line: Gibt eine Zeile aus einer Textdatei ein. Ein Zähler bestimmt die Zeilennummer.",
+              "counter_text: Gibt den Zählerwert unverändert ein.",
+              "key_hold: Hält eine Taste oder Maustaste gedrückt oder lässt sie los. Halten Sie zum Beispiel Shift gedrückt, während Sie mit den Pfeiltasten einen Bereich auswählen.",
+              "system: Ändert den Ablauf der Ausgabesequenz, ohne Tasten zu senden: mit Schleife, Zähler, Warten, Stopp, Zurück, Zurückspulen und Aufrufen."
+            ]}]
+          },
+          {
+            "id": "sequence.system", "title": "Aktionen vom Typ system",
+            "body": [
+              {"type": "p", "text": "Aktionen vom Typ system ändern den Ablauf der Ausgabesequenz, etwa durch Wiederholen, Warten oder Stoppen, statt Tasten zu senden. Wählen Sie einen dieser Vorgänge."},
+              {"type": "list", "items": [
+                "Schleife: Wiederholt die Zeilen zwischen Anfang und Ende eine festgelegte Anzahl von Malen oder unbegrenzt. Schleifen können bis zu 9 Ebenen verschachtelt werden.",
+                "Zähler / Zähler zurücksetzen: Ändert einen benannten Zahlenwert. Die Schrittweite kann negativ oder null sein; der Startwert wird im Profil gespeichert und beim Zurücksetzen wiederhergestellt. Der Wert dient als Zeilennummer für file_line oder als Eingabe für counter_text; aktuelle Werte bleiben bis zum Beenden der App erhalten.",
+                "Warten: Fügt zwischen der vorherigen und der nächsten Zeile eine Verzögerung in Millisekunden ein.",
+                "Stopp: Beendet an dieser Stelle einen fortlaufenden Lauf. Wenn dabei noch nichts gesendet wurde, wird die Aktion übersprungen. Bei Einzelschritten wird sie ebenfalls übersprungen.",
+                "Zurück / Zurückspulen: Versetzt den Ziel-Trigger in den Zustand vor dem vorherigen Lauf oder an den Anfang.",
+                "Aufrufen: Führt die Ausgabesequenz eines anderen Triggers aus derselben Trigger-Liste aus."
+              ]}
+            ]
+          },
+          {
+            "id": "sequence.undo", "title": "Zurück / Zurückspulen",
+            "body": [
+              {"type": "p", "text": "Verwenden Sie Zurück oder Zurückspulen in einem Trigger, dessen Ausgabesequenz nur diese eine Zeile enthält."},
+              {"type": "p", "text": "Legen Sie das Ziel mit „Ziel-Trigger festlegen“ fest. Wenn kein Ziel angegeben ist, wird der ausgewählte Trigger in der Liste verwendet oder, falls dieser nicht verfügbar ist, der zuletzt ausgeführte Trigger."},
+              {"type": "p", "text": "Wenn das Ziel pausiert ist, erscheint beim ersten Tastendruck kurz ein Hinweis in der Statusleiste. Drücken Sie erneut, um den pausierten Lauf zu verwerfen und den Vorgang auszuführen."}
+            ]
+          },
+          {
+            "id": "sequence.call", "title": "Aufrufen",
+            "body": [
+              {"type": "p", "text": "Eine Aufrufen-Zeile setzt den aufgerufenen Trigger an seiner aktuellen Position fort. Standardmäßig sendet jeder Tastendruck eine Zeile des aufgerufenen Triggers. Aktivieren Sie „Aufrufziel bis zum Ende ausführen (Stoppzeilen überspringen)“, um den aufgerufenen Trigger mit einem Tastendruck bis zum Ende auszuführen."},
+              {"type": "p", "text": "Ein Trigger kann sich nicht selbst aufrufen, keinen zu ihm zurückführenden Kreislauf bilden und keine Aufrufe über mehr als 9 Ebenen ausführen."}
+            ]
+          },
+          {
+            "id": "sequence.edit", "title": "Bearbeiten",
+            "body": [{"type": "list", "items": [
+              "Verwenden Sie „Hinzufügen…“, um eine Aktion hinzuzufügen. Deaktivieren Sie „Am Ende anfügen“, um sie direkt nach der ausgewählten Zeile einzufügen.",
+              "Verwenden Sie „Nach oben“, „Nach unten“ oder Ziehen, um Zeilen neu anzuordnen, und „Duplizieren“, um eine Kopie zu erstellen. Mit Ctrl+C / Ctrl+V können Sie auch in einen anderen Trigger einfügen.",
+              "Schleifenanfangs- und Schleifenendzeilen werden gemeinsam hinzugefügt und gelöscht."
+            ]}]
+          },
+          {
+            "id": "sequence.key_hold", "title": "Gedrückte Tasten",
+            "body": [
+              {"type": "p", "text": "Von key_hold gedrückte Tasten und Maustasten erscheinen im Statusbereich, zum Beispiel „Gedrückt: shift, Linke Maustaste“."},
+              {"type": "p", "text": "Sie werden automatisch losgelassen, wenn der Hook stoppt, die Keymap pausiert oder gewechselt wird, ein fortlaufender Lauf endet, die Ausgabesequenz ihr Ende erreicht und in ähnlichen Situationen."}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hook", "title": "Hook",
+        "items": [
+          {
+            "id": "hook.start", "title": "Starten und Stoppen",
+            "body": [
+              {"type": "p", "text": "Drücken Sie „Hook starten“, um den Hook zu starten, und „Hook stoppen“, um ihn zu stoppen. Auch durch Drücken der Stopptaste wird er gestoppt."},
+              {"type": "p", "text": "Während ein Dialog geöffnet ist, pausiert der Hook automatisch und kehrt nach dem Schließen des Dialogs in seinen vorherigen Zustand zurück. Er stoppt auch, wenn das Eingabefeld „Filter:“ im Hilfefenster den Fokus hat."}
+            ]
+          },
+          {
+            "id": "hook.keys", "title": "Stopptaste und Pause-/Fortsetzen-Taste",
+            "body": [
+              {"type": "p", "text": "Die Stopptaste stoppt den Hook. Mit der Pause-/Fortsetzen-Taste pausieren Sie die Keymap und setzen sie fort. Legen Sie beide im Hook-Bereich fest."},
+              {"type": "p", "text": "Aktivieren Sie „Hook-Tasten nur für dieses Profil“, um für diese beiden Hook-Tasten je Profil unterschiedliche Tasten zu verwenden. Bei AUS werden die appweiten Standardtasten verwendet."},
+              {"type": "p", "text": "Wenn Stopptaste und Pause-/Fortsetzen-Taste identisch sind, kann der Hook nicht starten."}
+            ]
+          },
+          {
+            "id": "hook.status", "title": "Status lesen",
+            "body": [
+              {"type": "p", "text": "„Hook:“ im Statusbereich zeigt EIN (läuft), AUS (gestoppt) oder Pausiert (Keymap pausiert). „Keymap:“ zeigt den Namen der aktiven Keymap."},
+              {"type": "p", "text": "Vorübergehende Hinweise erscheinen in der Mitte der Statusleiste. Bewegen Sie den Mauszeiger über abgeschnittenen Text, um ihn vollständig zu sehen."}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "view_mode", "title": "Ansichten wechseln",
+        "items": [
+          {
+            "id": "view_mode.switch", "title": "Vollansicht und Kompaktansicht",
+            "body": [{"type": "p", "text": "Die Vollansicht bietet alle Bearbeitungsfunktionen. Die Kompaktansicht ist ein kleineres Fenster mit Trigger-Liste, einklappbarer Ausgabesequenz und Hook-Steuerung. Wechseln Sie über die Schaltflächen „Kompaktansicht“ und „Vollansicht“ im Bereich „Anzeige“."}]
+          },
+          {
+            "id": "view_mode.compact", "title": "Kompaktansicht",
+            "body": [{"type": "list", "items": [
+              "Klicken Sie oben auf die Überschrift „Hook“ oder „Anzeige“ oder verwenden Sie Enter / Space, um den Bereich auf- oder zuzuklappen.",
+              "Beim Zuklappen von „Anzeige“ wird auch die Schaltfläche „Vollansicht“ ausgeblendet. Klappen Sie die Überschrift auf, um sie wieder anzuzeigen.",
+              "Die Fenstergröße wird gespeichert und beim nächsten Wechsel zur Kompaktansicht wiederhergestellt."
+            ]}]
+          },
+          {
+            "id": "view_mode.topmost", "title": "Immer im Vordergrund",
+            "body": [{"type": "p", "text": "Aktivieren Sie „Immer im Vordergrund“, damit das Hauptfenster vor anderen Fenstern bleibt. Diese Einstellung wird nicht gespeichert und ist beim Start AUS. Auch die Fenster Hilfe und Lizenz bleiben im Vordergrund."}]
+          },
+          {
+            "id": "view_mode.font", "title": "Schriftgröße",
+            "body": [{"type": "p", "text": "Verwenden Sie „Schriftgröße“ im Menü „Einstellungen“, um die Textgröße in der UI zu ändern."}]
+          }
+        ]
+      },
+      {
+        "id": "keyboard_ui", "title": "Tastatur-UI",
+        "items": [
+          {
+            "id": "keyboard_ui.open", "title": "Öffnen",
+            "body": [{"type": "p", "text": "Öffnen Sie die Tastatur-UI über „Tastatur-UI“ im Bereich „Anzeige“ oder über „Tastatur-UI öffnen“ im Menü „Einstellungen“. Die Tastaturgrafik zeigt Tastenersetzungen, Trigger, die Stopptaste und weitere Belegungen in verschiedenen Farben."}]
+          },
+          {
+            "id": "keyboard_ui.edit", "title": "Tastenersetzungen einrichten",
+            "body": [{"type": "list", "items": [
+              "Ausgegraute Tasten können nicht zugewiesen werden.",
+              "Klicken Sie in der Tastatur-UI auf die zu ersetzende Taste, um die Bearbeitung zu starten, und drücken Sie dann auf der physischen Tastatur die Zieltaste. Drücken Sie Esc, um abzubrechen.",
+              "Klicken Sie in der Tastatur-UI mit der rechten Maustaste auf eine Taste, um ihre Tastenersetzung zu entfernen."
+            ]}]
+          },
+          {
+            "id": "keyboard_ui.layout", "title": "Layouts",
+            "body": [
+              {"type": "p", "text": "Wählen Sie im Dropdown ein Tastaturlayout aus. Verwenden Sie „Externes Layout hinzufügen…“ im Menü „Einstellungen“, um ein in JSON definiertes Layout hinzuzufügen. Beispiele sind jis.json, de.json und us_tkl.json in config/user/keylayout/."},
+              {"type": "p", "text": "Aktivieren Sie „Physische Tastennamen anzeigen“ im Menü „Einstellungen“, um unter jeder Taste ihren physischen Namen anzuzeigen. Die Fensterbreite wird pro Layout gespeichert, und das Seitenverhältnis passt sich der Tastenanordnung an."}
+            ]
+          },
+          {
+            "id": "keyboard_ui.topmost", "title": "Tastatur-UI immer im Vordergrund",
+            "body": [{"type": "p", "text": "Aktivieren Sie diese Option, damit die Tastatur-UI im Vordergrund bleibt. Die Einstellung wird nicht gespeichert. Wenn ein App-Dialog oder das Hilfefenster im Vordergrund ist, bleibt die Tastatur-UI dahinter."}]
+          }
+        ]
+      },
+      {
+        "id": "screen_grid", "title": "Cursor-Raster",
+        "items": [
+          {
+            "id": "screen_grid.about", "title": "Über das Cursor-Raster",
+            "body": [
+              {"type": "p", "text": "Bewegen Sie den Cursor ausschließlich mit der Tastatur an eine beliebige Stelle auf dem Bildschirm und klicken Sie."},
+              {"type": "p", "text": "Das Cursor-Raster wird über dem Bildschirm eingeblendet, wenn eine Keymap mit aktivierter Option „Cursor-Raster verwenden“ aktiv ist, der Hook läuft, die Keymap nicht pausiert ist und kein Dialog geöffnet ist. Währenddessen sind die Trigger und Tastenersetzungen dieser Keymap deaktiviert; nur die Tasten für das Cursor-Raster funktionieren. Stopptaste, Pause-/Fortsetzen-Taste und Wechseltasten funktionieren weiterhin."}
+            ]
+          },
+          {
+            "id": "screen_grid.keys", "title": "Steuerung",
+            "body": [
+              {"type": "list", "items": [
+                "Zellentasten (Standard: q w e r / a s d f / z x c v): Wählen Sie eine Zelle aus und bewegen Sie den Cursor in ihre Mitte.",
+                "Space: Unterteilen Sie die ausgewählte Zelle.",
+                "BackSpace / Esc: Kehren Sie zur vorherigen Ebene zurück.",
+                "Enter / Numpad Enter: Klicken. Halten Sie Shift gedrückt, um mit der rechten Maustaste zu klicken.",
+                "Tab: Wechseln Sie zum nächsten Bildschirm (Monitor).",
+                "Pfeiltasten: Bewegen Sie die Klickposition (Fadenkreuz) innerhalb der ausgewählten Zelle. Halten Sie Shift gedrückt, um sie in 1-px-Schritten zu bewegen.",
+                "Wenn Ctrl, Alt, Option, die Windows-Taste oder die Command-Taste gedrückt gehalten wird, werden Tasten unverändert an andere Apps weitergegeben."
+              ]},
+              {"type": "p", "text": "Space, BackSpace, Enter, Tab und die Pfeiltasten sind die Standard-Bedientasten. Weisen Sie sie mit „Cursor-Raster bearbeiten…“ neu zu. Esc (Zurück) und Numpad Enter (Klick) können nicht neu zugewiesen werden."}
+            ]
+          },
+          {
+            "id": "screen_grid.edit", "title": "Cursor-Raster bearbeiten",
+            "body": [{"type": "p", "text": "Aktivieren Sie im Keymap-Bearbeitungsdialog „Cursor-Raster verwenden“ und verwenden Sie „Cursor-Raster bearbeiten…“, um Zeilen- und Spaltenaufteilung, die Taste jeder Zelle und die Bedientasten zu ändern. Ziehen Sie die Begrenzungen, um sie zu verschieben. Die Einstellungen werden pro Bildschirm gespeichert."}]
+          }
+        ]
+      },
+      {
+        "id": "preset", "title": "Vorlagen",
+        "items": [
+          {
+            "id": "preset.about", "title": "Über Vorlagen",
+            "body": [{"type": "p", "text": "Eine Vorlage ist eine benannte Tastenkombination, die häufig bei Aktionen vom Typ hotkey verwendet wird. Wählen Sie beim Bearbeiten einer Aktion eine Vorlage aus, um ihren Wert einzutragen."}]
+          },
+          {
+            "id": "preset.kinds", "title": "Typen",
+            "body": [{"type": "list", "items": [
+              "Gemeinsame Vorlage: In der gesamten App verfügbar.",
+              "Profilvorlage: Aktivieren Sie im Vorlageneditor „Als Profilvorlage verwenden“, um eine Vorlage auf dieses Profil zu beschränken.",
+              "Integrierte Vorlage: In der App enthalten."
+            ]}]
+          },
+          {
+            "id": "preset.edit", "title": "Bearbeiten",
+            "body": [{"type": "p", "text": "Öffnen Sie „Vorlagen bearbeiten…“ (Ctrl+Alt+P) im Menü „Einstellungen“ oder „Vorlagen bearbeiten…“ im Aktionseditor. Dort können Sie Vorlagen hinzufügen, bearbeiten, löschen und neu anordnen. Mit „OK“ bestätigen Sie die Änderungen, mit „Abbrechen“ verwerfen Sie sie."}]
+          }
+        ]
+      },
+      {
+        "id": "cleanup", "title": "Dateien organisieren",
+        "items": [
+          {
+            "id": "cleanup.reference", "title": "Verweise bereinigen",
+            "body": [{"type": "p", "text": "In untergeordneten Dateien ist vermerkt, von welchen übergeordneten Dateien sie verwendet werden (Verweise). Verwenden Sie „Verweise bereinigen“ im Menü „Einstellungen“, um nicht mehr verwendete alte Vermerke zu entfernen. Die Bereinigung erfolgt nach Bestätigung."}]
+          },
+          {
+            "id": "cleanup.orphan", "title": "Unbenutzte Dateien bereinigen",
+            "body": [{"type": "p", "text": "Verwenden Sie „Unbenutzte Dateien bereinigen…“ im Menü „Einstellungen“, um untergeordnete Dateien zu finden, die von keinem Profil verwendet werden (potenziell unbenutzte Dateien), und in einen Archivordner zu verschieben. Sie werden nicht gelöscht. Fügen Sie in der Liste Ordner zum Durchsuchen hinzu oder entfernen Sie sie."}]
+          },
+          {
+            "id": "cleanup.quarantine", "title": "Archivierte Dateien verwalten",
+            "body": [{"type": "p", "text": "Verwenden Sie „Archivierte Dateien verwalten…“ im Menü „Einstellungen“, um archivierte Dateien je Durchgang entweder an ihren ursprünglichen Speicherorten wiederherzustellen oder aus dem Archivordner zu löschen. Das Löschen kann nicht rückgängig gemacht werden."}]
+          }
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "id": "trouble", "title": "Wenn etwas nicht funktioniert",
+        "items": [
+          {
+            "id": "trouble.nothing", "title": "Beim Drücken eines Triggers passiert nichts",
+            "body": [{"type": "list", "items": [
+              "Prüfen Sie, ob „Hook:“ im Statusbereich AUS anzeigt.",
+              "Wenn der Status „Pausiert“ anzeigt, ist die Keymap pausiert.",
+              "Prüfen Sie, ob ein Dialog geöffnet ist. Während ein Dialog geöffnet ist, pausiert der Hook.",
+              "Prüfen Sie, ob die erwartete Keymap aktiv ist. Die Trigger-Liste zeigt die Trigger der aktiven Keymap.",
+              "Prüfen Sie, ob der Trigger ausgegraut ist. Ein Grund wird angezeigt.",
+              "Ein Trigger mit leerer Ausgabesequenz wird nicht ausgeführt.",
+              "Wenn „Vor Ausführung auswählen“ EIN ist, wählt der erste Tastendruck nur den Trigger in der Liste aus.",
+              "Trigger und Tastenersetzungen funktionieren nicht, solange eine Keymap mit Cursor-Raster aktiv ist."
+            ]}]
+          },
+          {
+            "id": "trouble.cannot_start", "title": "Hook kann nicht gestartet werden",
+            "body": [{"type": "p", "text": "Der Hook kann nicht gestartet werden, wenn Stopptaste und Pause-/Fortsetzen-Taste identisch sind. Legen Sie für eine der beiden Tasten eine andere Taste fest."}]
+          },
+          {
+            "id": "trouble.switch_key", "title": "Die Wechseltaste wechselt keine Keymaps",
+            "body": [
+              {"type": "p", "text": "Wenn die Wechseltaste mit der Stopptaste oder der Pause-/Fortsetzen-Taste identisch ist, kann sie keine Keymaps wechseln. Sie ist in der Liste „Keymaps verwalten“ ausgegraut. Sie können weiterhin eine Keymap aus der Liste auswählen."},
+              {"type": "p", "text": "Während eines fortlaufenden Laufs können Sie ebenfalls keine Keymaps wechseln."}
+            ]
+          },
+          {
+            "id": "trouble.stuck_key", "title": "Eine Taste bleibt gedrückt",
+            "body": [
+              {"type": "p", "text": "Eine mit key_hold gedrückte Taste wird beim Stoppen des Hooks losgelassen. Drücken Sie „Hook stoppen“ oder die Stopptaste."},
+              {"type": "p", "text": "Wenn Sie das Beenden der App erzwingen oder etwas Ähnliches geschieht, kann eine Taste im Betriebssystem gedrückt bleiben. Drücken Sie diese Taste einmal und lassen Sie sie wieder los."}
+            ]
+          },
+          {
+            "id": "trouble.undo", "title": "Zurück / Zurückspulen funktioniert nicht",
+            "body": [{"type": "list", "items": [
+              "„Es gibt keinen Trigger zum Zurückspulen.“: Es ist kein Ziel festgelegt. Legen Sie einen Ziel-Trigger fest oder wählen Sie vor dem Tastendruck einen in der Liste aus.",
+              "„Aktion nicht möglich, da der Ziel-Trigger gerade wartet.“: Warten Sie das Ende der Wartezeit ab, bevor Sie die Taste drücken.",
+              "Bei einem Trigger, der noch nie ausgeführt oder bereits vollständig zurückgespult wurde, gibt es keinen vorherigen Zustand."
+            ]}]
+          }
+        ]
+      },
+      {
+        "id": "limits", "title": "Einschränkungen",
+        "items": [
+          {
+            "id": "limits.single_key", "title": "Trigger und Quelltasten akzeptieren nur eine Taste",
+            "body": [{"type": "p", "text": "Jeder Trigger, jede Quelltaste, Wechseltaste und Stopptaste muss eine einzelne Taste sein. Kombinationen wie ctrl+a können nicht festgelegt werden. Die Hotkey-Aktion kann Tastenkombinationen senden."}]
+          },
+          {
+            "id": "limits.forbidden_keys", "title": "Windows-Taste, Command-Taste, Caps Lock, AltGr und fn",
+            "body": [{"type": "p", "text": "Die linke und rechte Windows-Taste, die linke und rechte Command-Taste, Caps Lock, die rechte Alt-Taste bei einem AltGr-Layout und fn können keine Quelltasten oder Wechseltasten sein. Die App kann die rechte Alt-Taste bei einem AltGr-Layout möglicherweise nicht unterdrücken, sodass sie das Betriebssystem erreichen kann."}]
+          },
+          {
+            "id": "limits.make_only", "title": "Manche Sondertasten werden nicht wiederholt",
+            "body": [{"type": "p", "text": "Je nach Tastatur senden manche Sondertasten nur ein Tastendruck-Ereignis. Diese Tasten werden beim Gedrückthalten nicht wiederholt, sodass ein Trigger oder eine Tastenersetzung nur einmal ausgeführt wird. Wenn Sie die Taste sofort loslassen und erneut drücken, wird dieser einzelne Lauf möglicherweise nicht wirksam. Beispiele sind Muhenkan (無変換) und Henkan (変換) auf JIS-Tastaturen."}]
+          },
+          {
+            "id": "limits.numpad", "title": "Ziffernblock",
+            "body": [{"type": "p", "text": "Tasten des Ziffernblocks haben eigene Namen wie num 1 und gelten als andere Tasten als die Zifferntasten des Haupttastenfelds. Beim Senden richtet sich ihre Funktion nach NumLock: Ist NumLock AUS, verhält sich num 1 wie End. Das Komma auf dem Ziffernblock wird nicht unterstützt."}]
+          },
+          {
+            "id": "limits.ime_text", "title": "Texteingabe und IME",
+            "body": [{"type": "p", "text": "Während text oder file_line Text ausgibt, wird die IME in der Ziel-App vorübergehend ausgeschaltet und nach kurzer Wartezeit wiederhergestellt. Auch von Hand eingegebener Text wird in dieser Zeit bei ausgeschalteter IME eingegeben. In langsameren Apps bleiben die letzten Zeichen möglicherweise in Hiragana."}]
+          },
+          {
+            "id": "limits.repeat", "title": "Gedrückte Taste wiederholen",
+            "body": [{"type": "p", "text": "Die Option „Wiederholen“ für key_hold sendet die Taste im selben Intervall wie die Betriebssystemeinstellung erneut. Wiederholte Eingaben pausieren, während das Fenster dieser App im Vordergrund ist. Modifikatortasten und Maustasten werden nicht wiederholt."}]
+          },
+          {
+            "id": "limits.layout_names", "title": "Namen von Sondertasten",
+            "body": [{"type": "p", "text": "Tastaturspezifische Tasten können nur dann anhand ihres Namens empfangen und gesendet werden, wenn Sie das Layout auswählen, in dem sie definiert sind. Das Beispiel jis.json definiert etwa die JIS-Tasten Muhenkan (無変換), Henkan (変換) und Hankaku / Zenkaku (半角 / 全角). Mit dem integrierten US-TKL-Layout können sie nicht gesendet werden."}]
+          },
+          {
+            "id": "limits.monitor_scale", "title": "Monitore mit unterschiedlicher Skalierung",
+            "body": [{"type": "p", "text": "Konfigurationen mit unterschiedlicher Skalierung auf den Monitoren wurden nicht geprüft. Linien des Cursor-Rasters können unscharf oder verschoben erscheinen."}]
+          }
+        ]
+      },
+      {
+        "id": "save_files", "title": "Speichern und Dateien",
+        "items": [
+          {
+            "id": "save_files.unsaved", "title": "Status „Ungespeichert“",
+            "body": [{"type": "p", "text": "Der Profil-Dateiname und „Ungespeichert“ oder „Gespeichert“ erscheinen links in der Statusleiste. Ein Wechsel der Keymap allein setzt das Profil nicht auf „Ungespeichert“."}]
+          },
+          {
+            "id": "save_files.shared", "title": "Dieselbe untergeordnete Datei in mehreren Profilen verwenden",
+            "body": [{"type": "p", "text": "Eine untergeordnete Datei kann in mehreren Profilen verwendet werden. Die Spalte „Gemeinsame Nutzung“ im Speicherdialog zeigt an, wenn die Datei zu einer anderen übergeordneten Datei gehört. Wählen Sie „Speichern unter“, wenn Sie ein anderes Profil nicht beeinflussen möchten."}]
+          },
+          {
+            "id": "save_files.missing", "title": "Datei nicht gefunden",
+            "body": [{"type": "p", "text": "In der Verlaufsliste ist eine fehlende Datei mit „(Nicht gefunden)“ markiert. Sie wird nicht automatisch aus dem Verlauf entfernt. Verwenden Sie „Aus Verlauf löschen“, wenn Sie sie nicht mehr benötigen."}]
+          },
+          {
+            "id": "save_files.layout_reload", "title": "Ein externes Layout wurde geändert",
+            "body": [{"type": "p", "text": "Änderungen an einer externen Layout-JSON-Datei, die bei laufender App vorgenommen werden, werden erst wirksam, wenn Sie im Dropdown erneut ein Layout auswählen, auch wenn es dasselbe ist."}]
+          }
+        ]
+      },
+      {
+        "id": "key_input", "title": "Tastatureingabe",
+        "items": [
+          {
+            "id": "key_input.record", "title": "Taste aufzeichnen",
+            "body": [{"type": "p", "text": "Drücken Sie „Taste aufzeichnen“ und dann die Taste, die Sie aufzeichnen möchten. Drücken Sie Esc zum Abbrechen. Während der Aufzeichnung schaltet die App ihre IME automatisch AUS."}]
+          },
+          {
+            "id": "key_input.cannot_record", "title": "Taste kann nicht aufgezeichnet werden",
+            "body": [
+              {"type": "p", "text": "Tasten, deren Namen nicht erkannt werden können, lassen sich nicht aufzeichnen. Die App zeigt „Diese Taste kann nicht aufgezeichnet werden. Drücken Sie eine andere Taste. (Esc zum Abbrechen)“ an. Eine Taste kann auch nicht aufgezeichnet werden, wenn Sie die IME während der Aufzeichnung manuell einschalten."},
+              {"type": "p", "text": "JIS-Sondertasten können aufgezeichnet werden, wenn Sie das Layout auswählen, in dem sie definiert sind (das Beispiel jis.json)."}
+            ]
+          },
+          {
+            "id": "key_input.left_right", "title": "Linke und rechte Modifikatortasten",
+            "body": [{"type": "p", "text": "Linke und rechte Shift-, Ctrl- und Alt-Tasten sind jeweils eigene Tasten. Die linken heißen shift / ctrl / alt, die rechten right shift / right ctrl / right alt. Auf dem Mac sind auch Option und Command je Seite getrennt: option / left command für die linken und right option / right command für die rechten Tasten."}]
+          },
+          {
+            "id": "key_input.priority", "title": "Wenn eine Taste mehrere Rollen hat",
+            "body": [{"type": "p", "text": "Wenn eine Taste mehrere Rollen hat, wird die erste zutreffende Funktion in dieser Reihenfolge ausgeführt: Stopptaste → Pause-/Fortsetzen-Taste → Wechseltaste → Trigger → Tastenersetzung."}]
+          }
+        ]
+      }
+    ]
+  }
+}
