@@ -85,7 +85,7 @@ def _build_keymap_save_payloads(
     return split_payloads.build_split_save_payloads(
         service, runtime_data, config_root=config_root, startup_data=None,
         keymap_set_path=parent_ref, keymap_set_name_path=parent_ref,
-        legacy_path="", split_base_dir="", save_plan=save_plan,
+        split_base_dir="", save_plan=save_plan,
         reservation_runtime=reservation_runtime,
     )
 

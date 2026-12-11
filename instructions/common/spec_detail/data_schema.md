@@ -12,7 +12,7 @@
 **「削除禁止」の例外＝生成停止（能動削除ではない）**: 役目を終えたキーは
 **payload の生成を止める**ことで、再保存時に自然に消える形にしてよい。
 既存ファイルから**能動的に削除（`pop` 等）はしない**。
-**恒久的に生成を止めているキー**（phase 98）= 構成セット・単一 JSON（Export・構成セットの保存で残す旧形式の写し）の最上位の
+**恒久的に生成を止めているキー**（phase 98）= 構成セット・単一 JSON（Export）の最上位の
 `keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`
 （`config/config.json` へ移した・§5.4）。**読込（split・Import・読み込み履歴）もこれらを読まない**（読まなくなる点だけが意味の変更・ユーザー判断 2026-12-10）。
 キーを持つ既存の構成セットは次に保存したとき消える。旧ビルドで新しい構成セットを開くとキーが無いので既定で動き、旧ビルドで保存し直すとキーが戻る（新ビルドは読まないので無害・受容）。
@@ -62,7 +62,7 @@
 
 * **トリガー一覧はキーマップごとに `keymaps[].triggers` に持つ**（phase 34・§5.13）。list 以外なら `[]` で、その場合も「キーあり」とみなす。
 * トップレベル `triggers` は**旧形式の読込元（移行用）**。Export では `[]` を書く。読込時の移行は §5.13.3
-* 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）と、構成セットの保存で残す旧形式の単一 JSON の写し（`keep_legacy_copy`・`save_plan_execution.py`）には書かない（Import で取り除くため runtime に残らない）。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
+* 最上位キー `source_os`（任意・str・phase 97）: その単一 JSON を作った OS（`"windows"` / `"macos"`）。**Export は常に今の OS で書く**（runtime に別の値があっても上書き・今の OS が Windows でも macOS でもなければ書かない）。分離保存（構成セット・子ファイル）には書かない（Import で取り除くため runtime に残らない）。読込は trim + 小文字化して 2 値のどちらかなら有効・それ以外（キー無し・非文字列を含む）は無いとして扱う（エラーにしない）。**Import は判定（`key_input.md` §7.10）に使った後 runtime から取り除く**（読み替えを選ばなかったときも）。受容: 旧版アプリを経由したファイルは古い `source_os` を持ちうる
 * `triggers[].actions`（`keymaps[].triggers[].actions` を含む）の要素のスキーマは §5.11（アクション要素）
 * `keymaps[].grid`（任意・phase 56）は個別 JSON と同じ規則（§5.6.1）。単一 JSON の正規化でも保持する
 * 最上位キー `counter_starts`（phase 76）は構成セットと同じ規則（§5.3）。最上位の `select_before_run`（全体）と配列等の 5 キーは phase 98 から書かず、あっても読まない（§5.1・`config/config.json` の値を使う・§5.4）

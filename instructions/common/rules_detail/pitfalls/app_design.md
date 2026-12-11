@@ -12,7 +12,7 @@
   `tests/test_config_service_contracts.py` の `INTERNAL_MODULE_NAMES` を更新する。
 - **【最重要・2 度踏んだ罠】パス表記の混在**: 解決は `ConfigService.resolve_config_path(path, config_root)`、
   比較は `ConfigService.canonical_path`。**パスは `coerce_label`（trim のみ）/ キー名・id は `coerce_key_name`**。
-- **5 つの設定値（phase 98）**: 5 つの値（`keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`）の正は `App._startup_settings`（config.json）。正規化・適用は application `config_service/environment_settings.py`。`App.data` に新しい runtime を入れるときは必ず `App.replace_runtime_data`（本番 9 か所・`data` は property にしていない）。操作の書き込みは `StartupIo.write_environment_settings`（違うキーだけ 1 回で書く・成功してから runtime に当てる・失敗したら画面の部品だけ戻す）。構成セットの保存 / Export / 旧形式の写し / Import はこれらを書かない・読まない。
+- **5 つの設定値（phase 98）**: 5 つの値（`keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`）の正は `App._startup_settings`（config.json）。正規化・適用は application `config_service/environment_settings.py`。`App.data` に新しい runtime を入れるときは必ず `App.replace_runtime_data`（本番 9 か所・`data` は property にしていない）。操作の書き込みは `StartupIo.write_environment_settings`（違うキーだけ 1 回で書く・成功してから runtime に当てる・失敗したら画面の部品だけ戻す）。構成セットの保存 / Export / Import はこれらを書かない・読まない。
 - **phase 77 の要点**: 初回のサンプルは `config/user/`（`sample_install.SAMPLE_DIR = "user"`）。構成セットが無いときは `_find_conflicting_children` が `save_plan_execution.preview_child_payloads` と既存の子を照合（lexists・sort_keys の json 文字列比較）。旧 `config/sample/` は書かない・孤児の掃除の経路 5 で参照だけ残す。symlink のテストは Windows の特権不足で skip（Mac で一度流すと確証）。
 
 ## 個別機能

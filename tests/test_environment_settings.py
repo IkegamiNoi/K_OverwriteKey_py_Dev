@@ -160,10 +160,9 @@ class EnvironmentSettingsTest(unittest.TestCase):
         self.assertEqual(actual["other_setting"], {"preserved": True})
         self.assertEqual(set(actual), {*ENVIRONMENT_SETTING_KEYS, "other_setting"})
 
-    def test_save_export_and_legacy_copy_omit_environment_keys_and_preserve_sequence_flag(self):
+    def test_save_and_export_omit_environment_keys_and_preserve_sequence_flag(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = os.path.join(tmp, "config")
-            legacy_path = os.path.join(tmp, "legacy.json")
             export_path = os.path.join(tmp, "export.json")
             runtime = self.service.new_default_data()
             environment_values = {
@@ -177,12 +176,10 @@ class EnvironmentSettingsTest(unittest.TestCase):
             runtime["keymaps"][0]["triggers"][0]["select_before_run"] = True
 
             saved, startup = self.service.save_runtime_data(
-                "", runtime, config_root=root, startup_data={}, keep_legacy_copy=True,
-                legacy_path=legacy_path,
+                "", runtime, config_root=root, startup_data={},
             )
             keymap_set_path = os.path.join(root, startup["keymap_set_path"])
             keymap_set_payload = self.service.repository.load_json(keymap_set_path)
-            legacy_payload = self.service.repository.load_json(legacy_path)
             self.service.export_runtime_data(export_path, runtime)
             export_payload = self.service.repository.load_json(export_path)
             sequence_files = [
@@ -195,14 +192,13 @@ class EnvironmentSettingsTest(unittest.TestCase):
 
         for payload_name, payload in (
             ("keymap set", keymap_set_payload),
-            ("legacy copy", legacy_payload),
             ("export", export_payload),
         ):
             with self.subTest(payload=payload_name):
                 for key in ENVIRONMENT_SETTING_KEYS:
                     self.assertNotIn(key, payload)
         self.assertTrue(any(item.get("select_before_run") is True for item in sequence_payloads))
-        for payload_name, payload in (("legacy copy", legacy_payload), ("export", export_payload)):
+        for payload_name, payload in (("export", export_payload),):
             with self.subTest(sequence_flag_payload=payload_name):
                 self.assertTrue(any(
                     trigger.get("select_before_run") is True

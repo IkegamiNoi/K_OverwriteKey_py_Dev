@@ -90,7 +90,7 @@ def _restore_input_parent_refs(
 def _build_and_validate_runtime_payloads(
     service: Any, normalized: dict[str, Any], keymap_set_path: str, *,
     config_root: str, startup_data: Any, startup_entry_loaded: bool,
-    keep_legacy_copy: bool, legacy_path: str, split_base_dir: str,
+    split_base_dir: str,
     save_plan: SavePlan | None,
     relocate_existing: bool = False,
     write_startup_entry: bool = False,
@@ -110,7 +110,6 @@ def _build_and_validate_runtime_payloads(
         startup_entry_loaded=startup_entry_loaded,
         keymap_set_path=resolved_keymap_set_path,
         keymap_set_name_path=keymap_set_path,
-        legacy_path=legacy_path if keep_legacy_copy else "",
         split_base_dir=resolved_split_base_dir,
         save_plan=resolved_save_plan,
         relocate_existing=relocate_existing,
@@ -168,8 +167,8 @@ def preview_child_payloads(
     vacated_paths.merge_entries(service, data, normalized)
     resolved_root, resolved_set_path, payloads, _chain = _build_and_validate_runtime_payloads(
         service, normalized, keymap_set_path, config_root=config_root,
-        startup_data=None, startup_entry_loaded=False, keep_legacy_copy=False,
-        legacy_path="", split_base_dir=split_base_dir, save_plan=save_plan,
+        startup_data=None, startup_entry_loaded=False,
+        split_base_dir=split_base_dir, save_plan=save_plan,
         relocate_existing=relocate_existing,
         write_startup_entry=write_startup_entry,
         additional_destination_paths=additional_destination_paths,
@@ -188,7 +187,6 @@ def preview_child_payloads(
 def _write_runtime_payloads(
     service: Any, payloads: dict[str, Any], resolved_config_root: str,
     resolved_keymap_set_path: str, *,
-    keep_legacy_copy: bool, legacy_path: str, sanitized_legacy: Any,
     write_startup_entry: bool = True,
 ) -> None:
     service.ensure_split_config_dirs(resolved_config_root)
@@ -212,10 +210,6 @@ def _write_runtime_payloads(
     service.repository.save_json(resolved_keymap_set_path, payloads["keymap_set"])
     if write_startup_entry:
         service.repository.save_json(service._startup_entry_path(resolved_config_root), payloads["startup"])
-
-    if keep_legacy_copy:
-        target_legacy_path = legacy_path or service._default_legacy_config_path(resolved_config_root)
-        service.repository.save_json(target_legacy_path, sanitized_legacy)
 
 
 def _apply_runtime_save_state(
@@ -245,8 +239,6 @@ def save_runtime_data(service,
     config_root: str,
     startup_data: Any = None,
     startup_entry_loaded: bool = False,
-    keep_legacy_copy: bool = False,
-    legacy_path: str = "",
     split_base_dir: str = "",
     migration_source_keymap_set_path: str = "",
     post_save_warnings: list[str] | None = None,
@@ -257,7 +249,6 @@ def save_runtime_data(service,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     normalized, normalized_keymaps = _restore_input_parent_refs(service, data)
     vacated_paths.merge_entries(service, data, normalized)
-    sanitized_legacy = service._sanitize_runtime_for_storage(normalized)
     resolved_config_root, resolved_keymap_set_path, payloads, chain = _build_and_validate_runtime_payloads(
         service,
         normalized,
@@ -265,8 +256,6 @@ def save_runtime_data(service,
         config_root=config_root,
         startup_data=startup_data,
         startup_entry_loaded=startup_entry_loaded,
-        keep_legacy_copy=keep_legacy_copy,
-        legacy_path=legacy_path,
         split_base_dir=split_base_dir,
         save_plan=save_plan,
         relocate_existing=relocate_existing,
@@ -281,9 +270,6 @@ def save_runtime_data(service,
         payloads,
         resolved_config_root,
         resolved_keymap_set_path,
-        keep_legacy_copy=keep_legacy_copy,
-        legacy_path=legacy_path,
-        sanitized_legacy=sanitized_legacy,
         write_startup_entry=write_startup_entry,
     )
 
@@ -365,7 +351,7 @@ def resolve_relocation(service, data: Any, *, config_root: str,
         service, normalize_save_runtime(data, profile=service.default_profile),
         config_root=root, startup_data=None,
         keymap_set_path=os.path.abspath(keymap_set_path) if keymap_set_path else service._default_keymap_set_path(root),
-        keymap_set_name_path=keymap_set_path, legacy_path="",
+        keymap_set_name_path=keymap_set_path,
         split_base_dir=os.path.abspath(split_base_dir), save_plan=SavePlan(),
         relocate_existing=True,
     )
@@ -408,7 +394,6 @@ def resolve_child_save_targets(service,
         startup_data=None,
         keymap_set_path=resolved_keymap_set_path,
         keymap_set_name_path=keymap_set_path,
-        legacy_path="",
         split_base_dir=resolved_split_base_dir,
         save_plan=save_plan or SavePlan(),
         relocate_existing=relocate_existing,
@@ -452,7 +437,6 @@ def find_dependency_blocked_sequences(service,
         startup_data=None,
         keymap_set_path=resolved_keymap_set_path,
         keymap_set_name_path=keymap_set_path,
-        legacy_path="",
         split_base_dir=os.path.abspath(split_base_dir) if split_base_dir else "",
         save_plan=save_plan,
         relocate_existing=relocate_existing,
@@ -469,7 +453,7 @@ def find_dependency_blocked_parents(service, data: Any, *, config_root: str,
         service, normalize_save_runtime(data, profile=service.default_profile),
         config_root=os.path.abspath(config_root),
         startup_data=None, keymap_set_path=os.path.abspath(keymap_set_path),
-        keymap_set_name_path=keymap_set_path, legacy_path="",
+        keymap_set_name_path=keymap_set_path,
         split_base_dir=split_base_dir, save_plan=save_plan,
         relocate_existing=relocate_existing,
         reservation_runtime=reservation_runtime,

@@ -1102,7 +1102,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
   5 キー = `keyboard_layout`・`external_keyboard_layouts`・`keyboard_show_physical_key_labels`・`debug_jis_special_key_events`・`select_before_run`（全体）。
 - **正は `App._startup_settings`（config.json の写し）**。runtime にも同名で載せる（読む側は runtime を読む）。
 - application `config_service/environment_settings.py`: `ENVIRONMENT_SETTING_KEYS`・`normalize_environment_settings`（値ごと・bool は厳密）・`apply_environment_settings`（runtime の 5 キーを上書き）。
-  split 読込・`build_keymap_set_payload`・`_sanitize_runtime_for_storage`（Export・旧形式の写し）・`load_import_candidate` は 5 キーを読まない / 書かない。
+  split 読込・`build_keymap_set_payload`・`_sanitize_runtime_for_storage`（Export）・`load_import_candidate` は 5 キーを読まない / 書かない。
 - presentation: **`App.data` への代入は `App.replace_runtime_data(data)` を通す**（適用してから代入・本番の代入はすべてここ。`data` は property にしていない）。
   書き込みは `StartupIo.write_environment_settings`（上記）→ `LayoutController.on_keyboard_layout_selected`・`add_external_keyboard_layout`・`delete_keyboard_layout`・
   `persist_keyboard_show_physical_key_labels(value)`（`menu_bar._toggle_physical_labels` が切り替えた時点の値を `menu_commands.defer` で渡す）・`App.toggle_select_before_run`。構成セットを未保存にしない。

@@ -198,7 +198,6 @@ class KeymapSetIo:
                 config_root=self._app.config_root,
                 startup_data=self._app._startup_settings,
                 startup_entry_loaded=self._app.startup_io.entry_loaded,
-                keep_legacy_copy=False,
                 split_base_dir=split_base_dir,
                 **({"relocate_existing": True} if relocation is not None else {}),
                 child_save_location=decision.record,

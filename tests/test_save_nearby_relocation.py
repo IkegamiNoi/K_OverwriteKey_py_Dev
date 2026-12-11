@@ -207,7 +207,7 @@ class SaveNearbyRelocationTest(unittest.TestCase):
         payloads = split_payloads.build_split_save_payloads(
             self.service, data, config_root=self.root, startup_data=None,
             keymap_set_path=self.keymap_set_path, keymap_set_name_path=self.keymap_set_path,
-            legacy_path="", split_base_dir=self.split_base, save_plan=SavePlan(),
+            split_base_dir=self.split_base, save_plan=SavePlan(),
             relocate_existing=True,
         )
         self.assertEqual(targets[(CHILD_KEYMAP, "a")], self.path("nearby", "keymaps", "a.json"))
@@ -382,7 +382,6 @@ class SaveNearbyRelocationTest(unittest.TestCase):
             startup_data=None,
             keymap_set_path=self.keymap_set_path,
             keymap_set_name_path=self.keymap_set_path,
-            legacy_path="",
             split_base_dir=self.split_base,
             save_plan=SavePlan(),
             relocate_existing=True,

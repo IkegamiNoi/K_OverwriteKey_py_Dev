@@ -28,7 +28,6 @@ def build_split_save_payloads(service,
     startup_entry_loaded: bool = False,
     keymap_set_path: str,
     keymap_set_name_path: str = "",
-    legacy_path: str,
     split_base_dir: str,
     save_plan: SavePlan,
     relocate_existing: bool = False,
@@ -50,7 +49,6 @@ def build_split_save_payloads(service,
     startup_payload = build_startup_payload(
         service, startup_data, startup_entry_loaded=startup_entry_loaded,
         config_root=config_root, keymap_set_path=keymap_set_path,
-        legacy_path=legacy_path,
     )
     trigger_sets = []
     sequence_payloads = []
@@ -532,7 +530,6 @@ def build_startup_payload(service,
     startup_entry_loaded: bool = False,
     config_root: str,
     keymap_set_path: str,
-    legacy_path: str,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {}
     if isinstance(startup_data, dict):
@@ -547,8 +544,6 @@ def build_startup_payload(service,
     except Exception:
         payload["ui_font_delta_pt"] = 0
     payload["last_used_directory"] = str(payload.get("last_used_directory") or "")
-    if legacy_path:
-        payload["config_path"] = service.resolve_startup_relative_path(legacy_path, os.path.dirname(config_root))
     return payload
 
 def build_keymap_file_payload(service,

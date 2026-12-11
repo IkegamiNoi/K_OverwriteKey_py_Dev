@@ -30,7 +30,6 @@ class StartupLanguagePreservationTest(unittest.TestCase):
     def test_build_startup_payload_keeps_ui_language(self):
         service = SimpleNamespace(
             to_config_relative_or_absolute=Mock(return_value="config/keymaps/main.json"),
-            resolve_startup_relative_path=Mock(return_value=""),
         )
 
         payload = build_startup_payload(
@@ -38,7 +37,6 @@ class StartupLanguagePreservationTest(unittest.TestCase):
             {"ui_language": "en", "custom_setting": "preserved"},
             config_root="config",
             keymap_set_path="config/keymaps/main.json",
-            legacy_path="",
         )
 
         self.assertEqual(payload["ui_language"], "en")

@@ -151,7 +151,6 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - phase 93: 個別のトリガーセット保存で W の並びが「トリガーセット → 出力シーケンス」になり、`destination_duplicate` の文言の `{path}` が変わりうる（同じファイル・L4）
 - phase 93: `sequence_file_io.py` の個別読込で presentation が「後の行」の一覧を組み立てて `record_vacated_rows_leaving` に渡す（判定の材料を presentation が作る・L5）
 - phase 93（/refactor_check 境界）: `disk_reference_chain.collect_disk_references` が 68 行（目安 30 行・M2 の 80 行未満。根の読込と `visit` の切り出し候補）/ `vacated_paths.vacated_entries` が `VacatedPath` の全フィールドを名前で列挙（新しい型の内側 1 か所・M4 非該当）/ `child_file_io` の照合の流れ（payloads → `prepare_disk_check` → `_validate_destination_overlaps`）が出力シーケンスとトリガーセットで 2 か所（M3 の 2 箇所）
-- phase 93: 構成セットの保存の `keep_legacy_copy`（旧形式の写し）の書き込み（`save_plan_execution.py:213-215`）は W にも D の「実際に書く先」にも入らない（phase 93 より前からの抜け・完了判定前の deep-reviewer L13）
 
 ### 保存先のフォルダの種類の確認（phase 91 由来・/refactor_check で項目にしなかったもの）
 
@@ -196,7 +195,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - `tests_ui/test_action_dialog_control.py` の 2 件（`test_focus_moves_to_type_combo_when_*_is_hidden`）は、Tk のルートを作るモジュール（`test_modal_grab`・`test_action_dialog_key_hold` 等）の**後に同じプロセスで走らせると**フォーカスが取れず落ちる（実行順への依存。名前順の一括実行では先に走るので落ちない。phase 51 task_05 で判明・既存）
 - `tests_ui/test_minimize_grab_custody.py`（`MinimizeGrabCustodyTest`）が単独の実行でも 1 件落ちることがある（落ちるテストは回ごとに変わる・a4 / a6 / `test_repeated_restore_cancels_previous_reattach_reservation` 等）。2026-11-26 に phase 84 の変更の無い基準 8f1a7b8d でも 3 回中 2 回落ちたので既存の不安定さ（実際の窓の最小化・復元のタイミング・環境の状態に左右される）。phase 84 task_04 の全体の実行では通った。続くなら待ち方を見直す。 2026-11-29（phase 85 task_04）: **Windows では `test_repeated_restore_cancels_previous_reattach_reservation` が単独で 3 回とも fail**（`:232` の `assertIsNotNone(existing_id)`・最小化して戻した直後に付け直しの予約が無い）。phase 85 の前の `b4ce91e3^` でも同じく fail → phase 85 とは無関係。Mac では 39 件とも pass。Windows では「たまに」ではなく常に落ちるので、`iconify` → `update` 1 回で最小化の判定（`_deferred_check`）が走りきる前提がテストの側で合っていない見込み（待ち方の見直しが要る）。
 
-- phase 36 の完了判定前レビューで判明したテストの無い経路: `save_runtime_data` の `keep_legacy_copy=True`（本番の呼び出し元 `keymap_set_io.py:201` は常に False・実質未使用の引数。消すなら `legacy_path` と正本 §5.2 の記述も一緒に・phase 100 では対象外）/  `post_save_warnings=None` のときの `warnings.warn`（`assertWarns` の検査なし）/ `build_runtime_data_from_split` のアクティブキーマップ補完（一覧に無い `active_keymap_path` を読む分岐・専用テスト未確認）（phase 36 由来）
+- phase 36 の完了判定前レビューで判明したテストの無い経路: `post_save_warnings=None` のときの `warnings.warn`（`assertWarns` の検査なし）/ `build_runtime_data_from_split` のアクティブキーマップ補完（一覧に無い `active_keymap_path` を読む分岐・専用テスト未確認）（phase 36 由来）
 - `tests/test_input_gateway_drag.py::test_initial_move_failure_restores` が `mouseUp` の
   **非呼び出し**を固定していない / ドラッグ 4 キーの**ファイル層での永続化往復**テストが無い（phase 22 由来）
 - `tests_ui/test_full_view_header_width.py` / `test_header_button_widths.py` は保存予約の遅延を

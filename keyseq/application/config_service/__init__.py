@@ -48,7 +48,6 @@ class ConfigService:
     KEYMAPS_RELATIVE_DIR = os.path.join("user", "keymaps")
     SEQUENCES_RELATIVE_DIR = os.path.join("user", "sequences")
     EXPORTS_RELATIVE_DIR = os.path.join("user", "exports")
-    LEGACY_CONFIG_RELATIVE_PATH = os.path.join("user", "config.json")
     INTERNAL_KEYMAP_SOURCE_PATH = "_keymap_source_path"
     INTERNAL_KEYMAP_IMPORTED = "_keymap_imported"
     INTERNAL_KEYMAP_DIRTY = "_keymap_dirty"
@@ -191,16 +190,6 @@ class ConfigService:
 
     def save_startup(self, path: str, data: Any) -> None:
         self.repository.save_json(path, data)
-
-
-    def resolve_startup_relative_path(self, path: str, base_dir: str) -> str:
-        try:
-            rel = os.path.relpath(path, base_dir)
-            if rel.startswith(".."):
-                return path
-            return rel
-        except Exception:
-            return path
 
 
     def export_runtime_data(self, path: str, data: Any, *, source_os: str = "") -> dict[str, Any]:
@@ -410,8 +399,6 @@ class ConfigService:
         config_root: str,
         startup_data: Any = None,
         startup_entry_loaded: bool = False,
-        keep_legacy_copy: bool = False,
-        legacy_path: str = "",
         split_base_dir: str = "",
         migration_source_keymap_set_path: str = "",
         post_save_warnings: list[str] | None = None,
@@ -423,7 +410,6 @@ class ConfigService:
         return save_plan_execution.save_runtime_data(
             self, keymap_set_path, data, config_root=config_root, startup_data=startup_data,
             startup_entry_loaded=startup_entry_loaded,
-            keep_legacy_copy=keep_legacy_copy, legacy_path=legacy_path,
             split_base_dir=split_base_dir,
             migration_source_keymap_set_path=migration_source_keymap_set_path,
             post_save_warnings=post_save_warnings, save_plan=save_plan,
@@ -888,9 +874,6 @@ class ConfigService:
 
     def _default_keymap_set_path(self, config_root: str) -> str:
         return self._resolve_config_relative_path(self.KEYMAP_SET_RELATIVE_PATH, config_root)
-
-    def _default_legacy_config_path(self, config_root: str) -> str:
-        return self._resolve_config_relative_path(self.LEGACY_CONFIG_RELATIVE_PATH, config_root)
 
     def _infer_config_root_from_keymap_set_path(self, keymap_set_path: str) -> str:
         return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(keymap_set_path))))

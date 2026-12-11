@@ -3,6 +3,7 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 100 = 残件なし（残した `keep_legacy_copy` は phase 101 で削除済み）
 - phase 99 = 残件なし
 - phase 98 = 受容した挙動〔登録の無い配列 id のとき runtime の `keyboard_layout` だけ古い id に戻る・整理の走査は古い構成セットの外部配列も数える〕・macOS の目視なし
 - phase 97 = 保留 P2〔target の走査の重さ〕・L4〔共有リストの二重収集〕・macOS の目視なし

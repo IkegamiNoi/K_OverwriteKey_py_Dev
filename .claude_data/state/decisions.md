@@ -110,6 +110,7 @@
 | 98_settings_out_of_keymap_set | [98_settings_out_of_keymap_set.md](decisions_archive/98_settings_out_of_keymap_set.md) | 構成セットにあった 5 つの設定値（配列・外部配列・物理キー名の表示・JIS のデバッグ・全トリガーを選んでから実行）を config.json へ移す（2026-12-11 完了・暫定 74・idea_91）。構成セット / Export / Import の値は常に無視・正は `_startup_settings`・`App.data` に入れるときに `replace_runtime_data` で当てる・操作は config.json に書いてから当てる（構成セットは保存も未保存化もしない）。refactor_check: 不要 |
 | 99_dead_register_key_hook | [99_dead_register_key_hook.md](decisions_archive/99_dead_register_key_hook.md) | 使われていないキー別フック `register_key_hook` の削除（2026-12-11 完了・**infrastructure 限定・挙動不変・正本の改訂なし**・直接改訂モード・idea_31）。macOS のキー別フック専用の分岐も削除 |
 | 100_deferred_dead_code | [100_deferred_dead_code.md](decisions_archive/100_deferred_dead_code.md) | 別タスク化候補のデッドコードの整理（2026-12-11 完了・**挙動不変・直接改訂モード・正本は消した印の名前を外しただけ**）。トリガーセットの imported の印・`can_move`・使っていない引数ほか。`keep_legacy_copy` は対象外 |
+| 101_legacy_copy_removal | [101_legacy_copy_removal.md](decisions_archive/101_legacy_copy_removal.md) | 構成セットの保存で旧形式の写しを残す引数 `keep_legacy_copy` / `legacy_path` の削除（2026-12-11 完了・**挙動不変・直接改訂モード・正本は写しへの言及を外しただけ**） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
