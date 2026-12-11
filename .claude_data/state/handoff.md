@@ -3,11 +3,11 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 98（構成セットの設定値を config.json へ）完了。アクティブなフェーズなし・次フェーズ未確定。
+phase 99（使われていないキー別フック `register_key_hook` の削除・idea_31）完了。アクティブなフェーズなし・次フェーズ未確定。
 
 ## 次アクション
-- 開始時の読み込みの整理（2026-12-11）の確認: `keyseq/` のファイルを Read したとき条件付きルールが読み込まれるかを見る。確認できたらこの行を消す。
-- 次フェーズをユーザーに確認する。候補は `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 次フェーズをユーザーに確認する。不具合で直した方がよい順 = idea_45・75・82・70・48（2026-12-11 の分類）。ほかの候補は `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 正本 `key_input.md` §7.1 の「キーを個別にフックする」設定の古い記述を直すかをユーザーに確認する。
 
 ## blockers
 - なし

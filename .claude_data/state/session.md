@@ -4,33 +4,34 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-11T12:08:24
-phase: **アクティブなフェーズなし（phase 98 完了・次フェーズ未確定）**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
-直前の完了フェーズ = **phase 98**（構成セットの設定値を config.json へ・2026-12-11・`decisions_archive/98_settings_out_of_keymap_set.md`）
-last_commit_location: worktree `claude/peaceful-blackwell-68ee9c`（フェーズ外: 開始時の読み込みの整理）。push はユーザー
+last_updated: 2026-12-11T15:18:00
+phase: **アクティブなフェーズなし（phase 99 完了・次フェーズ未確定）**。次採番 = phase 100 / 暫定 75 / decisions 100 / 提案書 35 / idea 92
+直前の完了フェーズ = **phase 99**（使われていないキー別フックの削除・2026-12-11・`decisions_archive/99_dead_register_key_hook.md`）
+last_commit_location: worktree `claude/jovial-shannon-09b661`（phase 99 task_01）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: **phase 98（構成セットの設定値を config.json へ）完了。アクティブなフェーズなし・次フェーズ未確定。**
+focus: **phase 99（使われていないキー別フック `register_key_hook` の削除・idea_31）完了。アクティブなフェーズなし・次フェーズ未確定。**
 mode: completed
 
 ## last_action
-ts: 2026-12-11T12:08:24
+ts: 2026-12-11T15:18:00
 who: main
 summary: |
-  フェーズ外: 開始時の読み込みを減らし、必要になってから読む運用へ変更（ユーザー判断・詳細は decisions.md 末尾）。reviewer 修正して採用 → 反映済み。
+  phase 99 を起票から完了まで実施（1 タスク・挙動不変・infrastructure とテスト限定）。reviewer = 採用 / Codex 敵対的 = approve。/refactor_check はスキップ（デッドコード整理）。
+  開始時の読み込みの整理の確認: `keyseq/` のファイルの Read で条件付きルール（python_rules / implementation / file_organization_rules）が読み込まれた。
 result_files:
-  - .claude/settings.json・save_mode の全変種・CLAUDE.md・.claude/rules 4 本・save_state / save_handoff / init_project の SKILL.md
-  - instructions/common/rules_detail/pitfalls/（新規 7）・instructions/phase/{current,residuals}.md
-verified: 開始フックは新しい CLI セッションで全文（約 1,000 文字）と worktree のブランチを確認 / 条件付きルールの読み込みは未確認 / コードの変更なし（tests not_run）
+  - keyseq/infrastructure/{input_gateway.py, os_backend/contracts.py, os_backend/macos/keyboard_backend.py, os_backend/windows/keyboard_backend.py}
+  - tests/test_macos_keyboard_backend.py
+verified: compile clean / tests 2662・失敗は既知の 39 件のみ / tests_ui・macOS 実機 not_run
 
 ## next_action
-- 新しいセッションで、開始時のトークン量と、`keyseq/` のファイルを Read したときに条件付きルール（python_rules / implementation 等）が読み込まれるかを確かめる。
-- 次フェーズをユーザーに確認する（未確定）。候補は `instructions/phase/current.md`「次フェーズ候補」・`instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 次フェーズをユーザーに確認する（未確定）。2026-12-11 の idea の分類では、不具合で直した方がよい順 = idea_45（記号キーの取得の名前）・idea_75（Mac の Cmd+Q）・idea_82・idea_70・idea_48。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 正本 `key_input.md` §7.1 の「キーを個別にフックする」設定の古い記述を直すかをユーザーに確認する。
 - 未 push（push はユーザー）。
 
 ## blockers
 - なし
 
 ## resume_hints
-- なし（過去に溜めた罠・傾向は `instructions/common/rules_detail/pitfalls/` へ話題別に移した）
+- なし

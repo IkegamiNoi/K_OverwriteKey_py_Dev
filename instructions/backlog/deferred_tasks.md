@@ -164,8 +164,6 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 ### デッドコード・据え置き（実害なし）
 
-- `InputGateway.register_key_hook` の未使用は
-  [idea_31](idea_31_input_gateway_dead_register_key_hook.md)
 - `dirty_tracker.trigger_set_imported` が**読み手不在の残置状態**
   （production は書き込み 3 箇所のみで読むのはテストだけ。2026-09-22 実測）（Phase β 由来）
 - `views/full_view/full_view.py:57` の `action_list` alias（`self.action_list = self.sequence_box.action_list`）は

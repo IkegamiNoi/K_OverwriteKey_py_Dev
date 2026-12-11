@@ -26,7 +26,7 @@ class MacKeyboardBackendTests(unittest.TestCase):
     def test_lazy_single_tap_and_last_removal(self):
         self.tap_class.assert_not_called()
         one = self.keyboard.register_global_hook(lambda e: True)
-        two = self.keyboard.register_key_hook("a", lambda e: None, suppress=False)
+        two = self.keyboard.register_global_hook(lambda e: None)
         self.tap_class.assert_called_once()
         self.tap_class.return_value.start.assert_called_once()
         self.keyboard.unregister_hook(object())
@@ -78,56 +78,19 @@ class MacKeyboardBackendTests(unittest.TestCase):
                 self.assertFalse(keyboard._dispatch(0, key_event()))
                 self.assertEqual(seen, [1, 2])
 
-    def test_globals_precede_key_hooks_and_key_return_is_ignored(self):
-        seen = []
-        self.keyboard.register_key_hook("a", lambda e: seen.append("key") or True, suppress=True)
-        self.keyboard.register_global_hook(lambda e: seen.append("global") or True, suppress=True)
-        self.keyboard.register_key_hook("a", lambda e: seen.append("later"), suppress=True)
-        self.assertFalse(self.keyboard._dispatch(0, key_event()))
-        self.assertEqual(seen, ["global", "key"])
-        seen.clear()
-        self.assertFalse(self.keyboard._dispatch(0, key_event("up")))
-        self.assertEqual(seen, ["global"])
-
-    def test_observers_do_not_suppress_and_key_observer_only_sees_down(self):
-        global_hook, key_hook = Mock(return_value=False), Mock(return_value=None)
+    def test_observers_do_not_suppress(self):
+        global_hook = Mock(return_value=False)
         self.keyboard.register_global_hook(global_hook)
-        self.keyboard.register_key_hook("a", key_hook, suppress=False)
         for vk, kind in ((0, "down"), (0, "up"), (1, "down")):
             self.assertTrue(self.keyboard._dispatch(vk, key_event(kind)))
         self.assertEqual(global_hook.call_count, 3)
-        key_hook.assert_called_once_with(key_event())
 
-    def test_suppressing_global_skips_keys_and_observers(self):
-        observer, key_hook = Mock(), Mock()
+    def test_suppressing_global_skips_observers(self):
+        observer = Mock()
         self.keyboard.register_global_hook(observer)
-        self.keyboard.register_key_hook("a", key_hook, suppress=True)
         self.keyboard.register_global_hook(lambda e: False, suppress=True)
         self.assertFalse(self.keyboard._dispatch(0, key_event()))
         observer.assert_not_called()
-        key_hook.assert_not_called()
-
-    def test_unknown_key_fails_without_starting_tap(self):
-        # ``num 0`` is a supported keypad key in task09.
-        for name in ("unknown", "caps lock", "fn"):
-            with self.assertRaises(ValueError):
-                self.keyboard.register_key_hook(name, Mock(), suppress=True)
-        self.tap_class.assert_not_called()
-
-    def test_numpad_key_is_a_known_hook_name(self):
-        handle = self.keyboard.register_key_hook("num 0", Mock(), suppress=True)
-        self.tap_class.assert_called_once()
-        self.keyboard.unregister_hook(handle)
-
-    def test_key_hook_uses_layout_at_registration(self):
-        self.keyboard.set_layout_key_ids(frozenset({"yen"}))
-        callback = Mock()
-        self.keyboard.register_key_hook("[", callback, suppress=False)
-        self.keyboard.set_layout_key_ids(frozenset())
-        self.keyboard._dispatch(33, key_event())
-        callback.assert_not_called()
-        self.keyboard._dispatch(30, key_event())
-        callback.assert_called_once()
 
     def test_import_does_not_load_pyobjc(self):
         original_import = builtins.__import__

@@ -23,7 +23,7 @@ ResolveLayoutScanCode = Callable[[str], int | None] | None
 class KeyboardBackend(Protocol):
     """キーボードのフックと送信。
 
-    フックの契約（どの OS の実装も守る）:
+    register_global_hook の契約（どの OS の実装も守る）:
     - callback はフックのスレッドで呼ばれる。UI の操作は呼び出し側がディスパッチャ経由で行う。
     - callback へ渡すイベントは次の属性を持つ:
       `event_type`（"down" / "up"）・`scan_code`（int）・`name`（str | None）・`is_keypad`（bool）。
@@ -39,11 +39,6 @@ class KeyboardBackend(Protocol):
     def set_hook_failure_listener(self, callback: Callable[[], None] | None) -> None: ...
     def input_permission_granted(self) -> bool: ...
     def open_input_permission_settings(self) -> bool: ...
-    def register_key_hook(
-        self, key: str, callback: Callable[[object], None], *, suppress: bool
-    ) -> object:
-        """`key` の押下（"down"）だけを callback へ渡す。`suppress=True` ならそのキーの押下・解放とも抑止する。"""
-        ...
     def unregister_hook(self, handle: object) -> None: ...
     def set_layout_key_ids(self, key_ids: frozenset[str]) -> None:
         """選択中のレイアウトのキーの id の集合。

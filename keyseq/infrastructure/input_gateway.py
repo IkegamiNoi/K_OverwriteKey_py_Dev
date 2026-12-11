@@ -62,15 +62,6 @@ class InputGateway:
     def open_input_permission_settings(self) -> bool:
         return get_backend().keyboard.open_input_permission_settings()
 
-    def register_key_hook(
-        self,
-        key: str,
-        callback: Callable[[object], None],
-        *,
-        suppress: bool,
-    ):
-        return get_backend().keyboard.register_key_hook(key, callback, suppress=suppress)
-
     def unregister_hook(self, handle) -> None:
         get_backend().keyboard.unregister_hook(handle)
 

@@ -165,25 +165,6 @@ class WindowsKeyboardBackend:
     ) -> object:
         return keyboard.hook(callback, suppress=suppress)
 
-    def register_key_hook(
-        self,
-        key: str,
-        callback: Callable[[object], None],
-        *,
-        suppress: bool,
-    ) -> object:
-        # hook_key+suppress を使い、押下(down)のみを上位へ渡す。
-        # これにより制御キー（停止/トグル）の抑止を安定させる。
-        def _wrapped(event):
-            try:
-                if getattr(event, "event_type", None) != "down":
-                    return
-            except Exception:
-                pass
-            callback(event)
-
-        return keyboard.hook_key(key, _wrapped, suppress=suppress)
-
     def unregister_hook(self, handle: object) -> None:
         keyboard.unhook(handle)
 

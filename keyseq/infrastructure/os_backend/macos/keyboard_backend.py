@@ -63,7 +63,6 @@ class _Hook:
     handle: object
     callback: Callable[[object], bool | None]
     suppress: bool
-    vk: int | None
 
 
 class MacKeyboardBackend:
@@ -120,16 +119,7 @@ class MacKeyboardBackend:
             listener()
 
     def register_global_hook(self, callback, *, suppress: bool = False) -> object:
-        return self._register(callback, suppress, None)
-
-    def register_key_hook(self, key: str, callback, *, suppress: bool) -> object:
-        vk = vk_for_name(key, jis=self._jis)
-        if vk is None:
-            raise ValueError(f"Unknown or ambiguous Mac key name: {key!r}")
-        return self._register(callback, suppress, vk)
-
-    def _register(self, callback, suppress: bool, vk: int | None) -> object:
-        hook = _Hook(object(), callback, suppress, vk)
+        hook = _Hook(object(), callback, suppress)
         with self._lifecycle:
             with self._lock:
                 first = not self._hooks
@@ -162,21 +152,15 @@ class MacKeyboardBackend:
             if stop and self._tap is not None:
                 self._tap.stop()
 
-    def _dispatch(self, vk: int, event: KeyEvent) -> bool:
+    def _dispatch(self, _vk: int, event: KeyEvent) -> bool:
         with self._lock:
             hooks = tuple(self._hooks)
         for hook in hooks:
-            if hook.suppress and hook.vk is None and not hook.callback(event):
+            if hook.suppress and not hook.callback(event):
                 return False
         for hook in hooks:
-            if hook.suppress and hook.vk == vk:
-                if event.event_type == "down":
-                    hook.callback(event)
-                return False
-        for hook in hooks:
-            if not hook.suppress and (hook.vk is None or hook.vk == vk):
-                if hook.vk is None or event.event_type == "down":
-                    hook.callback(event)
+            if not hook.suppress:
+                hook.callback(event)
         return True
 
     def resolve_send(self, key: str, resolve_layout_scan_code: ResolveLayoutScanCode) -> KeySend:
