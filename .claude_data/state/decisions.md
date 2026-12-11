@@ -111,6 +111,7 @@
 | 99_dead_register_key_hook | [99_dead_register_key_hook.md](decisions_archive/99_dead_register_key_hook.md) | 使われていないキー別フック `register_key_hook` の削除（2026-12-11 完了・**infrastructure 限定・挙動不変・正本の改訂なし**・直接改訂モード・idea_31）。macOS のキー別フック専用の分岐も削除 |
 | 100_deferred_dead_code | [100_deferred_dead_code.md](decisions_archive/100_deferred_dead_code.md) | 別タスク化候補のデッドコードの整理（2026-12-11 完了・**挙動不変・直接改訂モード・正本は消した印の名前を外しただけ**）。トリガーセットの imported の印・`can_move`・使っていない引数ほか。`keep_legacy_copy` は対象外 |
 | 101_legacy_copy_removal | [101_legacy_copy_removal.md](decisions_archive/101_legacy_copy_removal.md) | 構成セットの保存で旧形式の写しを残す引数 `keep_legacy_copy` / `legacy_path` の削除（2026-12-11 完了・**挙動不変・直接改訂モード・正本は写しへの言及を外しただけ**） |
+| 102_language_addition_prep | [102_language_addition_prep.md](decisions_archive/102_language_addition_prep.md) | 画面の言語を足す準備（2026-12-11 完了・**日英の挙動不変・スキーマ不変・直接改訂モード**・idea_56 は開けたまま）。手順書 `rules_detail/add_language.md`・Welcome の配列の表（使える OS つき。US・JIS 以外は Windows だけ）・検査を全言語に広げた |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。

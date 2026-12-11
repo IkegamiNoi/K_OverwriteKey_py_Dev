@@ -26,6 +26,8 @@
 - UI 変更 → `features.md`（4.6 UI 構成）
 - 設計判断 → `design.md` / `architecture.md`
 
+画面の言語を足すときは `instructions/common/rules_detail/add_language.md` だけを読み、それに従う（上の「必須」は読まなくてよい）。
+
 実装作業で参照する規約は `.claude/rules/implementation.md` / `python_rules.md` / `anti_patterns.md` のみ。
 ワークフロー（タスク進行・レビュー・仕様変更）の規約（`CLAUDE.md` と他の `.claude/rules/`）は呼び出し元の Claude が担う。
 

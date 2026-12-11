@@ -21,6 +21,7 @@
 | 全体テストの結果が退行か判定する | `pitfalls/test_baseline.md` |
 | Tk・フォーカス・キー入力に触る前 | `pitfalls/tk_gui.md` |
 | 画面の文言を足す・変える前 | `pitfalls/ui_text.md` |
+| 画面の言語を足す | `instructions/common/rules_detail/add_language.md` |
 | 保存・設定・パス・ConfigService に触る前 | `pitfalls/app_design.md` |
 | Codex へ依頼する前・差分を受け取ったとき | `pitfalls/codex.md`（操作の不調は `rules_detail/codex_operations.md`） |
 | 長い heredoc・sed・改行コードを扱うとき | `pitfalls/shell_git.md` |

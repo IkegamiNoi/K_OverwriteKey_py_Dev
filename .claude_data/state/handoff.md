@@ -3,11 +3,11 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 100・101（`deferred_tasks.md` にあったデッドコードの整理・挙動不変）完了。アクティブなフェーズなし・次フェーズ未確定。
+phase 102（言語追加の準備・手順書 `instructions/common/rules_detail/add_language.md`）完了。アクティブなフェーズなし・次フェーズ未確定。
 
 ## 次アクション
 - 毎回の発言で注入される「セッション状態」が、この worktree の `session.md` と同じ内容かを確かめる（2026-12-11 にフックを修正）。古ければ、メイン側の `.claude/settings.json` に修正が入っているかを見る。確認できたらこの行を消す。
-- 次フェーズをユーザーに確認する。不具合で直した方がよい順 = idea_45・75・82・70・48（2026-12-11 の分類）。ほかの候補は `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
+- 次フェーズをユーザーに確認する。候補 = 言語の追加（idea_56・手順書の依頼文で Codex に頼む・1 言語目はドイツ語を推奨）/ 不具合で直した方がよい順 = idea_45・75・82・70・48。ほかは `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
 - ユーザーへ確認: ローカルの main へ取り込むか（push はユーザー）。
 
 ## blockers
