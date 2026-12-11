@@ -8,7 +8,7 @@
 ## 現在の参照先
 
 - **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
-- 直近の一連の作業の領域（phase 102〜103）= 画面の言語を足す（手順書 [add_language.md](../common/rules_detail/add_language.md)・ドイツ語の文言とヘルプ）。残件 = ドイツ語の目視・QWERTZ 配列・`features.md` §4.6 の同梱ファイルの例（[decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)「残件」）。
+- 直近の一連の作業の領域（phase 102〜103）= 画面の言語を足す（手順書 [add_language.md](../common/rules_detail/add_language.md)・ドイツ語の文言とヘルプ）。残件 = ドイツ語の目視・QWERTZ 配列（[decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)「残件」）。
   **次採番 = phase 104 / 暫定 75 / decisions 104 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 103](103_german_ui/phase.md)（2026-12-11・判断は [decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)・refactor_check スキップ）。

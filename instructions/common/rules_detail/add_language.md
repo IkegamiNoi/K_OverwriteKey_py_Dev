@@ -113,7 +113,7 @@ JSON として読めること（python が無ければ PowerShell の `Get-Conte
 2. 用語表（英語 → その言語）
 3. 英語よりかなり長くなったボタン・見出し・メニューの文言と、訳に迷った文言（キーと訳）
 4. 配列を足したなら: 段ごとのキーの一覧・`git add -f` が要るファイル・`id` に自信の無いキー
-5. 正本の直す所の案（自分では書き換えない）: `ui_terms.md` §1「多言語の扱い」の対応言語 / 配列を足したなら `features.md` §4.6 の見本の説明と Welcome の窓の 2 の「今は〜」・`data_schema.md` §5.4 の Welcome の条項の「今は〜」
+5. 正本の直す所の案（自分では書き換えない）: `ui_terms.md` §1「多言語の扱い」の対応言語・`features.md` §4.6「ヘルプの窓」の同梱ファイルの列挙 / 配列を足したなら `features.md` §4.6 の見本の説明と Welcome の窓の 2 の「今は〜」・`data_schema.md` §5.4 の Welcome の条項の「今は〜」
 6. 配列を足したなら、ヘルプで見本のファイル名を列挙している所（`rg -n "us_tkl.json" keyseq/presentation/help/content`）に足す案
 
 ## 8. 人が確かめること

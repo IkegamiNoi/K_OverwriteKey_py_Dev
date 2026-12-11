@@ -1085,7 +1085,7 @@ JSON のキー・コードの名前は `select_before_run`（UI の呼び名は�
 
 #### ヘルプの窓
 
-ヘルプの本文は `keyseq/presentation/help/content/help_<言語コード>.json`（`help_ja.json` / `help_en.json`）に同梱する。設定・利用者データの JSON スキーマには含めない。
+ヘルプの本文は `keyseq/presentation/help/content/help_<言語コード>.json`（`help_ja.json` / `help_en.json` / `help_de.json`）に同梱する。設定・利用者データの JSON スキーマには含めない。
 読む順は 今の言語 → `en` → `ja`（先のファイルが無い / 本文の検査で読めないときは次を読む・phase 72）。どの言語の本文も**同じカテゴリ id・項目 id** を持つ（「?」が id で開くため）。
 
 * `tk.Toplevel`・題「ヘルプ」。モーダルにも `transient` にもしない（**例外（macOS）**: 下の「ダイアログとの関係」の grab の受け渡し）。同時に 1 つだけで、閉じたら破棄する（付け替えで作り直す間だけ一瞬 2 つになる）。初期サイズ 720×560（画面に収める）・最小 420×300、位置と大きさは保存しない（付け替えの作り直しでは引き継ぐ）。新しく開いた直後のフォーカス先は Notebook（絞り込み欄にしない。付け替えで作り直した窓には入れない）

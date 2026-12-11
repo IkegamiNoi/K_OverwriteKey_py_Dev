@@ -22,7 +22,7 @@ summary: |
 verified: compile clean / tests 2670・tests_ui 1666 とも失敗は既知分のみ / smoke OK / レビューの必須 25 件は反映済み
 
 ## next_action
-- ユーザーの確認待ち: ①ドイツ語の画面の目視（Welcome・詳細表示・簡易表示・主なダイアログ・ヘルプ）②`features.md` §4.6「ヘルプの窓」の同梱ファイルの例に `help_de.json` を足すか ③ローカルの main へ取り込むか（push はユーザー）。
+- ユーザーの確認待ち: ①ドイツ語の画面の目視（Welcome・詳細表示・簡易表示・主なダイアログ・ヘルプ）②ローカルの main へ取り込むか（push はユーザー）。
 - 次フェーズをユーザーに確認する。候補 = ほかの言語・ドイツ語の配列（idea_56）/ 不具合で直した方がよい順 = idea_45・75・82・70・48。ほかは `instructions/phase/current.md`「次フェーズ候補」。
 - main への取り込み後の新しい会話で、毎回の注入が worktree の session.md の内容になるかを確かめる。
 

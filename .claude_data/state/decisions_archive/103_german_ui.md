@@ -7,7 +7,7 @@
 ## 判断の経緯
 
 - 範囲（ユーザー 2026-12-11）: 文言とヘルプだけ。キーボード配列（QWERTZ）は足さず、Welcome の初期値は US TKL。
-- 正本: `ui_terms.md` §1 の対応言語にドイツ語を追加。
+- 正本: `ui_terms.md` §1 の対応言語にドイツ語を追加。`features.md` §4.6「ヘルプの窓」の同梱ファイルの列挙に `help_de.json` を追加（Codex の指摘・ユーザー承認 2026-12-12）。
 - 訳の方針: Sie・引用符 `„…“`・キー名は訳さない。用語 = Profil / Keymap / Tastenersetzung / Trigger-Satz / Ausgabesequenz / Stopptaste / Wechseltaste / Vorlage / Speicherortvermerk / Cursor-Raster ほか。
 - 実装 = codex-delegating-implementer（Sol medium。Luna の子 3 つの起動を rollout で確認）。1 回で全キーを書き終えた。途中で子の出力に未訳と単語置換の誤変換があり、主担当が直させた（自己申告）。
 - レビュー: 起票の整合 = 必須なし / deep-reviewer（全文を英語と照合）= 修正要・必須 25 件 / codex-adversarial-reviewer = needs-attention・5 件（3 件は deep-reviewer と同じ）。**必須 25 件と任意の大半をメインが反映**（訳文だけの修正）。見送り = `Taste aufnehmen`・`Neu`・`Rechte Hand`（今の訳で収まり、意味も通る）。
@@ -23,5 +23,4 @@
 
 - 訳の質（ドイツ語を読める人の確認）と実機の見え方の目視。
 - キーボード配列（`de.json` の全キー化と Welcome の配列の表。AltGr の実機確認が要る）。
-- `features.md` §4.6「ヘルプの窓」の同梱ファイルの例が `help_ja.json` / `help_en.json` の 2 つだけ（Codex の指摘・規則は `help_<言語コード>.json` なので矛盾ではない。改訂はユーザーの判断待ち）。
 - `config_io.keymap_set.deferred_child_files_notice` は日本語（参照する側）と英語（参照される側）で向きが違う。ドイツ語は英語に合わせた（英語の訳の問題・今回の対象外）。
