@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import call, patch
@@ -25,7 +26,9 @@ from keyseq.presentation.help.help_content import (
     load_help_content,
     parse_help_content,
 )
-from keyseq.shared.i18n import current_language, fix_language, reset_for_tests
+from keyseq.shared.i18n import (
+    available_languages, current_language, fix_language, reset_for_tests,
+)
 
 fix_language("ja")
 
@@ -47,6 +50,11 @@ def valid_data() -> dict[str, object]:
 
 def category(identifier: str = "guide", *, items: list[object] | None = None) -> dict[str, object]:
     return {"id": identifier, "title": "見出し", "items": items or []}
+
+
+def has_kana(value: str) -> bool:
+    """Return whether display text contains hiragana or katakana."""
+    return re.search(r"[\u3040-\u30fa\u30fd-\u30ff\u31f0-\u31ff\uff66-\uff9f]", value) is not None
 
 
 class HelpContentTest(unittest.TestCase):
@@ -114,28 +122,6 @@ class HelpContentTest(unittest.TestCase):
                      "Hankaku / Zenkaku (半角 / 全角)"):
             self.assertIn(term, layout_text)
         self.assertIn("cannot be sent with the built-in US TKL layout", layout_text)
-
-    def test_english_content_preserves_japanese_structure(self) -> None:
-        japanese = json.loads(help_content_path("ja").read_text(encoding="utf-8"))
-        english = json.loads(help_content_path("en").read_text(encoding="utf-8"))
-
-        def compare(source: object, translated: object, key: str = "") -> None:
-            if isinstance(source, dict):
-                self.assertIsInstance(translated, dict)
-                self.assertEqual(list(source), list(translated))
-                for name, value in source.items():
-                    compare(value, translated[name], name)
-            elif isinstance(source, list):
-                self.assertIsInstance(translated, list)
-                self.assertEqual(len(source), len(translated))
-                for original, translation in zip(source, translated):
-                    compare(original, translation, key)
-            elif key in ("title", "text", "items"):
-                self.assertIsInstance(translated, str)
-            else:
-                self.assertEqual(source, translated)
-
-        compare(japanese, english)
 
     def test_english_display_strings_contain_no_japanese(self) -> None:
         result = load_help_content(help_content_path("en"))
@@ -346,6 +332,70 @@ class HelpContentTest(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 self.assertTrue(find_text_issues(content(invalid)))
         self.assertEqual(find_text_issues(content("日本語 ß ㍿")), [])
+
+    def test_bundled_help_languages_match_catalog_languages(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        locale_codes = {path.stem for path in (root / "keyseq/shared/i18n/locales").glob("*.json")}
+        help_codes = {
+            path.stem.removeprefix("help_")
+            for path in help_content_dir().glob("help_*.json")
+        }
+        self.assertEqual(help_codes, locale_codes)
+
+    def test_non_japanese_content_preserves_japanese_structure(self) -> None:
+        japanese = json.loads(help_content_path("ja").read_text(encoding="utf-8"))
+
+        def compare(source: object, translated: object, key: str = "") -> None:
+            if isinstance(source, dict):
+                self.assertIsInstance(translated, dict)
+                self.assertEqual(list(source), list(translated))
+                for name, value in source.items():
+                    child_key = f"{key}.{name}" if key else name
+                    with self.subTest(key=child_key):
+                        compare(value, translated[name], child_key)
+            elif isinstance(source, list):
+                self.assertIsInstance(translated, list)
+                self.assertEqual(len(source), len(translated))
+                for index, (original, translation) in enumerate(zip(source, translated)):
+                    child_key = f"{key}[{index}]"
+                    with self.subTest(key=child_key):
+                        compare(original, translation, child_key)
+            elif key.rsplit(".", 1)[-1].split("[", 1)[0] in ("title", "text", "items"):
+                self.assertIsInstance(translated, str)
+            else:
+                self.assertEqual(source, translated)
+
+        for language, _ in available_languages():
+            if language == "ja":
+                continue
+            with self.subTest(language=language):
+                translated = json.loads(help_content_path(language).read_text(encoding="utf-8"))
+                compare(japanese, translated)
+
+    def test_all_bundled_help_has_no_text_issues_or_kana_in_translations(self) -> None:
+        for language, _ in available_languages():
+            with self.subTest(language=language):
+                result = load_help_content(help_content_path(language))
+                self.assertEqual(result.error, "")
+                self.assertIsNotNone(result.content)
+                assert result.content is not None
+                self.assertEqual(find_text_issues(result.content), [])
+                if language == "ja":
+                    continue
+                values = []
+                for group in (*result.content.guide, *result.content.faq):
+                    values.append(group.title)
+                    for item in group.items:
+                        values.append(item.title)
+                        for block in item.body:
+                            values.extend((block.text,) if block.kind == "p" else block.items)
+                for value in values:
+                    with self.subTest(language=language, text=value):
+                        self.assertFalse(has_kana(value))
+
+    def test_kana_check_detects_small_invalid_text(self) -> None:
+        self.assertTrue(has_kana("ほぞん"))
+        self.assertFalse(has_kana("保存・终止"))
 
 
 if __name__ == "__main__":

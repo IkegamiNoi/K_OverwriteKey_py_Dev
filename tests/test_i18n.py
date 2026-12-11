@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from string import Formatter
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,6 +16,51 @@ from keyseq.shared.i18n import (
 )
 
 fix_language("ja")
+
+
+def catalog_translation_issues(
+    source: dict[str, object], translated: dict[str, object],
+    japanese_allowed: set[str],
+) -> list[tuple[str, str]]:
+    """Return key-specific problems in a translated bundled catalog."""
+    issues: list[tuple[str, str]] = []
+    if source.keys() != translated.keys():
+        issues.append(("_keys", "catalog keys differ"))
+    if list(source) != list(translated):
+        issues.append(("_keys", "catalog key order differs"))
+
+    formatter = Formatter()
+    for key in source.keys() & translated.keys() - {"_meta"}:
+        source_value = source[key]
+        translated_value = translated[key]
+        if not isinstance(source_value, str) or not isinstance(translated_value, str):
+            issues.append((key, "catalog value is not a string"))
+            continue
+        if not translated_value.strip():
+            issues.append((key, "catalog value is empty"))
+        try:
+            source_fields = {
+                (name, conversion, spec)
+                for _, name, spec, conversion in formatter.parse(source_value)
+                if name is not None
+            }
+            translated_fields = {
+                (name, conversion, spec)
+                for _, name, spec, conversion in formatter.parse(translated_value)
+                if name is not None
+            }
+        except ValueError:
+            issues.append((key, "catalog placeholder is malformed"))
+        else:
+            if source_fields != translated_fields:
+                issues.append((key, "catalog placeholders differ"))
+        if ("…" in source_value) != ("…" in translated_value):
+            issues.append((key, "ellipsis presence differs"))
+        if key not in japanese_allowed and re.search(
+            r"[\u3040-\u30fa\u30fd-\u30ff\u31f0-\u31ff\uff66-\uff9f]", translated_value,
+        ):
+            issues.append((key, "translated value contains kana"))
+    return issues
 
 
 class I18nTest(unittest.TestCase):
@@ -147,28 +193,38 @@ class I18nTest(unittest.TestCase):
 
     def test_bundled_catalogs_have_valid_keys_placeholders_and_names(self) -> None:
         reset_for_tests()
-        self.assertEqual(available_languages(), [("ja", "日本語"), ("en", "English")])
+        languages = available_languages()
+        self.assertEqual(languages[:2], [("ja", "日本語"), ("en", "English")])
         root = Path(__file__).resolve().parents[1] / "keyseq/shared/i18n/locales"
+        self.assertEqual(
+            {code for code, _ in languages},
+            {path.stem for path in root.glob("*.json")},
+        )
         ja = json.loads((root / "ja.json").read_text(encoding="utf-8"))
-        en = json.loads((root / "en.json").read_text(encoding="utf-8"))
-        self.assertEqual(en.keys(), ja.keys())
-        self.assertEqual(list(en), list(ja))
         # Keep the bilingual language selector and the author's copyright credit.
         japanese_allowed = {"help.license.header", "help.version.content"}
         formatter = Formatter()
-        for key in en.keys() - {"_meta"}:
-            with self.subTest(key=key):
-                ja_fields = {(name, conversion, spec) for _, name, spec, conversion in formatter.parse(ja[key]) if name is not None}
-                en_fields = {(name, conversion, spec) for _, name, spec, conversion in formatter.parse(en[key]) if name is not None}
-                self.assertEqual(ja_fields, en_fields)
-                self.assertTrue(en[key].strip())
-                if key not in japanese_allowed:
-                    self.assertNotRegex(en[key], r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
-                self.assertEqual("…" in ja[key], "…" in en[key])
-        for catalog in (ja, en):
-            self.assertIsInstance(catalog["_meta"]["name"], str)
-            self.assertTrue(all(isinstance(value, str) for key, value in catalog.items()
-                                if key != "_meta"))
+        catalogs = {
+            code: json.loads((root / f"{code}.json").read_text(encoding="utf-8"))
+            for code, _ in languages
+        }
+        for code, catalog in catalogs.items():
+            with self.subTest(language=code):
+                self.assertIsInstance(catalog["_meta"]["name"], str)
+                self.assertTrue(all(isinstance(value, str) for key, value in catalog.items()
+                                    if key != "_meta"))
+            if code != "ja":
+                issues = catalog_translation_issues(ja, catalog, japanese_allowed)
+                for key, issue in issues:
+                    with self.subTest(language=code, key=key, issue=issue):
+                        self.fail(issue)
+                for key in catalog.keys() & ja.keys() - {"_meta"}:
+                    with self.subTest(language=code, key=key):
+                        if code == "en" and key not in japanese_allowed:
+                            self.assertNotRegex(
+                                catalog[key], r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]",
+                            )
+                        self.assertEqual("…" in ja[key], "…" in catalog[key])
         for key, value in ja.items():
             if key == "_meta":
                 continue
@@ -208,6 +264,22 @@ class I18nTest(unittest.TestCase):
                 for name in names:
                     with self.subTest(path=path, module=name):
                         self.assertFalse(name == "keyseq" or name.startswith("keyseq."))
+
+    def test_catalog_translation_checks_detect_small_invalid_catalogs(self) -> None:
+        source = {"_meta": {"name": "日本語"}, "text": "値 {name}", "plain": "保存"}
+        cases = (
+            ({"_meta": {"name": "Test"}, "plain": "Save"}, "_keys", "catalog keys differ"),
+            ({"_meta": {"name": "Test"}, "text": "Value", "plain": "Save"},
+             "text", "catalog placeholders differ"),
+            ({"_meta": {"name": "Test"}, "text": "Value {name}", "plain": "ほぞん"},
+             "plain", "translated value contains kana"),
+        )
+        for translated, expected_key, expected_issue in cases:
+            with self.subTest(key=expected_key):
+                self.assertIn(
+                    (expected_key, expected_issue),
+                    catalog_translation_issues(source, translated, set()),
+                )
 
 
 if __name__ == "__main__":

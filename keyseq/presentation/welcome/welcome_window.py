@@ -10,7 +10,7 @@ from keyseq.presentation.help.help_window import HelpWindow
 from keyseq.presentation.modal import grab_modal
 from keyseq.shared.i18n import available_languages, tr_in
 
-from .welcome_result import WelcomeResult, estimate_layout_id
+from .welcome_result import WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id
 
 
 class WelcomeWindow(tk.Toplevel):
@@ -19,7 +19,7 @@ class WelcomeWindow(tk.Toplevel):
         self.reopen = reopen
         self.language = language
         self._languages = available_languages()
-        self._layouts = (("us_tkl", "US TKL"), ("jis", "JIS"))
+        self._layouts = tuple((layout.layout_id, layout.display_name) for layout in WELCOME_LAYOUTS)
         self._layout_touched = False
         self.layout_var = tk.StringVar(self, value=estimate_layout_id(language))
         self.start_var = tk.StringVar(self, value="sample")

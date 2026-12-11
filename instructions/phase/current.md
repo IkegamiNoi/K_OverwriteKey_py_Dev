@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
+- **アクティブなフェーズ = [phase 102](102_language_addition_prep/phase.md)（言語追加の準備・2026-12-11 起票）**。手順書と言語名を渡すだけで Codex が言語を足せるようにする。直接改訂モード・日英の挙動不変・スキーマ不変・起票元 [idea_56](../backlog/idea_56_more_ui_languages.md)（言語の追加は含まず、idea は開けておく）。番号対応: 暫定なし / decisions 102。
 - 直近の一連の作業の領域（phase 101）= 構成セットの保存で旧形式の写しを残す引数 `keep_legacy_copy` / `legacy_path` の削除（挙動不変）。残件なし。
-  **次採番 = phase 102 / 暫定 75 / decisions 102 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 103 / 暫定 75 / decisions 103 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 101](101_legacy_copy_removal/phase.md)（2026-12-11・判断は [decisions_archive/101](../../.claude_data/state/decisions_archive/101_legacy_copy_removal.md)・refactor_check スキップ）。
 - その前の完了フェーズ = [phase 100](100_deferred_dead_code/phase.md)（2026-12-11・判断は [decisions_archive/100](../../.claude_data/state/decisions_archive/100_deferred_dead_code.md)・refactor_check スキップ）。
@@ -20,7 +20,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`102_<topic>`**・decisions も **102**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`103_<topic>`**・decisions も **103**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`75_<topic>`**（74 = 構成セットの設定値を config.json へ移す・idea_91）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。

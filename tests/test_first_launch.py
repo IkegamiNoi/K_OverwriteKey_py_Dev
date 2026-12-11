@@ -1,3 +1,4 @@
+import ast
 import tempfile
 import unittest
 from dataclasses import FrozenInstanceError
@@ -5,14 +6,17 @@ from pathlib import Path
 from unittest.mock import patch
 
 from keyseq.presentation.config_paths import ConfigPaths
+from keyseq.presentation.keyboard_layouts import load_layout_from_json
 from keyseq.presentation.welcome import (
-    WelcomeResult, estimate_layout_id, is_first_launch, run_first_launch_welcome,
+    LANGUAGE_LAYOUT_IDS, WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id,
+    external_layout_entries, is_first_launch, run_first_launch_welcome,
 )
+from keyseq.shared.i18n import available_languages
 
 
 class FirstLaunchTest(unittest.TestCase):
     def test_estimate_layout_id(self):
-        for language, expected in (("ja", "jis"), ("en", "us_tkl"), ("fr", "us_tkl")):
+        for language, expected in (("ja", "jis"), ("en", "us_tkl"), ("zz", "us_tkl")):
             with self.subTest(language=language):
                 self.assertEqual(estimate_layout_id(language), expected)
 
@@ -57,3 +61,65 @@ class FirstLaunchTest(unittest.TestCase):
                 self.assertIs(result, expected)
                 with self.assertRaises(FrozenInstanceError):
                     result.start = "empty"
+
+    def test_external_layout_entries_return_independent_registrations(self):
+        for layout_id, expected in (
+            ("jis", [{"path": "user/keylayout/jis.json"}]), ("us_tkl", []), ("unknown", []),
+        ):
+            with self.subTest(layout_id=layout_id):
+                entries = external_layout_entries(layout_id)
+                other = external_layout_entries(layout_id)
+                self.assertEqual(entries, expected)
+                self.assertIsNot(entries, other)
+                if entries:
+                    entries[0]["path"] = "changed"
+                entries.append({"path": "extra"})
+                self.assertEqual(other, expected)
+                self.assertEqual(external_layout_entries(layout_id), expected)
+
+    def test_welcome_layout_table_and_language_mappings_are_valid(self):
+        layout_ids = [layout.layout_id for layout in WELCOME_LAYOUTS]
+        self.assertEqual(len(layout_ids), len(set(layout_ids)))
+        languages = dict(available_languages())
+        for language, layout_id in LANGUAGE_LAYOUT_IDS.items():
+            with self.subTest(language=language):
+                self.assertIn(language, languages)
+                self.assertIn(layout_id, layout_ids)
+                self.assertEqual(estimate_layout_id(language), layout_id)
+        for layout in WELCOME_LAYOUTS:
+            with self.subTest(layout_id=layout.layout_id):
+                with self.assertRaises(FrozenInstanceError):
+                    layout.path = "changed"
+
+    def test_external_welcome_layouts_match_files_and_packaging(self):
+        root = Path(__file__).resolve().parents[1]
+        config_root = (root / "config").resolve()
+        welcome_keys = {
+            "1", "2", "3", "q", "w", "e", "r", "t", "a", "s", "d",
+            "f", "g", "z", "x", "c", "v", "b", "h", "f1", "f12",
+        }
+        packaged_names = {}
+        for platform in ("windows", "macos"):
+            spec = root / "packaging" / platform / "keyseq.spec"
+            tree = ast.parse(spec.read_text(encoding="utf-8"))
+            assignments = [
+                node.value for node in tree.body if isinstance(node, ast.Assign)
+                and any(isinstance(target, ast.Name) and target.id == "layout_names"
+                        for target in node.targets)
+            ]
+            self.assertEqual(len(assignments), 1, platform)
+            packaged_names[platform] = ast.literal_eval(assignments[0])
+        for row in WELCOME_LAYOUTS:
+            if not row.path:
+                continue
+            with self.subTest(layout_id=row.layout_id):
+                path = (config_root / row.path).resolve()
+                self.assertTrue(path.is_relative_to(config_root))
+                self.assertTrue(path.is_file())
+                layout = load_layout_from_json(str(path))
+                self.assertEqual(layout.layout_id, row.layout_id)
+                self.assertEqual(layout.display_name, row.display_name)
+                self.assertTrue(welcome_keys <= {key.id for key in layout.keys})
+                for platform, names in packaged_names.items():
+                    with self.subTest(platform=platform):
+                        self.assertIn(path.name, names)

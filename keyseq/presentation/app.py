@@ -32,7 +32,7 @@ from keyseq.presentation.controllers.config_io.keymap_set_history_io import Keym
 from keyseq.presentation.controllers.config_io.quarantine_manage_io import QuarantineManageIo
 from keyseq.presentation.config_paths import ConfigPaths
 from keyseq.presentation.welcome import (
-    JIS_LAYOUT_ID, JIS_LAYOUT_PATH, is_first_launch, run_first_launch_welcome,
+    external_layout_entries, is_first_launch, run_first_launch_welcome,
 )
 from keyseq.presentation.list_clipboard import ListClipboard
 from keyseq.presentation.controllers.dirty_state import DirtyStateTracker
@@ -431,9 +431,7 @@ class App(tk.Tk):
         set_language(result.language)
         self._startup_settings["ui_language"] = result.language
         self._startup_settings["keyboard_layout"] = result.layout_id
-        self._startup_settings["external_keyboard_layouts"] = (
-            [{"path": JIS_LAYOUT_PATH}] if result.layout_id == JIS_LAYOUT_ID else []
-        )
+        self._startup_settings["external_keyboard_layouts"] = external_layout_entries(result.layout_id)
         self._welcome_result = result
         self._welcome_sample_error = None
         if result.start == "sample":

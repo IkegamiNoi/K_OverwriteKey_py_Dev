@@ -170,7 +170,7 @@ UI 上の「選んでから実行」（`features.md` §4.2.11）。全体（`con
   * **書き込みは起動設定の書き出し経路を通す**（`write_startup`）。比較相手は写しの値（正規化したもの）で、同じなら書かない。1 つの操作で変わったキーは 1 回の書き込みにまとめる。
     **書いてから当てる**: 成功してから写し・runtime・選んでいるレイアウトに当てる。失敗したら当てず、画面の部品（ドロップダウン・チェック）だけ操作の前の値へ戻す（知らせは書き込みのエラー表示）。
     どの書き込みも**構成セットを保存しない・未保存にしない**（グローバル設定）。操作と書くキーは `features.md` §4.6「キーボード配列などの設定の保存」
-  * Welcome の「はじめる」は選んだ配列（JIS なら `keyboard_layout` = jis.json の id・`external_keyboard_layouts` に `user/keylayout/jis.json`）を写しに入れ、起動設定の書き出し 1 回で書く（失敗したらその起動中は選んだ配列で動く）。
+  * Welcome の「はじめる」は選んだ配列（`keyboard_layout` = その配列の id。内蔵でない配列なら `external_keyboard_layouts` にその見本のパスも。今は JIS の `user/keylayout/jis.json`）を写しに入れ、起動設定の書き出し 1 回で書く（失敗したらその起動中は選んだ配列で動く）。
     受容: 失敗の後に別の設定の書き込みや構成セットの保存が成功すると、配列も一緒に書かれる（`ui_language` と同じ）
   * 受容: 同じ設定フォルダで 2 つ起動すると片方の書き込みがもう片方の値を消すことがある（[idea_70](../../backlog/idea_70_config_overwrite_on_multiple_instances.md)・config.json の全設定に共通）
 * **`config/config.json` は詳細表示の幅配分の保存値を持つ**（`features.md` §4.6「詳細表示の幅配分」）。

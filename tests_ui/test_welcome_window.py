@@ -8,7 +8,7 @@ from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.help.help_content import HelpContent, HelpLoadResult
 from keyseq.presentation.modal import grab_modal
 from keyseq.presentation.welcome.first_launch import run_first_launch_welcome
-from keyseq.presentation.welcome.welcome_result import WelcomeResult, estimate_layout_id
+from keyseq.presentation.welcome.welcome_result import WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id
 from keyseq.presentation.welcome.welcome_window import WelcomeWindow
 from keyseq.shared.i18n import catalog, current_language, fix_language, tr_in
 from tests_ui.escape_delivery import send_escape
@@ -57,7 +57,9 @@ class WelcomeWindowUiTest(unittest.TestCase):
                 self.assertEqual(window.layout_var.get(), estimate_layout_id(language))
                 self.assertEqual(window.layout_combo.get(), "JIS" if language == "ja" else "US TKL")
                 self.assertEqual(str(window.layout_combo.cget("state")), "readonly")
-                self.assertEqual(tuple(window.layout_combo.cget("values")), ("US TKL", "JIS"))
+                choices = tuple(window.layout_combo.cget("values"))
+                self.assertEqual(choices, tuple(layout.display_name for layout in WELCOME_LAYOUTS))
+                self.assertEqual(choices[:2], ("US TKL", "JIS"))
                 self.assertEqual(window.start_var.get(), "sample")
                 self.assertEqual(window.language_combo.get(), dict(window._languages)[language])
                 self.assertEqual(str(window.transient()), "")

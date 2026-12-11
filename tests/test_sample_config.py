@@ -10,7 +10,7 @@ from keyseq.domain.config import (
     safe_deepcopy,
 )
 from keyseq.infrastructure.json_repository import JsonRepository
-from keyseq.shared.i18n import fix_language, tr
+from keyseq.shared.i18n import available_languages, fix_language, tr
 from keyseq.shared.i18n.catalog import current_language
 
 
@@ -78,39 +78,55 @@ class SampleConfigTest(unittest.TestCase):
             }])
 
     def test_language_changes_only_labels_and_guide_text(self):
-        japanese = build_sample_config()
-        fix_language("en")
-        english = build_sample_config()
-        for ja_map, en_map in zip(japanese["keymaps"], english["keymaps"]):
-            self.assertNotEqual(ja_map.pop("label"), en_map.pop("label"))
-            for ja_trigger, en_trigger in zip(ja_map["triggers"], en_map["triggers"]):
-                self.assertNotEqual(ja_trigger.pop("label"), en_trigger.pop("label"))
-                if ja_trigger["actions"][0]["type"] == "text":
-                    ja_text = ja_trigger["actions"][0].pop("value")
-                    en_text = en_trigger["actions"][0].pop("value")
-                    self.assertNotEqual(ja_text, en_text)
-                    for value in (ja_text, en_text):
-                        self.assertNotIn("\n", value)
-                        self.assertIn("F1", value)
-                        self.assertIn("F12", value)
-                        without_function_keys = value.replace("F12", "").replace("F1", "")
-                        self.assertFalse(any(char.isdigit() for char in without_function_keys))
-        self.assertEqual(japanese, english)
+        baseline = build_sample_config()
+        for language, _ in available_languages():
+            if language == "ja":
+                continue
+            with self.subTest(language=language):
+                japanese = safe_deepcopy(baseline)
+                fix_language(language)
+                translated = build_sample_config()
+                for ja_map, other_map in zip(japanese["keymaps"], translated["keymaps"]):
+                    with self.subTest(keymap=ja_map["id"]):
+                        self.assertNotEqual(ja_map.pop("label"), other_map.pop("label"))
+                        for ja_trigger, other_trigger in zip(ja_map["triggers"], other_map["triggers"]):
+                            with self.subTest(key=ja_trigger["key"]):
+                                self.assertNotEqual(ja_trigger.pop("label"), other_trigger.pop("label"))
+                                if ja_trigger["actions"][0]["type"] == "text":
+                                    ja_text = ja_trigger["actions"][0].pop("value")
+                                    other_text = other_trigger["actions"][0].pop("value")
+                                    self.assertNotEqual(ja_text, other_text)
+                                    for value in (ja_text, other_text):
+                                        self.assertNotIn("\n", value)
+                                        self.assertIn("F1", value)
+                                        self.assertIn("F12", value)
+                                        without_function_keys = value.replace("F12", "").replace("F1", "")
+                                        self.assertFalse(any(char.isdigit() for char in without_function_keys))
+                self.assertEqual(japanese, translated)
 
     def test_welcome_sample_copy_and_guides_reference_display_keyboard_ui(self):
         japanese_description = tr("welcome.sample_description")
+        japanese_settings = tr("welcome.sample_settings")
         self.assertNotIn(" ", japanese_description)
         for guide_name in ("right_hand", "numpad"):
             guide = tr(f"sample.guide.{guide_name}")
             self.assertIn(tr("view.display.title"), guide)
             self.assertIn(tr("view.display.keyboard_ui"), guide)
 
-        fix_language("en")
-        self.assertEqual(tr("welcome.sample_settings"), "Sample Settings")
-        for guide_name in ("right_hand", "numpad"):
-            guide = tr(f"sample.guide.{guide_name}")
-            self.assertIn(tr("view.display.title"), guide)
-            self.assertIn(tr("view.display.keyboard_ui"), guide)
+        for language, _ in available_languages():
+            if language == "ja":
+                continue
+            with self.subTest(language=language):
+                fix_language(language)
+                if language == "en":
+                    self.assertEqual(tr("welcome.sample_settings"), "Sample Settings")
+                self.assertNotEqual(tr("welcome.sample_settings"), japanese_settings)
+                self.assertNotEqual(tr("welcome.sample_description"), japanese_description)
+                for guide_name in ("right_hand", "numpad"):
+                    with self.subTest(key=f"sample.guide.{guide_name}"):
+                        guide = tr(f"sample.guide.{guide_name}")
+                        self.assertIn(tr("view.display.title"), guide)
+                        self.assertIn(tr("view.display.keyboard_ui"), guide)
 
     def test_each_builder_returns_independent_nested_data(self):
         service = ConfigService(JsonRepository())
