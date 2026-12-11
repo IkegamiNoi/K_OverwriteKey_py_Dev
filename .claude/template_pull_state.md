@@ -76,7 +76,7 @@ template を直すか差分のままにするかは別途判断する。
   `current.md` はルーティングと次採番だけ（完了フェーズのリンクは直近 3 件）。追随した稼働ファイル = `.claude/skills/{refactor_check,phase_start,spec_draft}/SKILL.md`
   と `.claude/rules/task_execution.md`「フェーズ完了時」。template は `current.md` の各節へ追記する形のまま
 
-- **開始時の読み込みの削減（2026-12-11・ユーザー判断）**: 開始フックは環境 + `handoff.md` だけを注入（stdin の `cwd` へ移ってから読む。
+- **開始時の読み込みの削減（2026-12-11・ユーザー判断）**: 開始フックは環境 + `handoff.md` だけを注入（stdin の `cwd` → git のルートへ移ってから読む。PreCompact・UserPromptSubmit も同じ。
   `.claude/settings.json` + `save_mode/switch_files/` の全変種）/ `CLAUDE.md` の読込順序 → 必要になったら読む索引 /
   `python_rules`・`implementation`・`file_organization_rules`・`spec_change_workflow` に `paths` frontmatter /
   罠は `instructions/common/rules_detail/pitfalls/` へ / `save_state`・`save_handoff`・`init_project` の SKILL.md が追随

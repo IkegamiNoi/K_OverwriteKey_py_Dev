@@ -689,3 +689,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実測: 開始時の約 9 万トークンはファイルを 1 つも読む前の量で、大半はアプリのシステムプロンプトとツール定義。開始フックの出力は約 2.1 万文字で上限 10,000 文字を超え、先頭 2,000 文字しか渡っていなかった（session.md と罠は届いていなかった）。ブランチ表示も main 側の値だった
 - 変更: フックの注入 = 環境 + handoff.md（1,500 文字以内）/ 罠は `rules_detail/pitfalls/` へ話題別 / ルール 4 本を `paths` の条件付き / CLAUDE.md を索引化 / current.md の残件を `residuals.md` へ
 - reviewer = 修正して採用（init_project の旧節参照・messagebox の注意 1 行 → 反映済み）。**未確認**: アプリの新しいセッションでの開始時の量と、条件付きルールの読み込み
+
+### 【フェーズ外・運用】フックが worktree ではなくメイン側の session.md を読んでいたのを修正（2026-12-11・ユーザー指示「先にフックを直して」）
+- 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
+- 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
+- 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。

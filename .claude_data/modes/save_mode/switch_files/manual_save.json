@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "d=$(sed -n 's/.*\"cwd\" *: *\"\\([^\"]*\\)\".*/\\1/p' | head -1 | sed 's/\\\\\\\\/\\//g'); [ -d \"$d\" ] && cd \"$d\"; echo '## 現在の実行環境（git 実測。セッションの環境情報に worktree のパスがあり、下と食い違うときは環境情報が正）'; echo \"branch: $(git branch --show-current 2>/dev/null || echo unknown)\"; echo \"worktree_root: $(git rev-parse --show-toplevel 2>/dev/null || echo unknown)\"; echo '---'; cat .claude_data/state/handoff.md 2>/dev/null || echo 'state files not initialized yet'"
+            "command": "d=$(sed -n 's/.*\"cwd\" *: *\"\\([^\"]*\\)\".*/\\1/p' | head -1 | sed 's/\\\\\\\\/\\//g'); [ -d \"$d\" ] && cd \"$d\"; t=$(git rev-parse --show-toplevel 2>/dev/null) && [ -d \"$t\" ] && cd \"$t\"; echo '## 現在の実行環境（git 実測。セッションの環境情報に worktree のパスがあり、下と食い違うときは環境情報が正）'; echo \"branch: $(git branch --show-current 2>/dev/null || echo unknown)\"; echo \"worktree_root: $(git rev-parse --show-toplevel 2>/dev/null || echo unknown)\"; echo '---'; cat .claude_data/state/handoff.md 2>/dev/null || echo 'state files not initialized yet'"
           }
         ]
       }
