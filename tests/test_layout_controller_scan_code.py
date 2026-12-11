@@ -314,10 +314,10 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         enabled_controller = self._controller(layout)
         disabled_controller = self._controller(layout, debug_enabled=False)
 
-        self.assertFalse(disabled_controller.should_debug_special_key_event(event, "muhenkan"))
+        self.assertFalse(disabled_controller.should_debug_special_key_event(event))
         self.assertFalse(
             enabled_controller.should_debug_special_key_event(
-                SimpleNamespace(event_type="up", scan_code=123, name="muhenkan"), "muhenkan"
+                SimpleNamespace(event_type="up", scan_code=123, name="muhenkan")
             )
         )
 
@@ -325,19 +325,19 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         jis_controller = self._controller(load_layout_from_json(str(JIS_LAYOUT_PATH)))
         self.assertTrue(
             jis_controller.should_debug_special_key_event(
-                SimpleNamespace(event_type="down", scan_code=123, name="unrelated"), "unrelated"
+                SimpleNamespace(event_type="down", scan_code=123, name="unrelated")
             )
         )
         self.assertFalse(
             jis_controller.should_debug_special_key_event(
-                SimpleNamespace(event_type="down", scan_code=30, name="muhenkan"), "muhenkan"
+                SimpleNamespace(event_type="down", scan_code=30, name="muhenkan")
             )
         )
 
         us_controller = self._controller(resolve_keyboard_layout())
         self.assertFalse(
             us_controller.should_debug_special_key_event(
-                SimpleNamespace(event_type="down", scan_code=123, name="muhenkan"), "muhenkan"
+                SimpleNamespace(event_type="down", scan_code=123, name="muhenkan")
             )
         )
 
@@ -347,7 +347,6 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         self.assertTrue(
             jis_controller.should_debug_special_key_event(
                 SimpleNamespace(event_type="down", scan_code=242, name="unrelated"),
-                "unrelated",
             )
         )
 
@@ -358,7 +357,6 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
                 self.assertFalse(
                     controller.should_debug_special_key_event(
                         SimpleNamespace(event_type="down", scan_code=scan_code, name="muhenkan"),
-                        "muhenkan",
                     )
                 )
 

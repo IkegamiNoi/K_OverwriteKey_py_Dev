@@ -451,7 +451,7 @@ class LayoutController:
         layout = self._active_layout
         return resolve_layout_scan_code_from_key_name(layout, key_name)
 
-    def should_debug_special_key_event(self, event: object, resolved_key: str) -> bool:
+    def should_debug_special_key_event(self, event: object) -> bool:
         if not bool(self._app.data.get("debug_jis_special_key_events", False)):
             return False
         if normalize_identifier(str(getattr(event, "event_type", "") or "")) != "down":

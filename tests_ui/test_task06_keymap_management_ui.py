@@ -370,20 +370,12 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
         self.assertEqual(self.app.data["active_keymap_id"], "km1")
         activate.assert_not_called()
 
-    def test_keymap_edit_dialog_validation_controls_close_and_preserves_default(self):
-        invalid = KeymapEditDialog(self.app, "追加", validate=lambda _values: False)
-        invalid._ok()
-        self.assertIsNone(invalid.result)
-        self.assertTrue(invalid.winfo_exists())
-        invalid.destroy()
-
-        accepted_values = []
-        valid = KeymapEditDialog(self.app, "追加", validate=lambda values: accepted_values.append(values) or True)
+    def test_keymap_edit_dialog_ok_sets_result_closes_and_preserves_default(self):
+        valid = KeymapEditDialog(self.app, "追加")
         valid.key_var.set("f7")
         valid.label_var.set(" Extra ")
         valid._ok()
         self.assertEqual(valid.result, {"key": "f7", "label": "Extra", "grid_enabled": False})
-        self.assertEqual(accepted_values, [valid.result])
         self.assertFalse(valid.winfo_exists())
 
         unchanged = KeymapEditDialog(self.app, "変更", initial_key="f8", initial_label="Main")

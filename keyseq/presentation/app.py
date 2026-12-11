@@ -153,7 +153,7 @@ class App(tk.Tk):
         self._first_launch = first_launch_welcome and is_first_launch(self.paths)
         if self._first_launch:
             self.withdraw()
-        self.keymap_set_path = self.paths.resolve_keymap_set_path()
+        self.keymap_set_path = ""
         startup_read_errors: list[Exception] = []
         self._startup_settings = load_startup_settings(
             self.config_service,

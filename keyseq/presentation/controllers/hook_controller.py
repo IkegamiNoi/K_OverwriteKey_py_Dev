@@ -337,7 +337,7 @@ class HookController:
         debug = bool((getattr(self._app, "data", None) or {}).get("debug_jis_special_key_events", False))
         started_at = time.perf_counter() if debug else 0.0
         resolved_key = self._app.layout.resolve_key_name_from_scan_code(getattr(event, "scan_code", None))
-        if self._app.layout.should_debug_special_key_event(event, resolved_key):
+        if self._app.layout.should_debug_special_key_event(event):
             self._app.layout.debug_special_key_event(event, resolved_key)
         result = self._app.make_only_keys.handle(event)
         if result is not None:

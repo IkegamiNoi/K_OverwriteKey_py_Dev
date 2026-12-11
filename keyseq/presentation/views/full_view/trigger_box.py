@@ -6,6 +6,7 @@ from keyseq.shared.i18n import tr
 from typing import TYPE_CHECKING
 
 from keyseq.presentation.listbox_range_drag import bind_listbox_range_drag
+from keyseq.presentation.pane_width_rules import DEFAULT_LIST_CHARS
 from keyseq.presentation.tk_platform import primary_modifier
 from keyseq.presentation.views.full_view.scroll_area import VerticalScrollArea
 
@@ -24,7 +25,7 @@ class FullTriggerBox(ttk.LabelFrame):
         tl_frame = ttk.Frame(self.scroll_area.content)
         tl_frame.pack(side="top", fill="both", expand=True)
         # 既定12行の半分をフル表示の最小高さの基準にする（表示行数は伸びた分で決まる）。
-        self.trigger_list = tk.Listbox(tl_frame, height=6, width=26, exportselection=False)
+        self.trigger_list = tk.Listbox(tl_frame, height=6, width=DEFAULT_LIST_CHARS, exportselection=False)
         sb = ttk.Scrollbar(tl_frame, orient="vertical", command=self.trigger_list.yview)
         sb.pack(side="right", fill="y")
         self.trigger_list.pack(side="left", fill="both", expand=True)

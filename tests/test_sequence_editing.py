@@ -4,7 +4,6 @@ from keyseq.domain.sequence_control import MAX_LOOP_DEPTH
 from keyseq.domain.sequence_editing import (
     adjust_position_after_insert,
     can_insert_loop,
-    can_move,
     closed_loop_range,
     delete_indices,
     insert_actions,
@@ -181,32 +180,6 @@ class LoopEditingTest(unittest.TestCase):
         self.assertEqual(delete_indices(actions, 3), [3])
         self.assertEqual(delete_indices(actions, 1), [1])
         self.assertEqual(delete_indices(actions, 4), [])
-
-
-class CanMoveTest(unittest.TestCase):
-    def test_regular_rows_can_move_into_or_out_of_loops(self) -> None:
-        actions = [{"type": "text"}, system("loop_start"), {"type": "hotkey"}, system("loop_end")]
-        self.assertTrue(can_move(actions, 0, 1))
-        self.assertTrue(can_move(actions, 2, -1))
-        self.assertTrue(can_move(actions, 2, 1))
-        self.assertTrue(can_move(actions, 3, -1))
-
-    def test_loop_markers_can_swap_with_non_loop_rows(self) -> None:
-        actions = [system("loop_start"), {"type": "text"}, system("loop_end")]
-        self.assertTrue(can_move(actions, 0, 1))
-        self.assertTrue(can_move(actions, 2, -1))
-
-    def test_loop_markers_cannot_swap_with_each_other(self) -> None:
-        actions = [system("loop_start"), system("loop_end")]
-        self.assertFalse(can_move(actions, 0, 1))
-        self.assertFalse(can_move(actions, 1, -1))
-
-    def test_unmatched_loop_markers_follow_same_move_rule(self) -> None:
-        actions = [system("loop_start"), system("loop_start"), {"type": "text"}]
-        self.assertFalse(can_move(actions, 0, 1))
-        self.assertTrue(can_move(actions, 1, 1))
-        self.assertFalse(can_move(actions, 0, -1))
-        self.assertFalse(can_move(actions, 3, -1))
 
 
 class CanMoveBlockTest(unittest.TestCase):

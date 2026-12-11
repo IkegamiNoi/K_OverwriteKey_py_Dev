@@ -42,7 +42,6 @@ class KeymapEditDialog(tk.Toplevel):
         title: str,
         initial_key: str = "",
         initial_label: str = "",
-        validate: Callable[[dict], bool] | None = None,
         initial_grid_enabled: bool = False,
         initial_grid: dict | None = None,
         grid_editor_context: Callable[[], tuple[list[MonitorInfo], str, set[str]]] | None = None,
@@ -50,7 +49,6 @@ class KeymapEditDialog(tk.Toplevel):
     ):
         super().__init__(parent)
         self.parent = parent
-        self._validate = validate
         self.title(title)
         self.resizable(False, False)
         self.result = None
@@ -108,9 +106,6 @@ class KeymapEditDialog(tk.Toplevel):
             "label": (self.label_var.get() or "").strip(),
             "grid_enabled": bool(self.grid_enabled_var.get()),
         }
-        if self._validate is not None and not self._validate(result):
-            self.key_entry.focus_set()
-            return
         if self._grid_draft is not None:
             result["grid"] = deepcopy(self._grid_draft)
         self.result = result

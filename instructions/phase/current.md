@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
+- **アクティブなフェーズ = [phase 100](100_deferred_dead_code/phase.md)**（別タスク化候補のデッドコードの整理・直接改訂モード・挙動不変・正本の改訂なし）。
 - 直近の一連の作業の領域（phase 99）= 使われていないキー別フック `register_key_hook` の削除（infrastructure の `InputGateway`・両 OS の keyboard backend・挙動不変）。残件なし。
-  **次採番 = phase 100 / 暫定 75 / decisions 100 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 101 / 暫定 75 / decisions 101 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 99](99_dead_register_key_hook/phase.md)（2026-12-11・判断は [decisions_archive/99](../../.claude_data/state/decisions_archive/99_dead_register_key_hook.md)・refactor_check スキップ）。
 - その前の完了フェーズ = [phase 98](98_settings_out_of_keymap_set/phase.md)（2026-12-11・判断は [decisions_archive/98](../../.claude_data/state/decisions_archive/98_settings_out_of_keymap_set.md)・refactor_check 不要）。
@@ -20,7 +20,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`100_<topic>`**・decisions も **100**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`101_<topic>`**・decisions も **101**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`75_<topic>`**（74 = 構成セットの設定値を config.json へ移す・idea_91）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。

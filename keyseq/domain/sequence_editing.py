@@ -123,24 +123,6 @@ def delete_indices(actions: Sequence[Any], index: int) -> list[int]:
     return sorted((index, paired)) if paired is not None else [index]
 
 
-def can_move(actions: Sequence[Any], index: int, delta: int) -> bool:
-    """Allow one-row moves unless two loop markers would exchange positions."""
-    if index < 0 or index >= len(actions) or delta not in (-1, 1):
-        return False
-    other_index = index + delta
-    if other_index < 0 or other_index >= len(actions):
-        return False
-    return not (_is_loop_marker(actions[index]) and _is_loop_marker(actions[other_index]))
-
-
-def _is_loop_marker(action: Any) -> bool:
-    return (
-        isinstance(action, Mapping)
-        and action_type(action) == ACTION_TYPE_SYSTEM
-        and system_op(action) in (OP_LOOP_START, OP_LOOP_END)
-    )
-
-
 def can_move_block(
     actions: Sequence[Any], start: int, end: int, target_start: int
 ) -> bool:

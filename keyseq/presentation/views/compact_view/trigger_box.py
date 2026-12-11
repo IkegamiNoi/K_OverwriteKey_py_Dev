@@ -6,6 +6,7 @@ from keyseq.shared.i18n import tr
 from typing import TYPE_CHECKING
 
 from keyseq.presentation.listbox_utils import bind_listbox_click_selection_sync
+from keyseq.presentation.pane_width_rules import DEFAULT_LIST_CHARS
 from keyseq.presentation.views.full_view.call_view_frame import CallViewFrame
 from keyseq.presentation.views.compact_view.sequence_frame import CompactSequenceFrame
 
@@ -20,7 +21,7 @@ class CompactTriggerBox(ttk.LabelFrame):
 
         self._build_panes()
         tl_frame = self.trigger_frame
-        self.trigger_list = tk.Listbox(tl_frame, height=16, width=26, exportselection=False)
+        self.trigger_list = tk.Listbox(tl_frame, height=16, width=DEFAULT_LIST_CHARS, exportselection=False)
         self.trigger_list.pack(side="left", fill="both", expand=True)
         sb = ttk.Scrollbar(tl_frame, orient="vertical", command=self.trigger_list.yview)
         sb.pack(side="left", fill="y")
