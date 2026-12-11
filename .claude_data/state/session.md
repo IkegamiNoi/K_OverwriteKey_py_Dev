@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-12T00:27:51
+last_updated: 2026-12-12T01:38:04
 phase: **アクティブなフェーズなし（phase 103 は追加の task_03 まで完了）**。次採番 = phase 104 / 暫定 75 / decisions 104 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/zen-villani-e86299`。push はユーザー
@@ -15,11 +15,11 @@ focus: phase 103（ドイツ語の画面 + 目視で見つかった窓の大き�
 mode: completed
 
 ## last_action
-ts: 2026-12-12T00:27:51
-who: codex-delegating-implementer / reviewer / verifier / main
+ts: 2026-12-12T01:38:04
+who: main
 summary: |
-  phase 103 task_03 を完了。記録・取得で窓の大きさが変わらないようにし、選択欄の切れを直した。詳細は `decisions_archive/103_german_ui.md`。
-verified: compile clean / tests 2670・tests_ui 1673 とも失敗は既知のみ / smoke OK / reviewer の必須 1 件は反映済み（反映後は関係するモジュールと smoke だけ）
+  ユーザー指摘で「押下・解放」の欄（`action_key_hold_fields.py` の 3 つの枠）を左詰めにした（余った幅は右端の空の列で受ける）。テストを `tests_ui/test_fixed_hint.py` に追加。
+verified: 関係する tests_ui 4 モジュール 94 件 OK / 窓の大きさは不変 / reviewer 採用
 
 ## next_action
 - ユーザーの確認待ち: ①ドイツ語の画面の目視の残り（直したダイアログの大きさと選択欄を含む）②ローカルの main への取り込み（取り込みも push もユーザーが行う）。

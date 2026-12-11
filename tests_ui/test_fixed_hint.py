@@ -287,6 +287,30 @@ class FixedHintUiTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_key_hold_fields_stay_packed_to_the_left(self):
+        for language in ("ja", "en", "de"):
+            fix_language(language)
+            dialog = self._new_dialog(ActionDialog(
+                self.root, "Action", initial={"type": "key_hold", "button": "left", "x": 1, "y": 2}, mode="add",
+            ))
+            fields = dialog.key_hold_fields
+            # 対象がマウスボタンのときは隠れているキーの枠も、測るために出す。
+            fields.key_frame.grid()
+            dialog.update_idletasks()
+            for frame, columns in (
+                (fields.key_frame, 3), (fields.button_frame, 2), (fields.coordinates_frame, 4),
+            ):
+                for column in range(columns):
+                    needed = 0
+                    for widget in frame.grid_slaves(column=column):
+                        info = widget.grid_info()
+                        if int(info["columnspan"]) == 1:
+                            padx = info["padx"]
+                            padding = sum(padx) if isinstance(padx, tuple) else padx * 2
+                            needed = max(needed, widget.winfo_reqwidth() + padding)
+                    with self.subTest(language=language, frame=str(frame), column=column):
+                        self.assertEqual(frame.grid_bbox(column, 0)[2], needed)
+
 
 if __name__ == "__main__":
     unittest.main()

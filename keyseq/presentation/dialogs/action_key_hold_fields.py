@@ -86,6 +86,8 @@ class ActionKeyHoldFields:
 
         self.key_frame = ttk.Frame(self.frame)
         self.key_frame.grid(row=2, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        # 説明の行で広がった幅は右端の空の列で受け、欄は左に詰める（下の 2 つの枠も同じ）。
+        self.key_frame.grid_columnconfigure(3, weight=1)
         ttk.Label(self.key_frame, text=tr("action_dialog.key_hold.key_name")).grid(
             row=0, column=0, sticky="w",
         )
@@ -105,10 +107,11 @@ class ActionKeyHoldFields:
             tr("action_dialog.key_hold.recording_hint"),
             unknown_capture_key_hint_text(),
         ])
-        self.key_hint.grid(row=1, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self.key_hint.grid(row=1, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
         self.button_frame = ttk.Frame(self.frame)
         self.button_frame.grid(row=3, column=0, columnspan=2, sticky="we", pady=(8, 0))
+        self.button_frame.grid_columnconfigure(2, weight=1)
         ttk.Label(self.button_frame, text=tr("action_dialog.button")).grid(row=0, column=0, sticky="w")
         self.button_var = tk.StringVar(value=self._button_labels_by_code["left"])
         self.button_combo = ttk.Combobox(
@@ -122,9 +125,10 @@ class ActionKeyHoldFields:
         ttk.Checkbutton(
             self.button_frame, text=tr("action_dialog.coordinates.toggle"), variable=self.coordinates_var,
             command=self.sync_coordinates,
-        ).grid(row=1, column=0, columnspan=2, sticky="w", pady=(8, 0))
+        ).grid(row=1, column=0, columnspan=3, sticky="w", pady=(8, 0))
         self.coordinates_frame = ttk.Frame(self.button_frame)
         self.coordinates_frame.grid(row=2, column=0, columnspan=3, sticky="we", pady=(6, 0))
+        self.coordinates_frame.grid_columnconfigure(4, weight=1)
         ttk.Label(self.coordinates_frame, text=tr("action_dialog.mouse.axis_x")).grid(
             row=0, column=0, sticky="w",
         )
@@ -145,9 +149,9 @@ class ActionKeyHoldFields:
                 self.x_var, self.y_var, self.capture_button, self.capture_hint,
             ),
         )
-        self.capture_button.grid(row=1, column=0, columnspan=4, sticky="w", pady=(8, 0))
+        self.capture_button.grid(row=1, column=0, columnspan=5, sticky="w", pady=(8, 0))
         self.capture_hint = coordinate_capture_hint(self.coordinates_frame)
-        self.capture_hint.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        self.capture_hint.grid(row=2, column=0, columnspan=5, sticky="w", pady=(4, 0))
         self.repeat_var = tk.BooleanVar(value=True)
         self.repeat_frame = ttk.Frame(self.frame)
         self.repeat_frame.grid(row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
