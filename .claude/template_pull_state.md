@@ -76,6 +76,11 @@ template を直すか差分のままにするかは別途判断する。
   `current.md` はルーティングと次採番だけ（完了フェーズのリンクは直近 3 件）。追随した稼働ファイル = `.claude/skills/{refactor_check,phase_start,spec_draft}/SKILL.md`
   と `.claude/rules/task_execution.md`「フェーズ完了時」。template は `current.md` の各節へ追記する形のまま
 
+- **開始時の読み込みの削減（2026-12-11・ユーザー判断）**: 開始フックは環境 + `handoff.md` だけを注入（stdin の `cwd` へ移ってから読む。
+  `.claude/settings.json` + `save_mode/switch_files/` の全変種）/ `CLAUDE.md` の読込順序 → 必要になったら読む索引 /
+  `python_rules`・`implementation`・`file_organization_rules`・`spec_change_workflow` に `paths` frontmatter /
+  罠は `instructions/common/rules_detail/pitfalls/` へ / `save_state`・`save_handoff`・`init_project` の SKILL.md が追随
+
 **意図的差分ではないもの**: `.claude/rules/output_style.md`「委任量の抑制」節の例外と
 `.claude/rules/task_execution.md`「タスク開始時」節の調査エージェント記述は、template と同じ中立表記
 （output_style は 2026-11-23 に template 0a021d3 へ追随済み）。次回は「既反映」で扱う。

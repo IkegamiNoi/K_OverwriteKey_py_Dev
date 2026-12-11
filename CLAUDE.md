@@ -1,21 +1,32 @@
 # CLAUDE.md
 
-## ■ 読込順序（厳守）
+## ■ 読み込みの方針（厳守）
 
-セッション再開時は以下の順番で読む（**過去会話履歴は参照しない**）:
+開始時に渡るのは `handoff.md`（フックが注入）と本ファイル・常時ルールだけ。**これ以外は開始時に読まない**
+（過去会話履歴も参照しない）。依頼の内容が決まってから、下の索引で必要なものだけを読む。
+大きいファイル（`codebase_map.md` / `decisions.md` / `spec_detail/`）は `grep -n` で該当節を探し、その範囲だけ読む。
 
-1. `.claude_data/state/handoff.md` — 再開プロンプト（最優先）
-2. `.claude_data/state/session.md` — 現在状態スナップショット
-3. `.claude_data/state/decisions.md`（あれば） — 過去の判断履歴
-4. プロンプトで指定されたフェーズフォルダ配下のファイル
-5. `.claude/rules/` 配下の共通ポリシー
+### 必要になったら読む索引
 
-フェーズフォルダは `instructions/phase/` を起点とする。
-`instructions/phase/current.md` を参照して現在やるべきフェーズがどれか判別する。
-プロンプトの指定と `instructions/phase/current.md` の内容が異なった場合ユーザーへ確認する。
+| 知りたいこと・やること | 読む場所 |
+|---|---|
+| 中断した作業の続き | `.claude_data/state/session.md` |
+| フェーズの作業・次採番・次フェーズ候補 | `instructions/phase/current.md` → 指定された `phase.md` → 対象のタスク定義 |
+| 過去フェーズの残件 | `instructions/phase/residuals.md` |
+| 過去の判断 | `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` |
+| idea / 別タスク化候補 | `instructions/backlog/INDEX.md` / `deferred_tasks.md` |
+| アプリの概要 / コードの場所 | `instructions/common/app_overview.md` / `codebase_map.md` の該当節 |
+| 仕様（正本） | `instructions/common/spec_detail/` の該当ファイル（画面の文言は `ui_terms.md`） |
+| テストを書く・流す前 | `instructions/common/rules_detail/pitfalls/testing.md` |
+| 全体テストの結果が退行か判定する | `pitfalls/test_baseline.md` |
+| Tk・フォーカス・キー入力に触る前 | `pitfalls/tk_gui.md` |
+| 画面の文言を足す・変える前 | `pitfalls/ui_text.md` |
+| 保存・設定・パス・ConfigService に触る前 | `pitfalls/app_design.md` |
+| Codex へ依頼する前・差分を受け取ったとき | `pitfalls/codex.md`（操作の不調は `rules_detail/codex_operations.md`） |
+| 長い heredoc・sed・改行コードを扱うとき | `pitfalls/shell_git.md` |
+| `.claude/` ・ 本ファイルの編集 | `.claude_data/modes/README.md`（モデル ID の更新は `/model_update`） |
 
-アプリ全体仕様は `instructions/common/` 配下に格納されている。
-各フェーズフォルダの `instructions/phase/XXX/phase.md` から必要に応じて参照すること。
+プロンプトの指定と `instructions/phase/current.md` の内容が異なった場合はユーザーへ確認する。
 
 ---
 
@@ -81,7 +92,9 @@
 
 ## ■ 共通ルール参照
 
-`.claude/rules/` 配下は毎セッション自動読込されるため**要点版**として維持する。
+`.claude/rules/` 配下は自動読込されるため**要点版**として維持する。
+下の一覧で「条件付き」と書いたものは、frontmatter の `paths` に合うファイルを Read / Edit / Write したときだけ読み込まれる。
+**`sed` / `grep` で済ませて読み込まれていないまま編集・起票に入るときは、先にそのルールを Read する。**
 外出しした詳細（例・テンプレート・手順詳説）は `instructions/common/rules_detail/` に置き、
 必要時のみ読む（要点版が規範の正）。
 
@@ -91,12 +104,12 @@
 
 - `.claude/rules/agent_selection.md` — メイン/サブエージェントの分担（実装エージェントの既定とフォールバック / 起票=メイン + 調査=調査エージェント〔既定はモードごとに同ファイルが定義〕 / 統合確認・メトリクス収集=verifier / レビューのタイミング別使い分け。構成は `.claude_data/modes/agent_mode/` の登録モードで切り替え）
 - `.claude/rules/anti_patterns.md`
-- `.claude/rules/file_organization_rules.md` — ファイル配置・肥大化対策（分割時の親フォルダ方式 / 昇格ルール / 恒久互換レイヤー禁止）
-- `.claude/rules/python_rules.md` — 言語別ルール（Python）
-- `.claude/rules/implementation.md` — 実装ポリシー
+- `.claude/rules/file_organization_rules.md` — 条件付き・ファイル配置・肥大化対策（分割時の親フォルダ方式 / 昇格ルール / 恒久互換レイヤー禁止）
+- `.claude/rules/python_rules.md` — 条件付き・言語別ルール（Python）
+- `.claude/rules/implementation.md` — 条件付き・実装ポリシー
 - `.claude/rules/output_style.md` — 応答・進捗報告・文書分量・委任量の作法（出力の量と形）
 - `.claude/rules/review.md`
-- `.claude/rules/spec_change_workflow.md` — 仕様変更は2モード（直接改訂 / 暫定仕様先行）。多岐・探索的なら暫定仕様書から（境界は同ファイル「モードの選択」節）
+- `.claude/rules/spec_change_workflow.md` — 条件付き（仕様書・フェーズ文書）・仕様変更は2モード（直接改訂 / 暫定仕様先行）。多岐・探索的なら暫定仕様書から（境界は同ファイル「モードの選択」節）
 - `.claude/rules/task_execution.md`
 
 ---

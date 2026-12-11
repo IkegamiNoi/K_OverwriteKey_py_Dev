@@ -1,3 +1,11 @@
+---
+paths:
+  - "keyseq/**"
+  - "tests/**"
+  - "tests_ui/**"
+  - "main.py"
+---
+
 # 実装ガイド
 
 ## UI（tkinter）

@@ -23,7 +23,10 @@ description: 直前のやりとりから .claude_data/state/session.md を更新
   - サマリは「実施内容」「ユーザー判断」「reviewer 判定」「完了判定」など最大 5 セクション程度で完結させる
 - `last_action.result_files` は **最新 1 ターン分のみ** を保持する。`last_action_result_files (<過去 task> で touched)` のようなセクションを残してはならない
 - `next_action` は最新のみ。「（以下は前タスクの next_action 履歴）」のようなセクションは作らない
-- `resume_hints` は次フェーズ着手に必要な事項のみ残す。完了済みフェーズに固有の hints は積極的に削る
+- `resume_hints` は今の作業の続きに必要な事項のみ（**5 件まで**）。完了済みフェーズに固有の hints は削る
+- **罠・傾向・テストの既知の失敗は session.md に書かない**。`instructions/common/rules_detail/pitfalls/<話題>.md` の
+  該当節へ 1〜2 行で足す（同じ趣旨の行があれば書き換える）
+- session.md 全体は **3,000 文字以内**（`wc -m` は環境により byte 数になるため python の `len` で数える）
 - **完了フェーズの進捗詳細（`### phase NN 進捗` 等の節）は、そのフェーズのアーカイブ化
   （`decisions_archive/<phase>.md` 作成）が済んだら session.md から削除する**。session.md に残す
   完了フェーズの言及は「直近 1 件の 1 行要約 + アーカイブへの参照」まで（handoff.md の

@@ -78,17 +78,16 @@ description: テンプレートからプロジェクトを初期化する（対�
 各ファイルについて、テンプレート由来のメタ指示行・例示ブロックを削除し、プロジェクト固有内容に置換する。
 
 #### `.claude_data/state/handoff.md`
-- 「## 最初に確認するコマンド」内の `> プロジェクトに応じて〜` 注釈ブロックと `# Flutter プロジェクト` 等の例示ブロックを削除
-- 採用言語に対応する実コマンド（例: `flutter analyze 2>&1 | tail -5` / `flutter test 2>&1 | tail -3`）に置換
+- 「## 常に守ること」を、このプロジェクトの全作業に効く規則だけに書き換える（確認コマンドは書かない）
 - 「## 現在の作業の 1 行サマリ」の `> session.md.current.focus を参照` はそのまま保持（session.md 更新で自然に埋まる）
 
 #### `.claude/skills/save_state/SKILL.md`
 - 「## チェックコマンド（参考・EDIT REQUIRED）」節の注釈ブロックを、採用言語の実コマンドに置換
 - 残す内容は汎用なのでそれ以外は基本そのまま
 
-#### `.claude/skills/save_handoff/SKILL.md`
-- 「## 最初に確認するコマンド（EDIT REQUIRED）」節の注釈ブロックを、採用言語の実コマンドの
-  固定テンプレに置換（導入されていないツールは「スキップしてよい」と明記）
+#### `instructions/common/rules_detail/pitfalls/test_baseline.md`
+- 「## 実行コマンド」節を、採用言語の静的解析・テストの実コマンドに置換
+  （導入されていないツールは「スキップしてよい」と明記）
 
 #### `.claude/rules/implementation.md`
 - 冒頭の `# ========================================` ブロック（`EDIT REQUIRED` コメント）を削除

@@ -1,3 +1,11 @@
+---
+paths:
+  - "instructions/common/**"
+  - "instructions/history/**"
+  - "instructions/phase/**"
+  - "samples/**"
+---
+
 # 仕様変更ワークフロー（要点版）
 
 `instructions/common/`（特に `spec_detail/`）の仕様書と実装の乖離、または新しい仕様判断が

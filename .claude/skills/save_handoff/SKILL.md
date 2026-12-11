@@ -12,37 +12,28 @@ handoff.md は session.md を唯一の入力にするため、**生成前に ses
 - stale（陳腐化）と bloat（肥大化）は同じ扱い: どちらも「先に session.md を正す → それから handoff を作る」。
 - **stale な session.md からは絶対に handoff を生成しない**（古いフェーズ情報が次セッションへ伝播し事故になる）。
 
-## 含める内容
-1. 「過去の会話履歴は参照しない」明示
-2. プロジェクト概要（言語 / フレームワーク / アーキテクチャ / `instructions/common/app_overview.md` 参照）
-3. 再開手順（読むファイルの順番）
-4. 現在の作業の 1 行サマリ（`session.md.current.focus` を写す）
-5. 最初に確認するコマンド（下記）
-6. 注意点・blockers（`session.md.blockers` から）
+## 含める内容（この節だけで構成する）
+1. 「過去の会話履歴は参照しない・必要になったファイルだけを読む」の 1 行
+2. 現在の作業の 1 行サマリ（`session.md.current.focus` を写す）
+3. 次アクション（`session.md.next_action` から。未完了のタスクがあればタスク定義のパスを書く）
+4. blockers（`session.md.blockers` から）
+5. 「常に守ること」（既存の行を維持する。全作業に効くものだけ）
 
 ### 肥大化防止（厳守）
 
-handoff.md はセッション開始フックで毎回全文注入される固定費のため、以下の上限を守る。
+handoff.md は開始フックで毎回全文が注入される。**フック出力は 10,000 文字を超えると先頭 2,000 文字しか渡らない**ため:
 
-- **完了フェーズの列挙は直近 3 件まで**。それ以前は「`decisions.md`「アーカイブ索引」+
-  `decisions_archive/<phase>.md` 参照」の 1 行に置き換える（コミットハッシュの列挙もしない）
-- 「直前フェーズの要点」は**直近 1 フェーズ分のみ**。旧フェーズの要点節は再生成時に削除する
-- 既存 handoff.md の構造踏襲（下記ルール）より本上限が優先。踏襲元が上限超過していたら削って生成する
-
-## 最初に確認するコマンド（EDIT REQUIRED）
-> プロジェクト初期化時に、このプロジェクトの静的解析・テストコマンドを固定テンプレとして
-> ここに記載する。導入されていないツールは「スキップしてよい」と明記する。
-> 例（Python）:
-> ```bash
-> python -m compileall -q src                       # 構文チェック
-> python -m ruff check src   2>&1 | tail -10        # 静的解析（未導入: スキップしてよい）
-> python -m pytest -q        2>&1 | tail -10        # テスト（未導入: スキップしてよい）
-> ```
+- **全体で 1,500 文字以内**。超えたら下の置き場へ移してから生成する
+- 次のものは handoff.md に書かない（置き場が正）:
+  - 罠・傾向・Codex の癖 → `instructions/common/rules_detail/pitfalls/<話題>.md`
+  - 確認コマンド・テスト結果・既知の失敗 → `pitfalls/test_baseline.md`（最新の実測は上書き）
+  - 完了フェーズの要点・残件 → `decisions_archive/<phase>.md`・`instructions/phase/residuals.md`
+  - ファイルの探し方 → `CLAUDE.md`「必要になったら読む索引」
+  - 次採番 → `instructions/phase/current.md`
 
 ## ルール
 - 既存の `handoff.md` を Read して構造を踏襲
 - 機械的な再生成で十分（過剰に手を入れない）
-- `session.md.last_action.verified` を参照して、ハンドオフ側でも同じキーを使うよう揃える
 - 出力後、変更があれば 1 行で要約
 - session.md の最新化（stale / bloat の是正）は冒頭「## 前提（厳守）」に統合。入力が現状を反映していることを必ず先に担保する
 
