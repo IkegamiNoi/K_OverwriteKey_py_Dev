@@ -122,7 +122,7 @@ class UiLanguageTest(unittest.TestCase):
             for index in range(language_menu.index("end") + 1)
         ]
         self.assertEqual(items, [(name, code) for code, name in available_languages()])
-        self.assertEqual([label for label, _code in items], ["日本語", "English"])
+        self.assertEqual([label for label, _code in items][:2], ["日本語", "English"])
         self.assertTrue(all(language_menu.type(index) == "radiobutton"
                             for index in range(language_menu.index("end") + 1)))
         self.assertEqual(self.app.ui_vars.ui_language_var.get(), "ja")

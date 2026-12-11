@@ -2,6 +2,7 @@ import ast
 import tempfile
 import unittest
 from dataclasses import FrozenInstanceError
+from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,16 +10,18 @@ from keyseq.presentation.config_paths import ConfigPaths
 from keyseq.presentation.keyboard_layouts import load_layout_from_json
 from keyseq.presentation.welcome import (
     LANGUAGE_LAYOUT_IDS, WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id,
-    external_layout_entries, is_first_launch, run_first_launch_welcome,
+    external_layout_entries, is_first_launch, run_first_launch_welcome, welcome_layouts,
 )
+from keyseq.presentation.welcome.welcome_result import WelcomeLayout
 from keyseq.shared.i18n import available_languages
 
 
 class FirstLaunchTest(unittest.TestCase):
     def test_estimate_layout_id(self):
         for language, expected in (("ja", "jis"), ("en", "us_tkl"), ("zz", "us_tkl")):
-            with self.subTest(language=language):
-                self.assertEqual(estimate_layout_id(language), expected)
+            for platform_key in ("win32", "darwin"):
+                with self.subTest(language=language, platform_key=platform_key):
+                    self.assertEqual(estimate_layout_id(language, platform_key), expected)
 
     def test_first_launch_requires_both_startup_paths_to_be_absent(self):
         for existing in (None, "config/config.json", "settings/startup.json"):
@@ -35,8 +38,8 @@ class FirstLaunchTest(unittest.TestCase):
 
     def test_run_waits_for_window_opened_in_current_language(self):
         # 窓（Tk）は作らずに、窓を今の言語で開き、閉じるまで待って結果を返すことを確かめる。
-        for language in ("ja", "en"):
-            expected = WelcomeResult(language, estimate_layout_id(language), "sample")
+        for language, platform_key in product(("ja", "en"), ("win32", "darwin")):
+            expected = WelcomeResult(language, estimate_layout_id(language, platform_key), "sample")
             opened = []
 
             class FakeWindow:
@@ -52,7 +55,7 @@ class FirstLaunchTest(unittest.TestCase):
                     self.waited.append(window)
 
             app = FakeApp()
-            with self.subTest(language=language), patch(
+            with self.subTest(language=language, platform_key=platform_key), patch(
                 "keyseq.presentation.welcome.first_launch.current_language", return_value=language,
             ), patch("keyseq.presentation.welcome.first_launch.WelcomeWindow", FakeWindow):
                 result = run_first_launch_welcome(app)
@@ -85,7 +88,10 @@ class FirstLaunchTest(unittest.TestCase):
             with self.subTest(language=language):
                 self.assertIn(language, languages)
                 self.assertIn(layout_id, layout_ids)
-                self.assertEqual(estimate_layout_id(language), layout_id)
+                layout = next(row for row in WELCOME_LAYOUTS if row.layout_id == layout_id)
+                for platform_key in layout.platforms:
+                    with self.subTest(platform_key=platform_key):
+                        self.assertEqual(estimate_layout_id(language, platform_key), layout_id)
         for layout in WELCOME_LAYOUTS:
             with self.subTest(layout_id=layout.layout_id):
                 with self.assertRaises(FrozenInstanceError):
@@ -123,3 +129,27 @@ class FirstLaunchTest(unittest.TestCase):
                 for platform, names in packaged_names.items():
                     with self.subTest(platform=platform):
                         self.assertIn(path.name, names)
+
+    def test_welcome_layout_platforms_are_valid(self):
+        for layout in WELCOME_LAYOUTS:
+            with self.subTest(layout_id=layout.layout_id):
+                self.assertTrue(layout.platforms)
+                self.assertTrue(set(layout.platforms) <= {"win32", "darwin"})
+                if layout.layout_id == "us_tkl":
+                    self.assertEqual(set(layout.platforms), {"win32", "darwin"})
+                elif layout.layout_id != "jis":
+                    self.assertEqual(layout.platforms, ("win32",))
+        for platform_key in ("win32", "darwin"):
+            with self.subTest(platform_key=platform_key):
+                self.assertIn("us_tkl", [row.layout_id for row in welcome_layouts(platform_key)])
+
+    def test_windows_only_layout_is_filtered_and_estimated_by_platform(self):
+        windows_layout = WelcomeLayout("windows_only", "Windows only", platforms=("win32",))
+        layouts = (*WELCOME_LAYOUTS, windows_layout)
+        mappings = {**LANGUAGE_LAYOUT_IDS, "zz": windows_layout.layout_id}
+        with patch("keyseq.presentation.welcome.welcome_result.WELCOME_LAYOUTS", layouts), \
+                patch("keyseq.presentation.welcome.welcome_result.LANGUAGE_LAYOUT_IDS", mappings):
+            self.assertEqual(welcome_layouts("win32"), layouts)
+            self.assertEqual(welcome_layouts("darwin"), WELCOME_LAYOUTS)
+            self.assertEqual(estimate_layout_id("zz", "win32"), windows_layout.layout_id)
+            self.assertEqual(estimate_layout_id("zz", "darwin"), "us_tkl")

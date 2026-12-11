@@ -1064,7 +1064,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
 仕様は `spec_detail/features.md` §4.6「Welcome」/ `data_schema.md` §5.14。
 
 - `main.py` → `App(first_launch_welcome=True)`。`app.py` の `_prepare_first_launch`（テーマの後・Welcome の結果の適用とサンプルの書き出し）/ `_finish_first_launch`（読込の後・空で始める・起動設定の書き出し・`deiconify`）
-- `presentation/welcome/`: `welcome_window.py`（`WelcomeWindow`。`reopen` で初回 / 再表示を切り替え・文言は `tr_in`）/ `first_launch.py`（`is_first_launch` / `run_first_launch_welcome` / `open_welcome_again`〔フックの停止・再開〕）/ `welcome_result.py`（`WelcomeResult`・`estimate_layout_id`）
+- `presentation/welcome/`: `welcome_window.py`（`WelcomeWindow`。`reopen` で初回 / 再表示を切り替え・文言は `tr_in`）/ `first_launch.py`（`is_first_launch` / `run_first_launch_welcome` / `open_welcome_again`〔フックの停止・再開〕）/ `welcome_result.py`（`WelcomeResult`・配列の表 `WELCOME_LAYOUTS`〔id・表示名・見本のパス・使える OS `platforms`〕・`welcome_layouts(platform_key)`〔その OS で使えるもの〕・言語との対応 `LANGUAGE_LAYOUT_IDS`・`estimate_layout_id(language, platform_key)`・`external_layout_entries`〔起動設定に登録する配列〕・phase 102）
 - `application/config_service/sample_install.py`: `install_sample`（`SampleInstallResult.status` = written / existing / incomplete / failed）/ `check_sample_complete` / `sample_keymap_set_path`。書き出し先は `config/user/`（`SAMPLE_DIR = "user"`・phase 77）。構成セットが無いときは `_find_conflicting_children` が `save_plan_execution.preview_child_payloads`（書き込みなしで子の `(path, payload)` を書く順に返す）と既存ファイルを照合し、中身の違う子があれば書かずに incomplete。保存は `save_runtime_data(..., write_startup_entry=False)`。`orphan_scan.py` は旧サンプルの `config/sample/keymap_sets` を参照元に含める（残す）
 - `domain/config.py`: `build_base_config(profile)` / `build_sample_config(profile)` / `normalize_identifier`（profile の既定は `WINDOWS_DEFAULT_PROFILE`・`domain/default_profile.py`）。`keymap_set_io.py`: `start_empty`・`restore_default(parent=None)`（配列を保つ）
 
@@ -1162,7 +1162,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
   `available_languages()`（`locales/` の読めたファイル・`ja`・`en`・コード順）/ `resolve_language(value)`（一覧に無ければ `en`）/ `set_language` / `current_language`。
   カタログはモジュール内に 1 つ・遅延読込・ロックで保護。言語を決める前の `tr` は `ja`。探す順 = 選んだ言語 → `en` → `ja` → キー（キーごとに 1 回 warning）。
   テスト用 = `fix_language(code)`（以後 `set_language` を無視）/ `reset_for_tests(locales_dir)`（locales の場所を差し替える口は今これだけ）。
-- **`locales/ja.json` / `en.json`**: `_meta.name` + 文言キー（`<領域>.<画面や部品>.<用途>`）。`ja.json` がキーの正で、`en.json` も全キー・同じ差し込み名を持つ（`tests/test_i18n.py`）。
+- **`locales/ja.json` / `en.json`**: `_meta.name` + 文言キー（`<領域>.<画面や部品>.<用途>`）。`ja.json` がキーの正で、ほかの全言語も全キー・同じ差し込み名を持つ（`tests/test_i18n.py` が `locales/` の全ファイルを検査）。言語を足す手順 = `rules_detail/add_language.md`（phase 102）。
 - **App**: `__init__` で起動設定を読んだ直後・画面を作る前に `set_language(resolve_language(ui_language))`。読込失敗の警告はその後に出す。
   `set_ui_language(code)`（メニューから）= 保存済みと同じなら何もしない / `startup_io.write_startup({"ui_language": code})`・失敗したら `ui_vars.ui_language_var` を戻す /
   `choice_dialog.ask_choice` で選んだ言語の知らせ（「今すぐ再起動」/「あとで」）。`restart()` = `restart_requested` を立てて `on_close()`、窓が残った（キャンセル）なら下ろす。

@@ -2,13 +2,17 @@
 
 import tkinter as tk
 import unittest
+from dataclasses import replace
 from unittest.mock import patch
 
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.help.help_content import HelpContent, HelpLoadResult
 from keyseq.presentation.modal import grab_modal
 from keyseq.presentation.welcome.first_launch import run_first_launch_welcome
-from keyseq.presentation.welcome.welcome_result import WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id
+from keyseq.presentation.welcome.welcome_result import (
+    LANGUAGE_LAYOUT_IDS, WELCOME_LAYOUTS, WelcomeLayout, WelcomeResult,
+    estimate_layout_id, welcome_layouts,
+)
 from keyseq.presentation.welcome.welcome_window import WelcomeWindow
 from keyseq.shared.i18n import catalog, current_language, fix_language, tr_in
 from tests_ui.escape_delivery import send_escape
@@ -54,11 +58,14 @@ class WelcomeWindowUiTest(unittest.TestCase):
             with self.subTest(language=language):
                 window = self._window(language)
                 self.assertEqual(window.language, language)
-                self.assertEqual(window.layout_var.get(), estimate_layout_id(language))
+                self.assertEqual(window.layout_var.get(),
+                                 estimate_layout_id(language, get_backend().platform_key))
                 self.assertEqual(window.layout_combo.get(), "JIS" if language == "ja" else "US TKL")
                 self.assertEqual(str(window.layout_combo.cget("state")), "readonly")
                 choices = tuple(window.layout_combo.cget("values"))
-                self.assertEqual(choices, tuple(layout.display_name for layout in WELCOME_LAYOUTS))
+                self.assertEqual(choices, tuple(
+                    layout.display_name for layout in welcome_layouts(get_backend().platform_key)
+                ))
                 self.assertEqual(choices[:2], ("US TKL", "JIS"))
                 self.assertEqual(window.start_var.get(), "sample")
                 self.assertEqual(window.language_combo.get(), dict(window._languages)[language])
@@ -327,3 +334,28 @@ class WelcomeWindowUiTest(unittest.TestCase):
                                   tr_in(language, f"welcome.usage.{suffix}"))
                 self.assertIn(tr_in(language, "hook_button.start"),
                               tr_in(language, "welcome.sample_description"))
+
+    def test_windows_only_layout_choices_and_language_estimate_follow_platform(self):
+        windows_layout = WelcomeLayout("windows_only", "Windows only", platforms=("win32",))
+        layouts = (*WELCOME_LAYOUTS, windows_layout)
+        mappings = {**LANGUAGE_LAYOUT_IDS, "ja": windows_layout.layout_id}
+        backend = get_backend()
+        with patch("keyseq.presentation.welcome.welcome_result.WELCOME_LAYOUTS", layouts), \
+                patch("keyseq.presentation.welcome.welcome_result.LANGUAGE_LAYOUT_IDS", mappings):
+            for platform_key in ("darwin", "win32"):
+                with self.subTest(platform_key=platform_key), patch(
+                    "keyseq.presentation.welcome.welcome_window.get_backend",
+                    return_value=replace(backend, platform_key=platform_key),
+                ) as get_window_backend:
+                    window = self._window("en")
+                    expected_layouts = layouts if platform_key == "win32" else WELCOME_LAYOUTS
+                    self.assertEqual(tuple(window.layout_combo.cget("values")),
+                                     tuple(row.display_name for row in expected_layouts))
+                    self.assertEqual(window.layout_var.get(), "us_tkl")
+                    self._language(window, "ja")
+                    expected_id = windows_layout.layout_id if platform_key == "win32" else "us_tkl"
+                    self.assertEqual(window.layout_var.get(), expected_id)
+                    self.assertEqual(tuple(window.layout_combo.cget("values")),
+                                     tuple(row.display_name for row in expected_layouts))
+                    get_window_backend.assert_called_once_with()
+                    window.destroy()

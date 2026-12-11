@@ -3,6 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
+from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation import tk_platform
 from keyseq.presentation.help.grab_handoff import install_grab_handoff
 from keyseq.presentation.help.help_content import load_help_content
@@ -10,7 +11,7 @@ from keyseq.presentation.help.help_window import HelpWindow
 from keyseq.presentation.modal import grab_modal
 from keyseq.shared.i18n import available_languages, tr_in
 
-from .welcome_result import WELCOME_LAYOUTS, WelcomeResult, estimate_layout_id
+from .welcome_result import WelcomeResult, estimate_layout_id, welcome_layouts
 
 
 class WelcomeWindow(tk.Toplevel):
@@ -19,9 +20,13 @@ class WelcomeWindow(tk.Toplevel):
         self.reopen = reopen
         self.language = language
         self._languages = available_languages()
-        self._layouts = tuple((layout.layout_id, layout.display_name) for layout in WELCOME_LAYOUTS)
+        self._platform_key = get_backend().platform_key
+        self._layouts = tuple(
+            (layout.layout_id, layout.display_name)
+            for layout in welcome_layouts(self._platform_key)
+        )
         self._layout_touched = False
-        self.layout_var = tk.StringVar(self, value=estimate_layout_id(language))
+        self.layout_var = tk.StringVar(self, value=estimate_layout_id(language, self._platform_key))
         self.start_var = tk.StringVar(self, value="sample")
         self.result = WelcomeResult(language, self.layout_var.get(), "sample")
         self._help_window: HelpWindow | None = None
@@ -154,7 +159,7 @@ class WelcomeWindow(tk.Toplevel):
     def _change_language(self, _event: tk.Event) -> None:
         self.language = self._languages[self.language_combo.current()][0]
         if not self._layout_touched:
-            self.layout_var.set(estimate_layout_id(self.language))
+            self.layout_var.set(estimate_layout_id(self.language, self._platform_key))
         self._build_content()
         self.language_combo.focus_set()
 

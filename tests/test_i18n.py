@@ -281,6 +281,12 @@ class I18nTest(unittest.TestCase):
                     catalog_translation_issues(source, translated, set()),
                 )
 
+    def test_bundled_language_menu_label_is_english_in_every_language(self) -> None:
+        reset_for_tests()
+        for language, _ in available_languages():
+            with self.subTest(language=language):
+                self.assertEqual(tr_in(language, "menu.settings.language"), "Language")
+
 
 if __name__ == "__main__":
     unittest.main()

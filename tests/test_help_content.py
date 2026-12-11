@@ -57,6 +57,29 @@ def has_kana(value: str) -> bool:
     return re.search(r"[\u3040-\u30fa\u30fd-\u30ff\u31f0-\u31ff\uff66-\uff9f]", value) is not None
 
 
+def empty_help_strings(content: HelpContent) -> list[str]:
+    """Return locations whose title, paragraph, or list text is empty or whitespace."""
+    issues: list[str] = []
+    for tab_name, groups in (("guide", content.guide), ("faq", content.faq)):
+        for group in groups:
+            if not group.title.strip():
+                issues.append(f"{tab_name}.{group.id}.title")
+            for item in group.items:
+                item_path = f"{tab_name}.{group.id}.{item.id}"
+                if not item.title.strip():
+                    issues.append(f"{item_path}.title")
+                for index, block in enumerate(item.body):
+                    if block.kind == "p" and not block.text.strip():
+                        issues.append(f"{item_path}.body[{index}].text")
+                    if block.kind == "list":
+                        for entry_index, text in enumerate(block.items):
+                            if not text.strip():
+                                issues.append(
+                                    f"{item_path}.body[{index}].items[{entry_index}]"
+                                )
+    return issues
+
+
 class HelpContentTest(unittest.TestCase):
     def test_dialog_targets_exist_in_bundled_guide(self) -> None:
         result = load_help_content()
@@ -396,6 +419,30 @@ class HelpContentTest(unittest.TestCase):
     def test_kana_check_detects_small_invalid_text(self) -> None:
         self.assertTrue(has_kana("ほぞん"))
         self.assertFalse(has_kana("保存・终止"))
+
+    def test_all_bundled_help_strings_are_nonempty(self) -> None:
+        for language, _ in available_languages():
+            with self.subTest(language=language):
+                result = load_help_content(help_content_path(language))
+                self.assertEqual(result.error, "")
+                self.assertIsNotNone(result.content)
+                assert result.content is not None
+                self.assertEqual(empty_help_strings(result.content), [])
+
+    def test_empty_help_string_check_detects_paragraph_and_list_blanks(self) -> None:
+        def content(block: HelpBlock) -> HelpContent:
+            return HelpContent((HelpCategory("g", "見出し", (
+                HelpItem("g.x", "項目", (block,)),
+            )),), ())
+
+        self.assertEqual(
+            empty_help_strings(content(HelpBlock("p", "  "))),
+            ["guide.g.g.x.body[0].text"],
+        )
+        self.assertEqual(
+            empty_help_strings(content(HelpBlock("list", items=("記載", "\t")))),
+            ["guide.g.g.x.body[0].items[1]"],
+        )
 
 
 if __name__ == "__main__":
