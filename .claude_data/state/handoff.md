@@ -6,6 +6,7 @@
 phase 99（使われていないキー別フック `register_key_hook` の削除・idea_31）完了。アクティブなフェーズなし・次フェーズ未確定。
 
 ## 次アクション
+- 毎回の発言で注入される「セッション状態」が、この worktree の `session.md` と同じ内容かを確かめる（2026-12-11 にフックを修正）。古ければ、メイン側の `.claude/settings.json` に修正が入っているかを見る。確認できたらこの行を消す。
 - 次フェーズをユーザーに確認する。不具合で直した方がよい順 = idea_45・75・82・70・48（2026-12-11 の分類）。ほかの候補は `instructions/phase/current.md`「次フェーズ候補」と `instructions/backlog/INDEX.md`。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
 
 ## blockers
