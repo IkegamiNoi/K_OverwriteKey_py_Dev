@@ -165,27 +165,6 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         panel.refresh_triggers.assert_called_once_with()
         panel.refresh_actions.assert_called_once_with()
 
-    def test_set_selection_refreshes_without_persist(self):
-        controller = self._controller()
-
-        result = controller.set_keyboard_layout_selection("external")
-
-        self.assertTrue(result)
-        self._assert_refreshed_once(controller._app.trigger_panel)
-
-    def test_set_selection_does_not_write_environment_settings(self):
-        controller = self._controller()
-        writer = controller._app.startup_io.write_environment_settings
-        writer({"keyboard_layout": "default"})
-        writer.assert_called_once_with({"keyboard_layout": "default"})
-        writer.reset_mock()
-
-        result = controller.set_keyboard_layout_selection("default")
-
-        self.assertTrue(result)
-        controller._app.startup_io.write_environment_settings.assert_not_called()
-        self._assert_refreshed_once(controller._app.trigger_panel)
-
     def test_dropdown_selection_refreshes_after_reload(self):
         controller = self._controller()
         controller._app.ui_vars.keyboard_layout_var.get = Mock(return_value="Default")
@@ -367,11 +346,13 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         controller.refresh_keyboard_window.assert_not_called()
         self.assertEqual(order, ["persist", "reload", "refresh"])
 
-    def test_set_selection_refreshes_keyboard_once_without_trigger_panel(self):
+    def test_dropdown_selection_refreshes_keyboard_once_without_trigger_panel(self):
         controller = self._controller()
         del controller._app.trigger_panel
+        controller._keyboard_layout_display_to_id["External"] = "external"
+        controller._app.ui_vars.keyboard_layout_var.get.return_value = "External"
 
-        result = controller.set_keyboard_layout_selection("external")
+        result = controller.on_keyboard_layout_selected()
 
         self.assertTrue(result)
         self.assertEqual(controller._app.data["keyboard_layout"], "external")
@@ -409,23 +390,6 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
 
         collect.assert_called_once_with([], base_dir="")
         controller.sync_keyboard_layout_controls.assert_called_once_with(refresh_window=False)
-        controller.refresh_keyboard_window.assert_not_called()
-        controller._app.trigger_panel.refresh_triggers.assert_not_called()
-        controller._app.trigger_panel.refresh_actions.assert_not_called()
-
-    def test_set_selection_can_skip_refresh_without_writing_environment_settings(self):
-        controller = self._controller()
-        writer = controller._app.startup_io.write_environment_settings
-        writer({"keyboard_layout": "default"})
-        writer.assert_called_once_with({"keyboard_layout": "default"})
-        writer.reset_mock()
-
-        result = controller.set_keyboard_layout_selection("external", refresh=False)
-
-        self.assertTrue(result)
-        self.assertEqual(controller._app.data["keyboard_layout"], "external")
-        controller._refresh_active_layout.assert_called_once_with()
-        controller._app.startup_io.write_environment_settings.assert_not_called()
         controller.refresh_keyboard_window.assert_not_called()
         controller._app.trigger_panel.refresh_triggers.assert_not_called()
         controller._app.trigger_panel.refresh_actions.assert_not_called()
@@ -530,7 +494,8 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             return_value=backend,
         ):
             controller._app.set_flash_underlay.reset_mock()
-            controller.set_keyboard_layout_selection("invalid")
+            controller._app.data["keyboard_layout"] = "invalid"
+            controller.sync_keyboard_layout_controls()
 
             controller._app.set_flash_underlay.assert_called_once()
             warning = controller._app.set_flash_underlay.call_args.args[0]
@@ -546,7 +511,8 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             self.assertIn("Invalid value", warning)
 
             controller._app.set_flash_underlay.reset_mock()
-            controller.set_keyboard_layout_selection("normal")
+            controller._app.data["keyboard_layout"] = "normal"
+            controller.sync_keyboard_layout_controls()
 
         controller._app.set_flash_underlay.assert_called_once_with("")
 
@@ -674,9 +640,11 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             "keyseq.presentation.controllers.layout_controller.get_backend",
             return_value=backend,
         ):
-            controller.set_keyboard_layout_selection("normal")
+            controller._app.data["keyboard_layout"] = "normal"
+            controller.sync_keyboard_layout_controls()
             self.assertEqual(controller.current_key_symbols(), {"-": "−"})
-            controller.set_keyboard_layout_selection("invalid")
+            controller._app.data["keyboard_layout"] = "invalid"
+            controller.sync_keyboard_layout_controls()
             self.assertEqual(controller.current_key_symbols(), {"-": "－"})
 
     def test_current_key_symbols_logs_failure_and_returns_none(self) -> None:

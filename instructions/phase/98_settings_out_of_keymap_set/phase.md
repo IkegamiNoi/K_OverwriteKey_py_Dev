@@ -50,6 +50,7 @@
 - task_02: presentation の適用（`App.data` に入れるときの適用の 1 か所・起動〔UiVars より前〕・保存の戻り値・起動時に読む構成セットの指定・サンプル設定に戻すの特別扱いの削除・Welcome の配列を `_startup_settings` へ）+ テスト（§4）
 - task_03: presentation の書き込み（配列の選択・外部配列の追加 / 削除・物理キー名の表示〔切り替えた時点の値・メニューの遅延〕・全トリガーを選んでから実行 → config.json に書いてから当てる・失敗の戻し・構成セットを保存 / 未保存にしない）+ テスト（§5）
 - task_04: 統合の確認（deep-reviewer + codex-reviewer）・正本反映（§11）・暫定 74 の凍結・codebase_map・decisions_archive/98・current.md・`instructions/history/README.md` の 74 を凍結に・idea_91 の INDEX_done・refactor_check・実機目視・`/save_state` → `/save_handoff`
+- task_05（完了後の追加・2026-12-11）: 本番の呼び出し元が無くなった `LayoutController.set_keyboard_layout_selection` の削除 + テストを本番の経路へ（統合レビュー Q6・挙動不変）
 - 受け入れ条件（暫定 74 §9）の対応: 1・5・7 = task_01 / 4・6・8・9 = task_02（8 の保存の payload は task_01）/ 2・3・10・11 = task_03 / 12 = task_04。task_01 の起票時に `adapt.py:141-142`（外部配列の読み替え）の削除の要否を決める。
 
 ## レビュー方針

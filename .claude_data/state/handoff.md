@@ -45,7 +45,7 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 **Mac（フェーズ外の起動時の透明化・2026-12-10）**: compile clean / tests 2516・skip 35 / tests_ui は幅保存の 2 モジュール 43 件 OK / smoke pass。
 **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
 **Mac（phase 91 task_05・2026-12-06）**: compile clean / tests 2415・skip 35 / tests_ui 89 モジュール中 85 pass（失敗 4 は上の既知・phase 92 の統合時は 0）/ smoke pass。
-**Windows（phase 98 完了時・2026-12-11）**: compile clean / tests 2670・failures は既知の 39 件のみ / tests_ui 1665・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ。
+**Windows（phase 98 完了時・2026-12-11）**: compile clean / tests 2666（task_05 で重複 4 件を削除）・failures は既知の 39 件のみ / tests_ui 1665・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ。
 **Windows（phase 97 完了時・2026-12-10）**: compile clean / tests 2656・failures は既知の 39 件のみ / tests_ui 1641・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ（task_03 時点）。
 直近の全体の実測（**Windows = 2026-11-28 のマージ後**）: compile **clean** / tests **2350 pass**（skip 9）/ tests_ui **1397 件・失敗 2**（`test_help_follow` の geometry の 1 件〔Windows で単独でも落ちる・テスト負債〕と `test_minimize_grab_custody` の既知の不安定）/ smoke **pass**（verifier）。tests_ui の `invalid command name "..."` は破棄後の after のノイズで失敗ではない。
 **Mac（phase 89 task_03・2026-12-03〜04）**: compile clean / tests 2351（task_03a・03b 後 2356）・skip 35 / tests_ui 86 モジュール（既知の除外 4 本を除く）1411 件・失敗 0（`test_keymap_set_history_flow` も今回は pass）/ smoke pass。**tests_ui の新しいテストで messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。

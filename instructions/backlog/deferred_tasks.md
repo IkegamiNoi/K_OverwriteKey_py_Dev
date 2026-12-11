@@ -186,7 +186,6 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
   **`entry_loaded=True` かつ値が空白のみ**という組み合わせは 3 経路のいずれからも生成されず**到達不能**
   （config.json を手編集した場合のみ）。触るなら `.strip()` 側へ揃える 1 行修正（phase 25 / 26 由来）
 - `to_x` 欠落時に一覧表示が `(100, 200)→(, )` になる（実行はエラーになる）（phase 22 由来）
-- `LayoutController.set_keyboard_layout_selection`（`layout_controller.py`）は本番の呼び出し元が無い（phase 98 で最後の 1 か所が無くなった）。テスト 3 ファイル 18 か所（`tests/test_layout_controller_registration.py`・`test_layout_controller_scan_code.py`・`tests_ui/test_prohibited_assign_keys_ui.py`）が使う。消すなら `reload_keyboard_layouts` か `on_keyboard_layout_selected` を通す形へテストを書き換える（phase 98 Q6）。
 
 ### 出力シーケンスの制御アクション（phase 37 由来）
 

@@ -120,7 +120,8 @@ class ProhibitedAssignKeysUiTest(unittest.TestCase):
             layout=layout, source="test", path=str(DE_LAYOUT_PATH)
         )
         try:
-            controller.set_keyboard_layout_selection("de")
+            self.app.data["keyboard_layout"] = "de"
+            controller.sync_keyboard_layout_controls()
             self.assertEqual(controller.keyboard_layout_id, "de")
             self.assertIn("alt gr", [bounds[0] for bounds in self.window._key_bounds])
             self.assertIn("AltGr", self._canvas_text_in_key("alt gr"))
@@ -133,7 +134,8 @@ class ProhibitedAssignKeysUiTest(unittest.TestCase):
             controller._keyboard_layout_entries.clear()
             controller._keyboard_layout_entries.update(entries_before)
             # 選択の表示（ui_vars・コンボ）と窓も元のレイアウトへ戻す（App はクラスで共有）。
-            controller.set_keyboard_layout_selection(previous_layout_id)
+            self.app.data["keyboard_layout"] = previous_layout_id
+            controller.sync_keyboard_layout_controls()
             if previous_data_layout_id is None:
                 self.app.data.pop("keyboard_layout", None)
             else:

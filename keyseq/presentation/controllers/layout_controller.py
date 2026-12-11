@@ -328,30 +328,6 @@ class LayoutController:
         self.refresh_keyboard_window()
         return True
 
-    def set_keyboard_layout_selection(
-        self, layout_id: str, *, refresh: bool = True
-    ):
-        selected = str(layout_id or "").strip()
-        if selected not in self._keyboard_layout_entries:
-            selected = self.get_fallback_keyboard_layout_id()
-
-        if selected != self.keyboard_layout_id:
-            self._release_held_inputs_before_layout_change()
-        self.keyboard_layout_id = selected
-        self._refresh_active_layout()
-        self._app.data["keyboard_layout"] = selected
-        self._app.ui_vars.keyboard_layout_var.set(self._keyboard_layout_id_to_display.get(selected, ""))
-
-        for combo in self._layout_combos:
-            try:
-                combo.set(self._keyboard_layout_id_to_display.get(selected, ""))
-            except Exception:
-                pass
-
-        if refresh:
-            self._refresh_lists_after_layout_change()
-        return True
-
     def on_keyboard_layout_selected(self, _event=None):
         selected = self._keyboard_layout_display_to_id.get(str(self._app.ui_vars.keyboard_layout_var.get() or "").strip(), "")
         if not selected:

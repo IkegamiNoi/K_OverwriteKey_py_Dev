@@ -26,6 +26,7 @@
   - 反映（2026-12-11）: codex-delegating-implementer（Sol medium・サブエージェント不使用）→ verifier（4 モジュール 33 OK・tests 2670 失敗 39 = 既知・tests_ui 1665 失敗 2 = 既知・config/ 変化なし）→ reviewer = 採用。Q3 は apply 側が差し替え済みだったため write 側の 1 ファイルのみ（Codex の「2 本」は 1 本が該当）。正本反映（data_schema §5.1・§5.2・§5.3・§5.4・§5.5・§5.9.1・§5.14・5_08_08 A1・5_08_09 / features §4.2.11・§4.4・§4.6 新節「キーボード配列などの設定の保存」・Welcome・§4.8 / key_input §7.10 / codebase_map）はメイン。
   - 確認不要で task_04 に入れる: M1（正本の改訂箇所の追加・`data_schema.md:64・83-90・275・408`・`features.md:359-361・525・1080・1083`・`key_input.md:396`・codebase_map）・L6（codebase_map に「代入は `replace_runtime_data` を通す」）。除外: L7（KeyError は呼び出し元が 5 キーのみ・外部配列の書き直しは §3 違反でない）。
 - 実機目視（2026-12-11・Windows）: 配列の選択・外部配列の追加 / 削除・物理キー名の表示・全トリガーを選んでから実行で構成セットが未保存にならない / 再起動で残る / 読込・新規作成・Import で変わらない / Welcome の JIS が config.json に入る、のいずれも問題なし（ユーザー「目視OK」）。
+- task_05（完了後の追加・2026-12-11）: Q6 の `set_keyboard_layout_selection` をユーザーが「修正したい」と判断 → 削除し、テスト 3 ファイルを本番の経路（`sync_keyboard_layout_controls` / `on_keyboard_layout_selected`）へ。関数そのものの契約と重複の 4 件は削除。`codex-delegating-implementer`（Sol medium・サブエージェント不使用・量の目安 = テスト 3 ファイル）→ verifier（tests 2666・失敗 39 = 既知・対象 tests_ui 59 件 OK）→ reviewer = 採用。実機目視なし（挙動不変）。
 
 ## 受容・残件
 
@@ -37,4 +38,4 @@
 
 リファクタ判定: 不要（対象: 14 ファイル・PHASE_BASE 0753c5a7・M1 / M2 / M4 / M5 / M6 該当なし・M3 は境界で不要に倒した）。
 - M3（境界）: 「保存に失敗したら保存済みの値を読み直して画面の Var を戻す」の形は 2 か所（`app.py` の `toggle_select_before_run`・`layout_controller.py` の `persist_keyboard_show_physical_key_labels`）で 3 か所に届かない（配列の選択は現在の id から戻す別の形）。`normalize_environment_settings(self._startup_settings, config_root=…)` の呼び出しは 5 か所あるが 1 つの呼び出し式で、定性材料（責務の混在・説明しにくさ）にも当たらない → `deferred_tasks.md`「キーボード表示」へ 1 行。
-- Q6 `set_keyboard_layout_selection`: 本番の呼び出し元は 0（phase 98 で最後の 1 か所が無くなった）・テストは 3 ファイル 18 か所が使う。実害はなく、消すにはテストの書き換えが要るため保留のまま `deferred_tasks.md`「デッドコード・据え置き」へ 1 行。
+- Q6 `set_keyboard_layout_selection`: 本番の呼び出し元は 0。判定時は保留としたが、ユーザー判断で task_05 として削除した。

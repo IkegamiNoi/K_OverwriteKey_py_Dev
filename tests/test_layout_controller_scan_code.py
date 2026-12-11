@@ -30,7 +30,8 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
 
     def test_refresh_notifies_backend_on_selection_and_logs_notification_failure(self):
         controller, _held_inputs, _hook = self._selection_controller()
-        controller.set_keyboard_layout_selection("new")
+        controller._app.data["keyboard_layout"] = "new"
+        controller.sync_keyboard_layout_controls()
         self.backend.keyboard.set_layout_key_ids.assert_called_once_with(
             frozenset({"new_key"})
         )
@@ -39,7 +40,8 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         with self.assertLogs(
             "keyseq.presentation.controllers.layout_controller", level="ERROR"
         ) as logged:
-            controller.set_keyboard_layout_selection("old")
+            controller._app.data["keyboard_layout"] = "old"
+            controller.sync_keyboard_layout_controls()
         self.assertIn("failed", logged.output[0])
         self.assertEqual(controller.keyboard_layout_id, "old")
         self.assertEqual(controller._active_layout.keys[0].id, "old_key")
@@ -125,10 +127,11 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         load.assert_not_called()
         app._set_flash_message.assert_not_called()
 
-    def test_selection_and_sync_refresh_snapshot_even_for_same_id(self):
+    def test_sync_refreshes_snapshot_even_for_same_id(self):
         controller, _held_inputs, _hook = self._selection_controller(selected="old")
         first_layout = controller._keyboard_layout_entries["old"].layout
-        controller.set_keyboard_layout_selection("old")
+        controller._app.data["keyboard_layout"] = "old"
+        controller.sync_keyboard_layout_controls()
         self.assertIs(controller._active_layout, first_layout)
 
         refreshed_layout = KeyboardLayout(
@@ -137,15 +140,9 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         controller._keyboard_layout_entries["old"] = KeyboardLayoutEntry(
             refreshed_layout, "external"
         )
-        controller.set_keyboard_layout_selection("old")
-        self.assertIs(controller._active_layout, refreshed_layout)
-
-        synced_layout = KeyboardLayout("old", "Synced", ())
-        controller._keyboard_layout_entries["old"] = KeyboardLayoutEntry(
-            synced_layout, "external"
-        )
+        controller._app.data["keyboard_layout"] = "old"
         controller.sync_keyboard_layout_controls()
-        self.assertIs(controller._active_layout, synced_layout)
+        self.assertIs(controller._active_layout, refreshed_layout)
 
     def test_snapshot_falls_back_to_builtin_when_selected_entry_is_missing(self):
         controller, _held_inputs, _hook = self._selection_controller(selected="missing")
@@ -187,26 +184,20 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
             {"keyboard_layout": "old"}
         )
 
-    def test_set_selection_releases_before_changing_id(self):
+    def test_sync_releases_before_changing_id(self):
         controller, held_inputs, _hook = self._selection_controller()
         held_inputs.release_all.side_effect = lambda: self.assertEqual(
             controller.keyboard_layout_id, "old"
         )
 
-        controller.set_keyboard_layout_selection("new")
+        controller._app.data["keyboard_layout"] = "new"
+        controller.sync_keyboard_layout_controls()
 
         held_inputs.release_all.assert_called_once_with()
         self.assertEqual(controller.keyboard_layout_id, "new")
         self.assertIs(
             controller._active_layout, controller._keyboard_layout_entries["new"].layout
         )
-
-    def test_set_selection_does_not_release_when_id_is_unchanged(self):
-        controller, held_inputs, _hook = self._selection_controller(selected="old")
-
-        controller.set_keyboard_layout_selection("old")
-
-        held_inputs.release_all.assert_not_called()
 
     def test_sync_releases_only_when_selected_id_changes(self):
         controller, held_inputs, _hook = self._selection_controller()
@@ -228,7 +219,8 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         controller, held_inputs, hook = self._selection_controller()
         held_inputs.release_all.return_value = [RuntimeError("release failed")]
 
-        controller.set_keyboard_layout_selection("new")
+        controller._app.data["keyboard_layout"] = "new"
+        controller.sync_keyboard_layout_controls()
 
         hook.show_action_error.assert_called_once()
         args = hook.show_action_error.call_args.args
@@ -240,7 +232,8 @@ class LayoutControllerScanCodeTest(unittest.TestCase):
         controller, _held_inputs, _hook = self._selection_controller()
         del controller._app.held_inputs
 
-        controller.set_keyboard_layout_selection("new")
+        controller._app.data["keyboard_layout"] = "new"
+        controller.sync_keyboard_layout_controls()
 
         self.assertEqual(controller.keyboard_layout_id, "new")
 

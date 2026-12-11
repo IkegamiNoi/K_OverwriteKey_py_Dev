@@ -4,10 +4,10 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-11T10:55:00
+last_updated: 2026-12-11T11:07:00
 phase: **アクティブなフェーズなし（phase 98 完了・次フェーズ未確定）**。次採番 = phase 99 / 暫定 75 / decisions 99 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 98**（構成セットの設定値を config.json へ・2026-12-11・`decisions_archive/98_settings_out_of_keymap_set.md`）
-last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 の締めまで）。push はユーザー
+last_commit_location: worktree `claude/adoring-kowalevski-3de9a1`（phase 98 の締め + task_05 まで）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
@@ -15,14 +15,14 @@ focus: **phase 98（構成セットの設定値を config.json へ）完了。�
 mode: completed
 
 ## last_action
-ts: 2026-12-11T10:55:00
+ts: 2026-12-11T11:07:00
 who: main
 summary: |
-  ユーザーの Windows 実機目視 OK → phase 98 の締め: 暫定 74 の凍結・decisions_archive/98 と索引・current.md の完了記載・idea_91 を INDEX_done へ・refactor_check = 不要・session / handoff の再生成。
+  phase 98 の完了後の追加 task_05: 本番の呼び出し元が無い `LayoutController.set_keyboard_layout_selection` を削除し、テストを本番の経路へ書き換え（ユーザー判断・挙動不変）。codex-delegating-implementer → verifier → reviewer 採用。
 result_files:
-  - instructions/phase/current.md・instructions/history/（74・README）・instructions/backlog/（INDEX・INDEX_done）
-  - .claude_data/state/（decisions.md・decisions_archive/98・session.md・handoff.md）
-verified: tests 2670・失敗 39 = 既知のみ / tests_ui 1665・失敗 2 = 既知のみ（task_04 の修正後・verifier。締めは文書のみ）
+  - keyseq/presentation/controllers/layout_controller.py・tests/test_layout_controller_registration.py・tests/test_layout_controller_scan_code.py・tests_ui/test_prohibited_assign_keys_ui.py
+  - instructions/common/codebase_map.md・instructions/backlog/deferred_tasks.md・phase 98 の phase.md と task_05
+verified: compile clean / tests 2666・失敗 39 = 既知のみ / tests_ui は関係 6 モジュール 59 件 pass（全体は task_04 の修正後 1665・失敗 2 = 既知のみ）
 
 ## next_action
 - **次フェーズをユーザーに確認する**（未確定）。候補は `instructions/backlog/INDEX.md`・`instructions/phase/current.md`「次フェーズ候補」（idea_39 ほか）。決まったら `/phase_start`（暫定仕様先行なら先に `/spec_draft`）。
