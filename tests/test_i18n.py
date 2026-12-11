@@ -242,7 +242,7 @@ class I18nTest(unittest.TestCase):
             "preset_manager.delete.one": "Delete the selected Preset?",
             "preset_manager.individual": "Use as a Profile Preset",
             "keymap_edit.grid_enabled": "Use Cursor Grid",
-            "view.sequence.title": "Output Sequence (selected Trigger contents)",
+            "view.sequence.title": "Output Sequence",
             "view.display.always_on_top": "Always on Top",
             "quarantine_manage.delete_irreversible": "This action cannot be undone.",
             "application.save_plan_execution.action_invalid": "Invalid save action: x:y.",
