@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-13T15:00:00
-phase: `instructions/phase/104_mac_quit_entry`（task_01 完了・task_02 未起票）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
+phase: `instructions/phase/104_mac_quit_entry`（task_01 完了・task_02 起票済み・未着手）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
@@ -23,8 +23,7 @@ summary: |
 verified: compileall clean / tests 2610 OK（skip 35）/ tests_ui 対象 18 モジュール OK / `test_config_io_characterization_keymap_set_startup` は変更前から止まる（既知・範囲外）
 
 ## next_action
-- `/task_new` で task_02 を起票（暫定 75 §3.1・§3.2・§3.4 の待ち行列・§4。`app.py:405` 付近で `::tk::mac::Quit` を `app.tk.createcommand` で登録・入口の判定・`menu_command_queue.py` の `_run_one` にファイル選択の数を足す）。
-- 委任先は量の目安で決める（本体 2〜3 ファイル・テスト 1〜2 本なら `codex-implementer`）。
+- task_02（`tasks/task_02_mac_quit_command.md`）を `codex-implementer` に委任（本体 = 新規 `controllers/mac_quit_entry.py`・`app.py` 1 行・`menu_command_queue.py` 1 条件 / テスト = 新規 `tests_ui/test_mac_quit_entry.py`）→ verifier → reviewer。
 - ローカルの main への取り込みと push はユーザーが行う（phase 103 分を含む）。
 
 ## blockers
