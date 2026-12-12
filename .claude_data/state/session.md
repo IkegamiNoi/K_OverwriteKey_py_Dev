@@ -4,28 +4,27 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-13T12:00:00
-phase: `instructions/phase/104_mac_quit_entry`（task_01 起票済み・未着手）。主入力 = 暫定 75 v0.5（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
+last_updated: 2026-12-13T15:00:00
+phase: `instructions/phase/104_mac_quit_entry`（task_01 完了・task_02 未起票）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）を起票。task_01 の定義を起票済み・実装は未着手。
+focus: phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）の task_01（ファイル選択の入口と数）完了。次は task_02（`::tk::mac::Quit` の登録）。
 mode: implementing
 
 ## last_action
-ts: 2026-12-13T13:00:00
+ts: 2026-12-13T15:00:00
 who: main
 summary: |
-  task_01（`tasks/task_01_file_dialog_entry.md`・ファイル選択の入口と数）を起票しコミット（985f7a6b）。
-  既存テストは差し替え先を移すのが 9 ファイル（19 か所）・`tkinter.filedialog` を直接差し替える 11 ファイルは変えない形で書いた。
-  暫定 75 §4 の「20 ファイルを移す」の文言との食い違いをユーザーに確認中。
-verified: 文書のみ・コード変更なし
+  task_01 完了: `keyseq/presentation/file_dialog.py`（新規）・modal のファイル選択の数・呼び出し元 9 ファイル 16 か所・既存テスト 10 ファイルの差し替え先・新規テスト 2 本（presentation のみ）。
+  実装 = codex-delegating-implementer（サブエージェント不使用）。数え漏れの 1 ファイルはメインが修正。暫定 75 を v0.6（10 / 10）に訂正。reviewer = 採用。
+verified: compileall clean / tests 2610 OK（skip 35）/ tests_ui 対象 18 モジュール OK / `test_config_io_characterization_keymap_set_startup` は変更前から止まる（既知・範囲外）
 
 ## next_action
-- ユーザーの答えを待つ: 暫定 75 §4 を「9 ファイルを移し 11 は変えない」に直すか（直すなら v0.6 として改訂）。
-- 決まったら task_01 を `codex-delegating-implementer` に委任（本体 12 ファイル・テスト 11 ファイル）→ verifier で `.venv` 実測 → reviewer。
+- `/task_new` で task_02 を起票（暫定 75 §3.1・§3.2・§3.4 の待ち行列・§4。`app.py:405` 付近で `::tk::mac::Quit` を `app.tk.createcommand` で登録・入口の判定・`menu_command_queue.py` の `_run_one` にファイル選択の数を足す）。
+- 委任先は量の目安で決める（本体 2〜3 ファイル・テスト 1〜2 本なら `codex-implementer`）。
 - ローカルの main への取り込みと push はユーザーが行う（phase 103 分を含む）。
 
 ## blockers

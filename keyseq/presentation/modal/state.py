@@ -18,6 +18,7 @@ _modal_last_inputs: dict[tk.Misc, tk.Misc] = {}
 _original_close_commands: dict[tk.Toplevel, str | Callable[[], None] | None] = {}
 _closed_unchosen: set[tk.Misc] = set()
 _message_boxes: int = 0
+_file_dialogs: int = 0
 _detached_transients: dict[tk.Toplevel, str] = {}
 _reattach_transients_id: str | None = None
 _REATTACH_DELAY_MS = 300

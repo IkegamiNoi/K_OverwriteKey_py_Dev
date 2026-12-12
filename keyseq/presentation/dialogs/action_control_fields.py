@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import ttk
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from typing import Any, Callable, Mapping
 
@@ -211,7 +212,7 @@ class ActionControlFields:
         self.out_of_range_combo.grid(row=3, column=1, sticky="w", padx=(8, 0), pady=(6, 0))
 
     def browse_file(self) -> None:
-        selected = filedialog.askopenfilename(parent=self.parent.winfo_toplevel())
+        selected = file_dialog.askopenfilename(parent=self.parent.winfo_toplevel())
         if selected:
             self.file_path_var.set(selected)
 

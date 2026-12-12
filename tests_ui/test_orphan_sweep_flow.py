@@ -500,7 +500,7 @@ class OrphanSweepDialogTest(unittest.TestCase):
 
     def test_add_directory_cancel_and_duplicate(self):
         dialog = self._dialog()
-        with patch.object(orphan_sweep_dialog.filedialog, "askdirectory",
+        with patch.object(orphan_sweep_dialog.file_dialog, "askdirectory",
                           side_effect=["three", "", "three"]) as ask:
             for _ in range(3):
                 dialog._add()

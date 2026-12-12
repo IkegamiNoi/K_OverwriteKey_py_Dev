@@ -43,10 +43,10 @@ macOS の Cmd+Q・Dock の「終了」（ログアウトの終了の要求を含
 
 ## タスク
 
-- task_01: OS のファイル選択の入口と数（新しい入口・modal の数・呼び出し元 9 ファイルの書き換え・既存テスト 9 ファイルの差し替え先・禁止テスト・入れ子のテスト）（§3.4・§4）
+- task_01: OS のファイル選択の入口と数（新しい入口・modal の数・呼び出し元 9 ファイルの書き換え・既存テスト 10 ファイルの差し替え先・禁止テスト・入れ子のテスト）（§3.4・§4）
 - task_02: `::tk::mac::Quit` の登録・入口の判定・待ち行列の取り出しの判定とテスト（§3.1・§3.2・§3.4 の待ち行列・§4。task_01 の数を使う）
 - task_03: Mac の実機目視（開発実行と `.app`・暫定 75 §3.3 の 1〜7）と結果の記録（暫定 75 へ。ユーザーが目視）
-- task_04: 正本反映・フェーズの締め（`features.md` §4.6・§4.8・`codebase_map.md`・暫定 75 の凍結・`decisions_archive/104`・`current.md`・idea_75 の行を完了にして `backlog/INDEX_done.md` へ移す・`/refactor_check`・`/save_state` → `/save_handoff`）。タスク定義は着手時に `/task_new` で起票する（task_01 に差し替え先を移す既存テスト 9 ファイルを列挙）
+- task_04: 正本反映・フェーズの締め（`features.md` §4.6・§4.8・`codebase_map.md`・暫定 75 の凍結・`decisions_archive/104`・`current.md`・idea_75 の行を完了にして `backlog/INDEX_done.md` へ移す・`/refactor_check`・`/save_state` → `/save_handoff`）。タスク定義は着手時に `/task_new` で起票する（task_01 に差し替え先を移す既存テスト 10 ファイルを列挙）
 
 ## レビュー方針
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Mapping
-from tkinter import filedialog
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation import modal
 
@@ -346,7 +346,7 @@ class LayoutController:
         return True
 
     def add_external_keyboard_layout(self):
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("keyboard.layout.add_title"),
             initialdir=self.keyboard_layouts_dir if os.path.isdir(self.keyboard_layouts_dir) else self._app.base_dir,
             filetypes=[("JSON", "*.json"), ("All", "*.*")],

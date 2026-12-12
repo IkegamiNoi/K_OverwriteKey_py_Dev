@@ -1,5 +1,5 @@
 import os
-from tkinter import filedialog
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.config_paths import FOLDER_KIND_SEQUENCE
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
@@ -43,7 +43,7 @@ class SequenceFileIo:
             label,
             "sequence",
         )
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title=tr("config_io.sequence.save_as_title"),
             initialdir=os.path.dirname(os.path.abspath(suggested)),
             initialfile=os.path.basename(suggested),
@@ -113,7 +113,7 @@ class SequenceFileIo:
         if not trigger:
             messagebox.showinfo(tr("child_kind.sequence"), tr("config_io.sequence.select_load_trigger"))
             return
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("config_io.sequence.load_title"),
             initialdir=self._app.paths.json_dialog_initial_dir(self._app.paths.preferred_sequences_dir()),
             filetypes=[("JSON", "*.json"), ("All", "*.*")],

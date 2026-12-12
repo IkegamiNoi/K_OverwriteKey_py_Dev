@@ -61,12 +61,12 @@ class ReferenceCleanupFlowTest(unittest.TestCase):
             side_effect=_unexpected_askyesno,
         )
         self._askopen_guard = patch.object(
-            keymap_set_io_module.filedialog,
+            keymap_set_io_module.file_dialog,
             "askopenfilename",
             side_effect=_unexpected_filedialog,
         )
         self._asksave_guard = patch.object(
-            keymap_set_io_module.filedialog,
+            keymap_set_io_module.file_dialog,
             "asksaveasfilename",
             side_effect=_unexpected_filedialog,
         )

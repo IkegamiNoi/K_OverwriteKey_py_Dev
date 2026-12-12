@@ -1,6 +1,6 @@
 import os
 from dataclasses import replace
-from tkinter import filedialog
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.config_paths import FOLDER_KIND_TRIGGER_SET
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
@@ -65,7 +65,7 @@ class TriggerSetFileIo:
             self._app.paths.filename_stem(source_path) or self._default_trigger_set_stem(),
             "trigger_set",
         )
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title=tr("config_io.trigger_set.save_as_title"),
             initialdir=os.path.dirname(os.path.abspath(suggested)),
             initialfile=os.path.basename(suggested),
@@ -231,7 +231,7 @@ class TriggerSetFileIo:
     def load_trigger_set_file(self) -> None:
         if not self._app.keymap_set_io.confirm_save_if_dirty(tr("config_io.trigger_set.load_action")):
             return
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("config_io.trigger_set.load_title"),
             initialdir=self._app.paths.json_dialog_initial_dir(self._app.paths.preferred_trigger_sets_dir()),
             filetypes=[("JSON", "*.json"), ("All", "*.*")],

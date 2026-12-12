@@ -204,6 +204,18 @@ def leave_message_box() -> None:
         _notify_modal_presence_changed()
 
 
+def file_dialog_open() -> bool:
+    return state._file_dialogs > 0
+
+
+def enter_file_dialog() -> None:
+    state._file_dialogs += 1
+
+
+def leave_file_dialog() -> None:
+    state._file_dialogs = max(0, state._file_dialogs - 1)
+
+
 def _notify_modal_presence_changed() -> None:
     if state._modal_presence_listener is None:
         return

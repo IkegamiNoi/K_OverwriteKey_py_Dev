@@ -40,4 +40,5 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 - **既知の stderr ノイズ（退行ではない）**: `invalid command name "..._clear_flash_message"`（ステータスバーのタイマー）/
 - `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 - **Mac は画面のロック中 `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
+- **Mac で `tests_ui.test_config_io_characterization_keymap_set_startup` が止まる**（phase 104 で実測・phase 104 の変更の前から）: 19 件目の後の `test_load_and_import_keep_trigger_set_state_synchronized` で本物の「Windows のキー名を読み替えますか」のダイアログが出て戻らない。Mac では timeout を付けて流し、止まったら既知として扱う。
 - **`test_action_dialog_control` の 5 件は順番で落ちる**（Windows・phase 103 で実測）: モジュールを並べて流すとき、ほかの Tk のテストを先に置くと `focus_get()` が None になる。先頭に置くか単独で流す。`application has been destroyed` の大量の出力は元からある（テストは通る）。

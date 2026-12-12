@@ -115,7 +115,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
         source = Path(self.temporary.name) / "import.json"
         source.write_text("{}", encoding="utf-8")
         with patch.object(self.app.keymap_set_io, "confirm_save_if_dirty", return_value=True), \
-                patch.object(keymap_set_io.filedialog, "askopenfilename", return_value=str(source)), \
+                patch.object(keymap_set_io.file_dialog, "askopenfilename", return_value=str(source)), \
                 patch.object(
                     self.app.config_service, "load_import_candidate",
                     return_value=SimpleNamespace(data=self._conflicting_runtime(), decision=None),
@@ -149,7 +149,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
 
         with patch.object(self.app.paths, "to_config_relative_or_absolute", return_value="user/keymap_sets/startup-set.json"), \
                 patch.object(self.app.keymap_set_io, "confirm_save_if_dirty", return_value=True), \
-                patch.object(keymap_set_io.filedialog, "askopenfilename", return_value=path), \
+                patch.object(keymap_set_io.file_dialog, "askopenfilename", return_value=path), \
                 patch.object(
                     self.app.config_service, "load_runtime_data_from_keymap_set_path",
                     return_value=self._conflicting_runtime(),
@@ -166,7 +166,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
         path = str(Path(self.temporary.name) / "startup-set.json")
         with patch.object(self.app.paths, "to_config_relative_or_absolute", return_value="startup-set.json"), \
                 patch.object(self.app.keymap_set_io, "confirm_save_if_dirty", return_value=True), \
-                patch.object(keymap_set_io.filedialog, "askopenfilename", return_value=path), \
+                patch.object(keymap_set_io.file_dialog, "askopenfilename", return_value=path), \
                 patch.object(
                     self.app.config_service, "load_runtime_data_from_keymap_set_path",
                     return_value=self._conflicting_runtime(),
@@ -259,7 +259,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
     def test_save_as_keeps_environment_settings_and_ui_values(self):
         path = str(Path(self.temporary.name) / "new-set.json")
         save = self._prepare_save(path)
-        with patch.object(keymap_set_io.filedialog, "asksaveasfilename", return_value=path), \
+        with patch.object(keymap_set_io.file_dialog, "asksaveasfilename", return_value=path), \
                 patch.object(keymap_set_io.destination_kind_confirm, "confirm_save_destination", return_value=True):
             self.assertTrue(self.app.keymap_set_io.save_as(show_success_dialog=False))
         save.assert_called_once()

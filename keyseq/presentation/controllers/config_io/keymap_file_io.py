@@ -1,5 +1,5 @@
 import os
-from tkinter import filedialog
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.config_paths import FOLDER_KIND_KEYMAP
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
@@ -74,7 +74,7 @@ class KeymapFileIo:
             label,
             "keymap",
         )
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title=tr("config_io.keymap.save_as_title"),
             initialdir=os.path.dirname(os.path.abspath(suggested)),
             initialfile=os.path.basename(suggested),
@@ -249,7 +249,7 @@ class KeymapFileIo:
         messagebox.showinfo(tr("common.save"), info_message)
 
     def load_keymap_file(self) -> None:
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("config_io.keymap.load_title"),
             initialdir=self._app.paths.json_dialog_initial_dir(self._app.paths.preferred_keymaps_dir()),
             filetypes=[("JSON", "*.json"), ("All", "*.*")],

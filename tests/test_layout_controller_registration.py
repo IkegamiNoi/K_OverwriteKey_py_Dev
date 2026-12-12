@@ -48,7 +48,7 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             controller.reload_keyboard_layouts = Mock()
 
             with patch(
-                "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
+                "keyseq.presentation.controllers.layout_controller.file_dialog.askopenfilename",
                 return_value=layout_path,
             ), patch(
                 "keyseq.presentation.controllers.layout_controller.load_layout_from_json",
@@ -100,7 +100,7 @@ class LayoutControllerRegistrationTest(unittest.TestCase):
             controller.reload_keyboard_layouts = Mock()
 
             with patch(
-                "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
+                "keyseq.presentation.controllers.layout_controller.file_dialog.askopenfilename",
                 return_value=layout_path,
             ), patch(
                 "keyseq.presentation.controllers.layout_controller.load_layout_from_json",
@@ -189,7 +189,7 @@ class LayoutControllerRefreshListsTest(unittest.TestCase):
         }
 
         with patch(
-            "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.layout_controller.file_dialog.askopenfilename",
             return_value="external.json",
         ), patch(
             "keyseq.presentation.controllers.layout_controller.load_layout_from_json",
@@ -547,7 +547,7 @@ class LayoutControllerKeySymbolsWarningTest(unittest.TestCase):
             key_symbols_invalid_reason=invalid_reason,
         )
         with patch(
-            "keyseq.presentation.controllers.layout_controller.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.layout_controller.file_dialog.askopenfilename",
             return_value="external.json",
         ), patch(
             "keyseq.presentation.controllers.layout_controller.load_layout_from_json",

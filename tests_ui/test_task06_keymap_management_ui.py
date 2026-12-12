@@ -884,7 +884,7 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
         self.app.data["keymaps"] = []
         self.app.data["active_keymap_id"] = None
         with patch(
-            "keyseq.presentation.controllers.config_io.keymap_file_io.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.config_io.keymap_file_io.file_dialog.askopenfilename",
             return_value="loaded.json",
         ), patch.object(self.app.keymap_io, "_load_keymap", return_value=copy.deepcopy(loaded)), patch(
             "keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog"
@@ -905,7 +905,7 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
             {"key": "f7", "label": "Loaded"},
         ])
         with patch(
-            "keyseq.presentation.controllers.config_io.keymap_file_io.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.config_io.keymap_file_io.file_dialog.askopenfilename",
             return_value="loaded.json",
         ), patch.object(self.app.keymap_io, "_load_keymap", return_value=copy.deepcopy(loaded)), patch(
             "keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog",
@@ -927,7 +927,7 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
         before = copy.deepcopy(self.app.data)
         self.app.dirty_tracker.set_dirty(False)
         with patch(
-            "keyseq.presentation.controllers.config_io.keymap_file_io.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.config_io.keymap_file_io.file_dialog.askopenfilename",
             return_value="loaded.json",
         ), patch.object(self.app.keymap_io, "_load_keymap", return_value=copy.deepcopy(loaded)), patch(
             "keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog",

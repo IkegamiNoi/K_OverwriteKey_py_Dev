@@ -128,7 +128,7 @@ class EnvironmentSettingsWriteTest(unittest.TestCase):
         return self.app.layout.on_keyboard_layout_selected()
 
     def _add(self):
-        with patch.object(layout_controller.filedialog, "askopenfilename", return_value=str(self.layout_path)):
+        with patch.object(layout_controller.file_dialog, "askopenfilename", return_value=str(self.layout_path)):
             self.app.layout.add_external_keyboard_layout()
 
     def _delete(self):

@@ -698,3 +698,14 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
+
+## phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・暫定 75）
+
+### 【起票】暫定 75 を v0.5 でユーザー確定・v0.6 で既存テストの扱いを訂正（2026-12-13・ユーザー判断）
+- Q1 = メニューの「終了」と同じ `defer_quit` / Q2 = ログアウトでも確認 / Q3 = 開発実行と `.app` で目視 / Q4 = 案 B（ファイル選択の入口を作り 16 か所を書き換え）。Codex 敵対的レビュー 2 回の指摘は推奨どおり採用（暫定 75 §2）。
+- v0.6: 既存テストは呼び出し元のモジュール経由で差し替えるものだけ移す（実測で 10 / 10。v0.6 の 9 / 11 は別名の import の数え漏れ）。
+
+### 【task_01】ファイル選択の入口と数（2026-12-13）
+- 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントは起動されなかった**（自己申告・量の目安で delegating に回した試行の記録）。
+- 数え漏れ 1 ファイル（`tests_ui/test_reference_cleanup_flow.py`・別名 import）はメインが 2 行直した。reviewer = 採用。
+- 既存の止まり: Mac の `tests_ui.test_config_io_characterization_keymap_set_startup` は変更の前から同じ箇所で止まる（範囲外・`pitfalls/test_baseline.md` に記録）。

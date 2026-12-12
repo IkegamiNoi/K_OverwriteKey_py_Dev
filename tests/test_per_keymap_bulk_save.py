@@ -199,7 +199,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         })
 
         with patch(
-            "keyseq.presentation.controllers.config_io.keymap_file_io.filedialog.askopenfilename",
+            "keyseq.presentation.controllers.config_io.keymap_file_io.file_dialog.askopenfilename",
             return_value=imported_path,
         ), patch(
             "keyseq.presentation.controllers.config_io.keymap_file_io.messagebox.showinfo"

@@ -341,7 +341,7 @@ class PerKeymapLoadingTest(unittest.TestCase):
         io = KeymapFileIo(app)
         before = safe_deepcopy(data)
         alternate_spelling = os.path.join(self.root, "user", "keymaps", ".", "main.json")
-        with patch("keyseq.presentation.controllers.config_io.keymap_file_io.filedialog.askopenfilename",
+        with patch("keyseq.presentation.controllers.config_io.keymap_file_io.file_dialog.askopenfilename",
                    return_value=alternate_spelling), patch(
             "keyseq.presentation.controllers.config_io.keymap_file_io.messagebox.showerror"
         ) as showerror:

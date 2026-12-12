@@ -45,7 +45,7 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
         self.apply_ui = self._patch(self.io, "apply_loaded_data_to_ui")
         self.confirm = self._patch(self.io, "confirm_save_if_dirty", return_value=True)
         self.select = self._patch(
-            keymap_set_io.filedialog, "askopenfilename", return_value="selected.json",
+            keymap_set_io.file_dialog, "askopenfilename", return_value="selected.json",
         )
         self.info = self._patch(keymap_set_io.messagebox, "showinfo")
         self.error = self._patch(keymap_set_io.messagebox, "showerror")
@@ -257,7 +257,7 @@ class KeymapSetHistoryRecordTest(unittest.TestCase):
             self.app.config_service, "save_runtime_data", return_value=(self.app.data, {}),
         )
         self._patch(
-            keymap_set_io.filedialog, "asksaveasfilename", return_value="raw.json",
+            keymap_set_io.file_dialog, "asksaveasfilename", return_value="raw.json",
         )
         self.app.suggest_keymap_set_dialog_path.return_value = "suggested.json"
 

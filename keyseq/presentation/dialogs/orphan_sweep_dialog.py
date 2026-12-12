@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import ttk
+from keyseq.presentation import file_dialog
 from typing import TYPE_CHECKING
 
 from keyseq.presentation.modal import grab_modal
@@ -52,7 +53,7 @@ class OrphanSweepDialog(tk.Toplevel):
         ttk.Button(actions, text=tr("common.close"), command=self.destroy).pack(side="left")
 
     def _add(self) -> None:
-        directory = filedialog.askdirectory(parent=self, initialdir=self._initial_dir)
+        directory = file_dialog.askdirectory(parent=self, initialdir=self._initial_dir)
         if directory and directory not in self.listbox.get(0, tk.END):
             self.listbox.insert(tk.END, directory)
             self.scan_dirs = tuple(self.listbox.get(0, tk.END))

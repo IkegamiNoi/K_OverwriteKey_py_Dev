@@ -7,7 +7,7 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 104](104_mac_quit_entry/phase.md)**（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・2026-12-13 起票）。主入力 = [暫定 75](../history/75_mac_quit_entry.md)（v0.6・ユーザー確定済）・起票元 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・番号対応 phase 104 / 暫定 75 / decisions 104。確定事項は暫定 75 §2。
+- **アクティブなフェーズ = [phase 104](104_mac_quit_entry/phase.md)**（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・2026-12-13 起票）。主入力 = [暫定 75](../history/75_mac_quit_entry.md)（v0.6・ユーザー確定済）・起票元 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・番号対応 phase 104 / 暫定 75 / decisions 104。確定事項は暫定 75 §2。進捗: task_01 完了（2026-12-13）・次は task_02。
 - 直近の一連の作業の領域（phase 102〜103）= 画面の言語を足す（手順書 [add_language.md](../common/rules_detail/add_language.md)・ドイツ語の文言とヘルプ）。残件 = 訳の質（読める人の確認）・QWERTZ 配列（[decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)「残件」）。
   **次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。

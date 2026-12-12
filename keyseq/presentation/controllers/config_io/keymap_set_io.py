@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from tkinter import filedialog
+from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation import modal
 
@@ -114,7 +114,7 @@ class KeymapSetIo:
             if self._app.keymap_set_path
             else DEFAULT_KEYMAP_SET_FILENAME
         )
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title=tr("config_io.keymap_set.save_as_title"),
             initialdir=self._app.suggest_keymap_set_dialog_dir(),
             initialfile=initialfile,
@@ -294,7 +294,7 @@ class KeymapSetIo:
         if not self.confirm_save_if_dirty(tr("keymap_set_history.load_action")):
             return
 
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("config_io.keymap_set.load_title"),
             initialdir=self._app.suggest_keymap_set_dialog_dir(),
             filetypes=[("JSON", "*.json"), ("All", "*.*")]
@@ -348,7 +348,7 @@ class KeymapSetIo:
         if not self.confirm_save_if_dirty("Import"):
             return
 
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title="Import",
             initialdir=self._app.user_root if os.path.isdir(self._app.user_root) else self._app.base_dir,
             filetypes=[("JSON", "*.json"), ("All", "*.*")],
@@ -386,7 +386,7 @@ class KeymapSetIo:
             messagebox.showerror(tr("config_io.keymap_set.import_failed_title"), str(e))
 
     def export_config(self):
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title="Export",
             initialdir=self._app.suggest_export_dialog_dir(),
             initialfile=self._app.suggest_export_filename(_now()),
@@ -442,7 +442,7 @@ class KeymapSetIo:
         if not self.confirm_save_if_dirty(tr("config_io.keymap_set.startup_action")):
             return
 
-        path = filedialog.askopenfilename(
+        path = file_dialog.askopenfilename(
             title=tr("config_io.keymap_set.startup_select_title"),
             initialdir=self._app.suggest_keymap_set_dialog_dir(),
             filetypes=[("JSON", "*.json"), ("All", "*.*")],

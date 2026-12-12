@@ -40,7 +40,7 @@ OS のファイル選択（開く・保存・フォルダの選択）を present
 | `keyseq/presentation/controllers/config_io/keymap_file_io.py` | 77・252 |
 | `keyseq/presentation/controllers/config_io/child_save_dialog.py` | 339 |
 
-### 既存テスト: 呼び出し元のモジュール経由で差し替えている 9 ファイル（19 か所）
+### 既存テスト: 呼び出し元のモジュール経由で差し替えている 10 ファイル（21 か所）
 
 呼び出し元から `filedialog` の属性が無くなるため、差し替え先を `file_dialog` へ移す（**検査の中身・期待値は変えない**）。例:
 `patch.object(keymap_set_io.filedialog, "askopenfilename", …)` → `patch.object(keymap_set_io.file_dialog, "askopenfilename", …)` /
@@ -48,10 +48,11 @@ OS のファイル選択（開く・保存・フォルダの選択）を present
 
 - `tests/test_layout_controller_registration.py`・`tests/test_per_keymap_bulk_save.py`・`tests/test_per_keymap_triggers_load.py`
 - `tests_ui/test_app_ui_flows.py`・`tests_ui/test_environment_settings_apply.py`・`tests_ui/test_environment_settings_write.py`・
-  `tests_ui/test_keymap_set_history_record.py`・`tests_ui/test_orphan_sweep_flow.py`・`tests_ui/test_task06_keymap_management_ui.py`
+  `tests_ui/test_keymap_set_history_record.py`・`tests_ui/test_orphan_sweep_flow.py`・`tests_ui/test_task06_keymap_management_ui.py`・
+  `tests_ui/test_reference_cleanup_flow.py`（64・69。`keymap_set_io_module` の別名で import しているため下の `grep` に当たらない・実測で追加）
 
 見つけ方: `grep -rnE "keyseq\.presentation[a-z_.]*\.filedialog|(keymap_set_io|keymap_file_io|layout_controller|orphan_sweep_dialog|action_control_fields|io_dialogs|trigger_set_file_io|sequence_file_io|child_save_dialog)\.filedialog" tests tests_ui`（19 件）。
-`patch.object(tkinter.filedialog, …)` / `from tkinter import filedialog` の `patch.object(filedialog, …)` で差し替えている残り 11 ファイルは**変えない**（入口が呼ぶ時点で引くので通る）。
+`patch.object(tkinter.filedialog, …)` / `from tkinter import filedialog` の `patch.object(filedialog, …)` で差し替えている残り 10 ファイルは**変えない**（入口が呼ぶ時点で引くので通る）。
 
 ### 新規テスト
 
@@ -93,7 +94,7 @@ OS のファイル選択（開く・保存・フォルダの選択）を present
 
 - `../../../.venv/bin/python -m compileall -q keyseq tests tests_ui` が clean
 - 新規 `tests/test_file_dialog_entry.py`・`tests/test_file_dialog_imports.py` が pass
-- 差し替えを移した 9 ファイルと、変えない 11 ファイル（`grep -rl filedialog tests tests_ui` の残り）が pass（Mac は tests_ui をモジュール指定で流す・基準線 `instructions/phase/75_mac_support/mac_test_baseline.md`）
+- 差し替えを移した 10 ファイルと、変えない 10 ファイル（`grep -rl filedialog tests tests_ui` の残り）が pass（Mac は tests_ui をモジュール指定で流す・基準線 `instructions/phase/75_mac_support/mac_test_baseline.md`）
 - `tests/` 全体が pass（基準線との比較は `instructions/common/rules_detail/pitfalls/test_baseline.md`）
 - `grep -rn "filedialog" keyseq --include=*.py` の当たりが `keyseq/presentation/file_dialog.py` だけ
 

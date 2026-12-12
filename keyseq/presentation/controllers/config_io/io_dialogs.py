@@ -1,6 +1,7 @@
 import os
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import ttk
+from keyseq.presentation import file_dialog
 
 from keyseq.presentation.controllers.config_io import choice_dialog, destination_kind_confirm
 from keyseq.presentation.modal import grab_modal
@@ -32,7 +33,7 @@ class IoDialogs:
             if choice == "cancel":
                 return ""
             if choice == "save_as":
-                path = filedialog.asksaveasfilename(
+                path = file_dialog.asksaveasfilename(
                     title=title,
                     initialdir=os.path.dirname(os.path.abspath(suggested_path)),
                     initialfile=os.path.basename(suggested_path),

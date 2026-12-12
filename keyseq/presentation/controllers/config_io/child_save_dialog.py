@@ -3,7 +3,8 @@ from __future__ import annotations
 import os
 import tkinter as tk
 from typing import Callable, Sequence
-from tkinter import filedialog, font, ttk
+from tkinter import font, ttk
+from keyseq.presentation import file_dialog
 
 from keyseq.application.save_plan import (
     ACTION_SAVE, ACTION_SAVE_AS, ACTION_SKIP,
@@ -336,7 +337,7 @@ class ChildSaveDialog:
     def _ask_save_as_path(self, row: ChildSaveRow) -> str:
         self.save_as_aborted = False
         kind_name = _kind_label(row.kind)
-        path = filedialog.asksaveasfilename(
+        path = file_dialog.asksaveasfilename(
             title=tr(
                 "config_io.child_save.save_as.title",
                 kind=kind_name,

@@ -551,7 +551,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 ), patch.object(self.app.dirty_tracker, "set_dirty") as set_dirty, patch(
                     "keyseq.presentation.controllers.config_io.hotkey_presets_io.messagebox.showerror"
                 ) as showerror, patch(
-                    "keyseq.presentation.controllers.config_io.keymap_set_io.filedialog.asksaveasfilename"
+                    "keyseq.presentation.controllers.config_io.keymap_set_io.file_dialog.asksaveasfilename"
                 ) as asksaveasfilename:
                     self.assertTrue(self.app.save_hotkey_presets(presets, individual=True))
 
@@ -859,7 +859,7 @@ class AppUiFlowsTest(unittest.TestCase):
                 ) as set_dirty, patch(
                     "keyseq.presentation.controllers.config_io.hotkey_presets_io.messagebox.showerror"
                 ) as showerror, patch(
-                    "keyseq.presentation.controllers.config_io.keymap_set_io.filedialog.asksaveasfilename"
+                    "keyseq.presentation.controllers.config_io.keymap_set_io.file_dialog.asksaveasfilename"
                 ) as asksaveasfilename:
                     self.assertTrue(self.app.save_hotkey_presets(presets, individual=True))
 

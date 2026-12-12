@@ -37,7 +37,7 @@ macOS の Cmd+Q と Dock の「終了」は Tk の既定の終了（`::tk::mac::
 - **破棄後の無操作**（Codex 指摘）: 終了が確定した後に届いた要求は、待ち行列にも Tk にも触れずに戻る。登録は破棄で消えない形にする（§3.1）。
 - **OS のファイル選択の間の要求を捨てる**（Codex 指摘・入口を最初からまとめる）: §3.4。
 - **Q4 = 案 B**: ファイル選択は presentation に 1 つの入口を作り、呼び出し元を書き換える（`message_box.py` と同じ形に揃える）（§3.4）。
-- **既存テストの扱い**（v0.6・ユーザー 2026-12-13）: 差し替え先を移すのは呼び出し元のモジュール経由の 9 ファイルだけ。`tkinter.filedialog` を差し替える 11 ファイルは変えない（§4）。
+- **既存テストの扱い**（v0.6・ユーザー 2026-12-13）: 差し替え先を移すのは呼び出し元のモジュール経由の 10 ファイルだけ。`tkinter.filedialog` を差し替える 10 ファイルは変えない（§4。v0.6 の 9 / 11 は別名の import の数え漏れ・task_01 の実測で 10 / 10 に訂正）。
 - **§3.4 のレビューの採否**（Codex・ユーザー 2026-12-13 推奨どおり）: ①ファイル選択の間に押した Cmd+Q が戻った後に届いて受け付けられるのは許容する
   （メッセージボックスの遅着と同じ扱い）②ファイル選択の間はメニューの待ち行列が次のコマンドを始めない ③直接呼び出しの禁止テストは import の別名と Tcl のコマンド名の直書きも見る。
 
@@ -120,9 +120,9 @@ Tk 9.1.0 のソースの照合（Codex・2026-12-13）: Cmd+Q（`terminate:`）�
   `filedialog` の属性の参照 / 文字列の直書きの `tk_getOpenFile`・`tk_getSaveFile`・`tk_chooseDirectory`（`tk.call`・`eval` に渡す Tcl のコマンド名）。
 - aqua でないとき `::tk::mac::Quit` を登録しないこと。
 - 既存の `tests_ui/test_quit_flow.py`・`tests/test_menu_bar_deferral.py` の期待値は変えない（見込み）。
-- `filedialog` を差し替えている既存のテスト 20 ファイル（2026-12-13 の `grep`）のうち、**呼び出し元のモジュール経由で差し替えている 9 ファイル**
+- `filedialog` を差し替えている既存のテスト 20 ファイル（2026-12-13 の `grep`）のうち、**呼び出し元のモジュール経由で差し替えている 10 ファイル**
   （`patch.object(keymap_set_io.filedialog, …)` 等。書き換えで属性が無くなる）は差し替え先を入口へ移す。
-  **`tkinter.filedialog` そのものを差し替えている 11 ファイルは変えない**（入口が呼ぶ時点で `tkinter.filedialog` の関数を引くので、そのまま入口を通る）。
+  **`tkinter.filedialog` そのものを差し替えている 10 ファイルは変えない**（入口が呼ぶ時点で `tkinter.filedialog` の関数を引くので、そのまま入口を通る）。
   どちらも検査の中身は変えない。対象はタスク定義で列挙する（v0.6 で訂正・ユーザー 2026-12-13）。
 
 ## §5 確認事項（ユーザー判断）
@@ -162,7 +162,7 @@ Tk 9.1.0 のソースの照合（Codex・2026-12-13）: Cmd+Q（`terminate:`）�
   「メニューの処理」の「前の処理が戻るまで・モーダルかメッセージの窓が開いている間は次を始めない」にファイル選択の間を加えること。
 - `features.md` §4.6「モーダルの間の終了」の「保証の範囲外」: ファイル選択の間は ✕ について残し、Cmd+Q・Dock は §4.8 で捨てる（遅着は受け付けうる）と書き分ける。
 - 実装: `keyseq/presentation/app.py`（登録）・`keyseq/presentation/modal/`（ファイル選択の数）・presentation のファイル選択の入口（新規・`message_box.py` の隣）・
-  呼び出し元 9 ファイル・`keyseq/presentation/views/menu_command_queue.py`（取り出しの判定）。テスト: `tests_ui/` に追加（§4）・既存 9 ファイルの差し替え先。`instructions/common/codebase_map.md` の App・modal・入口の節に 1 行ずつ。
+  呼び出し元 9 ファイル・`keyseq/presentation/views/menu_command_queue.py`（取り出しの判定）。テスト: `tests_ui/` に追加（§4）・既存 10 ファイルの差し替え先。`instructions/common/codebase_map.md` の App・modal・入口の節に 1 行ずつ。
 
 ## 関連
 
