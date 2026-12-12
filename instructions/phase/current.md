@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし（次フェーズ未確定・ユーザーに方針確認）**。
+- **アクティブなフェーズ = [phase 104](104_mac_quit_entry/phase.md)**（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・2026-12-13 起票）。主入力 = [暫定 75](../history/75_mac_quit_entry.md)（v0.5・ユーザー確定済）・起票元 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・番号対応 phase 104 / 暫定 75 / decisions 104。確定事項は暫定 75 §2。
 - 直近の一連の作業の領域（phase 102〜103）= 画面の言語を足す（手順書 [add_language.md](../common/rules_detail/add_language.md)・ドイツ語の文言とヘルプ）。残件 = 訳の質（読める人の確認）・QWERTZ 配列（[decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)「残件」）。
-  **次採番 = phase 104 / 暫定 75 / decisions 104 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 103](103_german_ui/phase.md)（2026-12-11・2026-12-12 に窓の大きさの修正 task_03 を追加・判断は [decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 102](102_language_addition_prep/phase.md)（2026-12-11・判断は [decisions_archive/102](../../.claude_data/state/decisions_archive/102_language_addition_prep.md)・refactor_check スキップ）。
@@ -20,8 +20,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`104_<topic>`**・decisions も **104**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`75_<topic>`**（74 = 構成セットの設定値を config.json へ移す・idea_91）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`105_<topic>`**・decisions も **105**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`76_<topic>`**（75 = macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
