@@ -9,8 +9,10 @@ from keyseq.presentation.pane_width_rules import (
     PaneWidths, SASH_WIDTH, window_min_width_after_drag,
 )
 from keyseq.shared.i18n import fix_language
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class FullViewHeaderWidthTest(unittest.TestCase):

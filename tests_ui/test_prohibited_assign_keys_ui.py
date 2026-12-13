@@ -12,6 +12,7 @@ from keyseq.presentation.dialogs.keymap_switch_batch_dialog import KeymapSwitchB
 from keyseq.presentation.hook_button_texts import unknown_capture_key_hint_text
 from keyseq.presentation.keyboard_layouts import KeyboardLayoutEntry, load_layout_from_json
 from keyseq.infrastructure.input_gateway import InputGateway
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 
 DE_LAYOUT_PATH = (
@@ -24,6 +25,7 @@ DE_LAYOUT_PATH = (
 from keyseq.shared.i18n import fix_language
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class ProhibitedAssignKeysUiTest(unittest.TestCase):

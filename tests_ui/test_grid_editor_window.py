@@ -14,8 +14,10 @@ from keyseq.domain.screen_grid import (
 )
 from keyseq.presentation.dialogs.grid_editor_window import GridEditorWindow
 from keyseq.shared.i18n import fix_language
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class GridEditorWindowTest(unittest.TestCase):
@@ -33,6 +35,7 @@ class GridEditorWindowTest(unittest.TestCase):
         cls.root.destroy()
 
     def setUp(self):
+        self.addCleanup(self.__class__.root.update)
         self.root = self.__class__.root
         self.monitors = self.__class__.monitors
 
@@ -752,12 +755,19 @@ class GridEditorWindowTest(unittest.TestCase):
 
 
 class GridEditorWindowPointerFocusTest(unittest.TestCase):
-    def setUp(self):
+    @classmethod
+    def setUpClass(cls):
         try:
-            self.root = tk.Tk()
+            cls.root = tk.Tk()
         except tk.TclError as error:
             raise unittest.SkipTest(f"Tk display is unavailable: {error}")
-        self.addCleanup(self.root.destroy)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.root.destroy()
+
+    def setUp(self):
+        self.addCleanup(self.__class__.root.update)
         self.monitors = [MonitorInfo("primary", (0, 0, 100, 100), True)]
 
     def test_backend_capability_controls_global_grab_and_pointer_focus(self):

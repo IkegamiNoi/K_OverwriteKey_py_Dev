@@ -9,10 +9,12 @@ from tkinter import messagebox
 
 from keyseq.presentation.dialogs.action_dialog import ActionDialog
 from keyseq.application.hotkey_service import HotkeyService
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 from tests_ui.escape_delivery import acquire_focus
 from keyseq.shared.i18n import fix_language
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class FakeInputGateway:

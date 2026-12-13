@@ -36,10 +36,12 @@ from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
 from keyseq.presentation.tk_platform import is_aqua
 from keyseq.presentation.dialogs import PresetManagerDialog, format_preset_manager_source_labels
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 from tests_ui.hook_resume_wait import wait_for_hook_pause_count
 from keyseq.shared.i18n import fix_language
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 def _unexpected_showerror(_title, message, *_args, **_kwargs):

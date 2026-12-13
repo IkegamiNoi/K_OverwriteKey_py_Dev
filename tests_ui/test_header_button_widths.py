@@ -13,8 +13,10 @@ from keyseq.presentation.hook_button_texts import (
     TRIGGER_TOGGLE_TEXTS,
 )
 from keyseq.shared.i18n import fix_language, tr
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class HeaderButtonWidthsTest(unittest.TestCase):

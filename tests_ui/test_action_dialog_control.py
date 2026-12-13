@@ -6,8 +6,10 @@ from unittest.mock import patch
 from keyseq.presentation.app import App
 from keyseq.presentation.dialogs.action_dialog import ActionDialog
 from keyseq.shared.i18n import fix_language
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class ActionDialogControlTest(unittest.TestCase):

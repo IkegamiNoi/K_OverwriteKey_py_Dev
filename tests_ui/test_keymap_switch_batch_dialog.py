@@ -11,8 +11,10 @@ from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.dialogs.keymap_switch_batch_dialog import KeymapSwitchBatchDialog
 from keyseq.presentation.hook_button_texts import capture_texts
 from keyseq.shared.i18n import fix_language
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class KeymapSwitchBatchDialogTest(unittest.TestCase):

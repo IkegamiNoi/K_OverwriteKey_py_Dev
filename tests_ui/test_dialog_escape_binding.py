@@ -18,11 +18,13 @@ from keyseq.presentation.dialogs.preset_dialog import PresetDialog
 from keyseq.presentation.dialogs.preset_manager import PresetManagerDialog
 from keyseq.presentation.dialogs.trigger_dialog import TriggerDialog
 from keyseq.presentation.hook_button_texts import capture_texts
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
 from tests_ui.escape_delivery import acquire_focus, send_escape
 from tests_ui.hook_resume_wait import wait_for_hook_pause_count
 from keyseq.shared.i18n import fix_language
 
 fix_language("ja")
+use_stub_capture_tracker()
 
 
 class DialogEscapeBindingTest(unittest.TestCase):

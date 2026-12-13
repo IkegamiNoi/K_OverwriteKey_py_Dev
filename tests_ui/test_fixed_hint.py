@@ -14,6 +14,9 @@ from keyseq.presentation.dialogs.keymap_switch_batch_dialog import KeymapSwitchB
 from keyseq.presentation.dialogs.trigger_dialog import TriggerDialog
 from keyseq.presentation.hook_button_texts import unknown_capture_key_hint_text
 from keyseq.shared.i18n import fix_language, tr
+from tests_ui.capture_tracker_stub import use_stub_capture_tracker
+
+use_stub_capture_tracker()
 
 
 class FixedHintUiTest(unittest.TestCase):
