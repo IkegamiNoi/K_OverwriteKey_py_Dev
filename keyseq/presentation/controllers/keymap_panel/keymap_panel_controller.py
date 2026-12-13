@@ -515,9 +515,7 @@ class KeymapPanelController:
         return monitors, monitor.id if monitor is not None else "", reserved
 
     def _grid_key_name_from_event(self, event: object) -> str:
-        return resolve_input_key_name(
-            event, self._app.layout.resolve_key_name_from_scan_code
-        )
+        return resolve_input_key_name(event, self._app)
 
     def apply_keymap_edit(
         self, keymap: dict, *, new_label: str, new_key: str,

@@ -257,6 +257,10 @@ class ResolveInputKeyNameTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    @staticmethod
+    def _owner(resolve):
+        return SimpleNamespace(layout=SimpleNamespace(resolve_key_name_from_scan_code=resolve))
+
     def test_symbols_and_shift_use_unmodified_character(self):
         for keysym, char in (
             ("period", "."), ("comma", ","), ("slash", "/"),
@@ -267,12 +271,12 @@ class ResolveInputKeyNameTest(unittest.TestCase):
                 self.tk_keys.vk_to_char.return_value = char
                 event = SimpleNamespace(keysym=keysym, keycode=190,
                                         state=1 if keysym == "greater" else 0)
-                self.assertEqual(resolve_input_key_name(event, lambda sc: ""), char)
+                self.assertEqual(resolve_input_key_name(event, self._owner(lambda sc: "")), char)
 
     def test_layout_name_takes_precedence_and_is_normalized(self):
         resolve = Mock(return_value=" PERIOD-KEY ")
         event = SimpleNamespace(keysym="period", keycode=190, state=0)
-        self.assertEqual(resolve_input_key_name(event, resolve), "period-key")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), "period-key")
         resolve.assert_called_once_with(0x34)
         self.tk_keys.vk_to_scan_code.assert_called_once_with(190)
         self.tk_keys.vk_to_char.assert_not_called()
@@ -280,7 +284,7 @@ class ResolveInputKeyNameTest(unittest.TestCase):
     def test_layout_numpad_name_falls_back_to_character(self):
         event = SimpleNamespace(keysym="period", keycode=190, state=0)
         resolve = Mock(return_value="num 1")
-        self.assertEqual(resolve_input_key_name(event, resolve), ".")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), ".")
         resolve.assert_called_once_with(0x34)
         self.tk_keys.vk_to_char.assert_called_once_with(190)
 
@@ -289,7 +293,7 @@ class ResolveInputKeyNameTest(unittest.TestCase):
         self.assertEqual(resolve_input_key_name(event, None), ".")
         self.tk_keys.vk_to_scan_code.return_value = None
         resolve = Mock()
-        self.assertEqual(resolve_input_key_name(event, resolve), ".")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), ".")
         self.tk_keys.vk_to_scan_code.assert_called_with(190)
         resolve.assert_not_called()
 
@@ -297,7 +301,7 @@ class ResolveInputKeyNameTest(unittest.TestCase):
         self.tk_keys.numpad_name.return_value = "num 1"
         event = SimpleNamespace(keysym="End", keycode=97, state=0)
         resolve = Mock()
-        self.assertEqual(resolve_input_key_name(event, resolve), "num 1")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), "num 1")
         self.tk_keys.numpad_name.assert_called_once_with(97, 0)
         self.tk_keys.vk_to_scan_code.assert_not_called()
         self.tk_keys.vk_to_char.assert_not_called()
@@ -325,7 +329,7 @@ class ResolveInputKeyNameTest(unittest.TestCase):
                 expected = normalize_tk_key_event(event)
                 self.tk_keys.numpad_name.reset_mock()
                 resolve = Mock()
-                self.assertEqual(resolve_input_key_name(event, resolve), expected)
+                self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), expected)
                 self.assertGreater(self.tk_keys.numpad_name.call_count, 0)
                 self.tk_keys.vk_to_scan_code.assert_not_called()
                 self.tk_keys.vk_to_char.assert_not_called()
@@ -334,11 +338,11 @@ class ResolveInputKeyNameTest(unittest.TestCase):
     def test_unresolved_key_does_not_use_character_but_allows_layout(self):
         event = SimpleNamespace(keysym="??", keycode=229, state=0)
         resolve = Mock(return_value="")
-        self.assertEqual(resolve_input_key_name(event, resolve), "??")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), "??")
         resolve.assert_called_once_with(0x34)
         self.tk_keys.vk_to_char.assert_not_called()
         resolve.return_value = "muhenkan"
-        self.assertEqual(resolve_input_key_name(event, resolve), "muhenkan")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), "muhenkan")
         self.tk_keys.vk_to_char.assert_not_called()
 
     def test_mac_translator_resolves_period_and_preserves_unresolved_zero(self):
@@ -356,7 +360,7 @@ class ResolveInputKeyNameTest(unittest.TestCase):
     def test_empty_character_falls_back_to_keysym(self):
         self.tk_keys.vk_to_char.return_value = ""
         event = SimpleNamespace(keysym="period", keycode=190, state=0)
-        self.assertEqual(resolve_input_key_name(event, lambda sc: ""), "period")
+        self.assertEqual(resolve_input_key_name(event, self._owner(lambda sc: "")), "period")
         self.tk_keys.vk_to_char.assert_called_once_with(190)
 
 

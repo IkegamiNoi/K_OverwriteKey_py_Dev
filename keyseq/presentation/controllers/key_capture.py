@@ -143,10 +143,7 @@ class SingleKeyCaptureController:
         if not self.capturing:
             return
 
-        key = resolve_input_key_name(
-            event,
-            getattr(getattr(self._app, "layout", None), "resolve_key_name_from_scan_code", None),
-        )
+        key = resolve_input_key_name(event, self._app)
 
         if is_unresolved_capture_key(key):
             return "break"
@@ -174,8 +171,8 @@ class SingleKeyCaptureController:
         if is_modifier_key(key):
             return "break"
 
-        # 単キーのみ（ここに来る時点で "+" は入らないが保険）
-        if "+" in key:
+        # 単キーのみ。"+" 1 文字は "+" のキーそのもの。
+        if "+" in key and key != "+":
             label = self._label
             example = self._single_key_example
             messagebox.showerror(

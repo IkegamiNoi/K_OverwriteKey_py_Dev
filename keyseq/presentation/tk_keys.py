@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from typing import Callable
 
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.domain.config import normalize_key_name
@@ -24,7 +23,7 @@ def numpad_name_from_tk_event(keycode: object, state: object) -> str:
     return get_backend().tk_keys.numpad_name(keycode, state)
 
 
-def resolve_input_key_name(event: object, resolve_name: Callable[[object], str] | None) -> str:
+def resolve_input_key_name(event: object, owner: object) -> str:
     """入力キーの記録をフックの振り分けと同じ名前に解決する。"""
     keycode = getattr(event, "keycode", None)
     numpad_name = numpad_name_from_tk_event(keycode, getattr(event, "state", 0))
@@ -34,6 +33,7 @@ def resolve_input_key_name(event: object, resolve_name: Callable[[object], str] 
         return normalize_tk_key_event(event)
     tk_keys = get_backend().tk_keys
     scan_code = tk_keys.vk_to_scan_code(keycode)
+    resolve_name = getattr(getattr(owner, "layout", None), "resolve_key_name_from_scan_code", None)
     if scan_code is not None and resolve_name is not None:
         name = normalize_key_name(resolve_name(scan_code))
         if name and not is_numpad_key_name(name):

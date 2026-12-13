@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation import app as app_module, key_capture_ime
+from keyseq.presentation.controllers import key_capture as key_capture_module
 from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.dialogs.keymap_edit_dialog import KeymapEditDialog
@@ -56,7 +57,7 @@ class CaptureInputKeyNamesUiTest(unittest.TestCase):
             numpad_name=lambda keycode, state: "",
             modifier_name=lambda keysym, *, sided: None,
             vk_to_scan_code=lambda keycode: 0x34,
-            vk_to_char=lambda keycode: "." if keycode == 190 else "",
+            vk_to_char=lambda keycode: "." if keycode == 190 else "+" if keycode == 187 else "",
         )
         stack.enter_context(patch("keyseq.presentation.tk_keys.get_backend",
                                   return_value=SimpleNamespace(tk_keys=tk_keys)))
@@ -116,6 +117,39 @@ class CaptureInputKeyNamesUiTest(unittest.TestCase):
             self.app, "Batch", [("新規", "Map", "", "")], lambda _values: None,
         )
         self._assert_dialog_records_period(dialog, batch=True)
+
+    def test_stop_and_toggle_capture_record_plus_without_error(self):
+        event = SimpleNamespace(keysym="plus", keycode=187, state=0)
+        with patch.object(key_capture_module.messagebox, "showerror") as showerror:
+            for controller in (self.app.stop_key_capture, self.app.toggle_key_capture):
+                with self.subTest(controller=controller._data_key):
+                    old_data = dict(self.app.data)
+                    old_value = controller._var.get()
+                    try:
+                        self.app.data["hook_keys_individual"] = True
+                        self.app.data["hook_stop_key"] = ""
+                        self.app.data["hook_toggle_key"] = ""
+                        controller.start()
+                        self.assertEqual(controller.on_keypress(event), "break")
+                        self.assertEqual(controller._var.get(), "+")
+                        self.assertEqual(self.app.data[controller._data_key], "+")
+                        showerror.assert_not_called()
+                    finally:
+                        controller.stop(cancel=True)
+                        self.app.data.clear()
+                        self.app.data.update(old_data)
+                        controller._var.set(old_value)
+
+    def test_record_combination_is_rejected(self):
+        controller = self.app.stop_key_capture
+        controller.start()
+        try:
+            with patch.object(key_capture_module.messagebox, "showerror") as showerror:
+                self.assertEqual(controller._record_key("ctrl+a"), "break")
+                self.assertTrue(showerror.called)
+                self.assertEqual(controller._var.get(), "")
+        finally:
+            controller.stop(cancel=True)
 
 
 if __name__ == "__main__":

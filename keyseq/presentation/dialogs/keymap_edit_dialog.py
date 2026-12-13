@@ -183,10 +183,7 @@ class KeymapEditDialog(tk.Toplevel):
     def _on_capture_keypress(self, event):
         if not self._capturing:
             return
-        key = resolve_input_key_name(
-            event,
-            getattr(getattr(self.parent, "layout", None), "resolve_key_name_from_scan_code", None),
-        )
+        key = resolve_input_key_name(event, self.parent)
         if is_unresolved_capture_key(key):
             self.hint.show(unknown_capture_key_hint_text())
             return "break"
