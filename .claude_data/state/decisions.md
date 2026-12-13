@@ -113,6 +113,7 @@
 | 101_legacy_copy_removal | [101_legacy_copy_removal.md](decisions_archive/101_legacy_copy_removal.md) | 構成セットの保存で旧形式の写しを残す引数 `keep_legacy_copy` / `legacy_path` の削除（2026-12-11 完了・**挙動不変・直接改訂モード・正本は写しへの言及を外しただけ**） |
 | 102_language_addition_prep | [102_language_addition_prep.md](decisions_archive/102_language_addition_prep.md) | 画面の言語を足す準備（2026-12-11 完了・**日英の挙動不変・スキーマ不変・直接改訂モード**・idea_56 は開けたまま）。手順書 `rules_detail/add_language.md`・Welcome の配列の表（使える OS つき。US・JIS 以外は Windows だけ）・検査を全言語に広げた |
 | 103_german_ui | [103_german_ui.md](decisions_archive/103_german_ui.md) | 画面の言語にドイツ語を追加（2026-12-11 完了・**データの追加のみ・直接改訂モード**）。手順書だけで Codex に任せる形の初回。配列は足さない。目視で見つかった窓の大きさ・選択欄の幅は task_03 で修正（2026-12-12・コードの変更あり）。残件 = 訳の質の確認 |
+| 104_mac_quit_entry | [104_mac_quit_entry.md](decisions_archive/104_mac_quit_entry.md) | macOS の Cmd+Q・Dock の「終了」・ログアウトを未保存の確認の流れに乗せる（2026-12-13 完了・**presentation のみ・スキーマ不変・暫定 75**・idea_75）。OS のファイル選択を 1 つの入口にまとめ、開いている間の終了の要求を捨てる。残件 = Windows での全体テスト・再起動 / システム終了の実機 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -698,24 +699,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・暫定 75）
-
-### 【起票】暫定 75 を v0.5 でユーザー確定・v0.6 で既存テストの扱いを訂正（2026-12-13・ユーザー判断）
-- Q1 = メニューの「終了」と同じ `defer_quit` / Q2 = ログアウトでも確認 / Q3 = 開発実行と `.app` で目視 / Q4 = 案 B（ファイル選択の入口を作り 16 か所を書き換え）。Codex 敵対的レビュー 2 回の指摘は推奨どおり採用（暫定 75 §2）。
-- v0.6: 既存テストは呼び出し元のモジュール経由で差し替えるものだけ移す（実測で 10 / 10。v0.6 の 9 / 11 は別名の import の数え漏れ）。
-
-### 【task_01】ファイル選択の入口と数（2026-12-13）
-- 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントは起動されなかった**（自己申告・量の目安で delegating に回した試行の記録）。
-- 数え漏れ 1 ファイル（`tests_ui/test_reference_cleanup_flow.py`・別名 import）はメインが 2 行直した。reviewer = 採用。
-- 既存の止まり: Mac の `tests_ui.test_config_io_characterization_keymap_set_startup` は変更の前から同じ箇所で止まる（範囲外・`pitfalls/test_baseline.md` に記録）。
-
-### 【task_02】`::tk::mac::Quit` の登録・入口の判定・待ち行列（2026-12-13）
-- 実装 = `codex-implementer`（Luna high）。新規テストは 2 回 Codex で直した（補助関数の誤り / Tk をテストごとに作り直して Mac で SIGTRAP → クラスで共有）。後者はタスク定義の手本の指定（`test_quit_flow` に倣う）の誤りで、定義も訂正した。
-- メインの直し: `_pump_until` に真偽値を渡していた 2 か所を lambda に。reviewer = 採用（任意の指摘 3 件は取り込まない: 遅着のテストは入口で捨てるため 1 回の update で足りる・ほか 2 件は読みやすさ）。
-
-### 【task_03】Mac の実機目視（2026-12-13・ユーザー）
-- 開発実行と `.app`（Tk 9.1.0）。受け入れ条件の目視の分はすべて満たした（結果 = 暫定 75 §2「実機の結果」・`manual_check.md`）。
-- ログアウト: キャンセルで止まる（macOS の表示なし）/ 「保存しない」「保存」で App が終わり続く。
-- 遅着は、終了の確認の「保存」で開くファイル選択の間の Cmd+Q でだけ見られた（キャンセルの後に確認がもう一度出る・許容）。
-- reviewer = 修正して採用（手順ごとの結果の不足 → 聞き取りと追加の目視で埋めた）。

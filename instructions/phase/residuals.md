@@ -3,6 +3,8 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 103 = 訳の質（読める人の確認）・QWERTZ 配列（[idea_56](../backlog/idea_56_more_ui_languages.md)）
+- phase 102 = 言語の追加（idea_56）
 - phase 101 = 残件なし
 - phase 100 = 残件なし（残した `keep_legacy_copy` は phase 101 で削除済み）
 - phase 99 = 残件なし
@@ -19,7 +21,7 @@
 - phase 88 = §5.8.10 の既知の制約
 - phase 87 = [idea_78](../backlog/idea_78_entry_undo_shortcut.md)・保留 5 点は [deferred_tasks](../backlog/deferred_tasks.md)「付属の窓のメニュー」
 - phase 86 = 残る挙動〔50ms の見張りより先の押下・パネルに入ってからボタンまでのキー〕
-- phase 85 = [idea_75](../backlog/idea_75_mac_cmd_q_dock_quit_skips_confirm.md)・[idea_76](../backlog/idea_76_mac_grid_editor_panel_buttons_focus.md)・残る挙動〔L7・X1・復元の待ちの打ち切り〕
+- phase 85 = [idea_76](../backlog/idea_76_mac_grid_editor_panel_buttons_focus.md)・残る挙動〔L7・X1・復元の待ちの打ち切り〕
 - phase 84 = [idea_72](../backlog/idea_72_layout_physical_type_field.md)・[idea_73](../backlog/idea_73_key_symbols_minor_cleanups.md)・残存リスク〔macOS の目視なし・既存の利用者のフォルダに見本が入らない〕
 - phase 83 = 残存リスク〔Tk 9.1 の deiconify の回避・開いた順と違う順で閉じると grab が戻らない〕
 - phase 82 = [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)・[idea_71](../backlog/idea_71_unreadable_config_overwritten_on_save.md)

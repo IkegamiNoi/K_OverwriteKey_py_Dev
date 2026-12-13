@@ -9,6 +9,10 @@ idea・フェーズへ昇格したものはここから消す（昇格先の ide
 **領域別に並べ、由来フェーズは各項の末尾に括弧で示す**。
 idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32 を昇格〕）
 
+### 終了の流れとファイル選択（phase 104 由来）
+
+- **流れを受け付けた後に開いた OS のファイル選択は守られない**。流れの各段（`quit_flow_controller.py` の `_close_next` / `_observe` / `_confirm`）はメッセージボックスだけを見て `modal.file_dialog_open()` を見ない。復元待ち（最大 2 秒）の間に Cmd+Shift+S で開くと、選択中に `on_close` へ進む余地がある（✕ でも phase 85 から同じ。選択の間に Tk の `after` が動くかは未確認）。直すなら 3 か所の判定に数を足す。
+
 ### 付属の窓のメニュー（phase 87 由来）
 
 - 保留（判断 = decisions_archive/87）: ①作り直し（フォントの大きさ）から `after(0)` の付け直しまでの間に同じイベントの処理でモーダルが開くと、古い Menu の複製に制限が当たらない（Codex 敵対的 3）②`QuitFlowController._abort` で `release_for_quit` が例外を出すと通知が飛ばず、次にモーダルの有無が変わるまで「終了」以外が無効のまま（統合 deep 4）③App の front の通知で `help.on_modal_front_changed` が例外を出すと apply が飛ぶ（統合 deep 2）④`apply_menu_item_state` は `TclError` だけを吸収し、`nametowidget` の `KeyError`・`menu_exempt_items` の欠落は外へ出る（統合 deep 7・完了前 deep 7）⑤ヘルプ・ライセンス・キーボードUI・パネルの生成時の `attach` を確かめるテストが無い（完了前 deep 10・目視 1 で確認済み）

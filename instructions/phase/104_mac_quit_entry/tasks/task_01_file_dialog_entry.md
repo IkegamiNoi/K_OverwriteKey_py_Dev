@@ -79,7 +79,7 @@ OS のファイル選択（開く・保存・フォルダの選択）を present
 - `keyseq/presentation/modal/modal.py:183-205`（`is_modal_active`・メッセージボックスの数の関数）・`keyseq/presentation/modal/state.py`・`keyseq/presentation/modal/__init__.py`
 - 呼び出し元 9 ファイル（上の表の行の前後と import の行）
 - `tests/test_message_box_imports.py`（禁止テストの手本）
-- 差し替えを移す 9 テストファイル（`grep` で当たる行の前後のみ）
+- 差し替えを移す 10 テストファイル（`grep` で当たる行の前後のみ）
 
 ## 含まない
 

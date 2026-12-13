@@ -34,6 +34,7 @@ from keyseq.presentation.keyboard_window_size import (
 )
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
+from keyseq.presentation.tk_platform import is_aqua
 from keyseq.presentation.dialogs import PresetManagerDialog, format_preset_manager_source_labels
 from tests_ui.hook_resume_wait import wait_for_hook_pause_count
 from keyseq.shared.i18n import fix_language
@@ -127,6 +128,10 @@ class AppUiFlowsTest(unittest.TestCase):
             initialized_app.data,
             config_root=initialized_app.config_root,
         )
+
+    def test_native_quit_command_is_registered_only_on_aqua(self):
+        registered = bool(self.app.tk.call("info", "commands", "::tk::mac::Quit"))
+        self.assertEqual(registered, is_aqua(self.app))
 
     def _write_global_hook_key_defaults(self, config_root: str) -> None:
         self.app.config_service.save_startup(
