@@ -29,7 +29,7 @@ verified: tests 2640 OK（skip 36）/ 関係する tests_ui 6 本 OK / smoke OK�
 - ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分から）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
 
 ## blockers
-- なし
+- task_03 はユーザーの操作待ち（画面のロックの解除と実機目視）
 
 ## resume_hints
 - なし
