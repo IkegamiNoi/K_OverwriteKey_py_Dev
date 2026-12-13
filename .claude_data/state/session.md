@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-13T15:00:00
-phase: `instructions/phase/104_mac_quit_entry`（task_01・task_02 完了・task_03 未起票）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
+phase: `instructions/phase/104_mac_quit_entry`（task_01・task_02 完了・task_03 起票済み・目視待ち）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
@@ -23,7 +23,7 @@ summary: |
 verified: 新規 8 件 ×3 OK / 終了の流れ等 46 OK / test_app_ui_flows 108 OK / tests 2610 OK（skip 35）
 
 ## next_action
-- `/task_new` で task_03（Mac の実機目視・暫定 75 §3.3 の 1〜7・開発実行と `.app`）を起票。目視の手順書を用意してユーザーに確かめてもらい、結果を暫定 75 へ記録。
+- task_03: verifier に `.app` のビルドを依頼（メインのフォルダの `packaging/sources/` の 2 つを worktree へ写して PyInstaller）→ ユーザーがアクセシビリティを取り直し、`instructions/phase/104_mac_quit_entry/manual_check.md` の M1〜M8 を開発実行と `.app` で目視 → 結果を manual_check と暫定 75 §2 へ記録 → reviewer。
 - ローカルの main への取り込みと push はユーザーが行う（phase 103 分を含む）。
 
 ## blockers
