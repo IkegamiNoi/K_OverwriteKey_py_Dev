@@ -9,7 +9,7 @@
 
 - **アクティブなフェーズ = [phase 105](105_input_key_symbol_names/phase.md)**（記録した記号キーの名前をフックと揃える・入力側・2026-12-13 起票）。直接改訂モード（正本 `key_input.md` §7.4 は改訂済み）・起票元 = [idea_45](../backlog/idea_45_tk_key_capture_symbol_names.md)・番号対応 phase 105 / 暫定なし / decisions 105。進捗: task_01 完了（2026-12-14）・次は task_02（Mac の実機目視と締め）。
 - 直近の一連の作業の領域（phase 104）= macOS の終了の入口（Cmd+Q・Dock・ログアウト）と OS のファイル選択の入口。残件 = Windows での全体テスト・再起動 / システム終了の実機・流れの途中のファイル選択（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)「残件」）。
-  **次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 93**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 104](104_mac_quit_entry/phase.md)（2026-12-13・判断は [decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 103](103_german_ui/phase.md)（2026-12-11・2026-12-12 に窓の大きさの修正 task_03 を追加・判断は [decisions_archive/103](../../.claude_data/state/decisions_archive/103_german_ui.md)・refactor_check 不要）。
@@ -23,13 +23,14 @@
 - **phase**: 次は **`106_<topic>`**・decisions も **106**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`76_<topic>`**（75 = macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`35_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_92`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_93`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 
 （`instructions/backlog/INDEX.md` の idea から着手候補を 1〜3 件リンクする。
 **完了した候補の履歴はここに残さない**〔完了 idea は `backlog/INDEX_done.md` が正〕）
 
+- [idea_92](../backlog/idea_92_mac_native_crashes_on_capture_and_grid_editor.md)（macOS でアプリごと落ちうる経路 2 つ・優先度高め）
 - [idea_56](../backlog/idea_56_more_ui_languages.md)（ほかの言語の追加・ドイツ語の配列。手順書あり・Codex に任せられる）
 - [idea_39](../backlog/idea_39_back_rewind_visible_trigger.md)（直前のトリガーの廃止ほか・phase 50 で一部取り込み済みの残り）
 

@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-13T23:30:00
-phase: `instructions/phase/105_input_key_symbol_names`（task_01 完了・task_02 未起票）。次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 92
+phase: `instructions/phase/105_input_key_symbol_names`（task_01 完了・task_02 起票済み・目視待ち）。次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 93
 直前の完了フェーズ = **phase 104**（macOS の終了の入口・2026-12-13・`decisions_archive/104_mac_quit_entry.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
@@ -23,8 +23,8 @@ summary: |
 verified: compileall / tests 2621 OK（skip 35）/ tests_ui 対象 9 モジュール・test_app_ui_flows OK / test_grid_editor_window 47 件 OK の回あり / smoke OK
 
 ## next_action
-- Mac の異常終了 2 つ（入力ソースを戻すとき・編集の窓を閉じるとき）を idea_92 として起票するかをユーザーに確認。
-- `/task_new` で task_02（Mac の実機目視と締め。phase.md の task_02）を起票し、目視をユーザーに依頼。
+- ユーザーの実機目視を待つ（`instructions/phase/105_input_key_symbol_names/manual_check.md` の M1〜M4・開発実行）→ 手順ごとに転記 → task_02（`tasks/task_02_mac_check_and_close.md`）の締め。
+- Mac の異常終了 2 つは idea_92 として起票済み（優先度高め・次フェーズの候補）。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104 の分から）。取り込みの後、Windows で全体テストを流す。
 
 ## blockers
