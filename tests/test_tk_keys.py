@@ -14,6 +14,7 @@ from keyseq.presentation.tk_keys import (
     numpad_name_from_tk_event,
     resolve_tk_event_key_name,
     resolve_modified_char_key_name,
+    resolve_input_key_name,
 )
 
 
@@ -241,6 +242,122 @@ class TkKeysTest(unittest.TestCase):
             normalize_key_hold_tk_key_event(SimpleNamespace(keysym="Super_R")),
             "right windows",
         )
+
+
+class ResolveInputKeyNameTest(unittest.TestCase):
+    def setUp(self):
+        self.tk_keys = SimpleNamespace(
+            numpad_name=Mock(return_value=""),
+            modifier_name=Mock(return_value=None),
+            vk_to_scan_code=Mock(return_value=0x34),
+            vk_to_char=Mock(return_value="."),
+        )
+        patcher = patch("keyseq.presentation.tk_keys.get_backend",
+                        return_value=SimpleNamespace(tk_keys=self.tk_keys))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_symbols_and_shift_use_unmodified_character(self):
+        for keysym, char in (
+            ("period", "."), ("comma", ","), ("slash", "/"),
+            ("semicolon", ";"), ("equal", "="), ("bracketleft", "["),
+            ("grave", "`"), ("greater", "."),
+        ):
+            with self.subTest(keysym=keysym):
+                self.tk_keys.vk_to_char.return_value = char
+                event = SimpleNamespace(keysym=keysym, keycode=190,
+                                        state=1 if keysym == "greater" else 0)
+                self.assertEqual(resolve_input_key_name(event, lambda sc: ""), char)
+
+    def test_layout_name_takes_precedence_and_is_normalized(self):
+        resolve = Mock(return_value=" PERIOD-KEY ")
+        event = SimpleNamespace(keysym="period", keycode=190, state=0)
+        self.assertEqual(resolve_input_key_name(event, resolve), "period-key")
+        resolve.assert_called_once_with(0x34)
+        self.tk_keys.vk_to_scan_code.assert_called_once_with(190)
+        self.tk_keys.vk_to_char.assert_not_called()
+
+    def test_layout_numpad_name_falls_back_to_character(self):
+        event = SimpleNamespace(keysym="period", keycode=190, state=0)
+        resolve = Mock(return_value="num 1")
+        self.assertEqual(resolve_input_key_name(event, resolve), ".")
+        resolve.assert_called_once_with(0x34)
+        self.tk_keys.vk_to_char.assert_called_once_with(190)
+
+    def test_without_resolver_or_scan_code_uses_character(self):
+        event = SimpleNamespace(keysym="period", keycode=190, state=0)
+        self.assertEqual(resolve_input_key_name(event, None), ".")
+        self.tk_keys.vk_to_scan_code.return_value = None
+        resolve = Mock()
+        self.assertEqual(resolve_input_key_name(event, resolve), ".")
+        self.tk_keys.vk_to_scan_code.assert_called_with(190)
+        resolve.assert_not_called()
+
+    def test_numpad_name_takes_precedence(self):
+        self.tk_keys.numpad_name.return_value = "num 1"
+        event = SimpleNamespace(keysym="End", keycode=97, state=0)
+        resolve = Mock()
+        self.assertEqual(resolve_input_key_name(event, resolve), "num 1")
+        self.tk_keys.numpad_name.assert_called_once_with(97, 0)
+        self.tk_keys.vk_to_scan_code.assert_not_called()
+        self.tk_keys.vk_to_char.assert_not_called()
+        resolve.assert_not_called()
+
+    def test_letters_are_lowercase(self):
+        self.tk_keys.vk_to_char.return_value = "A"
+        self.assertEqual(resolve_input_key_name(
+            SimpleNamespace(keysym="A", keycode=65, state=1), None
+        ), "a")
+
+    def test_special_keys_match_tk_normalization(self):
+        self.tk_keys.vk_to_char.return_value = ""
+        for keysym in ("Return", "Escape", "F1", "Left", "Control_L"):
+            with self.subTest(keysym=keysym):
+                event = SimpleNamespace(keysym=keysym, keycode=42, state=0)
+                expected = normalize_tk_key_event(event)
+                self.assertEqual(resolve_input_key_name(event, None), expected)
+
+    def test_invalid_keycode_does_not_translate(self):
+        for attrs in ({}, {"keycode": 0}, {"keycode": None},
+                      {"keycode": "190"}, {"keycode": 190.0}, {"keycode": True}):
+            with self.subTest(attrs=attrs):
+                event = SimpleNamespace(keysym="period", state=0, **attrs)
+                expected = normalize_tk_key_event(event)
+                self.tk_keys.numpad_name.reset_mock()
+                resolve = Mock()
+                self.assertEqual(resolve_input_key_name(event, resolve), expected)
+                self.assertGreater(self.tk_keys.numpad_name.call_count, 0)
+                self.tk_keys.vk_to_scan_code.assert_not_called()
+                self.tk_keys.vk_to_char.assert_not_called()
+                resolve.assert_not_called()
+
+    def test_unresolved_key_does_not_use_character_but_allows_layout(self):
+        event = SimpleNamespace(keysym="??", keycode=229, state=0)
+        resolve = Mock(return_value="")
+        self.assertEqual(resolve_input_key_name(event, resolve), "??")
+        resolve.assert_called_once_with(0x34)
+        self.tk_keys.vk_to_char.assert_not_called()
+        resolve.return_value = "muhenkan"
+        self.assertEqual(resolve_input_key_name(event, resolve), "muhenkan")
+        self.tk_keys.vk_to_char.assert_not_called()
+
+    def test_mac_translator_resolves_period_and_preserves_unresolved_zero(self):
+        from keyseq.infrastructure.os_backend.macos.tk_key_translator import MacTkKeyTranslator
+
+        backend = SimpleNamespace(tk_keys=MacTkKeyTranslator(SimpleNamespace(_jis=False)))
+        with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
+            self.assertEqual(resolve_input_key_name(
+                SimpleNamespace(keysym="period", keycode=47 << 24, state=0), None
+            ), ".")
+            self.assertEqual(resolve_input_key_name(
+                SimpleNamespace(keysym="??", keycode=0, state=0), None
+            ), "??")
+
+    def test_empty_character_falls_back_to_keysym(self):
+        self.tk_keys.vk_to_char.return_value = ""
+        event = SimpleNamespace(keysym="period", keycode=190, state=0)
+        self.assertEqual(resolve_input_key_name(event, lambda sc: ""), "period")
+        self.tk_keys.vk_to_char.assert_called_once_with(190)
 
 
 if __name__ == "__main__":

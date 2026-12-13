@@ -22,7 +22,7 @@ from keyseq.presentation.help.help_button import add_help_button
 from keyseq.presentation.help.help_targets import KEYMAP
 from keyseq.presentation.tk_keys import (
     is_unresolved_capture_key,
-    normalize_tk_key_event,
+    resolve_input_key_name,
 )
 from keyseq.shared.i18n import tr
 
@@ -260,7 +260,10 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
         if event.keysym == "Escape":
             self._on_escape(event)
             return "break"
-        key = normalize_tk_key_event(event)
+        key = resolve_input_key_name(
+            event,
+            getattr(getattr(self.parent, "layout", None), "resolve_key_name_from_scan_code", None),
+        )
         if is_unresolved_capture_key(key):
             self.hint.show(unknown_capture_key_hint_text())
             return "break"

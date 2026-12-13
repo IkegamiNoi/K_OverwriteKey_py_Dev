@@ -23,7 +23,7 @@ from keyseq.presentation.help.help_button import add_help_button
 from keyseq.presentation.help.help_targets import TRIGGER
 from keyseq.presentation.tk_keys import (
     is_unresolved_capture_key,
-    normalize_tk_key_event,
+    resolve_input_key_name,
 )
 from keyseq.shared.i18n import tr
 
@@ -124,7 +124,10 @@ class TriggerDialog(tk.Toplevel):
     def _on_capture_keypress(self, event):
         if not self._capturing:
             return
-        k = normalize_tk_key_event(event)
+        k = resolve_input_key_name(
+            event,
+            getattr(getattr(self.parent, "layout", None), "resolve_key_name_from_scan_code", None),
+        )
         if is_unresolved_capture_key(k):
             self.hint.show(unknown_capture_key_hint_text())
             return "break"

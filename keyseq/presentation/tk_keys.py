@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from typing import Callable
 
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.domain.config import normalize_key_name
@@ -21,6 +22,27 @@ def is_unresolved_capture_key(name: str) -> bool:
 def numpad_name_from_tk_event(keycode: object, state: object) -> str:
     """OS backend に Tk イベントのテンキー判定を委譲する。"""
     return get_backend().tk_keys.numpad_name(keycode, state)
+
+
+def resolve_input_key_name(event: object, resolve_name: Callable[[object], str] | None) -> str:
+    """入力キーの記録をフックの振り分けと同じ名前に解決する。"""
+    keycode = getattr(event, "keycode", None)
+    numpad_name = numpad_name_from_tk_event(keycode, getattr(event, "state", 0))
+    if numpad_name:
+        return numpad_name
+    if not isinstance(keycode, int) or isinstance(keycode, bool) or keycode == 0:
+        return normalize_tk_key_event(event)
+    tk_keys = get_backend().tk_keys
+    scan_code = tk_keys.vk_to_scan_code(keycode)
+    if scan_code is not None and resolve_name is not None:
+        name = normalize_key_name(resolve_name(scan_code))
+        if name and not is_numpad_key_name(name):
+            return name
+    fallback = normalize_tk_key_event(event)
+    if is_unresolved_capture_key(fallback):
+        return fallback
+    char = normalize_key_name(tk_keys.vk_to_char(keycode))
+    return char or fallback
 
 
 def resolve_tk_event_key_name(event: object, layout: object) -> str:

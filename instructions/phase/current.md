@@ -7,7 +7,7 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 105](105_input_key_symbol_names/phase.md)**（記録した記号キーの名前をフックと揃える・入力側・2026-12-13 起票）。直接改訂モード（正本 `key_input.md` §7.4 は改訂済み）・起票元 = [idea_45](../backlog/idea_45_tk_key_capture_symbol_names.md)・番号対応 phase 105 / 暫定なし / decisions 105。
+- **アクティブなフェーズ = [phase 105](105_input_key_symbol_names/phase.md)**（記録した記号キーの名前をフックと揃える・入力側・2026-12-13 起票）。直接改訂モード（正本 `key_input.md` §7.4 は改訂済み）・起票元 = [idea_45](../backlog/idea_45_tk_key_capture_symbol_names.md)・番号対応 phase 105 / 暫定なし / decisions 105。進捗: task_01 完了（2026-12-14）・次は task_02（Mac の実機目視と締め）。
 - 直近の一連の作業の領域（phase 104）= macOS の終了の入口（Cmd+Q・Dock・ログアウト）と OS のファイル選択の入口。残件 = Windows での全体テスト・再起動 / システム終了の実機・流れの途中のファイル選択（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)「残件」）。
   **次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 92**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。

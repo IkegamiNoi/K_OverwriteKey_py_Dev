@@ -41,4 +41,7 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 - `ResourceWarning: unclosed file`（`tests/test_config_service.py`）。
 - **Mac は画面のロック中 `tkinter.Tk()` が返らず tests_ui が止まる**（ロックを解いてから流す）。
 - **Mac で `tests_ui.test_config_io_characterization_keymap_set_startup` が止まる**（phase 104 で実測・phase 104 の変更の前から）: 19 件目の後の `test_load_and_import_keep_trigger_set_state_synchronized` で本物の「Windows のキー名を読み替えますか」のダイアログが出て戻らない。Mac では timeout を付けて流し、止まったら既知として扱う。
+- **Mac の `tests_ui.test_grid_editor_window` は単独でも落ちることが多い**（phase 105 で実測・変更の有無に関係なし。結果は毎回変わり、落ちずに 47 件通る回もある）。落ち方は 2 つ:
+  ①SIGSEGV（exit 139）= 編集の窓の `destroy` で Tk 9.1 の `Tk_DestroyWindow` の中（変更なしのコードで 5 回中 3 回。循環 GC を止めても落ちる）。②SIGABRT（exit 134）= 記録の終わりに入力ソースを日本語へ戻す `TISSelectInputSource`（`os_backend/macos/input_source.py`）の中で macOS が描画を始め、Tk が Python を呼んで `PyEval_RestoreThread` の致命的エラー。
+  ②は `key_capture_ime._default_tracker` を偽物にすれば避けられる。退行の判定は、FAIL / ERROR が無いことと、47 件通る回があることで見る（**変更前と比べるときは 3 回以上流す**。2 回では偶然通って見誤った）。
 - **`test_action_dialog_control` の 5 件は順番で落ちる**（Windows・phase 103 で実測）: モジュールを並べて流すとき、ほかの Tk のテストを先に置くと `focus_get()` が None になる。先頭に置くか単独で流す。`application has been destroyed` の大量の出力は元からある（テストは通る）。

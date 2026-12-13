@@ -15,7 +15,7 @@ from keyseq.presentation.hook_button_texts import (
 from keyseq.presentation.key_capture_ime import begin_key_capture, end_key_capture
 from keyseq.presentation.tk_keys import (
     is_unresolved_capture_key,
-    normalize_tk_key_event,
+    resolve_input_key_name,
 )
 
 
@@ -143,7 +143,10 @@ class SingleKeyCaptureController:
         if not self.capturing:
             return
 
-        key = normalize_tk_key_event(event)
+        key = resolve_input_key_name(
+            event,
+            getattr(getattr(self._app, "layout", None), "resolve_key_name_from_scan_code", None),
+        )
 
         if is_unresolved_capture_key(key):
             return "break"

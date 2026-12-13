@@ -106,9 +106,17 @@ class KeymapSwitchBatchDialogTest(unittest.TestCase):
         dialog = self._dialog([("新規", "Other", "", "")])
         dialog._start_capture(0)
 
-        dialog._on_capture_keypress(SimpleNamespace(
-            keysym="End", keycode=35, state=0x40000,
-        ))
+        tk_keys = SimpleNamespace(
+            numpad_name=lambda keycode, state: "",
+            vk_to_scan_code=lambda keycode: 0x4F,
+            vk_to_char=lambda keycode: "",
+            modifier_name=lambda keysym, *, sided: None,
+        )
+        with patch("keyseq.presentation.tk_keys.get_backend",
+                   return_value=SimpleNamespace(tk_keys=tk_keys)):
+            dialog._on_capture_keypress(SimpleNamespace(
+                keysym="End", keycode=35, state=0x40000,
+            ))
 
         self.assertEqual(dialog.key_vars[0].get(), "end")
         self.assertFalse(dialog._capturing)

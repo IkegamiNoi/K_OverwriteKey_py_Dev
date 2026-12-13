@@ -548,8 +548,12 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
 
         event = SimpleNamespace(keycode=190, state=0, keysym="period")
         to_scan_code = Mock(return_value=0x34)
-        tk_keys = SimpleNamespace(vk_to_scan_code=to_scan_code, vk_to_char=Mock())
-        module = "keyseq.presentation.controllers.keymap_panel.keymap_panel_controller"
+        tk_keys = SimpleNamespace(
+            vk_to_scan_code=to_scan_code, vk_to_char=Mock(),
+            numpad_name=lambda keycode, state: "",
+            modifier_name=lambda keysym, *, sided: None,
+        )
+        module = "keyseq.presentation.tk_keys"
         with patch(
             f"{module}.get_backend", return_value=SimpleNamespace(tk_keys=tk_keys),
         ), patch.object(

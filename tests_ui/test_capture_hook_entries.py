@@ -74,7 +74,7 @@ class CaptureHookEntriesUiTest(unittest.TestCase):
                 ):
                     controller.start()
                     with patch(
-                        "keyseq.presentation.controllers.key_capture.normalize_tk_key_event",
+                        "keyseq.presentation.controllers.key_capture.resolve_input_key_name",
                         return_value="muhenkan",
                     ):
                         self.assertEqual(controller.on_keypress(self._key()), "break")
@@ -102,7 +102,7 @@ class CaptureHookEntriesUiTest(unittest.TestCase):
                 dialog = dialog_class(self.app, "Capture")
                 dialog._start_capture()
                 with patch(
-                    f"keyseq.presentation.dialogs.{module_name}.normalize_tk_key_event",
+                    f"keyseq.presentation.dialogs.{module_name}.resolve_input_key_name",
                     return_value="muhenkan",
                 ):
                     self.assertEqual(dialog._on_capture_keypress(self._key()), "break")
@@ -126,7 +126,7 @@ class CaptureHookEntriesUiTest(unittest.TestCase):
         )
         dialog._start_capture(0)
         with patch(
-            "keyseq.presentation.dialogs.keymap_switch_batch_dialog.normalize_tk_key_event",
+            "keyseq.presentation.dialogs.keymap_switch_batch_dialog.resolve_input_key_name",
             return_value="muhenkan",
         ):
             self.assertEqual(dialog._on_capture_keypress(self._key()), "break")

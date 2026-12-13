@@ -5,25 +5,26 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-13T23:30:00
-phase: `instructions/phase/105_input_key_symbol_names`（起票済み・task_01 未着手）。次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 92
+phase: `instructions/phase/105_input_key_symbol_names`（task_01 完了・task_02 未起票）。次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 104**（macOS の終了の入口・2026-12-13・`decisions_archive/104_mac_quit_entry.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 105（記録した記号キーの名前をフックと揃える・入力側・idea_45）を起票。正本 §7.4 は改訂済み・task_01 未着手。
+focus: phase 105（記録した記号キーの名前をフックと揃える・入力側・idea_45）の task_01（共通の関数と 4 つの記録）完了。次は task_02（Mac の実機目視と締め）。
 mode: implementing
 
 ## last_action
-ts: 2026-12-13T23:30:00
+ts: 2026-12-14T01:00:00
 who: main
 summary: |
-  idea_45 を調査し、入力側だけを直す phase 105 を直接改訂モードで起票（ユーザー承認）。保存済みの `period` 等は読み替えない（ユーザー決定）。
-verified: 文書のみ・コード変更なし
+  task_01 完了: `tk_keys.resolve_input_key_name` をグリッドと 4 つの記録（トリガー・停止 / トグル・切替キー 2 か所）で使う。実装 = codex-delegating-implementer・reviewer = 採用。
+  `tests_ui.test_grid_editor_window` の異常終了は変更と無関係と確認（変更なしでも 5 回中 3 回落ちる）。
+verified: compileall / tests 2621 OK（skip 35）/ tests_ui 対象 9 モジュール・test_app_ui_flows OK / test_grid_editor_window 47 件 OK の回あり / smoke OK
 
 ## next_action
-- `tasks/task_01_shared_input_key_name.md` を `codex-delegating-implementer` に委任（本体 6 ファイル）→ verifier → reviewer → コミット。
-- その後 task_02（Mac の実機目視と締め）。
+- Mac の異常終了 2 つ（入力ソースを戻すとき・編集の窓を閉じるとき）を idea_92 として起票するかをユーザーに確認。
+- `/task_new` で task_02（Mac の実機目視と締め。phase.md の task_02）を起票し、目視をユーザーに依頼。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104 の分から）。取り込みの後、Windows で全体テストを流す。
 
 ## blockers
