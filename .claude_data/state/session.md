@@ -5,27 +5,27 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-14T02:00:00
-phase: `instructions/phase/106_mac_input_source_switch`（起票済み・task_01 未着手）。主入力 = 暫定 76 v0.2（ユーザー確定済）。次採番 = phase 107 / 暫定 77 / decisions 107 / 提案書 36 / idea 93
+phase: `instructions/phase/106_mac_input_source_switch`（task_01 実装中）。主入力 = 暫定 76 v0.2（ユーザー確定済）。次採番 = phase 107 / 暫定 77 / decisions 107 / 提案書 36 / idea 93
 直前の完了フェーズ = **phase 105**（記録した記号キーの名前・入力側・2026-12-13・`decisions_archive/105_input_key_symbol_names.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 106（macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）を起票。task_01（テストの側）未着手。
+focus: phase 106（macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）の task_01（テストの側）を実装中。
 mode: implementing
 presence: away（戻る予定 未定）
 
 ## last_action
-ts: 2026-12-14T02:00:00
+ts: 2026-12-14T00:30:00
 who: main
 summary: |
-  暫定 76 を v0.2 でユーザー確定（終了時に戻す = 入れる・3 つの受容）。phase 106 の phase.md と task_01 を起票。
-verified: 文書のみ・コード変更なし
+  起票の整合チェックを反映（対象のテストは 12 ファイル・差し替えはモジュールの先頭で呼ぶ形に暫定 76 §3.5 も揃えた・bc2ae049）。task_01 を codex-delegating-implementer に委任中（tests_ui だけ）。
+verified: コードは未検証
 
 ## next_action
-- task_01（`tasks/task_01_tests_ui_cleanup.md`・tests_ui だけ）を codex-delegating-implementer に委任 → verifier → reviewer → コミット。**本体（task_02）より先**（逆だとテストの後に入力ソースが英字のまま残りうる）。
-- その後 task_02（本体）を `/task_new` で起票。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
+- task_01 の実装が返ったら verifier（12 ファイル + `test_grid_editor_window` 5 回 + tests 全体・前後の入力ソースの id）→ reviewer → コミット。
+- 続けて task_02（本体・暫定 76 §3.1〜§3.4・§4）を起票・実装・確認・コミット。task_03（実機目視）で止まり、手順書を用意して引き継ぐ。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分から）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
 
 ## blockers
 - なし
