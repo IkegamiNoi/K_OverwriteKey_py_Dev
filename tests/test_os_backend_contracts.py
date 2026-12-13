@@ -369,6 +369,27 @@ class OsBackendContractTests(unittest.TestCase):
 
         self.assertFalse(WindowsWindowBackend().hands_grab_to_active_child_window())
 
+    def test_windows_ime_finish_own_open_switch_is_noop(self) -> None:
+        if sys.platform != "win32":
+            self.skipTest("Windows implementation")
+        from keyseq.infrastructure.os_backend.windows.backend import WindowsImeBackend
+
+        backend = WindowsImeBackend()
+        window = Mock()
+        window.winfo_id.return_value = 42
+        with patch("keyseq.infrastructure.os_backend.windows.backend.ime_control") as control, patch(
+            "keyseq.infrastructure.os_backend.windows.backend.own_ime_status"
+        ) as status:
+            backend.disable_for_text()
+            backend.get_own_open_status(window)
+            control.disable_for_text.assert_called_once_with()
+            status.get_open_status.assert_called_once_with(42)
+            control.reset_mock()
+            status.reset_mock()
+            self.assertIsNone(backend.finish_own_open_switch())
+            self.assertEqual(control.mock_calls, [])
+            self.assertEqual(status.mock_calls, [])
+
 
 if __name__ == "__main__":
     unittest.main()

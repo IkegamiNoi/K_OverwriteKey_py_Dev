@@ -13,6 +13,7 @@ def main() -> None:
     startup_cwd = os.getcwd()
     app = App(first_launch_welcome=True)
     app.mainloop()
+    get_backend().ime.finish_own_open_switch()  # 窓が無くなった正常終了後に入力ソースの切替を済ませる。
     if app.restart_requested:
         error = get_backend().app.relaunch(startup_cwd)
         if error is not None:

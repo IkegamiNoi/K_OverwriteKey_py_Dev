@@ -20,6 +20,9 @@ _logger = logging.getLogger(__name__)
 
 
 class WindowsImeBackend:
+    def finish_own_open_switch(self) -> None:
+        pass
+
     def disable_for_text(self) -> object | None:
         return ime_control.disable_for_text()
 
