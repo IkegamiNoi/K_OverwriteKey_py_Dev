@@ -75,7 +75,7 @@ macOS で日本語入力のままキーを記録すると、入力ソースの�
 - 理由: 画面の処理を進めずに窓を開いて壊すと、壊した窓が画面に残る（実測 = 47 件で最大 58 枚）。Tk 9.1 は窓を壊すたびにマウスの下の窓を探し、残った窓に当たると落ちる。`update()` を呼ぶと 6 回中 6 回通る。
   本物の編集の窓の開け閉めでは窓は残らなかったので、アプリは変えない。
 - **テストは利用者の入力ソースを切り替えない**: 切替が非同期になると、テストの終わりで戻す要求が実行されず、英字のまま残りうる。tests_ui に、記録の既定の tracker（`key_capture_ime._default_tracker`）を何も切り替えない偽物に差し替える補助を 1 つ置き、
-  記録を始めるテスト（`test_grid_editor_window.py` を含む）の `setUpClass` で使い、終わりに戻す。自分で差し替えているテスト（`test_capture_hook_entries`・`test_capture_field_clipboard`・`test_capture_input_key_names`・`test_capture_ime_entries`）はそのまま。対象はタスク定義で列挙する
+  記録を始めるテスト（`test_grid_editor_window.py` を含む）のモジュールの先頭で呼ぶ（`fix_language` と同じ使い方。プロセスの間は戻さない）。自分で差し替えているテスト（`test_capture_hook_entries`・`test_capture_field_clipboard`・`test_capture_input_key_names`・`test_capture_ime_entries`）はそのまま。対象はタスク定義で列挙する
   （`tests_ui` はパッケージでないので、1 か所で全体に効かせることはできない）。
 
 ## §4 テスト（方針）
