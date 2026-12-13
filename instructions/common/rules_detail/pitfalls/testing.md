@@ -16,6 +16,7 @@
 ## 書き方
 
 - **【罠・phase 51 / 104 で実証】新しい tests_ui は `tk.Tk()` をクラスで 1 つ共有する**（`setUpClass` / `tearDownClass`。テストごとに作り直すと後のモジュールのフォーカスが取れなくなり、Mac ではモジュールを通しで流すと Python が SIGTRAP〔exit 133〕で落ちて次の起動が「ウインドウを再度開きますか？」で止まる）。共有するなら各テストの後に登録したコマンド・`after` の予約・modal の数を片付ける。古い `test_quit_flow.py` などテストごとに作るものを手本にしない。
+- **【罠・2026-12-14 実測】Mac の tests_ui で窓を開いて壊すテストは、後始末で共有の root の `update()` を 1 回呼ぶ**。呼ばないと壊した窓が画面に残って溜まり、マウスがその上にあると次の窓を壊すときに Tk 9.1 が SIGSEGV で落ちる（idea_92 ②）。
 - **tests_ui で messagebox を差し替えるときは `keyseq.presentation.message_box`（`message_box_module`）の側**（`test_save_nearby_relocation_rows` の setUp は `_default_parent` を None にしている）。
 - **【phase 91】Mock の app（`app.paths` が Mock）で保存の入口を通す既存テストは `app.paths.classify_save_destination.return_value = SaveDestinationKind(False, (), False)` を setUp に足す**（無いと本物の確認ダイアログを作って落ちる）。Codex（Luna 単独）は App を通す統合テストを書き切れないことがある → 骨組みを渡すか delegating。
 - **【phase 78】tests_ui の fake root（素の `tk.Tk` + SimpleNamespace）で ActionDialog の hotkey の OK を呼ぶなら `root.validate_hotkey` を設定する**（`test_action_dialog_key_hold.py` / `labels.py` の setUp と同じ形。無いと AttributeError）。

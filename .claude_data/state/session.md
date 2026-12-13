@@ -4,7 +4,7 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-13T23:45:00
+last_updated: 2026-12-14T00:30:00
 phase: **アクティブなフェーズなし（phase 105 完了）**。次採番 = phase 106 / 暫定 76 / decisions 106 / 提案書 36 / idea 93
 直前の完了フェーズ = **phase 105**（記録した記号キーの名前・入力側・2026-12-13・`decisions_archive/105_input_key_symbol_names.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
@@ -15,17 +15,15 @@ focus: phase 105（記録した記号キーの名前をフックと揃える・�
 mode: completed
 
 ## last_action
-ts: 2026-12-13T23:45:00
+ts: 2026-12-14T00:30:00
 who: main
 summary: |
-  task_01b（停止 / トグルキーの `+`・提案書 35）と締めが完了。実機目視（Mac）は期待どおり。完了判定前のレビュー 2 本の指摘は、修正か残件への記録で決着。
-  見つかった Mac の異常終了 2 つは idea_92（優先度高め）。
-verified: Mac で compileall clean / tests 2621 OK（skip 35）/ 関係する tests_ui OK / smoke OK。Windows では未実行
+  idea_92 の原因を調査（結果は idea_92 の追記）。① 入力ソースの切替 = アプリの不具合。今の呼び方で 8 回中 8 回落ち、メインキューへ渡すと 0 回。② 編集の窓 = テストが画面の処理を進めないことが原因（アプリでは起きない見込み）。
+verified: 再現と候補の比較のみ。リポジトリのコードは変更なし
 
 ## next_action
-- ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分）。
-- 取り込みの後、Windows で全体テストと、記号キーの記録の目視を行う（項目は `decisions_archive/105`「残件」）。
-- 次フェーズをユーザーに確認する。候補 = idea_92（Mac の異常終了・優先度高め）/ 不具合で直した方がよい順 = idea_82・70・48 / idea_56（ほかの言語）/ idea_45 の残り（出力側）。
+- ユーザーに進め方を確認: ① を暫定仕様（暫定 76）から直し、② のテストも同じフェーズ（phase 106）で直す。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
 
 ## blockers
 - なし
