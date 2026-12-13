@@ -114,6 +114,7 @@
 | 102_language_addition_prep | [102_language_addition_prep.md](decisions_archive/102_language_addition_prep.md) | 画面の言語を足す準備（2026-12-11 完了・**日英の挙動不変・スキーマ不変・直接改訂モード**・idea_56 は開けたまま）。手順書 `rules_detail/add_language.md`・Welcome の配列の表（使える OS つき。US・JIS 以外は Windows だけ）・検査を全言語に広げた |
 | 103_german_ui | [103_german_ui.md](decisions_archive/103_german_ui.md) | 画面の言語にドイツ語を追加（2026-12-11 完了・**データの追加のみ・直接改訂モード**）。手順書だけで Codex に任せる形の初回。配列は足さない。目視で見つかった窓の大きさ・選択欄の幅は task_03 で修正（2026-12-12・コードの変更あり）。残件 = 訳の質の確認 |
 | 104_mac_quit_entry | [104_mac_quit_entry.md](decisions_archive/104_mac_quit_entry.md) | macOS の Cmd+Q・Dock の「終了」・ログアウトを未保存の確認の流れに乗せる（2026-12-13 完了・**presentation のみ・スキーマ不変・暫定 75**・idea_75）。OS のファイル選択を 1 つの入口にまとめ、開いている間の終了の要求を捨てる。残件 = Windows での全体テスト・再起動 / システム終了の実機 |
+| 105_input_key_symbol_names | [105_input_key_symbol_names.md](decisions_archive/105_input_key_symbol_names.md) | 記録した記号キーの名前をフックと揃える・入力側（2026-12-13 完了・**presentation のみ・スキーマ不変・直接改訂モード**・idea_45 の一部）。保存済みの `period` 等は読み替えない。提案書 35 を実施。残件 = Windows の全体テストと目視・出力側（idea_45）・Mac の異常終了（idea_92） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -699,16 +700,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## phase 105（記録した記号キーの名前をフックと揃える・入力側）
-
-### 【起票】範囲と正本の改訂（2026-12-13・ユーザー判断）
-- 入力側だけ直す → **採用**（出力側は両 OS の実測と設計が要るため idea_45 に残す）。
-- 保存済みの `period` 等を読込時に直す案 → **除外**（ユーザー「直さない」。記録し直せば直る・一覧では `.` と表示され区別できないことも受容）。
-- 暫定仕様は作らず直接改訂（正本は `key_input.md` §7.4 の 1 か所・手本の動きが既にある）。改訂の文言はユーザー承認済み。
-
-### 【task_01】名前を決める共通の関数と 4 つの記録（2026-12-13）
-- 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントは起動されなかった**（自己申告）。reviewer = 採用（走査コード 0 の参考 2 件は取り込まない: backend は変換できないとき 0 でなく None を返す）。
-- 起票の整合チェックで、既存テスト 2 ファイルの直し・`??` を文字で決めないこと・Mac の keycode の形を補った。メインの直し = 新規 UI テストの `fix_language("ja")`。
-- `??` は文字で決めないので、グリッドの記録も `??` を文字で読むことはなくなった（正本 §7.4「判別できないキー」と同じ）。
-- `tests_ui.test_grid_editor_window` の異常終了は本フェーズの変更と無関係（変更なしでも落ちる。比較の結果は `pitfalls/test_baseline.md`）。
