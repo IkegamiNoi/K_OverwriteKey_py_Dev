@@ -46,3 +46,8 @@
 
 - macOS で hotkey に Option+, を記録すると `option+comma` になる（`tk_keys.resolve_modified_char_key_name` が記号を `KEY_SYMBOLS` の単語名へ変換）。macOS の送信側 `vk_for_name` は `,` しか持たず（`macos/key_table.py:26`・`_SEND_ALIASES` に別名なし）、見本レイアウトの `,` の行も `scan_code` を持たないため `comma` を解決できない。
 - phase 78 で hotkey の OK に `validate_hotkey` を足したため、以前は実行時に失敗していたこの値が、OK の時点で弾かれるようになった（記録の直後でも保存できず、`,` へ手で直す必要がある）。記録の名前と送信の名前の対応を 1 か所で解決する本 idea の方針で扱う。
+
+## 追記（2026-12-14・phase 105 で入力側を対応）
+
+- **済み（入力側）**: トリガー・停止 / トグル・切替キーの記録は、フックと同じ名前（`.` 等）になった（`tk_keys.resolve_input_key_name`・正本 `key_input.md` §7.4）。以前の記録で保存された `period` 等は読み替えない（ユーザー決定。記録し直す。一覧では `.` と表示され区別できない）。
+- **残り（出力側）**: 置換先・hotkey・key_hold の名前の整理（上の 2 つの追記）と、キーボードUI の置換先の「`」が `grave` になること（§7.4 の受容）。両 OS の実測と設計が要る。
