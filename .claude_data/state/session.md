@@ -22,7 +22,7 @@ summary: |
 verified: 再現と候補の比較のみ。リポジトリのコードは変更なし
 
 ## next_action
-- 暫定 76（`instructions/history/76_mac_input_source_switch.md`・v0.1）を deep-reviewer と Codex 敵対的レビューにかけ中 → 指摘の採否と Q1 をユーザーに確認 → 確定 → `/phase_start` で phase 106。
+- 暫定 76（`instructions/history/76_mac_input_source_switch.md`・v0.2）は 2 つのレビューを反映済み → Q1 と受容をユーザーに確認中 → 確定 → `/phase_start` で phase 106。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
 
 ## blockers
