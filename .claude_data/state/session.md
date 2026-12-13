@@ -23,8 +23,9 @@ summary: |
 verified: compileall / tests 2621 OK（skip 35）/ tests_ui 対象 9 モジュール・test_app_ui_flows OK / test_grid_editor_window 47 件 OK の回あり / smoke OK
 
 ## next_action
-- ユーザーの実機目視を待つ（`instructions/phase/105_input_key_symbol_names/manual_check.md` の M1〜M4・開発実行）→ 手順ごとに転記 → task_02（`tasks/task_02_mac_check_and_close.md`）の締め。
-- Mac の異常終了 2 つは idea_92 として起票済み（優先度高め・次フェーズの候補）。
+- 目視 M1〜M4 は期待どおりで `manual_check.md` に記録済み。ユーザーに追加の確認を 1 つ依頼中: M1 の `.` のトリガーを Shift を押しながら押したとき、入力先に `>` が入る / 何も入らない / アクションが動く のどれか（Shift を押していると反応しない件の切り分け・本フェーズの変更の外）。
+- 結果を記録し、必要なら idea_93 の起票を確認 → task_02（`tasks/task_02_mac_check_and_close.md`）の締め。
+- 次フェーズの候補 = idea_92（Mac の異常終了・優先度高め）。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104 の分から）。取り込みの後、Windows で全体テストを流す。
 
 ## blockers
