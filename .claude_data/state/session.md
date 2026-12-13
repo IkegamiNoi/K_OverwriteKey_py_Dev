@@ -23,7 +23,8 @@ summary: |
 verified: コードは未検証
 
 ## next_action
-- task_01 の実装が返ったら verifier（12 ファイル + `test_grid_editor_window` 5 回 + tests 全体・前後の入力ソースの id）→ reviewer → コミット。
+- 利用上限で中断（2026-12-14）。**task_01 の差分が未コミットで残っているか・途中かを `git status` と `git diff -- tests_ui` でタスク定義と照らして確かめる**（委任した Codex の結果は受け取っていない）。
+- 実装がそろっていれば verifier（12 ファイル + `test_grid_editor_window` 5 回 + tests 全体・前後の入力ソースの id）→ reviewer → コミット。
 - 続けて task_02（本体・暫定 76 §3.1〜§3.4・§4）を起票・実装・確認・コミット。task_03（実機目視）で止まり、手順書を用意して引き継ぐ。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104・105 の分から）。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`「残件」）。
 
