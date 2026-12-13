@@ -15,8 +15,9 @@
      **Mac では keycode 0 を引くと vk 0 = `a` になるため必ず先に除く。**
   3. `get_backend().tk_keys.vk_to_scan_code(keycode)` があり `resolve_name` があれば `normalize_key_name(resolve_name(scan_code))`。
      空でなく、テンキーのキー名でもない（`is_numpad_key_name`）ならその名前（`input_router._extract_key_name` と同じ扱い）。
-  4. `normalize_key_name(get_backend().tk_keys.vk_to_char(keycode))` があればその名前（Shift なしの文字）。
-  5. `normalize_tk_key_event(event)`。
+  4. `normalize_tk_key_event(event)` が `??`（`is_unresolved_capture_key`）なら、それを返す（IME が処理中のキー〔Windows の VK 229〕や Mac の fn を文字で決めない）。
+  5. `normalize_key_name(get_backend().tk_keys.vk_to_char(keycode))` があればその名前（Shift なしの文字）。
+  6. `normalize_tk_key_event(event)`。
 - 既存の関数は変えない。
 
 ### `keyseq/presentation/controllers/keymap_panel/keymap_panel_controller.py`
@@ -43,11 +44,15 @@
   - 配列に登録がある走査コードは配列の名前が先。配列がテンキーの名前を返したら採らずに文字へ進む。`resolve_name` が None でも文字で決まる。
   - テンキーはテンキーの名前。英字は小文字 1 文字。`Return`・`Escape`・`F1`・`Left`・`Control_L` は `normalize_tk_key_event` と同じ（`vk_to_char` は空）。
   - keycode が無い・0・整数でないイベントは `normalize_tk_key_event` と同じで、`vk_to_char` / `vk_to_scan_code` を呼ばない。
-  - 実物の Mac の変換（`MacTkKeyTranslator`。既存のテストの作り方に倣う）で、`.` の keycode（vk 47）が `.`、keycode 0 の `??` が `??` のまま。
+  - 実物の Mac の変換（`MacTkKeyTranslator`。既存のテストの作り方に倣う）で、`.` の keycode（**`47 << 24`**。Mac の keycode は上位 8 ビットが vk。`47` のままだと vk 0 = `a` になる）が `.`、keycode 0 の `??` が `??` のまま。
+  - `??` で keycode が 0 でない（229）とき、`vk_to_char` が文字を返す偽の backend でも `??` のまま。配列に登録がある走査コードなら配列の名前。
 - 記録の 4 か所が `.` を記録すること（`keysym="period"`・vk を偽装したイベントで、結果が `.`）。既存の記録のテスト（`tests_ui/test_capture_ime_entries.py` か `tests_ui/test_capture_hook_entries.py`）の作りに合わせて 1 クラスにまとめる。
   **`tk.Tk()` / `App()` はクラスで 1 つ共有する**（`pitfalls/testing.md`「書き方」）。
 - 既存テストの直し: `tests_ui/test_task06_keymap_management_ui.py:543-570`（`test_keymap_panel_resolves_grid_key_through_scan_code_with_tk_fallback`）は、`get_backend` の差し替え先を `keyseq.presentation.tk_keys` へ移し、偽の `tk_keys` にテンキーの関数を足す。期待する名前は変えない。
-  ほかの既存テストの期待値は変えない（見込み）。
+- 既存テストの直し: `tests_ui/test_capture_hook_entries.py:77`・`105`・`129` の `patch("….normalize_tk_key_event", …)` は、4 か所の import が変わるので、同じモジュールの `resolve_input_key_name` へ差し替え先を移す（戻り値・検査は変えない）。
+- 既存テストの直し: `tests_ui/test_keymap_switch_batch_dialog.py:106-115`（`test_capture_keeps_extended_end_as_main_keyboard_key`）は Windows の VK（35）を渡しており、Mac の実物の変換では `a` になる。
+  `keyseq.presentation.tk_keys.get_backend` を、テンキーでない（`numpad_name` は空）・走査コードは 0x4F・文字は空を返し、修飾キーの名前は None を返す偽物に差し替える。期待値 `end` は変えない。
+  ほかの既存テストは変えない（見込み）。
 
 ### 設計メモ / 制約
 
