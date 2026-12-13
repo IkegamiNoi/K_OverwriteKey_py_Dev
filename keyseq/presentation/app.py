@@ -38,6 +38,7 @@ from keyseq.presentation.list_clipboard import ListClipboard
 from keyseq.presentation.controllers.dirty_state import DirtyStateTracker
 from keyseq.presentation.controllers.hook_controller import HookController
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
+from keyseq.presentation.controllers.mac_quit_entry import install_mac_quit_entry
 from keyseq.presentation.help.help_window_controller import HelpWindowController
 from keyseq.presentation.help.license_window import LicenseWindowController
 from keyseq.presentation.controllers.key_capture import SingleKeyCaptureController
@@ -403,6 +404,7 @@ class App(tk.Tk):
         self.ui_vars.toggle_key_var.trace_add("write", self._refresh_key_overlap_views)
 
         self.protocol("WM_DELETE_WINDOW", self.quit_flow.request_quit)
+        install_mac_quit_entry(self)
         install_minimize_grab_custody(self)
         modal.set_modal_presence_listener(self._on_modal_presence_changed)
         modal.set_modal_front_listener(self._on_modal_front_changed)

@@ -5,25 +5,25 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-13T15:00:00
-phase: `instructions/phase/104_mac_quit_entry`（task_01 完了・task_02 起票済み・未着手）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
+phase: `instructions/phase/104_mac_quit_entry`（task_01・task_02 完了・task_03 未起票）。主入力 = 暫定 75 v0.6（ユーザー確定済）。次採番 = phase 105 / 暫定 76 / decisions 105 / 提案書 35 / idea 92
 直前の完了フェーズ = **phase 103**（ドイツ語の画面・2026-12-11・`decisions_archive/103_german_ui.md`）
 last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）の task_01（ファイル選択の入口と数）完了。次は task_02（`::tk::mac::Quit` の登録）。
+focus: phase 104（macOS の Cmd+Q と Dock の「終了」を終了の流れに乗せる・idea_75）の task_02（`::tk::mac::Quit` の登録）まで完了。次は task_03（Mac の実機目視・ユーザー）。
 mode: implementing
 
 ## last_action
-ts: 2026-12-13T15:00:00
+ts: 2026-12-13T18:00:00
 who: main
 summary: |
-  task_01 完了: `keyseq/presentation/file_dialog.py`（新規）・modal のファイル選択の数・呼び出し元 9 ファイル 16 か所・既存テスト 10 ファイルの差し替え先・新規テスト 2 本（presentation のみ）。
-  実装 = codex-delegating-implementer（サブエージェント不使用）。数え漏れの 1 ファイルはメインが修正。暫定 75 を v0.6（10 / 10）に訂正。reviewer = 採用。
-verified: compileall clean / tests 2610 OK（skip 35）/ tests_ui 対象 18 モジュール OK / `test_config_io_characterization_keymap_set_startup` は変更前から止まる（既知・範囲外）
+  task_02 完了: 新規 `controllers/mac_quit_entry.py`（aqua のとき `app.tk.createcommand("::tk::mac::Quit")`・入口の判定）・`app.py` 1 行・`menu_command_queue.py` の `_run_one` にファイル選択の数・新規 `tests_ui/test_mac_quit_entry.py`（Tk をクラスで共有）。
+  実装 = codex-implementer。テストの直し 2 回（SIGTRAP の原因 = Tk の作り直し）。reviewer = 採用。
+verified: 新規 8 件 ×3 OK / 終了の流れ等 46 OK / test_app_ui_flows 108 OK / tests 2610 OK（skip 35）
 
 ## next_action
-- task_02（`tasks/task_02_mac_quit_command.md`）を `codex-implementer` に委任（本体 = 新規 `controllers/mac_quit_entry.py`・`app.py` 1 行・`menu_command_queue.py` 1 条件 / テスト = 新規 `tests_ui/test_mac_quit_entry.py`）→ verifier → reviewer。
+- `/task_new` で task_03（Mac の実機目視・暫定 75 §3.3 の 1〜7・開発実行と `.app`）を起票。目視の手順書を用意してユーザーに確かめてもらい、結果を暫定 75 へ記録。
 - ローカルの main への取り込みと push はユーザーが行う（phase 103 分を含む）。
 
 ## blockers

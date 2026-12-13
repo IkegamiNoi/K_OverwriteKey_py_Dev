@@ -709,3 +709,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントは起動されなかった**（自己申告・量の目安で delegating に回した試行の記録）。
 - 数え漏れ 1 ファイル（`tests_ui/test_reference_cleanup_flow.py`・別名 import）はメインが 2 行直した。reviewer = 採用。
 - 既存の止まり: Mac の `tests_ui.test_config_io_characterization_keymap_set_startup` は変更の前から同じ箇所で止まる（範囲外・`pitfalls/test_baseline.md` に記録）。
+
+### 【task_02】`::tk::mac::Quit` の登録・入口の判定・待ち行列（2026-12-13）
+- 実装 = `codex-implementer`（Luna high）。新規テストは 2 回 Codex で直した（補助関数の誤り / Tk をテストごとに作り直して Mac で SIGTRAP → クラスで共有）。後者はタスク定義の手本の指定（`test_quit_flow` に倣う）の誤りで、定義も訂正した。
+- メインの直し: `_pump_until` に真偽値を渡していた 2 か所を lambda に。reviewer = 採用（任意の指摘 3 件は取り込まない: 遅着のテストは入口で捨てるため 1 回の update で足りる・ほか 2 件は読みやすさ）。

@@ -31,7 +31,7 @@ macOS の Cmd+Q・Dock の「終了」・ログアウトの終了の要求（Tk 
 
 ### 新規テスト `tests_ui/test_mac_quit_entry.py`
 
-`tests_ui/test_quit_flow.py` の作り（`tk.Tk()` の root・app のスタブ・`patch(".. .is_aqua", return_value=True)`）に倣う。各テストの前後で `modal.state._file_dialogs`・`_message_boxes` を 0 に戻す。
+`tk.Tk()` は**クラスで 1 つ共有する**（`setUpClass` / `tearDownClass`。テストごとに作り直すと Mac で Python が SIGTRAP で落ちる・`pitfalls/tk_gui.md`）。各テストの後に `::tk::mac::Quit` の登録と待ち行列の予約を片付ける。app のスタブと aqua の偽装は `tests_ui/test_quit_flow.py` に倣う（Tk の作り方は倣わない）。各テストの前後で `modal.state._file_dialogs`・`_message_boxes` を 0 に戻す。
 
 - 登録: aqua を偽装して `install_mac_quit_entry` を呼ぶと `root.tk.call("::tk::mac::Quit")` が handler に届く。aqua でないときは登録しない（`createcommand` が呼ばれない）。
   aqua の偽装は `mac_quit_entry` 側と `menu_command_queue` 側の両方の `is_aqua` に当てる（`defer_quit` は作るときに判定する）。

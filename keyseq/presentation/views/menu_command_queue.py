@@ -69,7 +69,7 @@ class MenuCommandQueue:
         self.after_id = None
         if self.running or self.held or not self.commands:
             return
-        if modal.is_modal_active():
+        if modal.is_modal_active() or modal.file_dialog_open():
             self._schedule(100)
             return
         command = self.commands.popleft()
