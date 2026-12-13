@@ -13,6 +13,7 @@ last_commit_location: worktree `claude/ecstatic-diffie-dc6257`。push はユー�
 ## current
 focus: phase 106（macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）を起票。task_01（テストの側）未着手。
 mode: implementing
+presence: away（戻る予定 未定）
 
 ## last_action
 ts: 2026-12-14T02:00:00
