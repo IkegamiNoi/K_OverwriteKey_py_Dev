@@ -47,6 +47,7 @@
 ## タスク
 
 - task_01: 共通の関数と、グリッド・4 つの記録からの利用・テスト
+- task_01b（完了判定前のレビューと `/refactor_check` で追加・ユーザー承認 2026-12-13）: 停止 / 一時停止・再開キーへの `+` の記録・提案書 35
 - task_02: Mac の実機目視・記録と締め（`codebase_map.md`・`decisions_archive/105`・idea_45 への追記・`current.md`・`/refactor_check`・`/save_state` → `/save_handoff`）
 
 ## レビュー方針
