@@ -720,3 +720,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - `tests_ui.test_grid_editor_window` を偽物の tracker を外して、変更前（58a2544a）と変更後を交互に 5 回ずつ: **変更前 = 4/5 が異常終了**（exit 134・`PyEval_RestoreThread`）/ **変更後 = 0/5**（5 回とも 47 件 OK）。入力ソースは変更後 5 回とも日本語へ戻った（最後に `finish_own_open_switch` を呼んで確認）。
 - `test_action_dialog_control` = 44 件 OK（task_01 の残りは解消。5 件の失敗は画面のロックが原因）。
 - 残り = ユーザーの実機目視（`manual_check.md` M1〜M6）。
+
+### 【task_03】Mac の実機目視（ユーザー 2026-12-17）
+- M1〜M3・M5・M6 と M4 の 2・3 は期待どおり。M4 の 1（グリッドの編集の窓を開いたまま Cmd+Q）は開発実行・`.app` とも**終了せず、判定できない**。
+- 原因の切り分け（実測）: グローバル grab の間だけ Cmd+Q が `::tk::mac::Quit` に届かない。ローカル grab・枠なしの窓・キーの束縛は無関係。Dock の「終了」の口は届く。phase 86 からの制限で、phase 104 で正本にした「モーダルの間の Cmd+Q」（`features.md` §4.6）と食い違う。**扱いはユーザーの判断待ち**（推奨 = 別の idea）。
