@@ -6,7 +6,7 @@ main.py
 
 - 最初の窓を作る前に AppUserModelID（`APP_USER_MODEL_ID = "K-KeyBridge.app"`）を `get_backend().app.apply_process_identity` で設定し、App を起動する（phase 71・タスクバーにアイコンの差し替えを出すため）
 - `keyseq/__init__.py` の `__version__`（`0.1.0`）が版の唯一の定義。バージョン情報はこれを参照する
-- 起動時の作業フォルダを記録し、`mainloop()` の後に `app.restart_requested` が真なら `get_backend().app.relaunch(startup_cwd)` で起動し直す（言語の切り替え後の「今すぐ再起動」・phase 72）。失敗は main が messagebox で知らせる（`relaunch` は例外を返すだけで画面・文言に依存しない）
+- 起動時の作業フォルダを記録し、`mainloop()` の後に `ime.finish_own_open_switch()`（phase 106）を呼び、`app.restart_requested` が真なら `get_backend().app.relaunch(startup_cwd)` で起動し直す（言語の切り替え後の「今すぐ再起動」・phase 72）。失敗は main が messagebox で知らせる（`relaunch` は例外を返すだけで画面・文言に依存しない）
 
 ---
 
@@ -41,7 +41,7 @@ infrastructure
 - `keyseq/infrastructure/os_backend/macos/event_tap.py`: 単一の active な CGEventTap（専用スレッドの CFRunLoop）。Quartz は `load_quartz()` で遅延 import（注入可）。無効化通知で再有効化と修飾状態の消去・自分の印（`OWN_EVENT_MARK`）のイベントは素通し・CapsLock（57）と fn（63）は常に素通し・例外時は素通し。通すイベントのフラグは `ModifierState.rewrite_flags`（抑止中か送信側があるとき「物理側〔押されていて抑止中でない〕+ 送信側〔backend の `_sent_modifier_snapshot`〕」）で付け直す（暫定 57 v0.9 §5.1）。`physical_modifiers()` を公開
 - `keyseq/infrastructure/os_backend/macos/key_table.py`: 受信の表 `vk → MacKey(scan_code, is_keypad, name)`（互換走査コード・US の名前・テンキー 16 個）・JIS の受信名の上書き表と `is_jis_layout`（id に `yen` か `ro`）・`key_for_vk(vk, jis=)` / `vk_for_name(name, jis=)`（JIS は上書きした vk を除いた 1 枚の表）・送信だけの別名・Shift の要る文字の表（US / JIS）・修飾キーの keycode と機種依存ビットの定数（pyobjc を import しない）。Command / Option の受信・送信は `command` / `option` 系で、送信別名は `command` / `left option`。`MODIFIER_NAMES` は旧 `windows_*` / `alt_*` の名前を保ち、新しい `command_*` / `option_*` を追加（task_09e・暫定 57 §5.3.4）
 - `keyseq/infrastructure/os_backend/macos/modifier_state.py`: 修飾キーの左右別の押下・抑止中の管理（FlagsChanged → down / up・down を抑止したら対の up も抑止・`physical_modifiers`・`rewrite_flags`・`clear`）と純関数 `modifier_flags(keys, base)`（修飾の vk の集合 → フラグ。backend の送信も使う）。pyobjc を import しない
-- `keyseq/infrastructure/os_backend/macos/input_source.py`: TIS（入力ソース）の ctypes の口（Carbon.framework / CoreFoundation を初回に読む・現在 / ASCII 可能の取得・ASCII 可能か・ID の文字列・選択・CFRelease）。`MacImeBackend` が取得中の入力ソースの切替（ASCII 可能へ・読み直しの ID で確認・切替先の ID のままのときだけ戻す・暫定 57 §8 Q4）に使う。`MacTkKeyTranslator` は aqua の keycode の上位 8 ビットを vk として `key_table.key_for_vk` で解釈（0xFF は解釈しない・JIS は `MacKeyboardBackend` の判定を読む・phase 75 task_09a）
+- `keyseq/infrastructure/os_backend/macos/input_source.py`: TIS（入力ソース）の ctypes の口（Carbon.framework / CoreFoundation を初回に読む・現在 / ASCII 可能の取得・ASCII 可能か・ID の文字列・保持と解放・同期の選択 `select`〔終了時だけ〕・メインキューへ渡す選択 `select_later`〔`dispatch_group_async_f`・Python を挟まない〕・切替待ちか `has_pending`・phase 106）。`ime_backend.py` の `MacImeBackend` が記録中の入力ソースの切替に使う: `_capture`（元・元の状態・切替先）と `_requested`（最後の要求・状態）を自分の参照で持ち、`finish_own_open_switch` を `main.py` が `mainloop()` の直後に呼ぶ（仕様 = `key_input.md` §7.9「記録中の入力ソース」）。`MacTkKeyTranslator` は aqua の keycode の上位 8 ビットを vk として `key_table.key_for_vk` で解釈（0xFF は解釈しない・JIS は `MacKeyboardBackend` の判定を読む・phase 75 task_09a）
 - `OsBackend.queued_hook_dispatch`（phase 75 task_08・既定 False）: 真ならフックの受け渡しをキュー版のディスパッチャにする（`presentation/hook_dispatcher.py`）。Windows は False（即時版 = `after(0)`）
 - `OsBackend.platform_key`（phase 75 task_13a・既定 `win32`）: Windows は `win32`、Mac は `darwin`。第三者ライセンス表を presentation が実行中 OS ごとに絞るために使う。
 - `OsBackend.default_profile`（phase 75 task_07b）: OS ごとの既定のホットキー・プリセットとサンプル（`domain/default_profile.py` の `DefaultProfile`）。App の組み立てで `ConfigService(repository, default_profile=backend.default_profile)` へ渡し、既定の作成（`new_base_data` / `new_default_data`）と欠損時の補完（`ensure_config_compatibility(..., profile=)`）で使う
@@ -925,7 +925,7 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
     #7 `keyboard_window.py`（`_begin_edit` の編集中でないときだけ / `_cancel_edit`）/ #8 `dialogs/grid_editor_window.py`（`__init__` の `grab_modal` の直前・終了は `<Destroy>` のみ）
   - `??`: 各入口で `tk_keys.is_unresolved_capture_key` を見て記録しない。案内の欄 = #2・#3・#4・#6
   - 前提: `unbind("<Destroy>", funcid)` が自分の結び付けだけを外すのは Python 3.13 以降（それより前は同じ窓の `<Destroy>` を全部外す）
-  - テスト: `tests/test_own_ime_status.py`・`test_key_capture_ime.py`・`test_tk_keys.py` / `tests_ui/test_capture_ime_entries.py`（`key_capture_ime._default_tracker` を偽の get / set の tracker に差し替え）
+  - テスト: `tests/test_own_ime_status.py`・`test_key_capture_ime.py`・`test_tk_keys.py` / `tests_ui/test_capture_ime_entries.py`（`key_capture_ime._default_tracker` を偽の get / set の tracker に差し替え）。記録を始めるほかの tests_ui は先頭で `capture_tracker_stub.use_stub_capture_tracker()` を呼び、利用者の入力ソースを切り替えない（phase 106）
 - phase 66（キーの記録で JIS の特殊キーを記録する。仕様 = `key_input.md` §7.4「記録用のフック」。判断 = `decisions_archive/66_capture_jis_special_keys.md`）:
   - フック: `presentation/key_capture_hook.py` の `KeyCaptureHook`（`App` の `__init__` で `self.layout` の後に作り `configure_capture_hook`・`on_close` で `shutdown_capture_hook`）。tracker の 0 → 1 / 1 → 0 で `activate` / `deactivate`
   - 入口: 8 入口とも KeyPress の処理を「名前を作る」と「名前を受けて記録する（`_record_key` / #5 は `_record_nonmod_key`）」に分け、後者を `begin_key_capture(owner, window, on_hook_key)` に渡す。#7 `keyboard_window._begin_edit` は元キーのクリックごとに begin / #8 `grid_editor_window` は記録先の選択の変更ごとに `_capture_target_changed`（`screen_grid/grid_editor_panel.py` の操作キー・細分化の選択からも呼ぶ）

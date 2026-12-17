@@ -73,6 +73,7 @@ Windows と macOS（Apple Silicon）で動かすため、OS に依存する実�
 * **`sys.platform` の分岐は `keyseq/` 内では `get_backend()` の 1 か所だけ**。Win32 と `keyboard` の import は `windows/`、`pyobjc` は `macos/` に閉じ、選ばれた OS でだけ import する（AST の検査テストで守る）。テストの `skipUnless` は対象外。Tk の差は `tk windowingsystem`（presentation の `tk_platform.py`）で判定する
 * presentation は `os_backend` の公開面だけを参照する。domain / application は OS を判定しない（OS で変わる既定データ・語彙は backend から注入する）
 * 境界（Protocol）: `KeyboardBackend`（フック・送信・キー名の検証と解決・リピート間隔・権限）/ `MouseBackend` / `WindowBackend`（前面の判定・モニタ一覧・クリック透過・重なり順・物理状態・最前面とモーダル）/ `TkKeyTranslator`（Tk のキーの解釈）/ `ImeBackend` / `AppIdentity`（起動時の OS 固有設定・設定のルート・再起動）
+  * `ImeBackend` は記録中の IME / 入力ソースの開閉に加え、**終了時に残っている切替を済ませる口**（`finish_own_open_switch`・phase 106）を持つ。`main.py` が `mainloop()` を正常に抜けた直後・再起動の前に 1 回呼ぶ（macOS の挙動 = `key_input.md` §7.9「記録中の入力ソース」。Windows は何もしない）
   * `InputGateway` の公開メソッドは維持し、application から見た契約を変えない
   * 窓を受ける API は Tk の窓オブジェクトを引数にする（HWND / NSWindow を Protocol に出さない）。モニタの座標は左上原点・Tk と同じ座標系
   * `Capabilities` は OS ごとに無い機能を宣言する（クリック透過・窓の重なり順は両 OS とも True。macOS は `status_icon` / `ime_control` を False と宣言しているが、今はどこからも参照されない。無効化の UI は、動かない機能が見つかったときに作る）
