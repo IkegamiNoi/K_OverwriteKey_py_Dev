@@ -115,6 +115,7 @@
 | 103_german_ui | [103_german_ui.md](decisions_archive/103_german_ui.md) | 画面の言語にドイツ語を追加（2026-12-11 完了・**データの追加のみ・直接改訂モード**）。手順書だけで Codex に任せる形の初回。配列は足さない。目視で見つかった窓の大きさ・選択欄の幅は task_03 で修正（2026-12-12・コードの変更あり）。残件 = 訳の質の確認 |
 | 104_mac_quit_entry | [104_mac_quit_entry.md](decisions_archive/104_mac_quit_entry.md) | macOS の Cmd+Q・Dock の「終了」・ログアウトを未保存の確認の流れに乗せる（2026-12-13 完了・**presentation のみ・スキーマ不変・暫定 75**・idea_75）。OS のファイル選択を 1 つの入口にまとめ、開いている間の終了の要求を捨てる。残件 = Windows での全体テスト・再起動 / システム終了の実機 |
 | 105_input_key_symbol_names | [105_input_key_symbol_names.md](decisions_archive/105_input_key_symbol_names.md) | 記録した記号キーの名前をフックと揃える・入力側（2026-12-13 完了・**presentation のみ・スキーマ不変・直接改訂モード**・idea_45 の一部）。保存済みの `period` 等は読み替えない。提案書 35 を実施。残件 = Windows の全体テストと目視・出力側（idea_45）・Mac の異常終了（idea_92） |
+| 106_mac_input_source_switch | [106_mac_input_source_switch.md](decisions_archive/106_mac_input_source_switch.md) | macOS の記録中の入力ソースの切替でアプリごと落ちないようにする（2026-12-17 完了・**infrastructure と main.py・スキーマ不変・暫定 76**・idea_92）。切替をメインキューへ Python を挟まずに渡し、終了時は `mainloop` の後に戻す。残件 = Windows の全体テスト・編集の窓の間の Cmd+Q（idea_93） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -700,29 +701,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## phase 106（macOS の記録中の入力ソースの切替で落ちないようにする・暫定 76）
-
-### 【起票】暫定 76 v0.2（2026-12-14・ユーザー判断）
-- 記録中に終了したときも元の入力ソースへ戻す → 採用。切替が済むまでの一瞬の打鍵・その間の手動の変更・戻す切替の失敗は受容（暫定 76 §3.3）。
-- 同期の切替は 8 回中 8 回落ち、メインの実行待ちへ渡すと 0 回（idea_92 の追記）。
-
-### 【task_01】テストの側（2026-12-14）
-- 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントは起動されなかった**（自己申告）。起票の整合チェックで対象を 17 → 12 ファイルへ。reviewer = 採用。
-- `test_grid_editor_window` は 5 回続けて 47 件 OK。`test_action_dialog_control` のフォーカス 5 件は、画面のロック中で変更前も同じ 5 件（3 回）。**ロックを解いて流し直す**。
-
-### 【task_02】切替をメインの実行待ちへ（2026-12-14）
-- 実装 = `codex-delegating-implementer`（Sol medium）。**サブエージェントを使用**（テスト 3 ファイル・自己申告）。reviewer = 採用（任意の指摘はコメントの追加などで取り込まない）。
-- 起票時に補った決まり: 今の入力ソースが切替先と違うと分かったら記録の控えを捨てる（後の終了時に古い元へ戻さないため・暫定 76 §3.2）。
-- 検証: tests 2640 OK（skip 36）/ 関係する tests_ui 6 本 OK / smoke OK。**実物の切替で落ちないことは未確認**（画面のロック中は描画が動かず証拠にならない → task_03）。
-
-### 【task_03】実物の切替の実測（2026-12-14・ロックを解いた状態・日本語入力で開始）
-- `tests_ui.test_grid_editor_window` を偽物の tracker を外して、変更前（58a2544a）と変更後を交互に 5 回ずつ: **変更前 = 4/5 が異常終了**（exit 134・`PyEval_RestoreThread`）/ **変更後 = 0/5**（5 回とも 47 件 OK）。入力ソースは変更後 5 回とも日本語へ戻った（最後に `finish_own_open_switch` を呼んで確認）。
-- `test_action_dialog_control` = 44 件 OK（task_01 の残りは解消。5 件の失敗は画面のロックが原因）。
-- 偽の tracker の側の 5 回連続は task_01 の記録（47 件 OK）で足りるとする（差し替えると task_02 で変えたコードを通らない）。
-- `.app` = 2026-12-14 に `packaging/README.md`「macOS」の手順でビルド（成功・`codesign --verify --deep --strict` も通過）。
-
-### 【task_03】Mac の実機目視（ユーザー 2026-12-17）
-- M1〜M3・M5・M6 と M4 の 2・3（開発実行だけ）は期待どおり。停止キーへの **a** の登録は重複エラーのため未確認。M4 の 1（グリッドの編集の窓を開いたまま Cmd+Q）は開発実行・`.app` とも**終了せず、判定できない**。
-- 原因の切り分け（実測）: グローバル grab の間だけ Cmd+Q が `::tk::mac::Quit` に届かない。ローカル grab・枠なしの窓・キーの束縛は無関係。Dock の「終了」の口は届く。phase 86 からの制限で、phase 104 で正本にした「モーダルの間の Cmd+Q」（`features.md` §4.6）と食い違う。**別の idea（idea_93）に分離**（ユーザー 2026-12-17）。**§6 の 4 の Cmd+Q は未達のまま**とし、同じ窓での Dock の「終了」で日本語へ戻ることを確かめた（ユーザー 2026-12-17・開発実行と `.app` の内訳は不明）。
-- reviewer = 修正して採用（記録の書き足しだけ・反映済み）。

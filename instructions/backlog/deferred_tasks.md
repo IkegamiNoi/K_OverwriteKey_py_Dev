@@ -225,3 +225,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 - `presentation/controllers/config_io/keymap_set_io.py` の計算し直し（phase 88 task_03b）: `_confirm_recalculated_overwrites` の上限（行の数 + 1）は別名保存の再入力でも 1 回消費する（稀に確認済みでも取り消し扱い・安全側）。付け替えない保存でも確認後に計算し直すようになった（結果は同じ想定・専用テストなし）。約 37 行で目安超え
 - `application/config_service/save_plan_execution.py` の `_paths_refer_to_same_file`（phase 88 task_03b）: `os.path.realpath` は相対パスを cwd 基準で解決する（`canonical_path` は config_root 基準）。今の呼び出しは絶対パスのみ
 - phase 88 task_03a の reviewer 参考: キーマップの SAVE_AS の分岐の重複・`hotkey_presets_individual` の判定の重複
+
+### macOS の入力ソースの切替（phase 106 由来）
+
+- テストの不足（完了前レビューの指摘・低）: `input_source.py` の `_bind_functions` を実物で通す Mac 限定の 1 件（読み込めて `has_pending()` が偽）/ `KeyCaptureImeTracker` と `MacImeBackend` をつないだ入れ子・手動変更のテスト / 同期の `select` が終了時の口だけで呼ばれることの自動の検査。
