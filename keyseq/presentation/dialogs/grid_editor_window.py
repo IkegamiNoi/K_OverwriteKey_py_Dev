@@ -16,9 +16,12 @@ from keyseq.domain.screen_grid import (
     validate_ops, validate_sub, validate_top,
 )
 from keyseq.presentation.modal import grab_modal
+from keyseq.presentation.tk_platform import is_aqua
 from keyseq.presentation.key_capture_ime import begin_key_capture
+from keyseq.infrastructure.input_gateway import keyboard_repeat_timing
 from keyseq.presentation.tk_keys import is_unresolved_capture_key, normalize_tk_key_event
 from keyseq.presentation.screen_grid.grid_editor_panel import GridEditorPanel
+from keyseq.presentation.screen_grid.grid_editor_command_keys import GridEditorCommandKeys
 from keyseq.presentation.screen_grid.grid_editor_pointer_focus import install_pointer_focus
 from keyseq.presentation.screen_grid.cell_label import (
     center_font_for_rect, corner_label_font, draw_cell_label,
@@ -63,6 +66,12 @@ class GridEditorWindow(tk.Toplevel):
         self.canvas.bind("<Motion>", self.on_motion)
         self.bind("<KeyPress>", self.on_key)
         self.panel = GridEditorPanel(self)
+        self._command_keys = None
+        if is_aqua(self):
+            self._command_keys = GridEditorCommandKeys(
+                self, self.panel,
+                repeat_delay_ms=lambda: keyboard_repeat_timing()[0],
+            )
         self.bind("<Destroy>", self._on_destroy, add="+")
         self.bind("<Map>", self._on_first_map, add="+")
         self._first_map_seen = False
@@ -268,6 +277,8 @@ class GridEditorWindow(tk.Toplevel):
         return "break"
 
     def on_key(self, event):
+        if self._command_keys is not None and self._command_keys.is_leftover_repeat(event):
+            return "break"
         key = self._key_name_from_event(event) or normalize_tk_key_event(event)
         if is_unresolved_capture_key(key):
             return "break"

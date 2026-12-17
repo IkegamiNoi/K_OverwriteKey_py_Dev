@@ -6,7 +6,7 @@ import logging
 from threading import RLock, Thread, current_thread
 from typing import Callable
 
-from .key_table import MODIFIERS, MacKey, key_for_vk
+from .key_table import COMMON_FLAGS, MODIFIERS, MacKey, key_for_vk
 from .modifier_state import ModifierState
 
 
@@ -29,6 +29,7 @@ class KeyEvent:
     scan_code: int
     name: str
     is_keypad: bool
+    command: bool = False
 
 
 class EventTap:
@@ -228,7 +229,10 @@ class EventTap:
             if kind is None:
                 return event
         key = key_for_vk(vk, jis=self._is_jis_layout()) or _UNKNOWN
-        translated = KeyEvent(kind, key.scan_code, key.name, key.is_keypad)
+        translated = KeyEvent(
+            kind, key.scan_code, key.name, key.is_keypad,
+            command=bool(flags & COMMON_FLAGS["command"]),
+        )
         suppressed = self._call_backend(tap, vk, translated)
         with self._lock:
             if self._tap is not tap or self._failure_notified:

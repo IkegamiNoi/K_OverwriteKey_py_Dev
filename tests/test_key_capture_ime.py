@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
+from keyseq.presentation import key_capture_ime
 from keyseq.presentation.key_capture_ime import KeyCaptureImeTracker
 
 
@@ -217,6 +219,49 @@ class KeyCaptureImeTests(unittest.TestCase):
         self.tracker.begin("b", window)
         self.tracker.end("b")
         self.assertEqual(self.set_calls, [(window, False)])
+
+    def test_accepts_command_follows_latest_begin_and_restores_previous_owner(self) -> None:
+        window = FakeWindow()
+        self.assertFalse(self.tracker.accepts_command)
+        self.tracker.begin("hotkey", window, accepts_command=True)
+        self.assertTrue(self.tracker.accepts_command)
+        self.tracker.begin("single", window)
+        self.assertFalse(self.tracker.accepts_command)
+        self.tracker.end("single")
+        self.assertTrue(self.tracker.accepts_command)
+        self.tracker.end("hotkey")
+        self.assertFalse(self.tracker.accepts_command)
+
+    def test_rebegin_updates_accepts_command_and_moves_owner_to_latest(self) -> None:
+        window = FakeWindow()
+        self.tracker.begin("hotkey", window, accepts_command=True)
+        self.tracker.begin("single", window, accepts_command=False)
+        self.tracker.begin("hotkey", window, accepts_command=True)
+        self.assertTrue(self.tracker.accepts_command)
+        self.tracker.begin("hotkey", window)
+        self.assertFalse(self.tracker.accepts_command)
+        self.tracker.end("hotkey")
+        self.assertFalse(self.tracker.accepts_command)
+
+    def test_accepts_command_default_is_false(self) -> None:
+        window = FakeWindow()
+        self.tracker.begin("single", window)
+        self.assertFalse(self.tracker.accepts_command)
+        self.tracker.end("single")
+        self.assertFalse(self.tracker.accepts_command)
+
+    def test_module_getter_reads_cached_flag_and_destroy_resets_it(self) -> None:
+        window = FakeWindow()
+        with patch.object(key_capture_ime, "_default_tracker", self.tracker):
+            key_capture_ime.begin_key_capture(
+                "hotkey", window, accepts_command=True
+            )
+            self.assertTrue(key_capture_ime.capture_accepts_command())
+            window.destroy_event(window)
+            self.assertFalse(key_capture_ime.capture_accepts_command())
+
+        with patch.object(key_capture_ime, "_default_tracker", None):
+            self.assertFalse(key_capture_ime.capture_accepts_command())
 
 
 if __name__ == "__main__":

@@ -75,6 +75,7 @@ from keyseq.infrastructure.bundled_layouts import install_bundled_layouts
 from keyseq.presentation.screen_grid import ScreenGridController
 from keyseq.presentation.key_capture_hook import KeyCaptureHook
 from keyseq.presentation.key_capture_ime import (
+    capture_accepts_command,
     capture_key_generation,
     configure_capture_hook,
     deliver_captured_key,
@@ -337,6 +338,7 @@ class App(tk.Tk):
             repeat_delay_ms=lambda: keyboard_repeat_timing()[0],
             deliver=deliver_captured_key,
             get_generation=capture_key_generation,
+            accepts_command=capture_accepts_command,
         ))
         self.pane_layout = PaneLayoutController(self)
         self.keymap_panel = KeymapPanelController(self)

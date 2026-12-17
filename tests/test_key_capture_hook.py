@@ -281,6 +281,104 @@ class KeyCaptureHookTests(unittest.TestCase):
         self.events.pop(0)[1]()
         self.assertEqual(self.delivered, [("zenkaku_hankaku", 4)])
 
+    def test_command_passes_down_repeats_and_release_without_delivery(self) -> None:
+        self.hook._accepts_command = lambda: False
+        self.hook.activate()
+        event = self._event(41)
+        event.command = True
+        self.assertIs(self._dispatch(event), True)
+        self.assertNotIn(41, self.hook._pressed)
+        self.assertNotIn(41, self.hook._suppressed_down)
+        self.now = 1.0
+        self.assertIs(self._dispatch(self._event(41)), True)
+        self.assertIs(self._dispatch(self._event(41, "up")), True)
+        self.assertEqual(self.events, [])
+        self.assertEqual(self.delivered, [])
+        self.assertNotIn(41, self.hook._passing_through)
+
+    def test_command_is_delivered_when_entry_accepts_it(self) -> None:
+        self.hook.activate()
+        event = self._event(41)
+        event.command = True
+        self.assertIs(self._dispatch(event), False)
+        self.assertIn(41, self.hook._suppressed_down)
+        self._run_timer(0)
+        self.assertEqual(self.delivered, [("zenkaku_hankaku", 4)])
+        self.assertIs(self._dispatch(self._event(41, "up")), False)
+        self.assertNotIn(41, self.hook._suppressed_down)
+
+    def test_command_after_released_q_passes_despite_recent_pressed_entry(self) -> None:
+        self.names[41] = "q"
+        self.hook._accepts_command = lambda: False
+        self.hook.activate()
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self._run_timer(0)
+        self.assertIs(self._dispatch(self._event(41, "up")), False)
+        self.now = 0.1
+        event = self._event(41)
+        event.command = True
+        self.assertIs(self._dispatch(event), True)
+        self.assertEqual(self.hook._pressed[41], 0.0)
+        self.assertIs(self._dispatch(self._event(41, "up")), True)
+        self.assertEqual(self.events, [])
+        self.assertEqual(self.delivered, [("q", 4)])
+
+    def test_held_suppressed_key_with_command_stays_suppressed_after_timeout(self) -> None:
+        self.hook._accepts_command = lambda: False
+        self.hook.activate()
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self._run_timer(0)
+        event = self._event(41)
+        event.command = True
+        self.now = 0.2
+        self.assertIs(self._dispatch(event), False)
+        self.assertEqual(self.events, [])
+        self.now = 1.0
+        self.assertIs(self._dispatch(event), False)
+        self._run_timer(0)
+        self.assertEqual(len(self.delivered), 2)
+        self.assertIs(self._dispatch(self._event(41, "up")), False)
+        self.assertNotIn(41, self.hook._suppressed_down)
+
+    def test_event_without_command_keeps_capture_behavior_for_rejecting_entry(self) -> None:
+        self.hook._accepts_command = lambda: False
+        self.hook.activate()
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self._run_timer(0)
+        self.assertIs(self._dispatch(self._event(41, "up")), False)
+        self.assertEqual(self.delivered, [("zenkaku_hankaku", 4)])
+
+    def test_rejected_dispatch_does_not_mark_suppressed_down(self) -> None:
+        self.hook.activate()
+        self.dispatch_accept = False
+        self.assertIs(self._dispatch(self._event(41)), True)
+        self.assertNotIn(41, self.hook._suppressed_down)
+
+    def test_idle_suppressed_down_is_cleared_on_release_and_unregister(self) -> None:
+        self.hook.activate()
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self._run_timer(0)
+        self.hook.deactivate()
+        self.now = 0.1
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self.assertIn(41, self.hook._suppressed_down)
+        self.assertIs(self._dispatch(self._event(41, "up")), False)
+        self.assertNotIn(41, self.hook._suppressed_down)
+        self.now = 0.2
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self.assertIn(41, self.hook._suppressed_down)
+        self.now = 5.0
+        self._run_timer(100)
+        self.assertEqual(self.unregistered, [self.registered[0][1]])
+        self.assertEqual(self.hook._suppressed_down, set())
+
+    def test_shutdown_clears_suppressed_down(self) -> None:
+        self.hook.activate()
+        self.assertIs(self._dispatch(self._event(41)), False)
+        self.assertIn(41, self.hook._suppressed_down)
+        self.hook.shutdown()
+        self.assertEqual(self.hook._suppressed_down, set())
+
 
 if __name__ == "__main__":
     unittest.main()

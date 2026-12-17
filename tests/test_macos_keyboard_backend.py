@@ -433,6 +433,22 @@ class EventTapTests(unittest.TestCase):
         self.assertEqual(self.callback.call_args.args[1].name, "zenkaku_hankaku")
 
 
+    def test_key_event_command_uses_own_flags_before_rewrite(self):
+        self.callback.return_value = False
+        self.deliver(vk=55, kind=self.q.kCGEventFlagsChanged, flags=0x100008)
+        self.callback.return_value = True
+        self.callback.reset_mock()
+        for kind in (self.q.kCGEventKeyDown, self.q.kCGEventKeyUp):
+            event, result = self.deliver(kind=kind, flags=0x100008)
+            self.assertIs(result, event)
+            self.assertTrue(self.callback.call_args.args[1].command)
+            self.assertEqual(event["flags"] & 0x100000, 0)
+        self.assertEqual(self.callback.call_count, 2)
+        self.deliver(flags=0x80000)
+        self.assertFalse(self.callback.call_args.args[1].command)
+        self.assertFalse(KeyEvent("down", 30, "a", False).command)
+
+
 class MacKeyboardSendTests(unittest.TestCase):
     def setUp(self):
         self.q = fake_quartz()

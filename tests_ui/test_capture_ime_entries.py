@@ -352,6 +352,30 @@ class CaptureImeEntriesUiTest(unittest.TestCase):
         self.assertFalse(window.winfo_exists())
         self.assertTrue(self.ime_open)
 
+    def test_capture_entries_set_command_acceptance_only_for_hotkey(self):
+        controller = self.app.stop_key_capture
+        controller.start()
+        self.assertFalse(key_capture_ime.capture_accepts_command())
+        controller.stop(cancel=True)
+
+        dialog = ActionDialog(self.app, "Action")
+        dialog._start_recording()
+        self.assertTrue(key_capture_ime.capture_accepts_command())
+        dialog._stop_recording()
+        self.assertFalse(key_capture_ime.capture_accepts_command())
+
+        dialog.type_var.set("key_hold")
+        dialog.key_hold_fields.start_recording()
+        self.assertFalse(key_capture_ime.capture_accepts_command())
+        dialog.key_hold_fields.stop_recording()
+        dialog.destroy()
+
+        dialog = ActionDialog(self.app, "Action")
+        dialog._start_recording()
+        self.assertTrue(key_capture_ime.capture_accepts_command())
+        dialog.destroy()
+        self.assertFalse(key_capture_ime.capture_accepts_command())
+
 
 if __name__ == "__main__":
     unittest.main()

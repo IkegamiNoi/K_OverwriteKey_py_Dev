@@ -28,6 +28,7 @@ class _CaptureBinding:
     window: object
     funcid: str
     on_hook_key: Callable[[str], None] | None
+    accepts_command: bool
 
 
 class KeyCaptureImeTracker:
@@ -40,6 +41,7 @@ class KeyCaptureImeTracker:
         self._get_open = get_open if get_open is not None else ime.get_own_open_status
         self._set_open = set_open if set_open is not None else ime.set_own_open_status
         self._owners: dict[object, _CaptureBinding] = {}
+        self._accepts_command = False
         self._turned_off_by_app = False
         self._root: object | None = None
         self._generation = 0
@@ -51,12 +53,16 @@ class KeyCaptureImeTracker:
         owner: object,
         window: object,
         on_hook_key: Callable[[str], None] | None = None,
+        *,
+        accepts_command: bool = False,
     ) -> None:
         self._generation += 1
         if owner in self._owners:
             binding = self._owners.pop(owner)
             binding.on_hook_key = on_hook_key if on_hook_key is not None else binding.on_hook_key
+            binding.accepts_command = accepts_command
             self._owners[owner] = binding
+            self._refresh_accepts_command()
             return
         was_empty = not self._owners
         root = window.nametowidget(".")
@@ -69,7 +75,10 @@ class KeyCaptureImeTracker:
                 self.end(owner)
 
         funcid = window.bind("<Destroy>", on_destroy, "+")
-        self._owners[owner] = _CaptureBinding(window, funcid, on_hook_key)
+        self._owners[owner] = _CaptureBinding(
+            window, funcid, on_hook_key, accepts_command
+        )
+        self._refresh_accepts_command()
         if was_empty and self._capture_hook is not None:
             try:
                 self._capture_hook.activate()
@@ -80,6 +89,7 @@ class KeyCaptureImeTracker:
         binding = self._owners.pop(owner, None)
         if binding is None:
             return
+        self._refresh_accepts_command()
         self._generation += 1
         try:
             binding.window.unbind("<Destroy>", binding.funcid)
@@ -100,6 +110,14 @@ class KeyCaptureImeTracker:
 
     def is_capturing(self, owner: object) -> bool:
         return owner in self._owners
+
+    def _refresh_accepts_command(self) -> None:
+        latest = next(reversed(self._owners.values()), None)
+        self._accepts_command = bool(latest and latest.accepts_command)
+
+    @property
+    def accepts_command(self) -> bool:
+        return self._accepts_command
 
     @property
     def generation(self) -> int:
@@ -167,8 +185,11 @@ def begin_key_capture(
     owner: object,
     window: object,
     on_hook_key: Callable[[str], None] | None = None,
+    *,
+    accepts_command: bool = False,
 ) -> None:
-    _get_tracker().begin(owner, window, on_hook_key)
+    tracker = _get_tracker()
+    tracker.begin(owner, window, on_hook_key, accepts_command=accepts_command)
 
 
 def end_key_capture(owner: object) -> None:
@@ -181,6 +202,11 @@ def configure_capture_hook(hook: CaptureHook | None) -> None:
 
 def capture_key_generation() -> int:
     return _get_tracker().generation
+
+
+def capture_accepts_command() -> bool:
+    tracker = _default_tracker
+    return tracker.accepts_command if tracker is not None else False
 
 
 def deliver_captured_key(name: str, generation: int) -> None:

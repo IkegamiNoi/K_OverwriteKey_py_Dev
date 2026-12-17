@@ -872,6 +872,40 @@ class GridEditorWindowPointerFocusTest(unittest.TestCase):
             self.root.update()
             schedule.assert_not_called()
 
+    def test_non_aqua_does_not_create_command_key_handler(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        with patch(f"{module}.is_aqua", return_value=False), \
+                patch(f"{module}.GridEditorCommandKeys") as command_keys, \
+                patch(f"{module}.grab_modal"):
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        command_keys.assert_not_called()
+        self.assertIsNone(editor._command_keys)
+
+    def test_leftover_repeat_is_not_recorded(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        command_keys = SimpleNamespace(is_leftover_repeat=lambda _event: True)
+        with patch(f"{module}.is_aqua", return_value=True), \
+                patch(f"{module}.GridEditorCommandKeys", return_value=command_keys), \
+                patch(f"{module}.grab_modal"):
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        selected = (0, 0)
+        editor.selected = selected
+        before = copy.deepcopy(editor.layout)
+        event = SimpleNamespace(keysym="w", char="w", state=0, keycode=13)
+        with patch.object(editor, "_record_key") as record:
+            self.assertEqual(editor.on_key(event), "break")
+        record.assert_not_called()
+        self.assertEqual(editor.layout, before)
+        self.assertEqual(editor.selected, selected)
+
 
 if __name__ == "__main__":
     unittest.main()

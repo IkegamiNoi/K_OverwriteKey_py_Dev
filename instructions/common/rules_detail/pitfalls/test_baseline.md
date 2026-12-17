@@ -27,6 +27,7 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 - **Mac の tests_ui の既知の失敗**（phase 91 前 f38114f7 でも同じ・mac_test_baseline に未記載）: `test_preset_manager_range_drag` 1・`test_action_dialog_control` 5（フォーカス）・`test_dialog_initial_focus` 1・`test_keymap_set_history_flow` 1。
 - **Windows の `test_minimize_grab_custody.test_repeated_restore_cancels_previous_reattach_reservation` は phase 85 の前から常に fail**（`deferred_tasks.md:174`）。
 - Windows の tests_ui の `test_help_follow` の geometry の 1 件は単独でも落ちることがある（2026-11-28 実測・phase 98 の全体実行の既知 2 件には含まれない）。
+- **Mac の `tests.test_macos_keyboard_backend.test_import_does_not_load_pyobjc` は単独・少数のモジュールで流すと落ちる**（`pyautogui` の `import Quartz` を先に読んでいないため。tests 全体では pass・phase 107 の変更の前でも同じ・2026-12-17 実測）
 
 ## 既知の不安定
 

@@ -28,6 +28,7 @@ class KeyCaptureHook:
         get_generation: Callable[[], int],
         dispatch: Callable[..., bool],
         clock: Callable[[], float] = time.monotonic,
+        accepts_command: Callable[[], bool] = lambda: True,
     ) -> None:
         self._register_hook = register_hook
         self._unregister_hook = unregister_hook
@@ -40,11 +41,13 @@ class KeyCaptureHook:
         self._deliver = deliver
         self._get_generation = get_generation
         self._clock = clock
+        self._accepts_command = accepts_command
         self._logger = logging.getLogger(__name__)
         self._lock = threading.RLock()
         self._handle: object | None = None
         self._owners = 0
         self._pressed: dict[object, float] = {}
+        self._suppressed_down: set[object] = set()
         self._passing_through: set[object] = set()
         self._idle_token = 0
         self._idle_started: float | None = None
@@ -78,10 +81,12 @@ class KeyCaptureHook:
             self._idle_token += 1
             self._idle_started = None
             self._pressed.clear()
+            self._suppressed_down.clear()
             self._passing_through.clear()
             self._unregister_locked()
 
     def _unregister_locked(self) -> None:
+        self._suppressed_down.clear()
         handle = self._handle
         if handle is None:
             return
@@ -131,6 +136,8 @@ class KeyCaptureHook:
             return True
         scan_code = event.scan_code
         with self._lock:
+            if event_type == "up":
+                self._suppressed_down.discard(scan_code)
             if scan_code in self._passing_through:
                 if event_type == "up":
                     self._passing_through.remove(scan_code)
@@ -147,7 +154,16 @@ class KeyCaptureHook:
                     return True
                 if event_type == "down":
                     self._pressed[scan_code] = now
+                    self._suppressed_down.add(scan_code)
                 return False
+            if (
+                event_type == "down"
+                and getattr(event, "command", False)
+                and not self._accepts_command()
+                and scan_code not in self._suppressed_down
+            ):
+                self._passing_through.add(scan_code)
+                return True
             is_new = scan_code not in self._pressed
             if not is_new:
                 is_new = now - self._pressed[scan_code] > self._timeout_seconds()
@@ -160,6 +176,10 @@ class KeyCaptureHook:
                 if self._handle is not None:
                     self._passing_through.add(scan_code)
             return True
+        if event_type == "down":
+            with self._lock:
+                if self._handle is not None:
+                    self._suppressed_down.add(scan_code)
         return False
 
     def _target_name(self, scan_code: object, is_keypad: bool) -> str | None:

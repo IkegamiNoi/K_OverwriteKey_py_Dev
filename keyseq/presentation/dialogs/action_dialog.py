@@ -450,7 +450,9 @@ class ActionDialog(tk.Toplevel):
 
     def _start_recording(self):
         self._recording = True
-        begin_key_capture(self, self, self._record_nonmod_key)
+        begin_key_capture(
+            self, self, self._record_nonmod_key, accepts_command=True
+        )
         self._mods_down.clear()
         self._last_nonmod = None
         self.capture_btn.configure(text=tr("action_dialog.capture.stop"))
