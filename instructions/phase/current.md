@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 106 完了・2026-12-17）。次フェーズはユーザーに確認する。
+- **アクティブなフェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)**（macOS のキーの記録中の Command 付きのキー・2026-12-17 起票・主入力 = [暫定 77](../history/77_mac_command_key_in_capture.md)・起票元 idea_93）。
 - 直近の一連の作業の領域（phase 104〜106）= macOS の終了の入口と OS のファイル選択の入口（104）・記録した記号キーの名前（105）・記録中の入力ソースの切替（106）。残件 = Windows での全体テストと記号キーの記録の目視・再起動 / システム終了の実機・編集の窓の間の Cmd+Q（[idea_93](../backlog/idea_93_mac_cmd_q_blocked_in_grid_editor.md)）（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・[105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・[106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)「残件」）。
-  **次採番 = phase 107 / 暫定 77 / decisions 107 / 提案書 36 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 108 / 暫定 78 / decisions 108 / 提案書 36 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 106](106_mac_input_source_switch/phase.md)（2026-12-17・判断は [decisions_archive/106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 105](105_input_key_symbol_names/phase.md)（2026-12-13・判断は [decisions_archive/105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・refactor_check = 提案書 35 を実施）。
@@ -20,8 +20,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`107_<topic>`**・decisions も **107**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`77_<topic>`**（76 = macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`108_<topic>`**・decisions も **108**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`78_<topic>`**（77 = macOS のキーの記録中の Command 付きのキー・idea_93）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`36_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_94`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
