@@ -9,7 +9,7 @@
 
 - **アクティブなフェーズ = [phase 106](106_mac_input_source_switch/phase.md)**（macOS の記録中の入力ソースの切替で落ちないようにする・2026-12-14 起票）。主入力 = [暫定 76](../history/76_mac_input_source_switch.md)（v0.2・ユーザー確定済）・起票元 = [idea_92](../backlog/idea_92_mac_native_crashes_on_capture_and_grid_editor.md)・番号対応 phase 106 / 暫定 76 / decisions 106。確定事項は暫定 76 §2。進捗: task_01・task_02 完了（2026-12-14）・task_03 は実測・目視とも M4 の 1 を除き合格（Dock の「終了」での確認の待ち）。
 - 直近の一連の作業の領域（phase 104〜105）= macOS の終了の入口と OS のファイル選択の入口（104）・記録した記号キーの名前（105）。残件 = Windows での全体テストと記号キーの記録の目視・再起動 / システム終了の実機・Mac の異常終了（idea_92）（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・[105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)「残件」）。
-  **次採番 = phase 107 / 暫定 77 / decisions 107 / 提案書 36 / idea 93**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 107 / 暫定 77 / decisions 107 / 提案書 36 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
 - 直前の完了フェーズ = [phase 105](105_input_key_symbol_names/phase.md)（2026-12-13・判断は [decisions_archive/105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・refactor_check = 提案書 35 を実施）。
 - その前の完了フェーズ = [phase 104](104_mac_quit_entry/phase.md)（2026-12-13・判断は [decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・refactor_check 不要）。
@@ -23,7 +23,7 @@
 - **phase**: 次は **`107_<topic>`**・decisions も **107**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`77_<topic>`**（76 = macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`36_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_93`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_94`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 

@@ -14,7 +14,7 @@ macOS で、カーソルグリッドの編集の窓を開いている間は **Cm
 
 - 原因（2026-12-17 実測・Tk 9.1・実験用の小さな窓へ Cmd+Q をプロセス内で送信）: **グローバル grab の間だけ** Cmd+Q が `::tk::mac::Quit` に届かず、窓を閉じた後にも届かない。
   ローカル grab なら届く。枠なしの窓・半透明・`<KeyPress>` の `"break"` は無関係。
-- グローバル grab は phase 86 で、操作パネルを押せるようにするために採用した（`features.md` §4.7 付近「macOS の操作パネルの入力」・`decisions_archive/86_mac_grid_editor_panel_buttons.md`）。phase 104 の目視はローカル grab のダイアログ（プリセット編集）で行ったため見つからなかった。
+- グローバル grab は phase 86 で、操作パネルを押せるようにするために採用した（`features.md` §4.7「macOS の操作パネルの入力」・`decisions_archive/86_mac_grid_editor_panel_buttons.md`）。phase 104 の目視はローカル grab のダイアログ（プリセット編集）で行ったため見つからなかった。
 - 終了の要求を直接送ると（Dock の「終了」と同じ口）グローバル grab の間でも届く。
 - q が入る経路: `grid_editor_window.py` の `on_key` → `_record_key` は、Command を押しているかを見ない。
 - 回避策: Dock の「終了」、または窓を閉じてから Cmd+Q。
