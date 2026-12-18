@@ -906,6 +906,42 @@ class GridEditorWindowPointerFocusTest(unittest.TestCase):
         self.assertEqual(editor.layout, before)
         self.assertEqual(editor.selected, selected)
 
+    def test_leftover_repeat_escape_does_not_change_selection_or_close_window(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        command_keys = SimpleNamespace(is_leftover_repeat=lambda _event: True)
+        with patch(f"{module}.is_aqua", return_value=True), \
+                patch(f"{module}.GridEditorCommandKeys", return_value=command_keys), \
+                patch(f"{module}.grab_modal"):
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        selected = (0, 0)
+        editor.selected = selected
+        event = SimpleNamespace(keysym="Escape", keycode=9)
+        with patch.object(editor, "destroy") as destroy:
+            self.assertEqual(editor.on_escape(event), "break")
+        destroy.assert_not_called()
+        self.assertEqual(editor.selected, selected)
+
+    def test_escape_without_leftover_repeat_keeps_existing_behavior(self):
+        module = "keyseq.presentation.dialogs.grid_editor_window"
+        command_keys = SimpleNamespace(is_leftover_repeat=lambda _event: False)
+        with patch(f"{module}.is_aqua", return_value=True), \
+                patch(f"{module}.GridEditorCommandKeys", return_value=command_keys), \
+                patch(f"{module}.grab_modal"):
+            editor = GridEditorWindow(
+                self.root, grid=None, monitors=self.monitors,
+                start_monitor_id="primary", reserved=set(),
+            )
+        self.addCleanup(editor.destroy)
+        selected = (0, 0)
+        editor.selected = selected
+        event = SimpleNamespace(keysym="Escape", keycode=9)
+        self.assertEqual(editor.on_escape(event), "break")
+        self.assertIsNone(editor.selected)
+
 
 if __name__ == "__main__":
     unittest.main()

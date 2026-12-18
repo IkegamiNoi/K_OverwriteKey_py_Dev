@@ -263,7 +263,10 @@ class GridEditorWindow(tk.Toplevel):
         self._drag = None
         self.draw()
 
-    def on_escape(self, _event=None):
+    def on_escape(self, event=None):
+        if (self._command_keys is not None and event is not None
+                and self._command_keys.is_leftover_repeat(event)):
+            return "break"
         if self.panel.sub_selected is not None:
             self.panel.clear_sub_selection()
         elif self.panel.op_selected is not None:

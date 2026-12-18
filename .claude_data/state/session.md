@@ -11,19 +11,21 @@ last_commit_location: worktree `claude/clever-roentgen-0078ad`。push はユー�
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 107 task_03（実機目視）= task_02b の後の M5 のやり直し待ち
+focus: phase 107 task_02c（パネルの Esc のリピート）= reviewer 採用・verifier の結果待ち → .app 作り直し → ユーザーの目視 → task_04 の締め
 mode: pending_review
 
 ## last_action
 ts: 2026-12-18
-who: main
+who: reviewer
 summary: |
-  task_02b 完了（reviewer 採用・verifier pass）・コミット。.app を作り直した。
-verified: tests 2661 OK（skip 36）/ test_mac_quit_entry 9 OK / smoke OK
+  task_03 をコミット。task_04 を起票し正本（features §4.6〜4.8・key_input §7.4・codebase_map）へ反映（未コミット）。
+  完了前レビュー: deep = 修正要（軽微）・Codex = パネルの上で Command を先に離した Esc のリピートが窓を閉じる → ユーザー判断「ここで直す」= task_02c（実装済み・reviewer 採用・未コミット）。Cmd+H・Cmd+M の扱いを正本へ追記。refactor_check = 不要（計測済み）。
+verified: task_02c の verifier は実行中
 
 ## next_action
-- ユーザーが許可を取り直して（`tccutil reset Accessibility io.github.ikegaminoi.k-keybridge`）、開発実行と .app で M5 をやり直す → 結果を `manual_check.md` へ転記。
-- task_03 を reviewer にかけてコミット → task_04（正本反映・締め）を起票して行う。試験用のレイアウト `config/user/keylayout/zz_command_test.json`（git の対象外）を消す。
+- verifier が通れば task_02c をコミットし、.app を作り直して、パネルの上で Cmd+Esc → Command を先に離す目視をユーザーへ依頼。
+- 締め（task_04）: decisions_archive/107 作成（decisions.md の phase 107 の節を移し索引へ 1 行）・暫定 77 凍結・history/README・current.md（直近の領域・リンク 3 件・次採番 108）・residuals・idea_93 を INDEX_done へ・試験用レイアウト削除 → /save_state → /save_handoff → コミット。
+- 残件に記録: Windows での全体テスト未実行・M5 の 1 回目の理由不明・§4.6 の受け付けへの参照（保留）。
 - phase 104〜106 の分: ローカルの main への取り込みと push はユーザー。取り込みの後、Windows で全体テストと記号キーの記録の目視（`decisions_archive/105`・`106`「残件」）。
 
 ## blockers

@@ -712,3 +712,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 【task_03 の目視・2026-12-18】開発実行で M1〜M4 は期待どおり（.app は M1〔1・2・4〕・M2 で確認）。画面の切替の一覧を開いている間の Cmd+Q は効かない → ユーザー判断で **受容**（暫定 77 §2）。
   M5 = ホットキーの記録中の Cmd+Q は 1 回目は記録されたが、やり直すと開発実行・.app とも終了の流れへ進んだ（理由は不明）→ ユーザー判断で **このフェーズで直す**（暫定 77 v0.5 §3.3・task_02b）。
 - 【task_02b】記録中の入口が Command 付きを受け取る間は `::tk::mac::Quit` を捨てる（受容 = その間は Dock の「終了」・ログアウトも捨てる）。実装 = codex-implementer。reviewer = **採用**。verifier = test_mac_quit_entry 9・tests 2661（skip 36）・smoke pass。
+- 【完了前のレビュー・2026-12-18】deep-reviewer = 修正要（軽微）/ Codex 敵対的 = needs-attention 1 件。両方が挙げた「操作パネルの上で Cmd+Esc を押したまま Command を先に離すと、Esc のリピートが選択を外し窓を閉じる」（`grid_editor_panel.py:136` で事実確認）→ ユーザー判断「ここで直す」= task_02c。
+  deep の「Cmd+H・Cmd+M は直さない旨が正本に無い」→ **修正して採用**（§4.8 へ 1 文）/「Windows で未実行」→ **記録だけ**（残件）/ §4.6 の受け付けから §4.8 の判定 2 への参照 → **保留** / 二重の要求・既定値の向き・keycode の一致 → **除外**。
+- 【task_02c】`on_escape` の先頭で残ったリピートなら捨てる。実装 = codex-implementer。reviewer = **採用**。verifier = test_grid_editor_window 51・test_grid_editor_command_keys 8・tests 2661（skip 36）・smoke pass。
+- 【/refactor_check】**不要**（verifier の計測: 8 ファイル +133/-6・M1〜M5 該当なし・M6 の候補〔Tk の state ビット 0x1/0x4/0x10〕は同じ意味の既存の定数が無い）。
