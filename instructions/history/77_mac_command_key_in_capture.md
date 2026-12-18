@@ -61,7 +61,7 @@ macOS でカーソルグリッドの編集の窓を開いている間も、Cmd+Q
 
 ## §5 受け入れ条件（ドラフト）
 
-1. 編集の窓で、ポインタがマスの上・操作パネルの上のどちらでも、Cmd+Q で終了の流れに進む。未保存なら確認が出て、キャンセルすると App が残る（編集の窓は閉じる）（§3.1）。
+1. 編集の窓で、ポインタがマスの上・操作パネルの上のどちらでも、Cmd+Q で終了の流れに進む（画面の切替の一覧を開いている間を除く・§2）。未保存なら確認が出て、キャンセルすると App が残る（編集の窓は閉じる）（§3.1）。
 2. Cmd+W・Cmd+Esc 等で、マス・操作キー・細分化のキーと選択が変わらず、窓も閉じない。Command を先に離しても変わらない（§3.1）。Cmd+Q で記録しないことは自動テストで確かめる（窓が閉じて目視できないため）。
 3. q の行に `scan_code` がある試験用のレイアウトでも 1・2 が成り立つ。q を記録した直後の Cmd+Q でも成り立つ（§3.2）。
 4. ホットキーの記録は、Command との組み合わせを今どおり記録する（§3.2）。Cmd+Q も終了へ進まず `command+q` と記録する（§3.3）。
@@ -82,10 +82,11 @@ macOS でカーソルグリッドの編集の窓を開いている間も、Cmd+Q
 
 ## §7 正本反映（フェーズ末昇格・予定）
 
-- `features.md` §4.6: 「既知の制限」（idea_93）の削除 / §4.7「編集の窓」: Command 付きのキーの扱いを追加。
-- `key_input.md` §7.4「記録用のフック」: Command の間の扱いと受け取る入口。「見本の jis.json では 4 キー」が古い（実際は 6 行）ので直す。
+- `features.md` §4.6: 「既知の制限」（idea_93）を消し、§4.7「編集の窓」に Command 付きのキーの扱いと、残る制限（画面の切替の一覧の間の Cmd+Q・Cmd+W の直後の W）を書く / §4.8「OS からの終了の要求」の判定 2 にホットキーの記録中を足し、受容（Dock の「終了」・ログアウト等も捨てる）を書く（§3.3）。
+- `key_input.md` §7.4「記録用のフック」: Command の間の扱いと受け取る入口。「見本の jis.json では 4 キー」が古い（実際は 6 行）ので直す。単キーの入口の Tk 側は変えないこと（Q1）。
 - `codebase_map.md`: `begin_key_capture` の引数・macOS の `KeyEvent`。
-- 実装: `grid_editor_window.py`・`grid_editor_panel.py`・`key_capture_hook.py`・`key_capture_ime.py`・`action_dialog.py`・`app.py`・`os_backend/macos/event_tap.py`。テスト: `test_key_capture_hook.py`・`test_key_capture_ime.py`・`test_grid_editor_window.py` ほか。
+- 実装: `grid_editor_window.py`・`grid_editor_panel.py`・`key_capture_hook.py`・`key_capture_ime.py`・`action_dialog.py`・`app.py`・`os_backend/macos/event_tap.py`・`controllers/mac_quit_entry.py`（task_02b）・新規 `screen_grid/grid_editor_command_keys.py`。テスト: `test_key_capture_hook.py`・`test_key_capture_ime.py`・`test_grid_editor_window.py`・`test_mac_quit_entry.py`・新規 `test_grid_editor_command_keys.py` ほか。
+- 起票元の idea_93 を完了にして `backlog/INDEX_done.md` へ移す。
 
 ## 関連
 
