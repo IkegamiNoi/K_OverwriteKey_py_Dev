@@ -9,7 +9,7 @@
 
 - **アクティブなフェーズ = なし**（phase 108 完了・2026-12-18）。次フェーズはユーザーに確認する。
 - 直近の一連の作業の領域（phase 108）= カーソルグリッドの編集（キーマップの追加の画面からの入口・macOS の操作パネルのキーのボタンの選択の表示・形を grid へ写す処理の domain への集約）。残件 = Windows での目視（操作パネルの見た目が変わらないこと・追加の画面のボタンの位置）と全体テスト（[decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)「残件」）。
-  **次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 95**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜107 の Windows の残件もここ）。
 - 直前の完了フェーズ = [phase 108](108_grid_editor_add_and_mac_select/phase.md)（2026-12-18・判断は [decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)・refactor_check = 提案書 36 を実施）。
 - その前の完了フェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)（2026-12-18・判断は [decisions_archive/107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)・refactor_check 不要）。

@@ -5,7 +5,7 @@
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
 last_updated: 2026-12-18T19:00:00
-phase: なし（phase 108 完了・次フェーズ未定）。次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 94
+phase: なし（phase 108 完了・次フェーズ未定）。次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 95
 直前の完了フェーズ = **phase 108**（カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示・2026-12-18・`decisions_archive/108_grid_editor_add_and_mac_select.md`）
 last_commit_location: worktree `claude/busy-mendel-870a5b`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
