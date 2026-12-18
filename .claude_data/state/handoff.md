@@ -3,13 +3,13 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 109（カウンターのアクションを種類「カウンター」にまとめる）まで完了。アクティブなフェーズなし。
+phase 110（ライセンスの窓を「このアプリ」と「サードパーティ」に分ける）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- Mac の実機目視（ja / en / de でダイアログの種類「カウンター」とヘルプの「カウンターのアクション」）をユーザーへ依頼。
+- Mac の実機目視（phase 110 = `decisions_archive/110`「残件」・phase 109 = `residuals.md`）をユーザーへ依頼。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜109 の分）。
-- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/109`「残件」）。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜110 の分）。
+- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/110`「残件」）。
 
 ## blockers
 - なし

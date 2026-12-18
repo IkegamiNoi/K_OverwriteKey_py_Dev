@@ -56,7 +56,7 @@ infrastructure
 
 ## presentation のフォルダ構成
 
-- `keyseq/presentation/window_menubar.py`（phase 87・`features.md` §4.8「付属の窓のメニュー」）: App の Menu を付属の窓に付ける。モジュールの状態 = 登録の Menu（`_menu`）と付けた窓（`_windows`）。`register(menu)`（`build_menu_bar` が呼ぶ。別の Menu なら `menu.after(0, _reattach)` で付けた窓へ付け直す・同じ Menu なら何もしない）/ `attach(window)`（aqua・登録あり・Menu が存在・`overrideredirect()` が偽のときだけ `config(menu=...)` して覚える・`<Destroy>` で忘れる・`TclError` は吸収）。呼ぶ側 = `modal.grab_modal`（二重呼び出しの早期 return の後）・`GridEditorPanel` / `HelpWindow` / `LicenseWindow` / `KeyboardWindow` の `__init__`。テスト = `tests/test_window_menubar.py`
+- `keyseq/presentation/window_menubar.py`（phase 87・`features.md` §4.8「付属の窓のメニュー」）: App の Menu を付属の窓に付ける。モジュールの状態 = 登録の Menu（`_menu`）と付けた窓（`_windows`）。`register(menu)`（`build_menu_bar` が呼ぶ。別の Menu なら `menu.after(0, _reattach)` で付けた窓へ付け直す・同じ Menu なら何もしない）/ `attach(window)`（aqua・登録あり・Menu が存在・`overrideredirect()` が偽のときだけ `config(menu=...)` して覚える・`<Destroy>` で忘れる・`TclError` は吸収）。呼ぶ側 = `modal.grab_modal`（二重呼び出しの早期 return の後）・`GridEditorPanel` / `HelpWindow` / `_LicenseWindow`（ライセンスの 2 つの窓の基底）/ `KeyboardWindow` の `__init__`。テスト = `tests/test_window_menubar.py`
 - `keyseq/presentation/tk_platform.py`: Tk の windowingsystem（aqua か）に基づく共通判定（phase 75）。`is_aqua` / `primary_modifier`（Control ↔ Command）/ accelerator 表記 / `screen_distance`（Tk 9 の単位つきの長さを `winfo_pixels` で）/ `key_label_font_family`（キーボードUIのキーの文字のフォント。aqua では Helvetica）。右クリックは全 OS で `<Button-3>`（切替なし）
 
 計画04で **種類別フォルダ**（`controllers/` / `views/`）へ再編し、View 専用 Widget は
@@ -188,7 +188,7 @@ keyseq/presentation/
       help_button.py           # add_help_button: ダイアログ下端の「?」とツールチップ
       help_targets.py          # ダイアログから飛ぶタブと大分類 id の対応
       version_dialog.py        # open_version_dialog: バージョン情報のモーダル
-      license_window.py        # LicenseWindow / LicenseWindowController: ライセンスの表示と単一性・前面化
+      license_window.py        # AppLicenseWindow / ThirdPartyLicenseWindow / LicenseWindowController: ライセンスの 2 つの窓と単一性・前面化
       third_party.py           # 同梱物の一覧・全文と本体 LICENSE の読込（platforms による OS 絞込）
       content/                 # help_<言語コード>.json（ja・en・de。同じ id・phase 72）/ third_party/（third_party.json + ライセンス全文 26 個・OS ごとの行は platforms）
     screen_grid/               # カーソルグリッド（phase 56・下の「カーソルグリッド」節）
@@ -520,7 +520,7 @@ App の委譲メソッドを介さず、コントローラを `app.<名前>`（`
     遅らせた最小化の処理は `wm_state() == "iconic"` のときだけ、台帳を内側から辿り、transient の鎖が App に届く窓を、表示中なら `withdraw()` + `order_out` して `_hidden_by_minimize` に開いた順で記録・Tk が隠した窓は `order_out` だけ（aqua は withdraw しても NSWindow が残る）。
     遅らせた復元は記録窓を開いた順に `deiconify()` してから `_return_grab(app, shown)`（表示し直した直後の窓は viewable の判定を省く）。
     `grab_modal` は grab の前に `disable_minimize_button(window)`（aqua = `-stylemask` から `miniaturizable` を外す）。
-    **phase 75 task_11e（暫定 57 v0.18）**: `set_modal_presence_listener(callback)` / `is_modal_active()` = 台帳が空 ↔ 空でないに変わったときだけ通知（`grab_modal` で積んだ後・`restore_grab` で外した後）。`App` は `_on_modal_presence_changed` を登録し、backend の `releases_topmost_during_modal()`（aqua = True・Windows = False）が真のときだけ `_apply_always_on_top` をかけ直す。`App.effective_always_on_top()` = チェック and not（モーダル中 and 外す OS）を、メイン・ヘルプ・ライセンスの窓が使う（キーボードUIの `apply_keyboard_topmost` も同じ条件で外す・task_11f）（aqua は grab を持つダイアログのクリックで Tk がレベルを 0 に戻すため、モーダルの間は最前面を外す）。
+    **phase 75 task_11e（暫定 57 v0.18）**: `set_modal_presence_listener(callback)` / `is_modal_active()` = 台帳が空 ↔ 空でないに変わったときだけ通知（`grab_modal` で積んだ後・`restore_grab` で外した後）。`App` は `_on_modal_presence_changed` を登録し、backend の `releases_topmost_during_modal()`（aqua = True・Windows = False）が真のときだけ `_apply_always_on_top` をかけ直す。`App.effective_always_on_top()` = チェック and not（モーダル中 and 外す OS）を、メイン・ヘルプ・ライセンスの 2 つの窓が使う（キーボードUIの `apply_keyboard_topmost` も同じ条件で外す・task_11f）（aqua は grab を持つダイアログのクリックで Tk がレベルを 0 に戻すため、モーダルの間は最前面を外す）。
     固定テスト = `tests_ui/test_minimize_grab_custody.py`（テストは `setUp` でモジュール状態を patch して独立させ、
     `_is_app_foreground` を既定 `False` に差し替える）/ `tests_ui/test_modal_app_foreground.py`（前面判定と FFI の型設定）
 
@@ -1061,10 +1061,10 @@ FullView / CompactView は **Widget の生成と pack/grid 配置のみ**を持�
 - **付け替え（phase 83）**: `HelpWindowController` の持ち主 = `modal.front_modal()` か App。`on_modal_front_changed` → `after_idle` で `_follow`（App の最小化中は待ち、App の `<Map>` で行う・`stop_following` 後は何もしない）→ `_replace`（再入防止・作り始めと今の持ち主が違えば予約し直す）→ `_build` / `_prepare_window`（控えの復元・付け替えのときだけ `_place_window` = `wait_visibility` → `lower(持ち主)` → `modal.last_input` へ `focus_force`〔`modal.is_own_process_foreground` のときだけ〕・`mark_grab_delegate`・持ち主がモーダルなら `install_grab_handoff`）。控え = 中身（絞り込み・タブ・見出し）はその場で `_save_state`、窓とスクロールは `_schedule_save`（after_idle・Tk 9.1 で `<Map>` の中の問い合わせが落ちる原因になったため）。窓の消え方 = `_destroy_reasons`（user / replaced / failed）と理由なし（元の親が生きていれば控えを捨てる）。`_raise_window` は表示中なら `deiconify` しない・最小化 / 非表示なら aqua（`tk_platform.is_aqua`）は `_recreate_shown`（控えから作り直し）・それ以外は `deiconify`。`HelpWindow` / `HelpTabView` の `export_state` / `apply_state` / `restore_scroll`（先頭に見えている行 `@0,0`・画面に出ていないタブは前の位置）と知らせ 2 つ（`on_state_changed` = 中身 / `on_view_changed` = 窓とスクロール）。テスト = `tests_ui/test_help_follow.py`・`test_help_grab_handoff.py`・`test_modal_front.py`
 - **`HelpWindowController`（`app.help`）**: `open(tab)` は持ち主（上の「付け替え」）の子のヘルプを開くか再利用して前面化・タブ切替（絞り込みは保つ）。`open_for_dialog(dialog, tab, target_id)` は `dialog` が持ち主なら持ち主の子として開くか再利用し、持ち主でなければ `dialog` の子として作り直す（新しい窓を先に作る）。絞り込みを空にして飛び先を開く。ダイアログを閉じてもヘルプは残り、持ち主の子へ移る（親と一緒に消えたら控えから作り直す）。`close()` は利用者の閉じ（控えを捨てる）・`stop_following()` は終了の確定後
 - **`HelpWindow` / `HelpTabView`**: 非モーダル・非 transient。入力欄の FocusIn だけ既存の `app.hook.suspend_hook_for_dialog()` を呼び、FocusOut / Destroy の先着で `resume_hook_after_dialog()` を 1 回だけ呼ぶ。本文の開閉・一致箇所の表示・見えている文字のコピーはタブ側で扱う。
-- **`LicenseWindowController`（`app.license`）/ `LicenseWindow`**: 非モーダルの単一の窓。本体 `LICENSE` → 同梱物一覧 → 各全文を表示する。`version_dialog.open_version_dialog` はフックを止めるモーダルで、版は `keyseq.__version__` を参照する。
+- **`LicenseWindowController`（`app.license` = `AppLicenseWindow` / `app.third_party_license` = `ThirdPartyLicenseWindow`・phase 110）**: 窓のクラスを受け取り、非モーダルの単一の窓を管理する（表示中は `deiconify` しない・`on_font_changed` は窓が持つときだけ渡す = サードパーティだけ）。`AppLicenseWindow` = 本体の表記と `LICENSE`。`ThirdPartyLicenseWindow` = `tk.PanedWindow` の左に `Treeview`（名前・版・スタイル `License.Treeview`）・右に選んだ行の全文。基底 `_LicenseWindow` が題名・大きさ・`window_menubar.attach`・Escape・`apply_topmost` を持つ。`version_dialog.open_version_dialog` はフックを止めるモーダルで、版は `keyseq.__version__` を参照する。
 - **App の配線**: 生成時に管理役を作り、`_apply_font_delta` から `help.on_font_changed()`、終了時に両管理役の `close()`。メインの最前面の切替で両窓の `apply_topmost()` 後に `LayoutController.resync_keyboard_topmost()` を呼び、キーボードUIの重なり順を再同期する（見張りの判定条件は不変）。
 - **データ**: `content/help_<言語コード>.json`（ja・en・de）は config の対象外（読む順 = 今の言語 → `en` → `ja`・`help_content.py`・phase 72）。`help_content.py` が全体を検査し、失敗は理由を窓内に表示する。`third_party/third_party.json` の名前・版・ライセンス名・全文ファイル名が同梱物の正（29 行・表示の義務がある C ライブラリの行を含む・行の決め方は features.md「バージョン情報・ライセンス」・phase 79）。`bundled_paths.bundled_root()` に基準位置を集約し、リポジトリ直下の `LICENSE` は複製しない。
-- **導線**: `views/menu_bar.py` の「ヘルプ」に「使い方」「よくある質問」・区切り・「バージョン情報」「ライセンス」。各対象ダイアログは `add_help_button` と `help_targets.py` の対応を使う（「?」は下端の左寄せ。キーの記録を持つダイアログは `before_open` に Esc と同じ停止の関数を渡し、開く前に記録を止める。`before_open` はダイアログの `_keyseq_help_before_open` にも記録し、`run_before_open(dialog)` でメニューの「ガイド」「FAQ」〔`menu_item_state.open_help_during_modal`〕からも呼ぶ・phase 87）。
+- **導線**: `views/menu_bar.py` の「ヘルプ」に「使い方」「よくある質問」・区切り・「バージョン情報」「ライセンス」（サブメニュー「このアプリ」「サードパーティ」）。各対象ダイアログは `add_help_button` と `help_targets.py` の対応を使う（「?」は下端の左寄せ。キーの記録を持つダイアログは `before_open` に Esc と同じ停止の関数を渡し、開く前に記録を止める。`before_open` はダイアログの `_keyseq_help_before_open` にも記録し、`run_before_open(dialog)` でメニューの「ガイド」「FAQ」〔`menu_item_state.open_help_during_modal`〕からも呼ぶ・phase 87）。
 
 ---
 

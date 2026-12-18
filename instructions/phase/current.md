@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 110](110_split_license_window/phase.md)**（ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・2026-12-18 起票）。主入力 = 暫定 [79](../history/79_split_license_window.md)（v0.4・ユーザー確定済）・起票元 [idea_96](../backlog/idea_96_split_license_window.md)。確定 = ヘルプの「ライセンス」をサブメニュー「このアプリ」「サードパーティ」に・窓は 2 つ・サードパーティは一覧（名前・版）と全文の 2 ペイン・英独の親は複数形。番号対応: phase 110 / 暫定 79 / decisions 110。進捗 = task_01・task_02 完了・次は task_03。
-- 直近の一連の作業の領域（phase 109）= アクションの編集ダイアログの種類「カウンター」（画面の上だけ・増やす / リセット / 値を入力 / ファイルの行）・制御の操作・ヘルプの「カウンターのアクション」。残件 = Mac の実機目視（3 言語）・Windows での目視と全体テスト（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）。
+- **アクティブなフェーズ = なし**（phase 110 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 110）= ヘルプの「ライセンス」のサブメニューと 2 つの窓（`keyseq/presentation/help/license_window.py`・メニュー・App の配線・文言・配布物の README）。残件 = Mac の実機目視・Windows での目視と全体テスト（[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）。
   **次採番 = phase 111 / 暫定 80 / decisions 111 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜108 の Windows の残件もここ）。
-- 直前の完了フェーズ = [phase 109](109_counter_action_group/phase.md)（2026-12-18・暫定 [78](../history/78_counter_action_group.md)・判断は [decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)・refactor_check = 提案書 37 を実施）。
+- 直前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。
+- その前の完了フェーズ = [phase 109](109_counter_action_group/phase.md)（2026-12-18・暫定 [78](../history/78_counter_action_group.md)・判断は [decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)・refactor_check = 提案書 37 を実施）。
 - その前の完了フェーズ = [phase 108](108_grid_editor_add_and_mac_select/phase.md)（2026-12-18・判断は [decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)・refactor_check = 提案書 36 を実施）。
-- その前の完了フェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)（2026-12-18・判断は [decisions_archive/107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)・refactor_check 不要）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。

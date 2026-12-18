@@ -119,6 +119,7 @@
 | 107_mac_command_key_in_capture | [107_mac_command_key_in_capture.md](decisions_archive/107_mac_command_key_in_capture.md) | macOS のキーの記録中の Command 付きのキー（2026-12-18 完了・**暫定仕様先行モード**・暫定 77）。グリッドの編集の窓の Cmd+Q を終了の要求に・Command 付きのキーを記録しない・記録用のフックは Command 付きを通す（ホットキーだけ受け取る）・ホットキーの記録中は OS からの終了の要求を捨てる。refactor_check: 不要 |
 | 108_grid_editor_add_and_mac_select | [108_grid_editor_add_and_mac_select.md](decisions_archive/108_grid_editor_add_and_mac_select.md) | カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示（2026-12-18 完了・**直接改訂モード**・ユーザー要望）。追加の画面の新規の行に「カーソルグリッドを編集…」・macOS の操作パネルのキーのボタンは Label・形を grid へ写す処理を domain の `apply_grid_shapes` へ。refactor_check: 推奨 → 提案書 36 を task_03b で実施 |
 | 109_counter_action_group | [109_counter_action_group.md](decisions_archive/109_counter_action_group.md) | カウンターのアクションを種類「カウンター」にまとめる（2026-12-18 完了・**暫定仕様先行**・暫定 78・idea_94）。画面の上だけの種類 `counter_group` で 増やす / リセット / 値を入力 / ファイルの行 を選ぶ・制御からカウンターを外す・保存の形は不変・ヘルプに `sequence.counter`。refactor_check: 推奨 → 提案書 37 を task_03b で実施 |
+| 110_split_license_window | [110_split_license_window.md](decisions_archive/110_split_license_window.md) | ライセンスの窓を「このアプリ」と「サードパーティ」に分ける（2026-12-19 完了・**暫定仕様先行**・暫定 79・idea_96）。ヘルプの「ライセンス」をサブメニューに・サードパーティは一覧（名前・版）と全文の 2 ペイン・表示中は deiconify しない・README の案内。refactor_check: 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -704,10 +705,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-### 【phase 110】ライセンスの窓を「このアプリ」と「サードパーティ」に分ける（2026-12-18〜）
-- 【暫定 79】v0.1 → deep-reviewer「修正して採用」（README の反映先・Treeview の行の高さ・tk.PanedWindow へ・codebase_map の反映先ほか）→ v0.2 → ユーザー確定 4 点（窓 2 つ・一覧は名前と版の 2 列・題名・英独の親を複数形）→ v0.3 → Codex 敵対的 needs-attention 5 件（表示中は deiconify しない・コピーは OS の標準のキー・左の初期の幅を 320 に一本化・Aqua のメニューの無効化は実機目視・features.md:1126 を反映先へ）を推奨どおり反映 → v0.4 確定。起票の整合確認（reviewer）= 修正して採用 → task への割り当てを明記。
-- 【task_01】codex-delegating-implementer（Sol medium・サブエージェント不使用）。reviewer = 採用。tests_ui の 1 件はタスク定義の判定の誤り（第三者の GPL の全文にも `LICENSE` の 1 行目がある）→ 本体の著作権表記で確かめる形にメインで直した。
-- 【task_02】codex-delegating-implementer（Sol medium・サブエージェント不使用）。reviewer = 採用（参考 4 点は対応不要と判断: 「このアプリ」の窓が通知を受けないテスト無し・PanedWindow の設定は実機目視・2 件以上の前提・文言の並び）。tests 2665 OK・tests_ui.test_help_window 33 OK。
-- 【task_03 の完了判定】deep-reviewer = 修正して採用（中-1 = 最大化中も deiconify・中-2 = 正本の「ライセンス窓」の一括条項の掛かり方 → 一括条項を広げサードパーティ限定の条項を明記・低 = 大きさの書き方）。Codex 敵対的 = needs-attention 3 件（最大化中の deiconify・Tk 9.1 の Treeview の既定の `<<Copy>>`〔実測〕・列の境目のドラッグで版がはみ出す）→ ユーザー「推奨どおり task_02b で直して」。採らない = モーダル中の閉じる操作とキーボードUI の重なりの UI テスト（汎用の判定・Mac の目視）・正本の細部の追記・` — ` の規約の削除。
-- 【task_02b】codex-implementer。`wm_state() in ("iconic", "withdrawn")`・一覧の `<<Copy>>` を break・`identify_region == "separator"` の Button-1 を break。reviewer = 採用。tests_ui.test_help_window 35 OK・tests 2665 OK。
