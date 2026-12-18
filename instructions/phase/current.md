@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 110 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- **アクティブなフェーズ = [phase 111](111_unknown_action_round_trip/phase.md)**（2026-12-18 起票・直接改訂モード・起票元 [idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)・番号対応 phase 111 / 暫定なし / decisions 111）。知らない種類のアクションの行を OK したとき、値・ラベルの欄ごとに、変えていなければ元の値を残す（ユーザー確定 2026-12-18「欄ごとの方針」）。
 - 直近の一連の作業の領域（phase 110）= ヘルプの「ライセンス」のサブメニューと 2 つの窓（`keyseq/presentation/help/license_window.py`・メニュー・App の配線・文言・配布物の README）。残件 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）。
-  **次採番 = phase 111 / 暫定 80 / decisions 111 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 112 / 暫定 80 / decisions 112 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜108 の Windows の残件もここ）。
 - 直前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 109](109_counter_action_group/phase.md)（2026-12-18・暫定 [78](../history/78_counter_action_group.md)・判断は [decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)・refactor_check = 提案書 37 を実施）。
@@ -20,7 +20,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`111_<topic>`**・decisions も **111**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`112_<topic>`**・decisions も **112**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`80_<topic>`**（79 = ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・idea_96）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`38_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_97`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
