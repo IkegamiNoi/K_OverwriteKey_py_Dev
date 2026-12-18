@@ -214,10 +214,8 @@ class KeymapSwitchBatchDialogTest(unittest.TestCase):
         self.dialogs.append(dialog)
 
         def has_grid_checkbox(index):
-            return any(
-                isinstance(child, ttk.Checkbutton) and child.cget("text") == "カーソルグリッドを使う"
-                for child in dialog._row_frames[index].winfo_children()
-            )
+            return any(isinstance(child, ttk.Checkbutton) and child.cget("text") == "カーソルグリッドを使う"
+                       for child in _descendants(dialog._row_frames[index]))
 
         self.assertFalse(has_grid_checkbox(0))
         self.assertTrue(has_grid_checkbox(1))
@@ -237,7 +235,79 @@ class KeymapSwitchBatchDialogTest(unittest.TestCase):
             grid_option_rows=(0,),
         )
         self.dialogs.append(dialog)
-        self.assertTrue(any(
-            isinstance(child, ttk.Checkbutton) and child.cget("text") == "カーソルグリッドを使う"
-            for child in dialog._row_frames[0].winfo_children()
-        ))
+        self.assertTrue(any(isinstance(child, ttk.Checkbutton) and child.cget("text") == "カーソルグリッドを使う"
+                            for child in _descendants(dialog._row_frames[0])))
+
+    def test_grid_editor_button_is_only_added_with_context(self):
+        rows = [("新規", "New", "", "")]
+        plain = self._dialog(rows)
+        self.assertEqual(plain.grid_editor_buttons, {})
+        dialog = KeymapSwitchBatchDialog(self.app, "切替キー設定", rows, lambda _values: None,
+                                         grid_option_rows=(0,), grid_editor_context=lambda: ([], "", set()))
+        self.dialogs.append(dialog)
+        self.assertEqual(set(dialog.grid_editor_buttons), {0})
+        self.assertTrue(any(child is dialog.grid_editor_buttons[0] for child in _descendants(dialog._row_frames[0])))
+
+    def test_grid_draft_is_added_even_when_grid_is_disabled(self):
+        dialog = KeymapSwitchBatchDialog(self.app, "切替キー設定", [("新規", "New", "", "")],
+                                         lambda _values: None, grid_option_rows=(0,))
+        self.dialogs.append(dialog)
+        dialog._grid_drafts[0] = {"monitors": {"m": {}}, "sub": {}}
+        dialog._ok()
+        self.assertEqual(dialog.result[0]["grid"], {"monitors": {"m": {}}, "sub": {}})
+        self.assertFalse(dialog.result[0]["grid_enabled"])
+
+    def test_grid_editor_reserves_context_and_all_current_switch_keys_and_reuses_draft(self):
+        rows = [("新規", "A", "", "f1"), ("新規", "B", "", "f2")]
+        context = lambda: ([object()], "monitor", {"f3"})
+        dialog = KeymapSwitchBatchDialog(self.app, "切替キー設定", rows, lambda _values: None,
+                                         grid_option_rows=(0, 1), grid_editor_context=context)
+        self.dialogs.append(dialog)
+        result = {"monitors": {}, "sub": {}}
+        opened = []
+        class Editor:
+            def __init__(self, _parent, **kwargs):
+                self.kwargs = kwargs
+                opened.append(self)
+                self.result = result
+            def wait_window(self): pass
+        with patch("keyseq.presentation.dialogs.keymap_switch_batch_dialog.GridEditorWindow", Editor):
+            dialog._edit_grid(0)
+            self.assertEqual(dialog._grid_drafts[0], result)
+            opened[0].result = None
+            dialog._edit_grid(0)
+        self.assertEqual(opened[0].kwargs["reserved"], {"f1", "f2", "f3"})
+        self.assertEqual(opened[1].kwargs["grid"], result)
+        self.assertEqual(dialog._grid_drafts[0], result)
+
+    def test_empty_monitor_list_reports_error_without_opening_editor(self):
+        dialog = KeymapSwitchBatchDialog(self.app, "切替キー設定", [("新規", "A", "", "")],
+                                         lambda _values: None, grid_option_rows=(0,),
+                                         grid_editor_context=lambda: ([], "", set()))
+        self.dialogs.append(dialog)
+        with patch("keyseq.presentation.dialogs.keymap_switch_batch_dialog.messagebox.showerror") as error, \
+             patch("keyseq.presentation.dialogs.keymap_switch_batch_dialog.GridEditorWindow") as editor:
+            dialog._edit_grid(0)
+        error.assert_called_once()
+        editor.assert_not_called()
+
+    def test_destroyed_while_editor_waits_does_not_focus_or_save_draft(self):
+        dialog = KeymapSwitchBatchDialog(self.app, "切替キー設定", [("新規", "A", "", "")],
+                                         lambda _values: None, grid_option_rows=(0,),
+                                         grid_editor_context=lambda: ([object()], "m", set()))
+        self.dialogs.append(dialog)
+        class Editor:
+            result = {"shape": 1}
+            def __init__(self, *_args, **_kwargs): pass
+            def wait_window(self): pass
+        with patch("keyseq.presentation.dialogs.keymap_switch_batch_dialog.GridEditorWindow", Editor), \
+             patch("keyseq.presentation.dialogs.keymap_switch_batch_dialog.modal.window_alive", return_value=False), \
+             patch.object(dialog.grid_editor_buttons[0], "focus_force") as focus:
+            dialog._edit_grid(0)
+        focus.assert_not_called()
+        self.assertEqual(dialog._grid_drafts, {})
+
+
+def _descendants(widget):
+    children = widget.winfo_children()
+    return children + [descendant for child in children for descendant in _descendants(child)]

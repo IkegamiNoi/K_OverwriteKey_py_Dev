@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from copy import deepcopy
+
 from keyseq.application.keymap_switch_batch import validate_switch_batch
 from keyseq.domain.config import normalize_identifier
 from keyseq.domain.keymap_triggers import duplicate_keymap, keymap_trigger_list
@@ -7,6 +9,16 @@ from keyseq.domain.screen_grid import new_enabled_grid
 from keyseq.domain.list_editing import numbered_labels
 from keyseq.presentation.dialogs import KeymapSwitchBatchDialog
 from keyseq.shared.i18n import tr
+
+
+def _grid_from_shapes(shapes: dict, enabled: bool) -> dict:
+    grid = {"enabled": enabled, "monitors": deepcopy(shapes["monitors"]),
+            "sub": deepcopy(shapes["sub"])}
+    if "label_position" in shapes:
+        grid["label_position"] = "top_left"
+    if "ops" in shapes:
+        grid["ops"] = deepcopy(shapes["ops"])
+    return grid
 
 
 def _kind_titles() -> dict[str, str]:
@@ -93,6 +105,9 @@ class KeymapAddFlow:
             validate=lambda values: self._validate_values(values, targets, rows, new_keymaps),
             grid_option_rows=(range(len(missing), len(missing) + len(new_keymaps))
                               if kind == "new" else ()),
+            **({"grid_editor_context": lambda: self._keymap_panel._grid_editor_context(""),
+               "key_name_from_event": self._keymap_panel._grid_key_name_from_event}
+              if kind == "new" else {}),
         )
         dialog.wait_window()
         values = dialog.result
@@ -138,7 +153,9 @@ class KeymapAddFlow:
         for keymap, value in zip(targets, values):
             keymap["label"] = value["label"]
         for keymap, value in zip(new_keymaps, values[len(missing):]):
-            if value.get("grid_enabled"):
+            if "grid" in value:
+                keymap["grid"] = _grid_from_shapes(value["grid"], bool(value.get("grid_enabled")))
+            elif value.get("grid_enabled"):
                 keymap["grid"] = new_enabled_grid()
         for keymap in new_keymaps:
             self._append_keymap(keymap)

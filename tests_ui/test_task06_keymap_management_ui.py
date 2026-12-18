@@ -946,6 +946,50 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
         self.assertEqual(self.app.data["active_keymap_id"], "km1")
         activate.assert_not_called()
 
+    def test_batch_passes_grid_editor_callbacks_only_for_new_kind(self):
+        flow = self.app.keymap_panel._keymap_add_flow
+        with patch("keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog",
+                   return_value=_DialogResult(None)) as dialog:
+            flow._run_batch("new", [{"id": "km3", "label": "", "mappings": {}}])
+            self.assertEqual(dialog.call_args.kwargs["key_name_from_event"], self.app.keymap_panel._grid_key_name_from_event)
+            self.assertTrue(callable(dialog.call_args.kwargs["grid_editor_context"]))
+            dialog.reset_mock()
+            flow._run_batch("load", [{"id": "km3", "label": "", "mappings": {}}])
+            dialog.assert_called_once()
+            self.assertNotIn("grid_editor_context", dialog.call_args.kwargs)
+            self.assertNotIn("key_name_from_event", dialog.call_args.kwargs)
+            dialog.reset_mock()
+            flow._run_batch("paste", [{"id": "km3", "label": "", "mappings": {}}])
+            dialog.assert_called_once()
+            self.assertNotIn("grid_editor_context", dialog.call_args.kwargs)
+            self.assertNotIn("key_name_from_event", dialog.call_args.kwargs)
+
+    def test_batch_commits_grid_shapes_and_default_enabled_grid(self):
+        from keyseq.domain.screen_grid import new_enabled_grid
+        shapes = {"monitors": {"m": {"x": 1}}, "sub": {"m": []},
+                  "label_position": "center", "ops": [{"key": "a"}]}
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled):
+                self.app.data = self.app.config_service.normalize_runtime_data(make_runtime(switch_keys={}))
+                result = _DialogResult([
+                    {"key": "f8", "label": "Main"}, {"key": "f6", "label": "Other"},
+                    {"key": "f7", "label": "Added", "grid_enabled": enabled, "grid": shapes},
+                ])
+                with patch("keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog",
+                           return_value=result):
+                    self.app.keymap_panel._keymap_add_flow._run_batch("new", [{"id": "km3", "label": "", "mappings": {}}])
+                self.assertEqual(self.app.data["keymaps"][-1]["grid"], {
+                    "enabled": enabled, "monitors": shapes["monitors"], "sub": shapes["sub"],
+                    "label_position": "top_left", "ops": shapes["ops"],
+                })
+        self.app.data = self.app.config_service.normalize_runtime_data(make_runtime(switch_keys={}))
+        result = _DialogResult([{"key": "f8", "label": "Main"}, {"key": "f6", "label": "Other"},
+                                {"key": "f7", "label": "Added", "grid_enabled": True}])
+        with patch("keyseq.presentation.controllers.keymap_panel.keymap_add_flow.KeymapSwitchBatchDialog",
+                   return_value=result):
+            self.app.keymap_panel._keymap_add_flow._run_batch("new", [{"id": "km3", "label": "", "mappings": {}}])
+        self.assertEqual(self.app.data["keymaps"][-1]["grid"], new_enabled_grid())
+
     def test_edit_cannot_clear_switch_key_with_two_maps_but_can_with_one(self):
         with patch(
             "keyseq.presentation.controllers.keymap_panel.keymap_panel_controller.messagebox.showerror"

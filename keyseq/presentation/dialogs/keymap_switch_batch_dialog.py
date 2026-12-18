@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import tkinter as tk
+from copy import deepcopy
 from tkinter import ttk
 from keyseq.presentation import message_box as messagebox
 from typing import TYPE_CHECKING, Callable, Collection
+from keyseq.application.screen_grid_session import MonitorInfo
 
 from keyseq.domain.config import normalize_key_name
 from keyseq.domain.key_identifiers import is_prohibited_assign_key
@@ -18,6 +20,8 @@ from keyseq.presentation.hook_button_texts import (
 )
 from keyseq.presentation.key_capture_ime import begin_key_capture, end_key_capture
 from keyseq.presentation.modal import grab_modal
+from keyseq.presentation import modal
+from keyseq.presentation.dialogs.grid_editor_window import GridEditorWindow
 from keyseq.presentation.help.help_button import add_help_button
 from keyseq.presentation.help.help_targets import KEYMAP
 from keyseq.presentation.tk_keys import (
@@ -43,10 +47,16 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
         rows: list[tuple[str, str, str, str]],
         validate: Callable[[list[dict]], tuple[int, str] | None],
         grid_option_rows: Collection[int] = (),
+        grid_editor_context: Callable[[], tuple[list[MonitorInfo], str, set[str]]] | None = None,
+        key_name_from_event: Callable[[object], str] | None = None,
     ):
         super().__init__(parent)
         self.parent = parent
         self._validate = validate
+        self._grid_editor_context = grid_editor_context
+        self._key_name_from_event = key_name_from_event
+        self._grid_drafts: dict[int, dict] = {}
+        self.grid_editor_buttons: dict[int, ttk.Button] = {}
         self.title(title)
         self.resizable(False, False)
         self.result: list[dict] | None = None
@@ -158,10 +168,35 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
             if index in grid_option_rows:
                 line += 1
                 grid_var = tk.BooleanVar(value=False)
+                # 編集ダイアログと同じく、チェックは左・編集のボタンは同じ行の右端（記録ボタンの右端）に揃える。
+                check_columns = 2 if self._grid_editor_context is not None else 3
                 ttk.Checkbutton(row, text=tr("keymap_switch_batch.grid_enabled"), variable=grid_var).grid(
-                    row=line, column=0, columnspan=3, sticky="w", pady=(6, 0)
+                    row=line, column=0, columnspan=check_columns, sticky="w", pady=(6, 0)
                 )
                 self.grid_vars[index] = grid_var
+                if self._grid_editor_context is not None:
+                    button = ttk.Button(row, text=tr("keymap_edit.grid_edit"), command=lambda i=index: self._edit_grid(i))
+                    button.grid(row=line, column=2, sticky="e", padx=(8, 0), pady=(6, 0))
+                    self.grid_editor_buttons[index] = button
+
+    def _edit_grid(self, index: int) -> None:
+        if self._capturing:
+            self._stop_capture()
+        monitors, start_monitor_id, reserved = self._grid_editor_context()
+        if not monitors:
+            messagebox.showerror(tr("keymap_edit.grid_unavailable.title"), tr("keymap_edit.grid_unavailable.message"), parent=self)
+            return
+        reserved = set(reserved)
+        reserved.update(key for var in self.key_vars if (key := normalize_key_name(var.get())))
+        editor = GridEditorWindow(self, grid=deepcopy(self._grid_drafts.get(index)), monitors=monitors,
+                                  start_monitor_id=start_monitor_id, reserved=reserved,
+                                  key_name_from_event=self._key_name_from_event)
+        editor.wait_window()
+        if not modal.window_alive(self):
+            return
+        self.grid_editor_buttons[index].focus_force()
+        if editor.result is not None:
+            self._grid_drafts[index] = deepcopy(editor.result)
 
     def _build_buttons(self, outer: ttk.Frame) -> None:
         btns = ttk.Frame(outer)
@@ -181,6 +216,8 @@ class KeymapSwitchBatchDialog(tk.Toplevel):
             value = {"key": normalize_key_name(key.get()), "label": (label.get() or "").strip()}
             if index in self.grid_vars:
                 value["grid_enabled"] = bool(self.grid_vars[index].get())
+                if index in self._grid_drafts:
+                    value["grid"] = deepcopy(self._grid_drafts[index])
             values.append(value)
         error = self._validate(values)
         if error is not None:
