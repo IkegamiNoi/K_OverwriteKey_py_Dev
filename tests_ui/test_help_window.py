@@ -763,8 +763,8 @@ class HelpWindowTest(unittest.TestCase):
                 window = controller.open()
                 try:
                     self.app.update_idletasks()
-                    self.assertEqual(window.state(), "normal")
                     with patch.object(window, "deiconify") as deiconify, \
+                            patch.object(window, "wm_state", return_value="zoomed"), \
                             patch.object(window, "lift") as lift, \
                             patch.object(window, "focus_set") as focus_set:
                         self.assertIs(controller.open(), window)
@@ -781,20 +781,22 @@ class HelpWindowTest(unittest.TestCase):
                 try:
                     self.app.update_idletasks()
                     window.withdraw()
-                    self.assertEqual(window.state(), "withdrawn")
-                    calls = Mock()
-                    with patch.object(window, "deiconify", wraps=window.deiconify) as deiconify, \
-                            patch.object(window, "lift") as lift, \
-                            patch.object(window, "focus_set") as focus_set:
-                        calls.attach_mock(deiconify, "deiconify")
-                        calls.attach_mock(lift, "lift")
-                        calls.attach_mock(focus_set, "focus_set")
-                        self.assertIs(controller.open(), window)
-                        self.assertEqual(calls.mock_calls, [
-                            unittest.mock.call.deiconify(),
-                            unittest.mock.call.lift(),
-                            unittest.mock.call.focus_set(),
-                        ])
+                    for wm_state in ("iconic", "withdrawn"):
+                        with self.subTest(wm_state=wm_state):
+                            calls = Mock()
+                            with patch.object(window, "wm_state", return_value=wm_state), \
+                                    patch.object(window, "deiconify") as deiconify, \
+                                    patch.object(window, "lift") as lift, \
+                                    patch.object(window, "focus_set") as focus_set:
+                                calls.attach_mock(deiconify, "deiconify")
+                                calls.attach_mock(lift, "lift")
+                                calls.attach_mock(focus_set, "focus_set")
+                                self.assertIs(controller.open(), window)
+                                self.assertEqual(calls.mock_calls, [
+                                    unittest.mock.call.deiconify(),
+                                    unittest.mock.call.lift(),
+                                    unittest.mock.call.focus_set(),
+                                ])
                 finally:
                     controller.close()
 
@@ -865,5 +867,37 @@ class HelpWindowTest(unittest.TestCase):
             self.assertGreater(int(window.tree.column("version", "width")), original_width)
         finally:
             self.app.set_ui_font_delta(0)
+            self.app.third_party_license.close()
+
+    def test_license_list_copy_is_blocked_but_text_copy_works(self) -> None:
+        window = self.app.third_party_license.open()
+        try:
+            self.app.clipboard_clear()
+            self.app.clipboard_append("keep")
+            window.tree.event_generate("<<Copy>>")
+            self.app.update()
+            self.assertEqual(self.app.clipboard_get(), "keep")
+
+            window.text.configure(state="normal")
+            window.text.insert("1.0", "copy me")
+            window.text.tag_add("sel", "1.0", "1.7")
+            window.text.event_generate("<<Copy>>")
+            self.app.update()
+            self.assertEqual(self.app.clipboard_get(), "copy me")
+        finally:
+            self.app.third_party_license.close()
+
+    def test_license_list_blocks_column_separator_clicks(self) -> None:
+        window = self.app.third_party_license.open()
+        try:
+            self.assertTrue(window.tree.bind("<Button-1>"))
+            event = Mock(x=10, y=10)
+            for region, expected in (("separator", "break"), ("cell", None), ("heading", None)):
+                with self.subTest(region=region):
+                    with patch.object(window.tree, "identify_region", return_value=region) as identify:
+                        result = window._block_separator_resize(event)
+                        identify.assert_called_once_with(10, 10)
+                        self.assertEqual(result, expected)
+        finally:
             self.app.third_party_license.close()
 

@@ -53,6 +53,7 @@
 
 - task_01: メニューのサブメニュー・2 つのコントローラ・「このアプリ」の窓（暫定 79 §3・§4・§6 の窓の管理〔コントローラを窓のクラスで使い分け・`app.third_party_license`・最前面の同期と終了時の close を両方へ・`window_menubar.attach`・`deiconify`〕・§7 の文言〔`help.license.title` を消す〕と README。サードパーティの窓は今の連結の表示のまま題名だけ変えてよい。受け入れ条件 §9-1・2・5・6・8・8b。テスト = `test_help_window.py`・`test_menu_bar_deferral.py`・`test_app_on_close.py`）
 - task_02: サードパーティの窓の 2 ペイン（暫定 79 §5・§6 の文字の大きさの通知・§7 の `help.license.third_party_list_title` を消す。受け入れ条件 §9-3・4・7）
+- task_02b_license_window_review_fixes: 完了判定レビューの指摘 3 件（表示中は最大化でも `deiconify` しない・一覧の Tk 9.1 の既定のコピーを止める・一覧の列の境目のドラッグを止める）。ユーザー判断 2026-12-19。task_03 の締めの前に行う
 - task_03: 正本反映・フェーズの締め（暫定 79 §11 を正本へ昇格・暫定 79 の凍結・`decisions_archive/110_split_license_window.md`・`current.md`・idea_96 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。Mac の実機目視〔§9-9〕はユーザー・idea_96 の概要の列の記述を確定〔2 列〕に整える・Windows の目視と全体テストは残件）
 
 ## レビュー方針

@@ -101,6 +101,14 @@ class ThirdPartyLicenseWindow(_LicenseWindow):
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
+        self.tree.bind("<<Copy>>", lambda _event: "break")
+        self.tree.bind("<Button-1>", self._block_separator_resize)
+        self.tree.bind("<Double-Button-1>", self._block_separator_resize)
+
+    def _block_separator_resize(self, event: tk.Event) -> str | None:
+        if self.tree.identify_region(event.x, event.y) == "separator":
+            return "break"
+        return None
 
     def _build_content(self, parent: ttk.Frame) -> None:
         self.text = tk.Text(parent, wrap="word", font="TkDefaultFont", state="disabled")
@@ -164,7 +172,7 @@ class LicenseWindowController:
             self._window = self._window_class(self.app)
             self._window.bind("<Destroy>", self._on_destroy, add="+")
         else:
-            if self._window.state() != "normal":
+            if self._window.wm_state() in ("iconic", "withdrawn"):
                 self._window.deiconify()
             self._window.lift()
             self._window.focus_set()
