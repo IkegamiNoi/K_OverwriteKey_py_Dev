@@ -6,6 +6,7 @@ from tkinter import ttk
 
 from keyseq.presentation import window_menubar
 from keyseq.presentation.help.third_party import load_license_text, load_third_party
+from keyseq.presentation.pane_width_rules import SASH_WIDTH
 from keyseq.shared.i18n import tr
 
 
@@ -63,7 +64,10 @@ class ThirdPartyLicenseWindow(_LicenseWindow):
 
     def _build_text(self) -> None:
         self._notices, error = load_third_party()
-        self.panes = tk.PanedWindow(self, orient="horizontal", borderwidth=0)
+        self.panes = tk.PanedWindow(
+            self, orient="horizontal", borderwidth=0,
+            sashwidth=SASH_WIDTH, sashpad=0, showhandle=False, sashrelief="flat",
+        )
         background = ttk.Style(self).lookup(".", "background")
         if background:
             self.panes.configure(background=background)

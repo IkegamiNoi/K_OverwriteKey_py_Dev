@@ -718,6 +718,15 @@ class HelpWindowTest(unittest.TestCase):
         self.assertEqual(restored["tab"], window_state["tab"])
         self.assertEqual(restored["tabs"], window_state["tabs"])
 
+    def test_third_party_license_panes_use_app_sash_width(self) -> None:
+        from keyseq.presentation.pane_width_rules import SASH_WIDTH
+        window = self.app.third_party_license.open()
+        try:
+            self.app.update_idletasks()
+            self.assertEqual(window.panes.winfo_pixels(window.panes.cget("sashwidth")), SASH_WIDTH)
+        finally:
+            self.app.third_party_license.close()
+
     def test_third_party_license_window_displays_only_third_party_notices(self) -> None:
         window = self.app.third_party_license.open()
         try:
