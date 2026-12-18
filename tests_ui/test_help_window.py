@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tkinter as tk
 from tkinter import font as tkfont
+from tkinter import ttk
 import keyseq
 import unittest
 from contextlib import ExitStack
@@ -15,7 +16,9 @@ from keyseq.presentation import app as app_module
 from keyseq.presentation.app import App
 from keyseq.presentation.help.help_window import HelpWindow
 from keyseq.presentation.help import version_dialog
-from keyseq.presentation.help.third_party import load_license_text, load_third_party
+from keyseq.presentation.help.third_party import (
+    ThirdPartyEntry, ThirdPartyNotice, load_license_text, load_third_party,
+)
 from keyseq.presentation.help.help_content import (
     HelpBlock,
     HelpCategory,
@@ -25,7 +28,7 @@ from keyseq.presentation.help.help_content import (
 )
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from tests_ui.escape_delivery import acquire_focus
-from keyseq.shared.i18n import fix_language
+from keyseq.shared.i18n import fix_language, tr
 
 fix_language("ja")
 
@@ -718,20 +721,39 @@ class HelpWindowTest(unittest.TestCase):
     def test_third_party_license_window_displays_only_third_party_notices(self) -> None:
         window = self.app.third_party_license.open()
         try:
-            self.app.update_idletasks()
-            self.assertIs(self.app.third_party_license.open(), window)
+            self.app.update()
             self.assertEqual(window.title(), "サードパーティのライセンス")
-            content = window.text.get("1.0", "end-1c")
             notices, error = load_third_party()
             self.assertEqual(error, "")
-            self.assertEqual(content.count(" — "), len(notices))
-            for notice in notices:
-                self.assertIn(f"\n{notice.entry.name} {notice.entry.version}\n", content)
-            # 第三者の全文（GPL の物）にも LICENSE の 1 行目と同じ文字列があるので、本体の表記で確かめる。
-            self.assertNotIn("Copyright (C) 2026 池上ノイ (Ikegami Noi)", content)
-            self.assertFalse(content.startswith("K-KeyBridge\n"))
+            self.assertGreater(len(notices), 1)
+            self.assertEqual(window.tree.get_children(), tuple(str(i) for i in range(len(notices))))
+            for index, notice in enumerate(notices):
+                self.assertEqual(
+                    tuple(window.tree.item(str(index), "values")),
+                    (notice.entry.name, notice.entry.version),
+                )
+            self.assertEqual(window.tree.selection(), ("0",))
+            self.assertEqual(window.tree.focus(), "0")
+            for index in (0, 1):
+                if index:
+                    window.tree.selection_set(str(index))
+                    self.app.update()
+                notice = notices[index]
+                content = window.text.get("1.0", "end-1c")
+                self.assertEqual(content.splitlines()[0], f"{notice.entry.name} {notice.entry.version}")
+                self.assertEqual(content.splitlines()[1], notice.entry.license)
+                self.assertIsNotNone(notice.text)
+                self.assertIn(notice.text, content)
+                # 第三者の全文にも GPL の表記があるので、本体の著作権で確かめる。
+                self.assertNotIn("Copyright (C) 2026 池上ノイ (Ikegami Noi)", content)
+                self.assertFalse(content.startswith("K-KeyBridge\n"))
             self.assertIsNot(self.app.grab_current(), window)
             self.assertEqual(window.transient(), "")
+            with patch.object(window.tree, "focus_set") as focus_list:
+                self.assertIs(self.app.third_party_license.open(), window)
+                focus_list.assert_called_once_with()
+            self.assertEqual(window.tree.selection(), ("1",))
+            self.assertEqual(window.text.get("1.0", "end-1c"), content)
         finally:
             self.app.third_party_license.close()
 
@@ -775,4 +797,73 @@ class HelpWindowTest(unittest.TestCase):
                         ])
                 finally:
                     controller.close()
+
+    def test_third_party_license_window_displays_list_error(self) -> None:
+        with patch("keyseq.presentation.help.license_window.load_third_party", return_value=([], "boom")):
+            window = self.app.third_party_license.open()
+        try:
+            self.app.update()
+            self.assertEqual(window.tree.get_children(), ())
+            content = window.text.get("1.0", "end-1c")
+            self.assertEqual(content, tr("help.license.third_party_list_error", error="boom"))
+            self.assertIn("boom", content)
+        finally:
+            self.app.third_party_license.close()
+
+    def test_third_party_license_window_displays_text_error(self) -> None:
+        notice = ThirdPartyNotice(ThirdPartyEntry("Example", "1.0", "MIT", "LICENSE"), None, "boom")
+        with patch("keyseq.presentation.help.license_window.load_third_party", return_value=([notice], "")):
+            window = self.app.third_party_license.open()
+        try:
+            self.app.update()
+            self.assertEqual(window.tree.get_children(), ("0",))
+            self.assertEqual(tuple(window.tree.item("0", "values")), ("Example", "1.0"))
+            self.assertEqual(window.text.get("1.0", "end-1c"), "\n".join((
+                "Example 1.0", "MIT", "",
+                tr("help.license.third_party_text_error", error="boom"),
+            )))
+            self.assertEqual(str(window.text.cget("state")), "disabled")
+        finally:
+            self.app.third_party_license.close()
+
+    def test_third_party_license_window_with_no_notices_is_empty(self) -> None:
+        with patch("keyseq.presentation.help.license_window.load_third_party", return_value=([], "")):
+            window = self.app.third_party_license.open()
+        try:
+            self.app.update()
+            self.assertEqual(window.tree.get_children(), ())
+            self.assertEqual(window.tree.selection(), ())
+            self.assertEqual(window.text.get("1.0", "end-1c"), "")
+        finally:
+            self.app.third_party_license.close()
+
+    def test_third_party_license_window_updates_font_without_changing_global_style(self) -> None:
+        notice = ThirdPartyNotice(
+            ThirdPartyEntry("Example", "1234567890.1234567890", "MIT", "LICENSE"), "Full text",
+        )
+        style = ttk.Style(self.app)
+        global_height = style.lookup("Treeview", "rowheight")
+        with patch("keyseq.presentation.help.license_window.load_third_party", return_value=([notice], "")):
+            window = self.app.third_party_license.open()
+        try:
+            self.assertEqual(style.lookup("Treeview", "rowheight"), global_height)
+            original_width = int(window.tree.column("version", "width"))
+            self.app.set_ui_font_delta(1)
+            self.app.update_idletasks()
+            default_font = tkfont.nametofont("TkDefaultFont", root=self.app)
+            self.assertEqual(
+                int(style.lookup("License.Treeview", "rowheight")),
+                default_font.metrics("linespace") + 6,
+            )
+            self.assertEqual(style.lookup("Treeview", "rowheight"), global_height)
+            self.assertEqual(
+                int(window.tree.column("version", "width")),
+                max(default_font.measure(label) for label in (
+                    tr("help.license.column_version"), notice.entry.version,
+                )) + 16,
+            )
+            self.assertGreater(int(window.tree.column("version", "width")), original_width)
+        finally:
+            self.app.set_ui_font_delta(0)
+            self.app.third_party_license.close()
 

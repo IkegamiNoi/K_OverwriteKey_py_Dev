@@ -636,6 +636,7 @@ class App(tk.Tk):
         self.compact_keymap_layout.apply()
         self.screen_grid.on_font_changed()
         self.help.on_font_changed()
+        self.third_party_license.on_font_changed()
         self.startup_io.write_startup({"ui_font_delta_pt": new_delta})
         return True
 

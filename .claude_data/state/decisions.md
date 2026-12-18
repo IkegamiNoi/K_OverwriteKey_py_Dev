@@ -708,3 +708,4 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 ### 【phase 110】ライセンスの窓を「このアプリ」と「サードパーティ」に分ける（2026-12-18〜）
 - 【暫定 79】v0.1 → deep-reviewer「修正して採用」（README の反映先・Treeview の行の高さ・tk.PanedWindow へ・codebase_map の反映先ほか）→ v0.2 → ユーザー確定 4 点（窓 2 つ・一覧は名前と版の 2 列・題名・英独の親を複数形）→ v0.3 → Codex 敵対的 needs-attention 5 件（表示中は deiconify しない・コピーは OS の標準のキー・左の初期の幅を 320 に一本化・Aqua のメニューの無効化は実機目視・features.md:1126 を反映先へ）を推奨どおり反映 → v0.4 確定。起票の整合確認（reviewer）= 修正して採用 → task への割り当てを明記。
 - 【task_01】codex-delegating-implementer（Sol medium・サブエージェント不使用）。reviewer = 採用。tests_ui の 1 件はタスク定義の判定の誤り（第三者の GPL の全文にも `LICENSE` の 1 行目がある）→ 本体の著作権表記で確かめる形にメインで直した。
+- 【task_02】codex-delegating-implementer（Sol medium・サブエージェント不使用）。reviewer = 採用（参考 4 点は対応不要と判断: 「このアプリ」の窓が通知を受けないテスト無し・PanedWindow の設定は実機目視・2 件以上の前提・文言の並び）。tests 2665 OK・tests_ui.test_help_window 33 OK。
