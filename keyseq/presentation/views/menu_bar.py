@@ -91,7 +91,10 @@ def build_menu_bar(app):
         label=tr("menu.help.version"),
         command=app.menu_commands.defer(lambda: _open_version_dialog(app)),
     )
-    help_menu.add_command(label=tr("menu.help.license"), command=app.menu_commands.defer(lambda: app.license.open()))
+    license_menu = tk.Menu(help_menu, tearoff=False)
+    license_menu.add_command(label=tr("menu.help.license_app"), command=app.menu_commands.defer(lambda: app.license.open()))
+    license_menu.add_command(label=tr("menu.help.license_third_party"), command=app.menu_commands.defer(lambda: app.third_party_license.open()))
+    help_menu.add_cascade(label=tr("menu.help.license"), menu=license_menu)
     menubar.add_cascade(label=tr("menu.help.title"), menu=help_menu)
 
     app.config(menu=menubar)

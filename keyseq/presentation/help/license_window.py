@@ -8,10 +8,10 @@ from keyseq.presentation.help.third_party import load_license_text, load_third_p
 from keyseq.shared.i18n import tr
 
 
-class LicenseWindow(tk.Toplevel):
-    def __init__(self, parent: tk.Misc) -> None:
+class _LicenseWindow(tk.Toplevel):
+    def __init__(self, parent: tk.Misc, title_key: str) -> None:
         super().__init__(parent)
-        self.title(tr("help.license.title"))
+        self.title(tr(title_key))
         window_menubar.attach(self)
         width = min(720, self.winfo_screenwidth())
         height = min(560, self.winfo_screenheight())
@@ -32,6 +32,14 @@ class LicenseWindow(tk.Toplevel):
         self.text.insert("1.0", self._content())
         self.text.configure(state="disabled")
 
+    def apply_topmost(self, value: bool) -> None:
+        self.attributes("-topmost", value)
+
+
+class AppLicenseWindow(_LicenseWindow):
+    def __init__(self, parent: tk.Misc) -> None:
+        super().__init__(parent, "help.license.app_title")
+
     @staticmethod
     def _content() -> str:
         lines = [
@@ -39,11 +47,21 @@ class LicenseWindow(tk.Toplevel):
             "",
             load_license_text() or tr("help.license.read_error"),
         ]
+        return "\n".join(lines)
+
+
+class ThirdPartyLicenseWindow(_LicenseWindow):
+    def __init__(self, parent: tk.Misc) -> None:
+        super().__init__(parent, "help.license.third_party_title")
+
+    @staticmethod
+    def _content() -> str:
+        lines = []
         notices, error = load_third_party()
         if error:
-            lines.extend(("", tr("help.license.third_party_list_error", error=error)))
+            lines.append(tr("help.license.third_party_list_error", error=error))
         else:
-            lines.extend(("", tr("help.license.third_party_list_title")))
+            lines.append(tr("help.license.third_party_list_title"))
             lines.extend(
                 f"{notice.entry.name} {notice.entry.version} — {notice.entry.license}"
                 for notice in notices
@@ -56,25 +74,27 @@ class LicenseWindow(tk.Toplevel):
                 )
         return "\n".join(lines)
 
-    def apply_topmost(self, value: bool) -> None:
-        self.attributes("-topmost", value)
-
 
 class LicenseWindowController:
-    def __init__(self, app: tk.Misc) -> None:
+    def __init__(
+        self, app: tk.Misc,
+        window_class: type[AppLicenseWindow] | type[ThirdPartyLicenseWindow],
+    ) -> None:
         self.app = app
-        self._window: LicenseWindow | None = None
+        self._window_class = window_class
+        self._window: AppLicenseWindow | ThirdPartyLicenseWindow | None = None
 
     @property
-    def window(self) -> LicenseWindow | None:
+    def window(self) -> AppLicenseWindow | ThirdPartyLicenseWindow | None:
         return self._window
 
-    def open(self) -> LicenseWindow:
+    def open(self) -> AppLicenseWindow | ThirdPartyLicenseWindow:
         if self._window is None:
-            self._window = LicenseWindow(self.app)
+            self._window = self._window_class(self.app)
             self._window.bind("<Destroy>", self._on_destroy, add="+")
         else:
-            self._window.deiconify()
+            if self._window.state() != "normal":
+                self._window.deiconify()
             self._window.lift()
             self._window.focus_set()
         self.apply_topmost()

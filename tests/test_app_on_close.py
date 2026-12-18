@@ -10,7 +10,7 @@ class AppOnCloseTests(unittest.TestCase):
         app._closing = False
         app.keymap_set_io = Mock()
         app.keymap_set_io.confirm_save_if_dirty.return_value = True
-        for name in ("pane_layout", "compact_window", "hook", "hook_dispatcher", "layout", "help", "license", "delayed_calls", "held_inputs", "input_gateway", "screen_grid"):
+        for name in ("pane_layout", "compact_window", "hook", "hook_dispatcher", "layout", "help", "license", "third_party_license", "delayed_calls", "held_inputs", "input_gateway", "screen_grid"):
             setattr(app, name, Mock())
         app.held_inputs.release_all.return_value = []
         app.layout.keyboard_window = None
@@ -25,6 +25,8 @@ class AppOnCloseTests(unittest.TestCase):
         app = self.make_app(events)
         App.on_close(app)
         self.assertEqual(events, ["cancel", "destroy"])
+        app.license.close.assert_called_once_with()
+        app.third_party_license.close.assert_called_once_with()
 
     @patch("keyseq.presentation.app.shutdown_capture_hook")
     def test_cancelled_close_keeps_menu_commands_and_window(self, _shutdown):

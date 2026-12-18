@@ -95,6 +95,8 @@ class HelpWindowTest(unittest.TestCase):
             cls.app.help.close()
         if cls.app.license.window is not None:
             cls.app.license.close()
+        if cls.app.third_party_license.window is not None:
+            cls.app.third_party_license.close()
         cls.app.destroy()
 
     def setUp(self) -> None:
@@ -103,6 +105,8 @@ class HelpWindowTest(unittest.TestCase):
             self.app.help.close()
         if self.app.license.window is not None:
             self.app.license.close()
+        if self.app.third_party_license.window is not None:
+            self.app.third_party_license.close()
         self.app.help.load_content = lambda: HelpLoadResult(sample_content())
         self.addCleanup(self._close_help)
         self.addCleanup(self._reset_font_delta)
@@ -143,6 +147,9 @@ class HelpWindowTest(unittest.TestCase):
     def test_help_menu_survives_font_menu_rebuild(self) -> None:
         expected = ["使い方", "よくある質問", "Welcome を表示", "separator", "バージョン情報", "ライセンス"]
         self.assertEqual(self._menu_labels(self._help_menu()), expected)
+        self.assertEqual(self._help_menu().type(5), "cascade")
+        license_menu = self.app.nametowidget(self._help_menu().entrycget(5, "menu"))
+        self.assertEqual(self._menu_labels(license_menu), ["このアプリ", "サードパーティ"])
         menu = self._help_menu()
         menu.invoke(0)
         self.app.update()
@@ -159,6 +166,9 @@ class HelpWindowTest(unittest.TestCase):
 
         self.app.set_ui_font_delta(1)
         self.assertEqual(self._menu_labels(self._help_menu()), expected)
+        self.assertEqual(self._help_menu().type(5), "cascade")
+        license_menu = self.app.nametowidget(self._help_menu().entrycget(5, "menu"))
+        self.assertEqual(self._menu_labels(license_menu), ["このアプリ", "サードパーティ"])
 
     def test_help_menu_commands_use_dynamic_window_entry_points(self) -> None:
         menu = self._help_menu()
@@ -166,10 +176,16 @@ class HelpWindowTest(unittest.TestCase):
             menu.invoke(4)
             self.app.update()
             version_spy.assert_called_once_with(self.app)
-        with patch.object(self.app.license, "open") as license_spy:
-            menu.invoke(5)
+        license_menu = self.app.nametowidget(menu.entrycget(5, "menu"))
+        with patch.object(self.app.license, "open") as license_spy, \
+                patch.object(self.app.third_party_license, "open") as third_party_spy:
+            license_menu.invoke(0)
             self.app.update()
             license_spy.assert_called_once_with()
+            license_menu.invoke(1)
+            self.app.update()
+            license_spy.assert_called_once_with()
+            third_party_spy.assert_called_once_with()
 
     def test_version_dialog_content_and_modal_hook_pause(self) -> None:
         dialog = version_dialog.open_version_dialog(self.app)
@@ -244,19 +260,15 @@ class HelpWindowTest(unittest.TestCase):
             # 破棄の後に after(0) で予約されるフックの再開まで進め、次へ持ち越さない。
             self.app.update()
 
-    def test_license_window_reuses_and_displays_all_notices(self) -> None:
+    def test_app_license_window_reuses_and_displays_app_license(self) -> None:
         window = self.app.license.open()
         try:
             self.app.update_idletasks()
             self.assertIs(self.app.license.open(), window)
+            self.assertEqual(window.title(), "K-KeyBridge のライセンス")
             content = window.text.get("1.0", "end-1c")
             self.assertTrue(content.startswith("K-KeyBridge\n"))
-            notices, error = load_third_party()
-            self.assertEqual(content.count(" — "), len(notices))
-            self.assertEqual(error, "")
-            for notice in notices:
-                heading = f"\n{notice.entry.name} {notice.entry.version}\n"
-                self.assertIn(heading, content)
+            self.assertNotIn(" — ", content)
             license_text = load_license_text()
             assert license_text is not None
             self.assertIn(license_text.splitlines()[0], content)
@@ -269,16 +281,19 @@ class HelpWindowTest(unittest.TestCase):
     def test_license_window_tracks_topmost_and_app_close(self) -> None:
         variable = self.app.ui_vars.always_on_top_var
         variable.set(True)
-        window = self.app.license.open()
+        windows = [self.app.license.open(), self.app.third_party_license.open()]
+        self.assertIsNot(windows[0], windows[1])
         self.addCleanup(setattr, self.app.hook, "_shutting_down", False)
         self.addCleanup(setattr, self.app.help, "_following", True)
         # destroy を patch した終了は App を残すので、終了中の印も戻す（共有の App）。
         self.addCleanup(setattr, self.app, "_closing", False)
         try:
-            self.assertTrue(bool(window.attributes("-topmost")))
+            for window in windows:
+                self.assertTrue(bool(window.attributes("-topmost")))
             variable.set(False)
             self.app._apply_always_on_top()
-            self.assertFalse(bool(window.attributes("-topmost")))
+            for window in windows:
+                self.assertFalse(bool(window.attributes("-topmost")))
 
             with patch.object(self.app.keymap_set_io, "confirm_save_if_dirty", return_value=True), \
                     patch.object(self.app, "destroy"), \
@@ -290,10 +305,13 @@ class HelpWindowTest(unittest.TestCase):
                     patch.object(self.app.hook, "stop_hook"):
                 self.app.on_close()
             self.assertIsNone(self.app.license.window)
+            self.assertIsNone(self.app.third_party_license.window)
         finally:
             self.app.ui_vars.always_on_top_var.set(False)
             if self.app.license.window is not None:
                 self.app.license.close()
+            if self.app.third_party_license.window is not None:
+                self.app.third_party_license.close()
 
     def test_open_reuses_window_switches_tab_and_preserves_filter(self) -> None:
         window = self._open("guide")
@@ -696,4 +714,65 @@ class HelpWindowTest(unittest.TestCase):
         self.assertEqual(restored["filter"], window_state["filter"])
         self.assertEqual(restored["tab"], window_state["tab"])
         self.assertEqual(restored["tabs"], window_state["tabs"])
+
+    def test_third_party_license_window_displays_only_third_party_notices(self) -> None:
+        window = self.app.third_party_license.open()
+        try:
+            self.app.update_idletasks()
+            self.assertIs(self.app.third_party_license.open(), window)
+            self.assertEqual(window.title(), "サードパーティのライセンス")
+            content = window.text.get("1.0", "end-1c")
+            notices, error = load_third_party()
+            self.assertEqual(error, "")
+            self.assertEqual(content.count(" — "), len(notices))
+            for notice in notices:
+                self.assertIn(f"\n{notice.entry.name} {notice.entry.version}\n", content)
+            # 第三者の全文（GPL の物）にも LICENSE の 1 行目と同じ文字列があるので、本体の表記で確かめる。
+            self.assertNotIn("Copyright (C) 2026 池上ノイ (Ikegami Noi)", content)
+            self.assertFalse(content.startswith("K-KeyBridge\n"))
+            self.assertIsNot(self.app.grab_current(), window)
+            self.assertEqual(window.transient(), "")
+        finally:
+            self.app.third_party_license.close()
+
+    def test_visible_license_windows_are_raised_without_deiconify(self) -> None:
+        for controller in (self.app.license, self.app.third_party_license):
+            with self.subTest(controller=controller):
+                window = controller.open()
+                try:
+                    self.app.update_idletasks()
+                    self.assertEqual(window.state(), "normal")
+                    with patch.object(window, "deiconify") as deiconify, \
+                            patch.object(window, "lift") as lift, \
+                            patch.object(window, "focus_set") as focus_set:
+                        self.assertIs(controller.open(), window)
+                        lift.assert_called_once_with()
+                        focus_set.assert_called_once_with()
+                        deiconify.assert_not_called()
+                finally:
+                    controller.close()
+
+    def test_hidden_license_windows_are_restored_before_raising(self) -> None:
+        for controller in (self.app.license, self.app.third_party_license):
+            with self.subTest(controller=controller):
+                window = controller.open()
+                try:
+                    self.app.update_idletasks()
+                    window.withdraw()
+                    self.assertEqual(window.state(), "withdrawn")
+                    calls = Mock()
+                    with patch.object(window, "deiconify", wraps=window.deiconify) as deiconify, \
+                            patch.object(window, "lift") as lift, \
+                            patch.object(window, "focus_set") as focus_set:
+                        calls.attach_mock(deiconify, "deiconify")
+                        calls.attach_mock(lift, "lift")
+                        calls.attach_mock(focus_set, "focus_set")
+                        self.assertIs(controller.open(), window)
+                        self.assertEqual(calls.mock_calls, [
+                            unittest.mock.call.deiconify(),
+                            unittest.mock.call.lift(),
+                            unittest.mock.call.focus_set(),
+                        ])
+                finally:
+                    controller.close()
 

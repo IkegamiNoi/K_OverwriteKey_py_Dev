@@ -40,7 +40,9 @@ from keyseq.presentation.controllers.hook_controller import HookController
 from keyseq.presentation.controllers.quit_flow_controller import QuitFlowController
 from keyseq.presentation.controllers.mac_quit_entry import install_mac_quit_entry
 from keyseq.presentation.help.help_window_controller import HelpWindowController
-from keyseq.presentation.help.license_window import LicenseWindowController
+from keyseq.presentation.help.license_window import (
+    AppLicenseWindow, LicenseWindowController, ThirdPartyLicenseWindow,
+)
 from keyseq.presentation.controllers.key_capture import SingleKeyCaptureController
 from keyseq.presentation.controllers.keymap_panel.keymap_panel_controller import (
     KeymapPanelController,
@@ -351,7 +353,8 @@ class App(tk.Tk):
         self.compact_window = CompactWindowController(self)
         self.hook = HookController(self, dispatch=self.hook_dispatcher)
         self.help = HelpWindowController(self)
-        self.license = LicenseWindowController(self)
+        self.license = LicenseWindowController(self, AppLicenseWindow)
+        self.third_party_license = LicenseWindowController(self, ThirdPartyLicenseWindow)
 
         self.hook_coordinator = HookCoordinator(self.input_gateway)
         self.sequence_runner = SequenceRunner(
@@ -829,6 +832,10 @@ class App(tk.Tk):
         except Exception:
             logging.getLogger(__name__).exception("Could not apply license window topmost")
         try:
+            self.third_party_license.apply_topmost()
+        except Exception:
+            logging.getLogger(__name__).exception("Could not apply third-party license window topmost")
+        try:
             self.layout.resync_keyboard_topmost()
         except Exception:
             logging.getLogger(__name__).exception("Could not resync keyboard window topmost")
@@ -1050,6 +1057,10 @@ class App(tk.Tk):
                 self.license.close()
             except Exception:
                 logging.getLogger(__name__).exception("Could not close license window")
+            try:
+                self.third_party_license.close()
+            except Exception:
+                logging.getLogger(__name__).exception("Could not close third-party license window")
             self.hook.stop_hook()
         finally:
             try:

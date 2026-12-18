@@ -704,3 +704,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
+
+### 【phase 110】ライセンスの窓を「このアプリ」と「サードパーティ」に分ける（2026-12-18〜）
+- 【暫定 79】v0.1 → deep-reviewer「修正して採用」（README の反映先・Treeview の行の高さ・tk.PanedWindow へ・codebase_map の反映先ほか）→ v0.2 → ユーザー確定 4 点（窓 2 つ・一覧は名前と版の 2 列・題名・英独の親を複数形）→ v0.3 → Codex 敵対的 needs-attention 5 件（表示中は deiconify しない・コピーは OS の標準のキー・左の初期の幅を 320 に一本化・Aqua のメニューの無効化は実機目視・features.md:1126 を反映先へ）を推奨どおり反映 → v0.4 確定。起票の整合確認（reviewer）= 修正して採用 → task への割り当てを明記。
+- 【task_01】codex-delegating-implementer（Sol medium・サブエージェント不使用）。reviewer = 採用。tests_ui の 1 件はタスク定義の判定の誤り（第三者の GPL の全文にも `LICENSE` の 1 行目がある）→ 本体の著作権表記で確かめる形にメインで直した。

@@ -36,7 +36,7 @@ class MenuBarDeferralTests(unittest.TestCase):
             layout=SimpleNamespace(**{name: Mock() for name in ("open_keyboard_window", "add_external_keyboard_layout", "delete_keyboard_layout")}),
             ui_vars=SimpleNamespace(keyboard_show_physical_key_labels_var=Mock(), ui_font_delta_var=Mock(), ui_language_var=Mock(), scroll_invert_vertical_var=Mock(), scroll_invert_horizontal_var=Mock()),
             open_preset_manager=Mock(), on_close=Mock(), set_ui_font_delta=Mock(), set_ui_language=Mock(), set_scroll_invert=Mock(),
-            help=SimpleNamespace(open=Mock()), license=SimpleNamespace(open=Mock()),
+            help=SimpleNamespace(open=Mock()), license=SimpleNamespace(open=Mock()), third_party_license=SimpleNamespace(open=Mock()),
             config=Mock(), tk=Mock(),
         )
         with patch.object(tk, "Menu", FakeMenu):
@@ -59,7 +59,7 @@ class MenuBarDeferralTests(unittest.TestCase):
         self.assertEqual(len(font_radios), 7)
         self.assertEqual(len(physical_checks), 1)
         self.assertEqual(len(scroll_checks), 2)
-        self.assertEqual(len(deferred), 23 + len(available_languages()))
+        self.assertEqual(len(deferred), 24 + len(available_languages()))
 
     def test_physical_label_value_is_captured_then_saved_even_if_path_changes(self):
         scheduled = []
@@ -115,7 +115,7 @@ class MenuBarDeferralTests(unittest.TestCase):
 
     def test_aqua_modal_guide_uses_after_without_calling_deferred(self):
         app = Mock()
-        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        menus = [Mock(spec=tk.Menu) for _ in range(8)]
         deferred = Mock()
         app.menu_commands.defer.return_value = deferred
         with (
@@ -127,7 +127,7 @@ class MenuBarDeferralTests(unittest.TestCase):
             patch("keyseq.presentation.views.menu_bar.menu_item_state.open_help_during_modal") as open_help,
         ):
             build_menu_bar(app)
-            guide_command = menus[-1].add_command.call_args_list[0].kwargs["command"]
+            guide_command = menus[-2].add_command.call_args_list[0].kwargs["command"]
             deferred.reset_mock()
             app.after.reset_mock()
             guide_command()
@@ -139,7 +139,7 @@ class MenuBarDeferralTests(unittest.TestCase):
 
     def test_nonmodal_guide_calls_deferred_without_rebuilding_it(self):
         app = Mock()
-        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        menus = [Mock(spec=tk.Menu) for _ in range(8)]
         deferred = Mock()
         app.menu_commands.defer.return_value = deferred
         with (
@@ -150,8 +150,8 @@ class MenuBarDeferralTests(unittest.TestCase):
             patch("keyseq.presentation.views.menu_bar.modal.is_modal_active", return_value=False),
         ):
             build_menu_bar(app)
-            guide_command = menus[-1].add_command.call_args_list[0].kwargs["command"]
-            callback = app.menu_commands.defer.call_args_list[-5].args[0]
+            guide_command = menus[-2].add_command.call_args_list[0].kwargs["command"]
+            callback = app.menu_commands.defer.call_args_list[-6].args[0]
             app.menu_commands.defer.reset_mock()
             deferred.reset_mock()
             app.after.reset_mock()
@@ -166,7 +166,7 @@ class MenuBarDeferralTests(unittest.TestCase):
         from keyseq.shared.i18n import tr
 
         app = Mock()
-        menus = [Mock(spec=tk.Menu) for _ in range(7)]
+        menus = [Mock(spec=tk.Menu) for _ in range(8)]
         events = Mock()
         with (
             patch.object(tk, "Menu", side_effect=menus),
@@ -178,7 +178,7 @@ class MenuBarDeferralTests(unittest.TestCase):
             build_menu_bar(app)
         self.assertEqual(app.menu_exempt_items, {
             "quit": ((menus[1], tr("common.exit")),),
-            "help": ((menus[-1], tr("menu.help.guide")), (menus[-1], tr("menu.help.faq"))),
+            "help": ((menus[-2], tr("menu.help.guide")), (menus[-2], tr("menu.help.faq"))),
         })
         self.assertEqual(events.mock_calls, [
             unittest.mock.call.register(menus[0]), unittest.mock.call.apply_state(app),

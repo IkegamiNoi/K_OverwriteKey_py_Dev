@@ -7,7 +7,7 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 110](110_split_license_window/phase.md)**（ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・2026-12-18 起票）。主入力 = 暫定 [79](../history/79_split_license_window.md)（v0.4・ユーザー確定済）・起票元 [idea_96](../backlog/idea_96_split_license_window.md)。確定 = ヘルプの「ライセンス」をサブメニュー「このアプリ」「サードパーティ」に・窓は 2 つ・サードパーティは一覧（名前・版）と全文の 2 ペイン・英独の親は複数形。番号対応: phase 110 / 暫定 79 / decisions 110。
+- **アクティブなフェーズ = [phase 110](110_split_license_window/phase.md)**（ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・2026-12-18 起票）。主入力 = 暫定 [79](../history/79_split_license_window.md)（v0.4・ユーザー確定済）・起票元 [idea_96](../backlog/idea_96_split_license_window.md)。確定 = ヘルプの「ライセンス」をサブメニュー「このアプリ」「サードパーティ」に・窓は 2 つ・サードパーティは一覧（名前・版）と全文の 2 ペイン・英独の親は複数形。番号対応: phase 110 / 暫定 79 / decisions 110。進捗 = task_01 完了・次は task_02。
 - 直近の一連の作業の領域（phase 109）= アクションの編集ダイアログの種類「カウンター」（画面の上だけ・増やす / リセット / 値を入力 / ファイルの行）・制御の操作・ヘルプの「カウンターのアクション」。残件 = Mac の実機目視（3 言語）・Windows での目視と全体テスト（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）。
   **次採番 = phase 111 / 暫定 80 / decisions 111 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜108 の Windows の残件もここ）。
