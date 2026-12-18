@@ -48,8 +48,8 @@
 ## タスク
 
 - task_01: macOS で操作パネルの細分化のキー・操作キーのボタンの選択を見えるようにする（Mac の実機目視はユーザー）
-- task_02: 追加の画面の新規の行に「カーソルグリッドを編集…」ボタンを置き、編集した形を OK で保存する（ボタンの文言は既存の `keymap_edit.grid_edit` を使い、新しい文言を足さない）
-- task_03: 正本反映・フェーズの締め（`features.md` §4.3・§4.7 の改訂・ヘルプ 3 言語・`decisions_archive/108_grid_editor_add_and_mac_select.md`・`current.md`・`/refactor_check`・`/save_state` → `/save_handoff`）
+- task_02: 追加の画面の新規の行に「カーソルグリッドを編集…」ボタンを置き、編集した形を OK で保存する（正本 §4.3・§4.7 は task_02 の前に改訂済み〔ユーザー確定 2026-12-18〕・ボタンの文言は既存の `keymap_edit.grid_edit` を使い、新しい文言を足さない）
+- task_03: 正本反映・フェーズの締め（`features.md` §4.7「編集の窓」へ Mac の選択の表示を追記・ヘルプ 3 言語・`decisions_archive/108_grid_editor_add_and_mac_select.md`・`current.md`・`/refactor_check`・`/save_state` → `/save_handoff`）
 
 ## レビュー方針
 

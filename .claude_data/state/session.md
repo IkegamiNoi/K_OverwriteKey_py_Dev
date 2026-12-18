@@ -11,7 +11,7 @@ last_commit_location: worktree `claude/busy-mendel-870a5b`。push はユーザ�
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 108 task_01 完了（Mac の操作パネルのキーのボタンの選択の表示）。次は task_02（追加の画面のグリッド編集ボタン）
+focus: phase 108 task_01 完了・正本 features.md §4.3・§4.7 を前倒しで改訂（ユーザー確定）。次は task_02 の起票
 mode: completed
 
 ## last_action
@@ -24,7 +24,6 @@ result_files: keyseq/presentation/screen_grid/grid_editor_panel.py / tests_ui/te
 verified: tests_ui.test_grid_editor_window 54 OK / tests_ui.test_grid_editor_pointer_focus 9 OK / tests.test_grid_editor_command_keys 8 OK / ruff = not_configured。Windows は未実行
 
 ## next_action
-- 直接改訂モードなので、task_02 の前に正本 `features.md` §4.3（488 行付近）・§4.7「ダイアログ」（1433 行付近）・「他機能との関係」（1481 行付近）の改訂案をユーザーに示して確定する（task_03 から前倒しするかもユーザーに確認）。
 - `/task_new` で task_02（追加の画面の新規の行に「カーソルグリッドを編集…」・確定事項は phase.md）を起票し、codex-implementer へ委任。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104〜107 の分）。Windows の全体テストと目視の残件は `decisions_archive/105`〜`107`。
 
