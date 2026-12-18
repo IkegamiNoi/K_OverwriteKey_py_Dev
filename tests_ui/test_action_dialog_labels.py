@@ -76,22 +76,31 @@ class ActionDialogLabelsTest(unittest.TestCase):
         self.assertEqual(dialog.value_var.get(), "ctrl+alt+shift+windows+esc")
 
     def test_type_choices_and_initial_actions_show_labels(self) -> None:
-        codes = ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "file_line", "counter_text")
+        codes = ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "counter_group")
         for lang in ("ja", "en"):
             with self.subTest(lang=lang), self.language(lang):
                 expected = [tr_in(lang, f"action.type.{code}") for code in codes]
-                for code, label in zip(codes, expected):
+                for code, label in zip(codes[:-1], expected[:-1]):
                     dialog = self.make_dialog({"type": code, "value": "a"})
                     self.assertEqual(list(dialog.type_combo.cget("values")), expected)
                     self.assertEqual(dialog.type_var.get(), label)
                     self.assertEqual(dialog._action_type(), code)
+                for initial in (
+                    {"type": "file_line", "counter": "alpha", "path": "lines.txt"},
+                    {"type": "counter_text", "counter": "alpha"},
+                    {"type": "system", "op": "counter_inc", "counter": "alpha"},
+                    {"type": "system", "op": "counter_reset", "counter": "alpha"},
+                ):
+                    dialog = self.make_dialog(initial)
+                    self.assertEqual(dialog.type_var.get(), expected[-1])
+                    self.assertEqual(dialog._action_type(), "counter_group")
                 loop = self.make_dialog(mode="edit_loop")
                 self.assertEqual(loop.type_var.get(), tr_in(lang, "action.type.system"))
                 self.assertEqual(str(loop.type_combo.cget("state")), "disabled")
 
     def test_selecting_type_saves_internal_code(self) -> None:
         for lang in ("ja", "en"):
-            for code in ("hotkey", "text", "mouse_scroll", "key_hold", "system", "file_line", "counter_text"):
+            for code in ("hotkey", "text", "mouse_scroll", "key_hold", "system", "counter_group"):
                 with self.subTest(lang=lang, code=code), self.language(lang):
                     dialog = self.make_dialog()
                     dialog.type_var.set(tr_in(lang, f"action.type.{code}"))
@@ -99,11 +108,15 @@ class ActionDialogLabelsTest(unittest.TestCase):
                     dialog.value_var.set("a")
                     dialog.key_hold_fields.key_var.set("a")
                     dialog.mouse_scroll_fields.amount_notch_var.set("1")
-                    with patch.object(dialog.control_fields, "build_result", return_value={"type": code}) as build:
+                    fields = dialog.counter_fields if code == "counter_group" else dialog.control_fields
+                    stored_type = "system" if code == "counter_group" else code
+                    with patch.object(fields, "build_result", return_value={"type": stored_type}) as build:
                         dialog.on_ok()
-                    self.assertEqual(self.root._dialog_result["type"], code)
-                    if code in ("system", "file_line", "counter_text"):
+                    self.assertEqual(self.root._dialog_result["type"], stored_type)
+                    if code == "system":
                         build.assert_called_once_with(code, "")
+                    elif code == "counter_group":
+                        build.assert_called_once_with("")
 
     def test_unknown_type_is_displayed_and_saved_unchanged(self) -> None:
         for lang in ("ja", "en"):

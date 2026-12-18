@@ -1,9 +1,10 @@
-"""system / file_line の入力 UI と編集モードの振る舞いを検証する。"""
+"""system / counter の入力 UI と編集モードの振る舞いを検証する。"""
 import unittest
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
 from unittest.mock import patch
 
 from keyseq.presentation.app import App
+from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.dialogs.action_dialog import ActionDialog
 from keyseq.shared.i18n import fix_language
 from tests_ui.capture_tracker_stub import use_stub_capture_tracker
@@ -29,6 +30,7 @@ class ActionDialogControlTest(unittest.TestCase):
         patcher = patch.object(messagebox, "showerror")
         self.showerror = patcher.start()
         self.addCleanup(patcher.stop)
+        self.showerror.reset_mock()
         for name in ("start", "stop"):
             patcher = patch.object(self.app.hook_coordinator, name)
             patcher.start()
@@ -60,8 +62,7 @@ class ActionDialogControlTest(unittest.TestCase):
             ("text", True, False),
             ("mouse_click", False, False),
             ("system", False, False),
-            ("file_line", False, False),
-            ("counter_text", False, False),
+            ("counter_group", False, False),
         )
         value_widgets = (dialog.value_label, dialog.value_entry)
         hotkey_widgets = (
@@ -219,11 +220,12 @@ class ActionDialogControlTest(unittest.TestCase):
         self.showerror.assert_not_called()
 
     def test_system_counter_operations(self) -> None:
-        for display, op in (("カウンター", "counter_inc"), ("カウンターリセット", "counter_reset")):
+        for display, op in (("増やす", "counter_inc"), ("リセット", "counter_reset")):
             dialog = self.make_dialog()
-            dialog.type_var.set("system")
-            dialog.control_fields.system_op_var.set(display)
-            dialog.control_fields.system_counter_var.set("alpha")
+            dialog.type_var.set("counter_group")
+            fields = dialog.counter_fields
+            fields.operation_var.set(display)
+            fields.counter_var.set("alpha")
             dialog.action_label_var.set("counter")
             dialog.on_ok()
             expected = {
@@ -256,8 +258,6 @@ class ActionDialogControlTest(unittest.TestCase):
             dialog.control_fields.loop_count_label,
             dialog.control_fields.loop_count_entry,
             dialog.control_fields.loop_infinite_check,
-            dialog.control_fields.system_counter_label,
-            dialog.control_fields.system_counter_combo,
             dialog.control_fields.wait_label,
             dialog.control_fields.wait_entry,
         ):
@@ -287,7 +287,6 @@ class ActionDialogControlTest(unittest.TestCase):
         self.assertFalse(fields.call_all_var.get())
         for widget in (
             fields.loop_count_label, fields.loop_count_entry, fields.loop_infinite_check,
-            fields.system_counter_label, fields.system_counter_combo,
             fields.wait_label, fields.wait_entry,
         ):
             self.assertEqual(widget.winfo_manager(), "")
@@ -537,16 +536,21 @@ class ActionDialogControlTest(unittest.TestCase):
 
     def test_system_operation_order_remains_unchanged_around_call(self) -> None:
         values = list(self.make_dialog().control_fields.system_op_combo.cget("values"))
+        self.assertEqual(values, ["ループ", "待機", "停止", "呼び出し", "戻す", "先頭へ"])
+        self.assertNotIn("増やす", values)
         self.assertLess(values.index("停止"), values.index("呼び出し"))
         self.assertLess(values.index("呼び出し"), values.index("戻す"))
 
     def test_file_line_mappings_and_config_relative_path(self) -> None:
         dialog = self.make_dialog()
-        dialog.type_var.set("file_line")
-        dialog.control_fields.file_path_var.set("C:/config/lines.txt")
-        dialog.control_fields.file_counter_var.set("beta")
-        dialog.control_fields.encoding_var.set("Shift_JIS")
-        dialog.control_fields.out_of_range_var.set("折り返し")
+        dialog.type_var.set("counter_group")
+        dialog._sync_capture_ui()
+        fields = dialog.counter_fields
+        fields.operation_var.set("ファイルの行")
+        fields.file_path_var.set("C:/config/lines.txt")
+        fields.counter_var.set("beta")
+        fields.encoding_var.set("Shift_JIS")
+        fields.out_of_range_var.set("折り返し")
         dialog.action_label_var.set("line")
         with patch.object(self.app.config_service, "to_config_relative_or_absolute", return_value="lines.txt") as convert:
             dialog.on_ok()
@@ -558,9 +562,11 @@ class ActionDialogControlTest(unittest.TestCase):
 
     def test_file_line_default_encoding_and_range_policy(self) -> None:
         dialog = self.make_dialog()
-        dialog.type_var.set("file_line")
-        dialog.control_fields.file_path_var.set("lines.txt")
-        dialog.control_fields.file_counter_var.set("line_number")
+        dialog.type_var.set("counter_group")
+        fields = dialog.counter_fields
+        fields.operation_var.set("ファイルの行")
+        fields.file_path_var.set("lines.txt")
+        fields.counter_var.set("line_number")
         with patch.object(self.app.config_service, "to_config_relative_or_absolute", return_value="lines.txt"):
             dialog.on_ok()
         self.assertEqual(self.app._dialog_result, {
@@ -574,7 +580,7 @@ class ActionDialogControlTest(unittest.TestCase):
             "encoding": "utf-8", "out_of_range": "empty", "label": "line",
         }
         dialog = self.make_dialog(mode="edit", initial=initial)
-        self.assertEqual(dialog.control_fields.out_of_range_var.get(), "何も送らない")
+        self.assertEqual(dialog.counter_fields.out_of_range_var.get(), "何も送らない")
         with patch.object(self.app.config_service, "to_config_relative_or_absolute", return_value="lines.txt"):
             dialog.on_ok()
         self.assertEqual(self.app._dialog_result, initial)
@@ -582,18 +588,18 @@ class ActionDialogControlTest(unittest.TestCase):
     def test_file_browse_uses_parent_dialog(self) -> None:
         dialog = self.make_dialog()
         with patch.object(filedialog, "askopenfilename", return_value="picked.txt") as browse:
-            dialog.control_fields.browse_file()
+            dialog.counter_fields.browse_file()
         browse.assert_called_once_with(parent=dialog)
-        self.assertEqual(dialog.control_fields.file_path_var.get(), "picked.txt")
+        self.assertEqual(dialog.counter_fields.file_path_var.get(), "picked.txt")
 
     def test_validation_errors_keep_dialog_open(self) -> None:
         cases = (
             ("system", "ループ", "0", "", ""),
             ("system", "ループ", "invalid", "", ""),
             ("system", "待機", "1.5", "", ""),
-            ("system", "カウンター", "", "", ""),
-            ("file_line", "", "", "", "named"),
-            ("file_line", "", "", "lines.txt", ""),
+            ("counter_group", "増やす", "", "", ""),
+            ("counter_group", "ファイルの行", "", "", "named"),
+            ("counter_group", "ファイルの行", "", "lines.txt", ""),
         )
         for kind, operation, value, path, counter in cases:
             dialog = self.make_dialog()
@@ -604,9 +610,10 @@ class ActionDialogControlTest(unittest.TestCase):
                     dialog.control_fields.loop_count_var.set(value)
                 elif operation == "待機":
                     dialog.control_fields.wait_ms_var.set(value)
-            else:
-                dialog.control_fields.file_path_var.set(path)
-                dialog.control_fields.file_counter_var.set(counter)
+            elif kind == "counter_group":
+                dialog.counter_fields.operation_var.set(operation)
+                dialog.counter_fields.file_path_var.set(path)
+                dialog.counter_fields.counter_var.set(counter)
             dialog.on_ok()
             self.assertTrue(dialog.winfo_exists())
         self.assertEqual(self.showerror.call_count, len(cases))
@@ -635,7 +642,7 @@ class ActionDialogControlTest(unittest.TestCase):
         self.assertFalse(dialog.append_to_end)
 
     def test_edit_excludes_loop_and_loop_edit_is_fixed(self) -> None:
-        edit = self.make_dialog("edit", {"type": "system", "op": "counter_inc", "counter": "alpha"})
+        edit = self.make_dialog("edit", {"type": "system", "op": "wait", "ms": 20})
         self.assertNotIn("ループ", edit.control_fields.system_op_combo.cget("values"))
         loop = self.make_dialog("edit_loop", {
             "type": "system", "op": "loop_start", "count": 3, "infinite": False, "label": "L",
@@ -649,20 +656,22 @@ class ActionDialogControlTest(unittest.TestCase):
             "type": "system", "op": "loop_start", "count": 5, "infinite": False, "label": "L",
         })
 
-    def test_counter_amount_and_start_are_shown_only_for_counter_inc(self) -> None:
+    def test_counter_amount_and_start_visibility_follow_operation(self) -> None:
         dialog = self.make_dialog()
-        dialog.type_var.set("system")
+        dialog.type_var.set("counter_group")
         dialog._sync_capture_ui()
-        fields = dialog.control_fields
+        fields = dialog.counter_fields
+        self.app.update()
         self.assertEqual(fields.amount_var.get(), "1")
         self.assertEqual(fields.start_var.get(), "0")
-        for operation in fields.system_op_combo.cget("values"):
+        for operation in fields.operation_combo.cget("values"):
             with self.subTest(operation=operation):
-                fields.system_op_var.set(operation)
-                fields.sync_system()
+                fields.operation_var.set(operation)
+                fields.sync_operation()
                 self.app.update()
+                visible = operation == "増やす"
                 for widget in (fields.amount_label, fields.amount_entry, fields.start_label, fields.start_entry):
-                    self.assertEqual(bool(widget.winfo_ismapped()), operation == "カウンター")
+                    self.assertEqual(bool(widget.winfo_ismapped()), visible)
 
     def test_counter_name_changes_reload_start_for_selection_and_typing(self) -> None:
         starts = {"alpha": 8, "beta": -3}
@@ -670,16 +679,16 @@ class ActionDialogControlTest(unittest.TestCase):
             mode="edit", initial={"type": "system", "op": "counter_inc", "counter": "alpha"},
             counter_starts=starts,
         )
-        fields = dialog.control_fields
+        fields = dialog.counter_fields
         self.assertEqual(fields.start_var.get(), "8")
         fields.start_var.set("99")
-        fields.system_counter_combo.current(1)
+        fields.counter_combo.current(1)
         self.assertEqual(fields.start_var.get(), "-3")
-        fields.system_counter_combo.delete(0, "end")
+        fields.counter_combo.delete(0, "end")
         self.assertEqual(fields.start_var.get(), "0")
-        fields.system_counter_combo.insert(0, "alpha")
+        fields.counter_combo.insert(0, "alpha")
         self.assertEqual(fields.start_var.get(), "8")
-        fields.system_counter_var.set("unknown")
+        fields.counter_var.set("unknown")
         self.assertEqual(fields.start_var.get(), "0")
         self.assertEqual(starts, {"alpha": 8, "beta": -3})
 
@@ -687,18 +696,19 @@ class ActionDialogControlTest(unittest.TestCase):
         dialog = self.make_dialog(mode="edit", initial={
             "type": "system", "op": "counter_inc", "counter": "alpha", "amount": "broken",
         })
-        self.assertEqual(dialog.control_fields.amount_var.get(), "broken")
+        fields = dialog.counter_fields
+        self.assertEqual(fields.amount_var.get(), "broken")
         dialog.on_ok()
         self.assertTrue(dialog.winfo_exists())
         self.assertIsNone(self.app._dialog_result)
-        self.assertIsNone(dialog.control_fields.counter_start_result)
+        self.assertIsNone(fields.counter_start_result)
         self.assertEqual(self.showerror.call_args.args[1], "増やす量は整数で入力してください。")
 
     def test_counter_invalid_start_rejects_ok(self) -> None:
         dialog = self.make_dialog(mode="edit", initial={
             "type": "system", "op": "counter_inc", "counter": "alpha", "amount": -2,
         })
-        fields = dialog.control_fields
+        fields = dialog.counter_fields
         self.assertEqual(fields.amount_var.get(), "-2")
         fields.start_var.set("1.5")
         dialog.on_ok()
@@ -711,11 +721,11 @@ class ActionDialogControlTest(unittest.TestCase):
         for amount, start in ((0, -4), (-2, 0)):
             with self.subTest(amount=amount, start=start):
                 dialog = self.make_dialog(counter_starts={"alpha": 7})
-                dialog.type_var.set("system")
-                fields = dialog.control_fields
-                fields.system_counter_var.set("alpha")
+                dialog.type_var.set("counter_group")
+                fields = dialog.counter_fields
+                fields.counter_var.set("alpha")
                 fields.start_var.set("99")
-                fields.system_counter_var.set(" beta ")
+                fields.counter_var.set(" beta ")
                 fields.amount_var.set(f" {amount} ")
                 fields.start_var.set(f" {start} ")
                 dialog.action_label_var.set("counter")
@@ -728,69 +738,251 @@ class ActionDialogControlTest(unittest.TestCase):
                 self.assertEqual(self.app._dialog_counter_start, ("beta", start))
 
     def test_other_action_types_and_cancel_do_not_return_counter_start(self) -> None:
-        for action_type, operation in (("system", "カウンターリセット"), ("text", None)):
+        for action_type, operation in (("counter_group", "リセット"), ("text", None)):
             with self.subTest(action_type=action_type):
                 dialog = self.make_dialog()
-                fields = dialog.control_fields
-                fields.system_counter_var.set("alpha")
+                fields = dialog.counter_fields
+                fields.counter_var.set("alpha")
                 fields.start_var.set("15")
-                fields.build_result("system", "")
+                fields.build_result("")
                 self.assertEqual(fields.counter_start_result, ("alpha", 15))
                 dialog.type_var.set(action_type)
                 if operation:
-                    fields.system_op_var.set(operation)
+                    fields.operation_var.set(operation)
                 dialog.value_var.set("text")
                 dialog.on_ok()
                 self.assertIsNone(fields.counter_start_result)
                 self.assertIsNone(self.app._dialog_counter_start)
         self.app._dialog_counter_start = ("old", 99)
         cancelled = self.make_dialog()
-        cancelled.control_fields.start_var.set("42")
+        cancelled.counter_fields.start_var.set("42")
         cancelled.destroy()
         self.assertIsNone(self.app._dialog_counter_start)
 
-    def test_counter_text_choice_visibility_validation_and_result(self) -> None:
+    def test_file_line_and_counter_text_choices_validate_and_build_results(self) -> None:
         dialog = self.make_dialog()
-        self.assertIn("カウンターの値を入力", dialog.type_combo.cget("values"))
-        dialog.type_var.set("counter_text")
-        dialog._sync_capture_ui()
-        fields = dialog.control_fields
-        self.app.update()
-        self.assertTrue(fields.counter_text_combo.winfo_ismapped())
-        self.assertEqual(fields.counter_text_combo.cget("values"), fields.file_counter_combo.cget("values"))
-        self.assertFalse(fields.system_frame.winfo_ismapped())
-        self.assertFalse(fields.file_frame.winfo_ismapped())
+        dialog.type_var.set("counter_group")
+        fields = dialog.counter_fields
+        self.assertTrue(fields.counter_combo.winfo_manager())
         self.assertIs(dialog._initial_focus_widget(), dialog.type_combo)
         dialog.on_ok()
         self.assertTrue(dialog.winfo_exists())
         self.assertEqual(self.showerror.call_args.args[1], "カウンター名を入力してください。")
-        fields.counter_text_var.set(" beta ")
+        fields.operation_var.set("値を入力")
+        fields.counter_var.set(" beta ")
         dialog.action_label_var.set("value")
         dialog.on_ok()
         self.assertEqual(self.app._dialog_result, {"type": "counter_text", "counter": "beta", "label": "value"})
         self.assertIsNone(self.app._dialog_counter_start)
-        remap = self.make_dialog(mode=None)
-        self.assertNotIn("カウンターの値を入力", remap.type_combo.cget("values"))
 
-    def test_counter_text_load_and_focus_after_control_frame_switch(self) -> None:
-        dialog = self.make_dialog(mode="edit", initial={"type": "counter_text", "counter": "alpha"})
-        fields = dialog.control_fields
-        self.assertEqual(fields.counter_text_var.get(), "alpha")
-        for source, widget, target in (
-            ("counter_text", fields.counter_text_combo, "system"),
-            ("system", fields.system_counter_combo, "file_line"),
-            ("file_line", fields.file_counter_combo, "counter_text"),
-        ):
-            with self.subTest(source=source, target=target):
-                dialog.type_var.set(source)
-                dialog._sync_capture_ui()
-                self.app.update()
-                widget.focus_set()
-                self.app.update()
-                self.assertIs(self.app.focus_get(), widget)
-                dialog.type_var.set(target)
-                dialog._sync_capture_ui()
-                self.assertIs(self.app.focus_get(), dialog.type_combo)
+    def test_counter_type_and_system_operation_candidates_by_mode(self) -> None:
+        add = self.make_dialog(mode="add")
+        edit = self.make_dialog(mode="edit")
+        remap = self.make_dialog(mode=None)
+        for dialog in (add, edit):
+            type_values = list(dialog.type_combo.cget("values"))
+            expected = [dialog._type_labels[code] for code in (
+                "hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "counter_group",
+            )]
+            self.assertEqual(type_values, expected)
+            control_values = list(dialog.control_fields.system_op_combo.cget("values"))
+            self.assertEqual(control_values, [
+                "ループ", "待機", "停止", "呼び出し", "戻す", "先頭へ",
+            ] if dialog.mode == "add" else ["待機", "停止", "呼び出し", "戻す", "先頭へ"])
+        self.assertEqual(list(remap.type_combo.cget("values")), [
+            remap._type_labels[code] for code in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold")
+        ])
+
+    def test_counter_operations_keep_existing_saved_dict_shapes(self) -> None:
+        cases = (
+            ("増やす", {"type": "system", "op": "counter_inc", "counter": "alpha", "amount": 3, "label": "L"}, ("alpha", 6)),
+            ("リセット", {"type": "system", "op": "counter_reset", "counter": "alpha", "label": "L"}, None),
+            ("値を入力", {"type": "counter_text", "counter": "alpha", "label": "L"}, None),
+            ("ファイルの行", {"type": "file_line", "path": "rows.txt", "counter": "alpha", "encoding": "shift_jis", "out_of_range": "wrap", "label": "L"}, None),
+        )
+        for operation, expected, start_result in cases:
+            with self.subTest(operation=operation):
+                dialog = self.make_dialog(counter_starts={"alpha": 6})
+                dialog.type_var.set("counter_group")
+                fields = dialog.counter_fields
+                fields.operation_var.set(operation)
+                fields.counter_var.set("alpha")
+                if operation == "増やす":
+                    fields.amount_var.set("3")
+                    fields.start_var.set("6")
+                elif operation == "ファイルの行":
+                    fields.file_path_var.set("rows.txt")
+                    fields.encoding_var.set("Shift_JIS")
+                    fields.out_of_range_var.set("折り返し")
+                dialog.action_label_var.set("L")
+                if operation == "ファイルの行":
+                    with patch.object(self.app.config_service, "to_config_relative_or_absolute", return_value="rows.txt"):
+                        dialog.on_ok()
+                else:
+                    dialog.on_ok()
+                self.assertEqual(self.app._dialog_result, expected)
+                self.assertEqual(fields.counter_start_result, start_result)
+
+    def test_existing_counter_rows_restore_shared_fields_and_operation(self) -> None:
+        cases = (
+            ({"type": "system", "op": "counter_inc", "counter": "alpha", "amount": 4}, "増やす", "alpha", "4"),
+            ({"type": "system", "op": "counter_reset", "counter": "beta"}, "リセット", "beta", "1"),
+            ({"type": "counter_text", "counter": "alpha"}, "値を入力", "alpha", "1"),
+            ({"type": "file_line", "path": "rows.txt", "counter": "beta", "encoding": "shift_jis", "out_of_range": "wrap"}, "ファイルの行", "beta", "1"),
+        )
+        for mode in ("edit", None):
+            for initial, operation, counter, amount in cases:
+                with self.subTest(mode=mode, initial=initial):
+                    dialog = self.make_dialog(mode=mode, initial=initial)
+                    self.assertEqual(dialog.type_var.get(), dialog._type_labels["counter_group"])
+                    fields = dialog.counter_fields
+                    self.assertEqual(fields.operation_var.get(), operation)
+                    self.assertEqual(fields.counter_var.get(), counter)
+                    self.assertEqual(fields.amount_var.get(), amount)
+                    if initial["type"] == "file_line":
+                        self.assertEqual(fields.file_path_var.get(), "rows.txt")
+                        self.assertEqual(fields.encoding_var.get(), "Shift_JIS")
+                        self.assertEqual(fields.out_of_range_var.get(), "折り返し")
+
+    def test_unknown_counter_saved_types_are_preserved_verbatim(self) -> None:
+        for saved_type in ("counter", "counter_group"):
+            with self.subTest(saved_type=saved_type):
+                original = {"type": saved_type, "op": "legacy", "counter": "alpha", "extra": 4}
+                dialog = self.make_dialog(mode="edit", initial=original)
+                dialog.on_ok()
+                self.assertEqual(self.app._dialog_result, original)
+
+    def test_operation_round_trips_preserve_values_and_counter_start_behavior(self) -> None:
+        dialog = self.make_dialog(counter_starts={"alpha": 8, "beta": -3})
+        fields = dialog.counter_fields
+        dialog.type_var.set("counter_group")
+        fields.counter_var.set("alpha")
+        fields.start_var.set("12")
+        fields.amount_var.set("7")
+        fields.file_path_var.set("kept.txt")
+        fields.encoding_var.set("Shift_JIS")
+        fields.out_of_range_var.set("折り返し")
+        fields.operation_var.set("ファイルの行")
+        fields.sync_operation()
+        self.assertEqual(fields.counter_var.get(), "alpha")
+        self.assertEqual(fields.start_var.get(), "12")
+        self.assertEqual(fields.file_path_var.get(), "kept.txt")
+        self.assertEqual(fields.encoding_var.get(), "Shift_JIS")
+        self.assertEqual(fields.out_of_range_var.get(), "折り返し")
+        fields.operation_var.set("増やす")
+        fields.sync_operation()
+        self.assertEqual(fields.amount_var.get(), "7")
+        self.assertEqual(fields.start_var.get(), "12")
+        fields.operation_var.set("リセット")
+        fields.sync_operation()
+        fields.operation_var.set("増やす")
+        fields.sync_operation()
+        self.assertEqual(fields.start_var.get(), "12")
+        fields.counter_var.set("beta")
+        self.assertEqual(fields.start_var.get(), "-3")
+        fields.start_var.set("23")
+        fields.counter_var.set("beta")
+        self.assertEqual(fields.start_var.get(), "23")
+        fields.operation_var.set("ファイルの行")
+        fields.sync_operation()
+        fields.file_path_var.set("rows.txt")
+        dialog.type_var.set("system")
+        dialog._sync_capture_ui()
+        dialog.type_var.set("hotkey")
+        dialog._sync_capture_ui()
+        dialog.type_var.set("counter_group")
+        dialog._sync_capture_ui()
+        self.assertEqual(fields.operation_var.get(), "ファイルの行")
+        self.assertEqual(fields.file_path_var.get(), "rows.txt")
+        self.assertEqual(fields.amount_var.get(), "7")
+        self.assertEqual(fields.encoding_var.get(), "Shift_JIS")
+        self.assertEqual(fields.out_of_range_var.get(), "折り返し")
+        for operation in ("リセット", "値を入力", "ファイルの行"):
+            with self.subTest(operation=operation):
+                fields.operation_var.set(operation)
+                fields.sync_operation()
+                self.assertEqual(fields.counter_var.get(), "beta")
+                fields.counter_var.set("alpha")
+                self.assertEqual(fields.start_var.get(), "8")
+                fields.start_var.set("31")
+                fields.counter_var.set("beta")
+                self.assertEqual(fields.start_var.get(), "-3")
+                fields.start_var.set("23")
+                fields.operation_var.set("増やす")
+                fields.sync_operation()
+                self.assertEqual(fields.start_var.get(), "23")
+                self.assertEqual(fields.amount_var.get(), "7")
+                self.assertEqual(fields.file_path_var.get(), "rows.txt")
+                self.assertEqual(fields.encoding_var.get(), "Shift_JIS")
+                self.assertEqual(fields.out_of_range_var.get(), "折り返し")
+
+    def test_switching_to_counter_and_back_preserves_control_operation(self) -> None:
+        original = {"type": "system", "op": "call", "target": "f5", "label": "invoke"}
+        dialog = self.make_dialog(mode="edit", initial=original, call_candidates=[("f5", "Macro")])
+        self.assertEqual(dialog.control_fields.system_op_var.get(), "呼び出し")
+        dialog.type_var.set("counter_group")
+        dialog._sync_capture_ui()
+        dialog.type_var.set("system")
+        dialog._sync_capture_ui()
+        self.assertEqual(dialog.control_fields.system_op_var.get(), "呼び出し")
+        dialog.on_ok()
+        self.assertEqual(self.app._dialog_result, original)
+
+    def test_control_operation_defaults_and_unknown_operation_fallback(self) -> None:
+        add = self.make_dialog(mode="add")
+        self.assertEqual(add.control_fields.system_op_var.get(), "ループ")
+        edit = self.make_dialog(mode="edit")
+        self.assertEqual(edit.control_fields.system_op_var.get(), "待機")
+        unknown = self.make_dialog(mode="edit", initial={"type": "system", "op": "future_op"})
+        self.assertEqual(unknown.control_fields.system_op_var.get(), "待機")
+        unknown.on_ok()
+        self.assertEqual(self.app._dialog_result["op"], "wait")
+
+    def test_operation_and_type_switches_move_focus_out_of_hidden_fields(self) -> None:
+        dialog = self.make_dialog()
+        dialog.type_var.set("counter_group")
+        dialog._sync_capture_ui()
+        fields = dialog.counter_fields
+        fields.operation_var.set("増やす")
+        fields.sync_operation()
+        self.app.update()
+        fields.start_entry.focus_set()
+        self.app.update()
+        self.assertIs(self.app.focus_get(), fields.start_entry)
+        fields.operation_var.set("ファイルの行")
+        fields.sync_operation()
+        self.assertIs(self.app.focus_get(), fields.operation_combo)
+        fields.file_path_entry.focus_set()
+        self.app.update()
+        self.assertIs(self.app.focus_get(), fields.file_path_entry)
+        with patch.object(fields.frame, "focus_get", return_value=None):
+            fields.operation_var.set("増やす")
+            fields.sync_operation()
+        self.app.update()
+        self.assertIs(fields.frame.focus_lastfor(), fields.operation_combo)
+        fields.amount_entry.focus_set()
+        self.app.update()
+        self.assertIs(self.app.focus_get(), fields.amount_entry)
+        fields.operation_var.set("増やす")
+        fields.sync_operation()
+        self.assertIs(self.app.focus_get(), fields.amount_entry)
+        fields.counter_combo.focus_set()
+        self.app.update()
+        self.assertIs(self.app.focus_get(), fields.counter_combo)
+        dialog.type_var.set("text")
+        dialog._sync_capture_ui()
+        self.assertIs(self.app.focus_get(), dialog.type_combo)
+        dialog.type_var.set("system")
+        dialog._sync_capture_ui()
+        dialog.control_fields.system_op_var.set("待機")
+        dialog.control_fields.sync_system()
+        self.app.update()
+        dialog.control_fields.wait_entry.focus_set()
+        self.app.update()
+        self.assertIs(self.app.focus_get(), dialog.control_fields.wait_entry)
+        dialog.type_var.set("counter_group")
+        dialog._sync_capture_ui()
+        self.assertIs(self.app.focus_get(), dialog.type_combo)
 
 
 if __name__ == "__main__":

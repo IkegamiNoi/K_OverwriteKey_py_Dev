@@ -13,6 +13,7 @@ from keyseq.presentation.capture_field_clipboard import block_clipboard_events, 
 from keyseq.presentation.controllers.button_width import apply_combobox_width, apply_fixed_button_width
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.dialogs.action_control_fields import ActionControlFields
+from keyseq.presentation.dialogs.action_counter_fields import ActionCounterFields
 from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFields
 from keyseq.presentation.dialogs.action_mouse_scroll_fields import ActionMouseScrollFields
 from keyseq.presentation.dialogs.coordinate_capture_hint import coordinate_capture_hint
@@ -64,10 +65,10 @@ class ActionDialog(tk.Toplevel):
         ttk.Label(frm, text=tr("action_dialog.type.label")).grid(row=0, column=0, sticky="w")
         self._type_labels = {
             code: tr(f"action.type.{code}")
-            for code in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "file_line", "counter_text")
+            for code in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "counter_group")
         }
         self._type_codes = {label: code for code, label in self._type_labels.items()}
-        type_codes = ["hotkey", "text", "mouse_click", "mouse_scroll", "key_hold"] + ([] if mode is None else ["system", "file_line", "counter_text"])
+        type_codes = ["hotkey", "text", "mouse_click", "mouse_scroll", "key_hold"] + ([] if mode is None else ["system", "counter_group"])
         self.type_var = tk.StringVar(value=self._type_labels["hotkey"])
         self.type_combo = ttk.Combobox(frm, textvariable=self.type_var, values=[self._type_labels[code] for code in type_codes], state="readonly", width=18)
         apply_combobox_width(self.type_combo, [self._type_labels[code] for code in type_codes], minimum=18)
@@ -166,18 +167,18 @@ class ActionDialog(tk.Toplevel):
         self.mouse_scroll_fields.frame.grid_remove()
 
         self.control_fields = ActionControlFields(
-            frm, counter_names=counter_names or [], config_root=config_root,
-            config_service=parent.config_service, mode=mode,
-            counter_starts=counter_starts,
+            frm, mode=mode,
             call_candidates=call_candidates, call_check=call_check,
             control_target_check=control_target_check,
         )
+        self.counter_fields = ActionCounterFields(
+            frm, counter_names=counter_names or [], config_root=config_root,
+            config_service=parent.config_service, counter_starts=counter_starts,
+        )
         self.control_fields.system_frame.grid(row=4, column=0, columnspan=4, sticky="we", pady=(10, 0))
-        self.control_fields.file_frame.grid(row=4, column=0, columnspan=4, sticky="we", pady=(10, 0))
-        self.control_fields.counter_text_frame.grid(row=4, column=0, columnspan=4, sticky="we", pady=(10, 0))
+        self.counter_fields.frame.grid(row=4, column=0, columnspan=4, sticky="we", pady=(10, 0))
         self.control_fields.system_frame.grid_remove()
-        self.control_fields.file_frame.grid_remove()
-        self.control_fields.counter_text_frame.grid_remove()
+        self.counter_fields.frame.grid_remove()
         if mode == "add":
             self.append_to_end_var = tk.BooleanVar(value=True)
             self.append_to_end_check = ttk.Checkbutton(
@@ -193,12 +194,20 @@ class ActionDialog(tk.Toplevel):
 
         if initial:
             initial_type = "system" if mode == "edit_loop" else (initial.get("type") or "hotkey")
-            if initial_type not in self._type_labels:
+            if mode != "edit_loop" and (
+                initial_type in ("file_line", "counter_text")
+                or (initial_type == "system" and str(initial.get("op", "")).strip().lower()
+                    in ("counter_inc", "counter_reset"))
+            ):
+                initial_type = "counter_group"
+            elif initial_type not in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system"):
+                # Recognize storage types separately from the UI choices.
                 self._unknown_type = initial_type
-            self.type_var.set(self._type_labels.get(initial_type, initial_type))
+            self.type_var.set(initial_type if self._unknown_type is not None else self._type_labels[initial_type])
             self.value_var.set(initial.get("value") or "")
             self.action_label_var.set(initial.get("label") or "")
             self.control_fields.load(initial)
+            self.counter_fields.load(initial)
             # mouse_click の初期値
             if (initial.get("type") or "").strip().lower() == "mouse_click":
                 if "x" in initial: self.mouse_x_var.set(str(initial.get("x")))
@@ -233,15 +242,16 @@ class ActionDialog(tk.Toplevel):
         self._sync_capture_ui()
 
     def on_ok(self):
-        self.control_fields.counter_start_result = None
+        self.counter_fields.counter_start_result = None
         t = self._action_type()
         v = self.value_var.get()
         label = (self.action_label_var.get() or "").strip()
-        if t in ("system", "file_line", "counter_text"):
-            result = self.control_fields.build_result(t, label)
+        if self._unknown_type is None and t in ("system", "counter_group"):
+            result = (self.counter_fields.build_result(label) if t == "counter_group"
+                      else self.control_fields.build_result(t, label))
             if result is None: return
             self.parent._dialog_result = result
-            self.parent._dialog_counter_start = self.control_fields.counter_start_result
+            self.parent._dialog_counter_start = self.counter_fields.counter_start_result
             if self.mode == "add": self.append_to_end = bool(self.append_to_end_var.get())
             self.destroy()
             return
@@ -537,10 +547,9 @@ class ActionDialog(tk.Toplevel):
         t = self._action_type()
         if hasattr(self, "control_fields"):
             self.control_fields.system_frame.grid() if t == "system" else self.control_fields.system_frame.grid_remove()
-            self.control_fields.file_frame.grid() if t == "file_line" else self.control_fields.file_frame.grid_remove()
-            self.control_fields.counter_text_frame.grid() if t == "counter_text" else self.control_fields.counter_text_frame.grid_remove()
-            if t in ("system", "file_line", "counter_text"): self.mouse_frame.grid_remove()
-            else: self.control_fields.sync_system()
+            self.counter_fields.frame.grid() if t == "counter_group" and self._unknown_type is None else self.counter_fields.frame.grid_remove()
+            if t in ("system", "counter_group"): self.mouse_frame.grid_remove()
+            self.control_fields.sync_system()
         hidden_focus = self._focus_is_hidden_for_type(t)
         self._sync_type_visibility(t)
         self._sync_hotkey_controls(t == "hotkey")
@@ -601,10 +610,9 @@ class ActionDialog(tk.Toplevel):
         hidden_widgets = []
         for code, frame in (
             ("system", self.control_fields.system_frame),
-            ("file_line", self.control_fields.file_frame),
-            ("counter_text", self.control_fields.counter_text_frame),
+            ("counter_group", self.counter_fields.frame),
         ):
-            if action_type != code:
+            if action_type != code or (code == "counter_group" and self._unknown_type is not None):
                 hidden_widgets.extend(frame.winfo_children())
         if action_type not in ("hotkey", "text"):
             hidden_widgets.extend((self.value_label, self.value_entry))

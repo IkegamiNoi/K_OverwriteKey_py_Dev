@@ -10,7 +10,8 @@ fix_language("ja")
 from keyseq.domain.sequence_control import OP_COUNTER_INC, OUT_OF_RANGE_WRAP
 from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFields
 from keyseq.presentation.dialogs.action_control_fields import ActionControlFields
-from keyseq.presentation.dialogs.action_control_fields import _system_labels, _out_of_range_labels
+from keyseq.presentation.dialogs.action_control_fields import _system_labels
+from keyseq.presentation.dialogs.action_counter_fields import ActionCounterFields, _counter_labels, _out_of_range_labels
 from keyseq.presentation.dialogs.action_mouse_scroll_fields import ActionMouseScrollFields
 from keyseq.presentation.controllers.keymap_panel.keymap_add_flow import KeymapAddFlow
 from keyseq.presentation.controllers.trigger_panel.trigger_panel_controller import TriggerPanelController
@@ -29,7 +30,8 @@ class InternalValueCodesTest(unittest.TestCase):
     def test_dialog_label_functions_translate_at_call_time(self):
         cases = (
             ("keyseq.presentation.dialogs.action_control_fields.tr", _system_labels),
-            ("keyseq.presentation.dialogs.action_control_fields.tr", _out_of_range_labels),
+            ("keyseq.presentation.dialogs.action_counter_fields.tr", _counter_labels),
+            ("keyseq.presentation.dialogs.action_counter_fields.tr", _out_of_range_labels),
             ("keyseq.presentation.dialogs.action_key_hold_fields.tr", ActionKeyHoldFields._target_labels),
             ("keyseq.presentation.dialogs.action_key_hold_fields.tr", ActionKeyHoldFields._edge_labels),
             ("keyseq.presentation.dialogs.action_key_hold_fields.tr", ActionKeyHoldFields._button_labels),
@@ -58,21 +60,30 @@ class InternalValueCodesTest(unittest.TestCase):
 
     def test_control_operation_and_range_codes_survive_changed_labels(self):
         with patch("keyseq.presentation.dialogs.action_control_fields._system_labels",
-                   return_value={OP_COUNTER_INC: "Counter", "loop_start": "Loop"}), \
-             patch("keyseq.presentation.dialogs.action_control_fields._out_of_range_labels",
-                   return_value={OUT_OF_RANGE_WRAP: "Wrap"}), \
-             patch("keyseq.presentation.dialogs.action_control_fields.messagebox.showerror",
+                   return_value={"loop_start": "Loop", "wait": "Wait"}), \
+             patch("keyseq.presentation.dialogs.action_counter_fields._counter_labels",
+                   return_value={OP_COUNTER_INC: "Increase", "counter_reset": "Reset",
+                                 "counter_text": "Type", "file_line": "File"}), \
+             patch("keyseq.presentation.dialogs.action_counter_fields._out_of_range_labels",
+                   return_value={"error": "Error", OUT_OF_RANGE_WRAP: "Wrap"}), \
+             patch("keyseq.presentation.message_box.showerror",
                    side_effect=AssertionError("unexpected input error")):
-            fields = ActionControlFields(self.root, counter_names=[], config_root="", config_service=Mock(), mode=None)
-            fields.system_op_var.set("Counter")
-            fields.system_counter_var.set("c1")
-            self.assertEqual(fields.build_result("system", "x")["op"], OP_COUNTER_INC)
-            fields.file_path_var.set("lines.txt")
-            fields.file_counter_var.set("c1")
-            fields.out_of_range_var.set("Wrap")
-            self.assertEqual(fields._build_file_result("x")["out_of_range"], OUT_OF_RANGE_WRAP)
-            fields.system_frame.destroy()
-            fields.file_frame.destroy()
+            control = ActionControlFields(self.root, mode=None)
+            counter = ActionCounterFields(self.root, counter_names=[], config_root="", config_service=Mock())
+            try:
+                control.system_op_var.set("Wait")
+                self.assertEqual(control.build_result("system", "x")["op"], "wait")
+                counter.operation_var.set("Increase")
+                counter.counter_var.set("c1")
+                self.assertEqual(counter.build_result("x")["op"], OP_COUNTER_INC)
+                counter.operation_var.set("File")
+                counter.file_path_var.set("lines.txt")
+                counter.out_of_range_var.set("Wrap")
+                self.assertEqual(counter.build_result("x")["out_of_range"], OUT_OF_RANGE_WRAP)
+            finally:
+                control.system_frame.destroy()
+                counter.frame.destroy()
+                self.root.update()
 
     def test_mouse_scroll_direction_survives_changed_labels(self):
         with patch.object(ActionMouseScrollFields, "_direction_labels",

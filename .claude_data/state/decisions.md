@@ -710,3 +710,9 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 操作名は「値を入力」（一度「表示」としたが、値を文字で入力する動作なので戻した）。英 Type value / 独 Wert eingeben。
 - 枠 1 つ・カウンター名を共有 / 未知の op は候補の先頭 / 隠れた欄からのフォーカスは移す（**正本を実装に合わせる**・正本の記述と実装が食い違っていた）。
 - Codex 敵対的レビュー（needs-attention 2 件）: 開始値は名前に属し名前を変えたら入れ直す / 制御の操作は候補にあれば往復でも残す（いずれも推奨案を採用）。
+
+### 【task_01】ダイアログに種類「カウンター」を置く = 完了（2026-12-18・reviewer 採用）
+- 実装 = codex-delegating-implementer（Sol medium）。**サブエージェント 2 体が起動**（rollout の `thread_source: subagent` で実測。ただし `model` は gpt-6.1-sol と記録され、自己申告の Luna とは食い違う）。
+- 画面上の識別子は `counter_group`（保存値の照合に使わない）。カウンターの欄は `action_counter_fields.py`（新規 242 行）へ移し、`action_control_fields.py` は 447 → 284 行。
+- verifier: compileall OK / tests_ui 5 モジュール 84 OK / tests 2665 OK（skip 36）。
+- reviewer の参考 3 点（採らず）: テストが種類を内部識別子で選ぶ・未知の op の既定は edit だけ検査・`_operation_code` の未知のラベルの倒し先（readonly で実害なし）。

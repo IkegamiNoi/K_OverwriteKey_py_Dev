@@ -208,7 +208,7 @@ class FixedHintUiTest(unittest.TestCase):
                     self.assertEqual(self._size(dialog), expected, (language, action_type, hint_name))
                     self.assertIn("12345", hint.cget("text"))
 
-    def test_eight_target_combobox_values_fit_the_measured_character_width(self):
+    def test_target_combobox_values_fit_the_measured_character_width(self):
         import keyseq.presentation.dialogs.action_dialog as action_dialog_module
 
         self.root.input_gateway = SimpleNamespace(accepts_key_name=lambda _key: True)
@@ -220,7 +220,8 @@ class FixedHintUiTest(unittest.TestCase):
             ("target", lambda dialog: dialog.key_hold_fields.target_combo),
             ("button", lambda dialog: dialog.key_hold_fields.button_combo),
             ("system_op", lambda dialog: dialog.control_fields.system_op_combo),
-            ("out_of_range", lambda dialog: dialog.control_fields.out_of_range_combo),
+            ("counter_op", lambda dialog: dialog.counter_fields.operation_combo),
+            ("out_of_range", lambda dialog: dialog.counter_fields.out_of_range_combo),
         )
         with patch.object(action_dialog_module, "get_backend", return_value=SimpleNamespace(mouse=SimpleNamespace())):
             for language in ("ja", "en", "de"):
