@@ -753,6 +753,58 @@ class GridEditorWindowTest(unittest.TestCase):
 
         self.assertGreaterEqual(button.winfo_reqwidth(), measured_text_width)
 
+    def test_aqua_key_buttons_select_with_label_appearance(self):
+        from keyseq.presentation.screen_grid import grid_editor_panel
+
+        with patch.object(grid_editor_panel, "is_aqua", return_value=True):
+            editor = self.open_editor()
+        self.addCleanup(editor.destroy)
+        panel = editor.panel
+        self.assertTrue(all(isinstance(button, grid_editor_panel._AquaKeyButton)
+                            for button in panel.sub_key_buttons))
+        self.assertTrue(all(isinstance(button, grid_editor_panel._AquaKeyButton)
+                            for button in panel.op_key_buttons.values()))
+        buttons = panel.sub_key_buttons
+        buttons[0].invoke()
+        self.assertEqual(buttons[0].cget("relief"), tk.SUNKEN)
+        self.assertEqual(buttons[0].cget("background"), "#ffcc66")
+        self.assertEqual(buttons[1].cget("relief"), tk.RAISED)
+        self.assertEqual(buttons[1].cget("background"), "#e0e0e0")
+        op_buttons = panel.op_key_buttons
+        op_buttons["deepen"].invoke()
+        self.assertEqual(op_buttons["deepen"].cget("relief"), tk.SUNKEN)
+        self.assertEqual(op_buttons["deepen"].cget("background"), "#ffcc66")
+        other = next(button for key, button in op_buttons.items() if key != "deepen")
+        self.assertEqual(other.cget("relief"), tk.RAISED)
+        self.assertEqual(other.cget("background"), "#e0e0e0")
+
+    def test_aqua_key_button_release_invokes_command_only_on_label(self):
+        from keyseq.presentation.screen_grid.grid_editor_panel import _AquaKeyButton
+
+        calls = []
+        button = _AquaKeyButton(self.root, text="x", command=lambda: calls.append("called"))
+        self.addCleanup(button.destroy)
+        # テストの root は表示しないため大きさを与える。
+        patch.object(button, "winfo_width", return_value=40).start()
+        patch.object(button, "winfo_height", return_value=20).start()
+        self.addCleanup(patch.stopall)
+        # 表示していないウィジェットには event_generate のクリックが届かないため、bind を確かめてハンドラを直接呼ぶ。
+        self.assertTrue(button.bind("<ButtonRelease-1>"))
+        button._on_release(SimpleNamespace(x=1, y=1))
+        self.assertEqual(calls, ["called"])
+        button._on_release(SimpleNamespace(x=45, y=1))
+        self.assertEqual(calls, ["called"])
+
+    def test_non_aqua_key_buttons_remain_tk_buttons(self):
+        from keyseq.presentation.screen_grid import grid_editor_panel
+
+        with patch.object(grid_editor_panel, "is_aqua", return_value=False):
+            editor = self.open_editor()
+        self.addCleanup(editor.destroy)
+        self.assertTrue(all(type(button) is tk.Button for button in editor.panel.sub_key_buttons))
+        self.assertTrue(all(type(button) is tk.Button
+                            for button in editor.panel.op_key_buttons.values()))
+
 
 class GridEditorWindowPointerFocusTest(unittest.TestCase):
     @classmethod

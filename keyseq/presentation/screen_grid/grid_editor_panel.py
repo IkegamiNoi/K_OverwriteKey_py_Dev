@@ -5,7 +5,7 @@ from tkinter import ttk
 
 from keyseq.presentation import modal, window_menubar
 from keyseq.presentation.fixed_hint import FixedHint
-from keyseq.presentation.tk_platform import screen_distance
+from keyseq.presentation.tk_platform import is_aqua, screen_distance
 
 from keyseq.domain.screen_grid import GRID_OPS, OP_LABELS
 from keyseq.shared.i18n import tr
@@ -16,6 +16,30 @@ _KEY_BUTTON_ACTIVE_BG = "#d0d0d0"
 _KEY_BUTTON_SELECTED_BG = "#ffcc66"
 
 
+class _AquaKeyButton(tk.Label):
+    def __init__(self, parent, *, command, **kwargs) -> None:
+        super().__init__(parent, relief=tk.RAISED, borderwidth=2,
+                         background=_KEY_BUTTON_BG, foreground="black", padx=4, **kwargs)
+        self._command = command
+        self.bind("<ButtonRelease-1>", self._on_release)
+
+    def invoke(self):
+        return self._command()
+
+    def _on_release(self, event):
+        # 押した Label の外で離したら押していないことにする（Tk は離しを押した側へ送る）。
+        if 0 <= event.x < self.winfo_width() and 0 <= event.y < self.winfo_height():
+            self.invoke()
+
+
+def _make_key_button(parent, *, text, command, width=None):
+    kwargs = {"width": width} if width is not None else {}
+    if is_aqua(parent):
+        return _AquaKeyButton(parent, text=text, command=command, **kwargs)
+    return tk.Button(parent, text=text, relief=tk.RAISED, background=_KEY_BUTTON_BG,
+                     activebackground=_KEY_BUTTON_ACTIVE_BG, command=command, **kwargs)
+
+
 class GridEditorPanel(tk.Toplevel):
     """編集窓に付属する操作と細分化のキー選択。"""
 
@@ -24,7 +48,7 @@ class GridEditorPanel(tk.Toplevel):
         self.editor = editor
         self.sub_selected = None
         self.op_selected: str | None = None
-        self.op_key_buttons: dict[str, tk.Button] = {}
+        self.op_key_buttons: dict[str, tk.Button | _AquaKeyButton] = {}
         self._max_height: int | None = None
         self._measure_pending = False
         self._measuring_scroll_area = False
@@ -95,9 +119,8 @@ class GridEditorPanel(tk.Toplevel):
             ttk.Label(self.ops_frame, text=OP_LABELS[operation]).grid(
                 row=grid_row, column=label_column, sticky="w", padx=3, pady=1
             )
-            button = tk.Button(
-                self.ops_frame, text=editor.ops[operation], relief=tk.RAISED,
-                background=_KEY_BUTTON_BG, activebackground=_KEY_BUTTON_ACTIVE_BG,
+            button = _make_key_button(
+                self.ops_frame, text=editor.ops[operation],
                 command=lambda name=operation: self.select_op_key(name),
             )
             button.grid(row=grid_row, column=label_column + 1, padx=2, pady=1, sticky="ew")
@@ -272,9 +295,8 @@ class GridEditorPanel(tk.Toplevel):
         for row_index in range(rows):
             for col_index in range(cols):
                 index = row_index * cols + col_index
-                button = tk.Button(
+                button = _make_key_button(
                     self.sub_keys_frame, text=self.sub_keys[index], width=6,
-                    relief=tk.RAISED, background=_KEY_BUTTON_BG, activebackground=_KEY_BUTTON_ACTIVE_BG,
                     command=lambda i=index: self.select_sub_key(i),
                 )
                 button.grid(row=row_index, column=col_index, padx=1, pady=1)
