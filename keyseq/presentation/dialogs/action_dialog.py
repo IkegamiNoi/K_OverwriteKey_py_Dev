@@ -13,7 +13,8 @@ from keyseq.presentation.capture_field_clipboard import block_clipboard_events, 
 from keyseq.presentation.controllers.button_width import apply_combobox_width, apply_fixed_button_width
 from keyseq.presentation.dialogs.escape_close import bind_escape_close
 from keyseq.presentation.dialogs.action_control_fields import ActionControlFields
-from keyseq.presentation.dialogs.action_counter_fields import ActionCounterFields
+from keyseq.presentation.dialogs.action_counter_fields import ActionCounterFields, is_counter_action
+from keyseq.presentation.dialogs.grid_visibility import show_in_grid
 from keyseq.presentation.dialogs.action_key_hold_fields import ActionKeyHoldFields
 from keyseq.presentation.dialogs.action_mouse_scroll_fields import ActionMouseScrollFields
 from keyseq.presentation.dialogs.coordinate_capture_hint import coordinate_capture_hint
@@ -29,6 +30,8 @@ from keyseq.shared.i18n import tr
 
 if TYPE_CHECKING:
     from keyseq.presentation.app import App
+
+SAVED_ACTION_TYPES = ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system")
 
 
 class ActionDialog(tk.Toplevel):
@@ -65,7 +68,7 @@ class ActionDialog(tk.Toplevel):
         ttk.Label(frm, text=tr("action_dialog.type.label")).grid(row=0, column=0, sticky="w")
         self._type_labels = {
             code: tr(f"action.type.{code}")
-            for code in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system", "counter_group")
+            for code in (*SAVED_ACTION_TYPES, "counter_group")
         }
         self._type_codes = {label: code for code, label in self._type_labels.items()}
         type_codes = ["hotkey", "text", "mouse_click", "mouse_scroll", "key_hold"] + ([] if mode is None else ["system", "counter_group"])
@@ -194,13 +197,9 @@ class ActionDialog(tk.Toplevel):
 
         if initial:
             initial_type = "system" if mode == "edit_loop" else (initial.get("type") or "hotkey")
-            if mode != "edit_loop" and (
-                initial_type in ("file_line", "counter_text")
-                or (initial_type == "system" and str(initial.get("op", "")).strip().lower()
-                    in ("counter_inc", "counter_reset"))
-            ):
+            if mode != "edit_loop" and is_counter_action(initial):
                 initial_type = "counter_group"
-            elif initial_type not in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold", "system"):
+            elif initial_type not in SAVED_ACTION_TYPES:
                 # Recognize storage types separately from the UI choices.
                 self._unknown_type = initial_type
             self.type_var.set(initial_type if self._unknown_type is not None else self._type_labels[initial_type])
@@ -565,11 +564,11 @@ class ActionDialog(tk.Toplevel):
     def _sync_type_visibility(self, action_type: str) -> None:
         show_value = action_type in ("hotkey", "text")
         show_hotkey = action_type == "hotkey"
-        self._show(self.value_label, show_value)
-        self._show(self.value_entry, show_value)
-        self._show(self.capture_btn, show_hotkey)
-        self._show(self.capture_hint, show_hotkey)
-        self._show(self.presets_frame, show_hotkey)
+        show_in_grid(self.value_label, show_value)
+        show_in_grid(self.value_entry, show_value)
+        show_in_grid(self.capture_btn, show_hotkey)
+        show_in_grid(self.capture_hint, show_hotkey)
+        show_in_grid(self.presets_frame, show_hotkey)
         if show_hotkey:
             self.preset_edit_btn.pack(side="left", before=self.help_button)
         else:
@@ -592,13 +591,6 @@ class ActionDialog(tk.Toplevel):
                 self._sync_drag_ui()
             else:
                 self.mouse_frame.grid_remove()  # 非表示
-
-    @staticmethod
-    def _show(widget: ttk.Widget, visible: bool) -> None:
-        if visible:
-            widget.grid()
-        else:
-            widget.grid_remove()
 
     def _focus_is_hidden_for_type(self, action_type: str) -> bool:
         # 非アクティブ中は focus_get() が None になるため、復元先（focus_lastfor）も見る

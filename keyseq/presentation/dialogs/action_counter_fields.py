@@ -21,6 +21,7 @@ from keyseq.domain.sequence_control import (
 from keyseq.presentation import file_dialog
 from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.controllers.button_width import apply_combobox_width
+from keyseq.presentation.dialogs.grid_visibility import show_in_grid
 from keyseq.shared.i18n import tr
 
 
@@ -44,6 +45,14 @@ def _out_of_range_labels() -> dict[str, str]:
 ENCODINGS = {"UTF-8": ENCODING_UTF_8, "Shift_JIS": ENCODING_SHIFT_JIS}
 
 
+def is_counter_action(action: Mapping[str, Any]) -> bool:
+    action_type = action.get("type", "")
+    op = str(action.get("op", "")).strip().lower()
+    return action_type in (ACTION_TYPE_FILE_LINE, ACTION_TYPE_COUNTER_TEXT) or (
+        action_type == ACTION_TYPE_SYSTEM and op in (OP_COUNTER_INC, OP_COUNTER_RESET)
+    )
+
+
 class ActionCounterFields:
     """Build and validate the counter operations shown in ActionDialog."""
 
@@ -64,6 +73,12 @@ class ActionCounterFields:
         self.frame = ttk.LabelFrame(parent, text=tr("action_dialog.counter.title"), padding=8)
         self.frame.grid_columnconfigure(1, weight=1)
 
+        self._build_operation_row()
+        self._build_counter_rows()
+        self._build_file_rows()
+        self.sync_operation()
+
+    def _build_operation_row(self) -> None:
         operation_labels = list(self._operation_codes_by_label)
         self.operation_var = tk.StringVar(value=operation_labels[0])
         ttk.Label(self.frame, text=tr("config_io.child_save.column.action")).grid(row=0, column=0, sticky="w")
@@ -75,6 +90,7 @@ class ActionCounterFields:
         self.operation_combo.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self.operation_combo.bind("<<ComboboxSelected>>", lambda _event: self.sync_operation())
 
+    def _build_counter_rows(self) -> None:
         self.counter_var = tk.StringVar(value="")
         self._last_counter_name = ""
         ttk.Label(self.frame, text=tr("action_dialog.counter_name")).grid(
@@ -98,6 +114,7 @@ class ActionCounterFields:
         self.start_entry = ttk.Entry(self.frame, textvariable=self.start_var, width=12)
         self.start_entry.grid(row=3, column=1, sticky="w", padx=(8, 0), pady=(6, 0))
 
+    def _build_file_rows(self) -> None:
         self.file_path_var = tk.StringVar(value="")
         self.file_path_label = ttk.Label(self.frame, text=tr("view.file.title"))
         self.file_path_label.grid(row=4, column=0, sticky="w", pady=(6, 0))
@@ -128,8 +145,6 @@ class ActionCounterFields:
         apply_combobox_width(self.out_of_range_combo, range_labels, minimum=18)
         self.out_of_range_combo.grid(row=6, column=1, sticky="w", padx=(8, 0), pady=(6, 0))
 
-        self.sync_operation()
-
     def _sync_counter_start(self, *_args) -> None:
         name = self.counter_var.get().strip()
         if name == self._last_counter_name:
@@ -142,10 +157,10 @@ class ActionCounterFields:
 
     def sync_operation(self) -> None:
         operation = self._operation_code()
-        self._show(self.amount_label, operation == OP_COUNTER_INC)
-        self._show(self.amount_entry, operation == OP_COUNTER_INC)
-        self._show(self.start_label, operation == OP_COUNTER_INC)
-        self._show(self.start_entry, operation == OP_COUNTER_INC)
+        show_in_grid(self.amount_label, operation == OP_COUNTER_INC)
+        show_in_grid(self.amount_entry, operation == OP_COUNTER_INC)
+        show_in_grid(self.start_label, operation == OP_COUNTER_INC)
+        show_in_grid(self.start_entry, operation == OP_COUNTER_INC)
         file_line = operation == ACTION_TYPE_FILE_LINE
         file_widgets = (
             self.file_path_label, self.file_path_entry, self.browse_button,
@@ -153,7 +168,7 @@ class ActionCounterFields:
             self.out_of_range_label, self.out_of_range_combo,
         )
         for widget in file_widgets:
-            self._show(widget, file_line)
+            show_in_grid(widget, file_line)
         amount_widgets = (self.amount_entry, self.start_entry)
         hidden_widgets = []
         if operation != OP_COUNTER_INC:
@@ -233,10 +248,3 @@ class ActionCounterFields:
         selected = file_dialog.askopenfilename(parent=self.parent.winfo_toplevel())
         if selected:
             self.file_path_var.set(selected)
-
-    @staticmethod
-    def _show(widget: ttk.Widget, visible: bool) -> None:
-        if visible:
-            widget.grid()
-        else:
-            widget.grid_remove()

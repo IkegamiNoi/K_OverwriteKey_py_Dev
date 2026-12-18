@@ -33,5 +33,6 @@
   **34 = phase 91 由来・実施済＝phase 91 task_06_refactor**（2026-12-06）〔[34_refactor_exports_dir_constant.md](34_refactor_exports_dir_constant.md)・`config_paths.preferred_exports_dir` の直値を `ConfigService.EXPORTS_RELATIVE_DIR` から組む（M6）〕 /
   **35 = phase 105 由来・実施済＝phase 105 task_01b**（2026-12-13）〔[35_refactor_input_key_name_owner.md](35_refactor_input_key_name_owner.md)・記録の 4 か所の同じ式（M3）を `resolve_input_key_name` の中へ・挙動不変〕 /
   **36 = phase 108 由来・実施済＝phase 108 task_03b_refactor_grid_shapes**（2026-12-18）〔[36_refactor_grid_shapes_reflection.md](36_refactor_grid_shapes_reflection.md)・形を grid へ写す処理の列挙が 2 か所に（M4）→ domain の 1 関数へ・挙動不変〕
-  次採番は **`37_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
+  **37 = phase 109 由来・実施済＝phase 109 task_03b_refactor_counter_action_group**（2026-12-18）〔[37_refactor_counter_action_group.md](37_refactor_counter_action_group.md)・`ActionCounterFields.__init__` 82 行（M2）・`_show` が 3 か所（M3）・保存値の種類の列挙の増加（M4）・挙動不変〕
+  次採番は **`38_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
   規範は `.claude/skills/spec_split/SKILL.md`。**提案書 09 とは別物**）。

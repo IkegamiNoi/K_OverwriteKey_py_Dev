@@ -16,6 +16,7 @@ from keyseq.domain.sequence_control import (
     OP_WAIT,
 )
 from keyseq.presentation.controllers.button_width import apply_combobox_width
+from keyseq.presentation.dialogs.grid_visibility import show_in_grid
 from keyseq.shared.i18n import tr
 
 
@@ -119,27 +120,27 @@ class ActionControlFields:
             self.system_op_var.set(self._operation_labels[0])
             selected = self._operation_labels[0]
         op = self._system_ops_by_label[selected]
-        self._show(self.loop_count_label, op == OP_LOOP_START)
-        self._show(self.loop_count_entry, op == OP_LOOP_START)
-        self._show(self.loop_infinite_check, op == OP_LOOP_START)
+        show_in_grid(self.loop_count_label, op == OP_LOOP_START)
+        show_in_grid(self.loop_count_entry, op == OP_LOOP_START)
+        show_in_grid(self.loop_infinite_check, op == OP_LOOP_START)
         self.loop_count_entry.configure(
             state="disabled" if op == OP_LOOP_START and self.loop_infinite_var.get() else "normal"
         )
-        self._show(self.wait_label, op == OP_WAIT)
-        self._show(self.wait_entry, op == OP_WAIT)
+        show_in_grid(self.wait_label, op == OP_WAIT)
+        show_in_grid(self.wait_entry, op == OP_WAIT)
         control_target_op = op in (OP_BACK, OP_REWIND)
         show_target = op == OP_CALL or control_target_op
-        self._show(self.control_target_check, control_target_op)
+        show_in_grid(self.control_target_check, control_target_op)
         self.call_target_label.configure(text=tr("action_dialog.system.control_target") if control_target_op
                                          else tr("action_dialog.system.call_target"))
-        self._show(self.call_target_label, show_target)
-        self._show(self.call_target_combo, show_target)
+        show_in_grid(self.call_target_label, show_target)
+        show_in_grid(self.call_target_combo, show_target)
         self.call_target_combo.configure(
             state="readonly" if op == OP_CALL or (control_target_op and self.control_target_var.get())
             else "disabled"
         )
-        self._show(self.call_note_label, op == OP_CALL)
-        self._show(self.call_all_check, op == OP_CALL)
+        show_in_grid(self.call_note_label, op == OP_CALL)
+        show_in_grid(self.call_all_check, op == OP_CALL)
 
     def _remember_loop_count(self, *_args) -> None:
         try:
@@ -148,13 +149,6 @@ class ActionControlFields:
             return
         if value >= 1:
             self._last_valid_loop_count = value
-
-    @staticmethod
-    def _show(widget: ttk.Widget, visible: bool) -> None:
-        if visible:
-            widget.grid()
-        else:
-            widget.grid_remove()
 
     def load(self, action: dict[str, Any]) -> None:
         action_type = str(action.get("type", "")).strip().lower()
