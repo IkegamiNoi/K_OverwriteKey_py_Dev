@@ -336,7 +336,7 @@
           },
           {
             "id": "screen_grid.edit", "title": "Edit the Cursor Grid",
-            "body": [{"type": "p", "text": "In the Keymap edit dialog, check “Use Cursor Grid” and use “Edit Cursor Grid…” to change the row and column divisions, each Cell's key, and the operation keys. Drag boundaries to move them. Settings are remembered per screen."}]
+            "body": [{"type": "p", "text": "In the Keymap edit dialog, check “Use Cursor Grid” and use “Edit Cursor Grid…” to change the row and column divisions, each Cell's key, and the operation keys. The same checkbox and button also appear on each new Keymap's row in the Add Keymap dialog. Drag boundaries to move them. Settings are remembered per screen."}]
           }
         ]
       },

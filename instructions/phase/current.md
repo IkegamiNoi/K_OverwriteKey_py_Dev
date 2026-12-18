@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 108](108_grid_editor_add_and_mac_select/phase.md)**（カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示・起票 2026-12-18・ユーザー要望）。**直接改訂モード**（暫定仕様なし）。番号対応: phase 108 / decisions 108。確定事項は phase.md「確定」が正。
-- 直近の一連の作業の領域（phase 104〜107）= macOS の終了の入口と OS のファイル選択の入口（104）・記録した記号キーの名前（105）・記録中の入力ソースの切替（106）・記録中の Command 付きのキー（107）。残件 = Windows での全体テストと記号キーの記録の目視（104〜107 とも Windows では未実行）・再起動 / システム終了の実機（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・[105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・[106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・[107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)「残件」）。
-  **次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 36 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
-  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
-- 直前の完了フェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)（2026-12-18・判断は [decisions_archive/107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)・refactor_check 不要）。
+- **アクティブなフェーズ = なし**（phase 108 完了・2026-12-18）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 108）= カーソルグリッドの編集（キーマップの追加の画面からの入口・macOS の操作パネルのキーのボタンの選択の表示・形を grid へ写す処理の domain への集約）。残件 = Windows での目視（操作パネルの見た目が変わらないこと・追加の画面のボタンの位置）と全体テスト（[decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)「残件」）。
+  **次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
+  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜107 の Windows の残件もここ）。
+- 直前の完了フェーズ = [phase 108](108_grid_editor_add_and_mac_select/phase.md)（2026-12-18・判断は [decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)・refactor_check = 提案書 36 を実施）。
+- その前の完了フェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)（2026-12-18・判断は [decisions_archive/107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 106](106_mac_input_source_switch/phase.md)（2026-12-17・判断は [decisions_archive/106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 105](105_input_key_symbol_names/phase.md)（2026-12-13・判断は [decisions_archive/105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・refactor_check = 提案書 35 を実施）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。
@@ -22,7 +22,7 @@
 
 - **phase**: 次は **`109_<topic>`**・decisions も **109**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`78_<topic>`**（77 = macOS のキーの記録中の Command 付きのキー・idea_93）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
-- **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`36_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
+- **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`37_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_94`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）

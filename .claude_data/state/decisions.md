@@ -117,6 +117,7 @@
 | 105_input_key_symbol_names | [105_input_key_symbol_names.md](decisions_archive/105_input_key_symbol_names.md) | 記録した記号キーの名前をフックと揃える・入力側（2026-12-13 完了・**presentation のみ・スキーマ不変・直接改訂モード**・idea_45 の一部）。保存済みの `period` 等は読み替えない。提案書 35 を実施。残件 = Windows の全体テストと目視・出力側（idea_45）・Mac の異常終了（idea_92） |
 | 106_mac_input_source_switch | [106_mac_input_source_switch.md](decisions_archive/106_mac_input_source_switch.md) | macOS の記録中の入力ソースの切替でアプリごと落ちないようにする（2026-12-17 完了・**infrastructure と main.py・スキーマ不変・暫定 76**・idea_92）。切替をメインキューへ Python を挟まずに渡し、終了時は `mainloop` の後に戻す。残件 = Windows の全体テスト・編集の窓の間の Cmd+Q（idea_93） |
 | 107_mac_command_key_in_capture | [107_mac_command_key_in_capture.md](decisions_archive/107_mac_command_key_in_capture.md) | macOS のキーの記録中の Command 付きのキー（2026-12-18 完了・**暫定仕様先行モード**・暫定 77）。グリッドの編集の窓の Cmd+Q を終了の要求に・Command 付きのキーを記録しない・記録用のフックは Command 付きを通す（ホットキーだけ受け取る）・ホットキーの記録中は OS からの終了の要求を捨てる。refactor_check: 不要 |
+| 108_grid_editor_add_and_mac_select | [108_grid_editor_add_and_mac_select.md](decisions_archive/108_grid_editor_add_and_mac_select.md) | カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示（2026-12-18 完了・**直接改訂モード**・ユーザー要望）。追加の画面の新規の行に「カーソルグリッドを編集…」・macOS の操作パネルのキーのボタンは Label・形を grid へ写す処理を domain の `apply_grid_shapes` へ。refactor_check: 推奨 → 提案書 36 を task_03b で実施 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -702,18 +703,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## 2026-12-18〜 (phase 108: カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示・直接改訂モード)
-
-### 【起票時】モード = 直接改訂・追加の画面のボタンの動き（ユーザー確定 2026-12-18）
-- タスク 3 つで規則上は暫定仕様先行に当たるが、仕様の変更が features.md の数行で文言も決まるため直接改訂とした（ユーザー判断）。
-- ボタンはチェックが偽でも押せる・OK で形を残す（偽なら enabled = false）・予約キー = 停止 / 切替・既存の切替キー・画面の全行の切替キー。
-
-### 【task_01】Mac のキーのボタンは aqua だけ Label にする（採用・Mac 目視 OK 2026-12-18）
-- aqua の tk.Button は background / relief を無視するため。Windows は tk.Button のまま。ボタンの外で離したら押していない扱い（メイン追加・reviewer 採用）。
-
-### 【正本の前倒し】features.md の改訂を task_02 の前に確定（ユーザー確定 2026-12-18）
-- 直接改訂モードの順序（正本を先に確定）に合わせ、§4.3・§4.7「ダイアログ」「OK の検査」「他機能との関係」を task_03 から前倒しで改訂した。task_03 はヘルプ 3 言語・§4.7「編集の窓」（Mac の選択の表示）・締め。
-
-### 【task_02】追加の画面の「カーソルグリッドを編集…」（採用・Mac 目視 OK 2026-12-18）
-- codex-implementer（2 回目は続きの依頼）。チェックとボタンの重なりはメインが指摘して直させ、Mac の目視で位置が編集ダイアログと揃っていないとの指摘（ユーザー）を受け、同じ行の右端（記録ボタンの右端）に揃えた。reviewer = 採用。

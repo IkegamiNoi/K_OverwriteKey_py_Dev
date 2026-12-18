@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import dataclass
 import math
 from numbers import Real
@@ -72,6 +73,32 @@ def default_sub_layout() -> SubLayout:
 
 def new_enabled_grid() -> dict[str, Any]:
     return {"enabled": True, "monitors": {}, "sub": sub_layout_to_json(default_sub_layout())}
+
+
+def apply_grid_shapes(grid: dict[str, Any], shapes: dict[str, Any]) -> bool:
+    changed = False
+    monitors = deepcopy(shapes.get("monitors", {}))
+    sub = deepcopy(shapes.get("sub", {}))
+    if grid.get("monitors") != monitors or grid.get("sub") != sub:
+        grid["monitors"] = monitors
+        grid["sub"] = sub
+        changed = True
+    if "label_position" in shapes:
+        if grid.get("label_position") != "top_left":
+            grid["label_position"] = "top_left"
+            changed = True
+    elif "label_position" in grid:
+        del grid["label_position"]
+        changed = True
+    if "ops" in shapes:
+        ops = deepcopy(shapes["ops"])
+        if grid.get("ops") != ops:
+            grid["ops"] = ops
+            changed = True
+    elif "ops" in grid:
+        del grid["ops"]
+        changed = True
+    return changed
 
 
 def top_layout_to_json(layout: TopLayout) -> dict[str, Any]:

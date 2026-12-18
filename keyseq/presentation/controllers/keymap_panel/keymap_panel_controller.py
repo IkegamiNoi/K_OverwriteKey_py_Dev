@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import tkinter as tk
-from copy import deepcopy
 from tkinter import simpledialog
 from keyseq.presentation import message_box as messagebox
 
@@ -10,7 +9,7 @@ from keyseq.application.key_overlap import KeyOverlapAnalysis
 from keyseq.domain.config import normalize_identifier, normalize_key_name, normalize_mapping_target
 from keyseq.domain.key_identifiers import is_prohibited_assign_key
 from keyseq.domain.keymap_triggers import INTERNAL_TRIGGER_SET_DIRTY, iter_trigger_sets, trigger_set_members
-from keyseq.domain.screen_grid import new_enabled_grid
+from keyseq.domain.screen_grid import apply_grid_shapes, new_enabled_grid
 from keyseq.presentation.dialogs import KeymapEditDialog
 from keyseq.presentation.listbox_range_drag import select_range
 from keyseq.presentation.tk_keys import resolve_input_key_name
@@ -559,27 +558,7 @@ class KeymapPanelController:
                 grid = {"enabled": False, "monitors": {}, "sub": {}}
                 keymap["grid"] = grid
                 changed = True
-            monitors = deepcopy(new_grid_shapes.get("monitors", {}))
-            sub = deepcopy(new_grid_shapes.get("sub", {}))
-            if grid.get("monitors") != monitors or grid.get("sub") != sub:
-                grid["monitors"] = monitors
-                grid["sub"] = sub
-                changed = True
-            if "label_position" in new_grid_shapes:
-                if grid.get("label_position") != "top_left":
-                    grid["label_position"] = "top_left"
-                    changed = True
-            elif "label_position" in grid:
-                del grid["label_position"]
-                changed = True
-            if "ops" in new_grid_shapes:
-                ops = deepcopy(new_grid_shapes["ops"])
-                if grid.get("ops") != ops:
-                    grid["ops"] = ops
-                    changed = True
-            elif "ops" in grid:
-                del grid["ops"]
-                changed = True
+            changed = apply_grid_shapes(grid, new_grid_shapes) or changed
 
         if new_grid_enabled is not None:
             grid = keymap.get("grid")

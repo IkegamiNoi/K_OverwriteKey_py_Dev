@@ -336,7 +336,7 @@
           },
           {
             "id": "screen_grid.edit", "title": "Cursor-Raster bearbeiten",
-            "body": [{"type": "p", "text": "Aktivieren Sie im Keymap-Bearbeitungsdialog „Cursor-Raster verwenden“ und verwenden Sie „Cursor-Raster bearbeiten…“, um Zeilen- und Spaltenaufteilung, die Taste jeder Zelle und die Bedientasten zu ändern. Ziehen Sie die Begrenzungen, um sie zu verschieben. Die Einstellungen werden pro Bildschirm gespeichert."}]
+            "body": [{"type": "p", "text": "Aktivieren Sie im Keymap-Bearbeitungsdialog „Cursor-Raster verwenden“ und verwenden Sie „Cursor-Raster bearbeiten…“, um Zeilen- und Spaltenaufteilung, die Taste jeder Zelle und die Bedientasten zu ändern. Dieselbe Option und Schaltfläche finden Sie auch in der Zeile jeder neuen Keymap im Dialog „Keymap hinzufügen“. Ziehen Sie die Begrenzungen, um sie zu verschieben. Die Einstellungen werden pro Bildschirm gespeichert."}]
           }
         ]
       },

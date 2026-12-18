@@ -8,6 +8,7 @@ from keyseq.domain.screen_grid import (
     SubLayout,
     TopLayout,
     auto_fill_sub_keys,
+    apply_grid_shapes,
     can_subdivide,
     default_sub_layout,
     default_top_layout,
@@ -277,6 +278,36 @@ class ScreenGridValidationTest(unittest.TestCase):
         self.assertTrue(any("操作キー" in error for error in validate_top(
             TopLayout((GridRow(1, (GridCell(1, "enter"),)),)), set(),
         )))
+
+    def test_apply_grid_shapes_copies_all_fields_in_order(self):
+        grid = {"enabled": True}
+        shapes = {"monitors": {"m": {"rows": []}}, "sub": {"rows": 1},
+                  "label_position": "bottom_right", "ops": {"click": "x"}}
+        self.assertTrue(apply_grid_shapes(grid, shapes))
+        self.assertEqual(list(grid), ["enabled", "monitors", "sub", "label_position", "ops"])
+        self.assertEqual(grid, {"enabled": True, "monitors": shapes["monitors"],
+                                "sub": shapes["sub"], "label_position": "top_left",
+                                "ops": shapes["ops"]})
+
+    def test_apply_grid_shapes_returns_false_for_same_shapes(self):
+        grid = {"monitors": {}, "sub": {}, "label_position": "top_left", "ops": ["x"]}
+        self.assertFalse(apply_grid_shapes(grid, {"monitors": {}, "sub": {},
+                                                  "label_position": False, "ops": ["x"]}))
+
+    def test_apply_grid_shapes_removes_optional_fields_missing_from_shapes(self):
+        grid = {"monitors": {}, "sub": {}, "label_position": "top_left", "ops": ["x"]}
+        self.assertTrue(apply_grid_shapes(grid, {"monitors": {}, "sub": {}}))
+        self.assertEqual(grid, {"monitors": {}, "sub": {}})
+
+    def test_apply_grid_shapes_replaces_ops_and_deepcopies_shapes(self):
+        ops = {"click": ["x"]}
+        shapes = {"monitors": {"m": []}, "sub": {}, "ops": ops}
+        grid = {"monitors": {}, "sub": {}, "ops": {"click": []}}
+        self.assertTrue(apply_grid_shapes(grid, shapes))
+        grid["ops"]["click"].append("y")
+        grid["monitors"]["m"].append("y")
+        self.assertEqual(ops, {"click": ["x"]})
+        self.assertEqual(shapes["monitors"], {"m": []})
 
 
 if __name__ == "__main__":

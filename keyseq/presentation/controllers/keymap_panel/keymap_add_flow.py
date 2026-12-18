@@ -1,24 +1,12 @@
 from __future__ import annotations
 
-from copy import deepcopy
-
 from keyseq.application.keymap_switch_batch import validate_switch_batch
 from keyseq.domain.config import normalize_identifier
 from keyseq.domain.keymap_triggers import duplicate_keymap, keymap_trigger_list
-from keyseq.domain.screen_grid import new_enabled_grid
+from keyseq.domain.screen_grid import apply_grid_shapes, new_enabled_grid
 from keyseq.domain.list_editing import numbered_labels
 from keyseq.presentation.dialogs import KeymapSwitchBatchDialog
 from keyseq.shared.i18n import tr
-
-
-def _grid_from_shapes(shapes: dict, enabled: bool) -> dict:
-    grid = {"enabled": enabled, "monitors": deepcopy(shapes["monitors"]),
-            "sub": deepcopy(shapes["sub"])}
-    if "label_position" in shapes:
-        grid["label_position"] = "top_left"
-    if "ops" in shapes:
-        grid["ops"] = deepcopy(shapes["ops"])
-    return grid
 
 
 def _kind_titles() -> dict[str, str]:
@@ -154,7 +142,9 @@ class KeymapAddFlow:
             keymap["label"] = value["label"]
         for keymap, value in zip(new_keymaps, values[len(missing):]):
             if "grid" in value:
-                keymap["grid"] = _grid_from_shapes(value["grid"], bool(value.get("grid_enabled")))
+                grid = {"enabled": bool(value.get("grid_enabled"))}
+                apply_grid_shapes(grid, value["grid"])
+                keymap["grid"] = grid
             elif value.get("grid_enabled"):
                 keymap["grid"] = new_enabled_grid()
         for keymap in new_keymaps:
