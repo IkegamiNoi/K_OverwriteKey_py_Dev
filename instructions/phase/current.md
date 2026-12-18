@@ -8,7 +8,7 @@
 ## 現在の参照先
 
 - **アクティブなフェーズ = なし**（phase 110 完了・2026-12-19）。次フェーズはユーザーに確認する。
-- 直近の一連の作業の領域（phase 110）= ヘルプの「ライセンス」のサブメニューと 2 つの窓（`keyseq/presentation/help/license_window.py`・メニュー・App の配線・文言・配布物の README）。残件 = Mac の実機目視・Windows での目視と全体テスト（[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）。
+- 直近の一連の作業の領域（phase 110）= ヘルプの「ライセンス」のサブメニューと 2 つの窓（`keyseq/presentation/help/license_window.py`・メニュー・App の配線・文言・配布物の README）。残件 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）。
   **次採番 = phase 111 / 暫定 80 / decisions 111 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜108 の Windows の残件もここ）。
 - 直前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。

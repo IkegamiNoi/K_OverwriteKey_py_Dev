@@ -6,7 +6,7 @@
 phase 110（ライセンスの窓を「このアプリ」と「サードパーティ」に分ける）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- Mac の実機目視の残り（phase 110 = 境目のドラッグとダイアログの間の無効化・`decisions_archive/110`「残件」/ phase 109 = `residuals.md`）をユーザーへ依頼。
+- Mac の実機目視の残り（phase 109 = `residuals.md`）をユーザーへ依頼。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104〜110 の分）。
 - 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/110`「残件」）。
