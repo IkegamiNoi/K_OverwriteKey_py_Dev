@@ -116,6 +116,7 @@
 | 104_mac_quit_entry | [104_mac_quit_entry.md](decisions_archive/104_mac_quit_entry.md) | macOS の Cmd+Q・Dock の「終了」・ログアウトを未保存の確認の流れに乗せる（2026-12-13 完了・**presentation のみ・スキーマ不変・暫定 75**・idea_75）。OS のファイル選択を 1 つの入口にまとめ、開いている間の終了の要求を捨てる。残件 = Windows での全体テスト・再起動 / システム終了の実機 |
 | 105_input_key_symbol_names | [105_input_key_symbol_names.md](decisions_archive/105_input_key_symbol_names.md) | 記録した記号キーの名前をフックと揃える・入力側（2026-12-13 完了・**presentation のみ・スキーマ不変・直接改訂モード**・idea_45 の一部）。保存済みの `period` 等は読み替えない。提案書 35 を実施。残件 = Windows の全体テストと目視・出力側（idea_45）・Mac の異常終了（idea_92） |
 | 106_mac_input_source_switch | [106_mac_input_source_switch.md](decisions_archive/106_mac_input_source_switch.md) | macOS の記録中の入力ソースの切替でアプリごと落ちないようにする（2026-12-17 完了・**infrastructure と main.py・スキーマ不変・暫定 76**・idea_92）。切替をメインキューへ Python を挟まずに渡し、終了時は `mainloop` の後に戻す。残件 = Windows の全体テスト・編集の窓の間の Cmd+Q（idea_93） |
+| 107_mac_command_key_in_capture | [107_mac_command_key_in_capture.md](decisions_archive/107_mac_command_key_in_capture.md) | macOS のキーの記録中の Command 付きのキー（2026-12-18 完了・**暫定仕様先行モード**・暫定 77）。グリッドの編集の窓の Cmd+Q を終了の要求に・Command 付きのキーを記録しない・記録用のフックは Command 付きを通す（ホットキーだけ受け取る）・ホットキーの記録中は OS からの終了の要求を捨てる。refactor_check: 不要 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -701,18 +702,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## 2026-12-17〜 (phase 107: macOS のキーの記録中の Command 付きのキー・idea_93)
-
-- 【暫定 77】起票時の deep-reviewer（修正して採用）と Codex 敵対的（確定は見送り）の指摘 → **修正して採用**（Command の判定は状態の問い合わせではなくイベント自身のフラグ・抑止した押下を「押下中」と別に持つ・入口の重なりは最後に始めた入口）。ユーザー確定 = Q1・Q2 とも案 A（2026-12-17）。
-- 【task_01】実測（暫定 77 §5）。Command を先に離すと残ったリピートの前に毎回離しが届くため、離しではなく時間で見分ける形を **採用**（受容 = Cmd+W の直後の W が 1 回記録されない）。
-  reviewer = 修正して採用。「フック経由では残ったリピートが記録される」は **除外**（通したキーは離しまで `_passing_through` に残り Tk へ通る）。
-- 【task_02】実装 = codex-delegating-implementer（本体 7・テスト 6 ファイル。目安の試行: Luna の子 2 体が起動したことを rollout で確認）。reviewer = **採用**（必須の修正なし）。
-  verifier（Mac）= compile / tests 2661・skip 36・失敗 0 / tests_ui 4 本（49・10・15・8）/ smoke とも pass。単独実行の失敗 1 件は変更前でも同じ（`pitfalls/test_baseline.md`）。
-- 【task_03 の目視・2026-12-18】開発実行で M1〜M4 は期待どおり（.app は M1〔1・2・4〕・M2 で確認）。画面の切替の一覧を開いている間の Cmd+Q は効かない → ユーザー判断で **受容**（暫定 77 §2）。
-  M5 = ホットキーの記録中の Cmd+Q は 1 回目は記録されたが、やり直すと開発実行・.app とも終了の流れへ進んだ（理由は不明）→ ユーザー判断で **このフェーズで直す**（暫定 77 v0.5 §3.3・task_02b）。
-- 【task_02b】記録中の入口が Command 付きを受け取る間は `::tk::mac::Quit` を捨てる（受容 = その間は Dock の「終了」・ログアウトも捨てる）。実装 = codex-implementer。reviewer = **採用**。verifier = test_mac_quit_entry 9・tests 2661（skip 36）・smoke pass。
-- 【完了前のレビュー・2026-12-18】deep-reviewer = 修正要（軽微）/ Codex 敵対的 = needs-attention 1 件。両方が挙げた「操作パネルの上で Cmd+Esc を押したまま Command を先に離すと、Esc のリピートが選択を外し窓を閉じる」（`grid_editor_panel.py:136` で事実確認）→ ユーザー判断「ここで直す」= task_02c。
-  deep の「Cmd+H・Cmd+M は直さない旨が正本に無い」→ **修正して採用**（§4.8 へ 1 文）/「Windows で未実行」→ **記録だけ**（残件）/ §4.6 の受け付けから §4.8 の判定 2 への参照 → **保留** / 二重の要求・既定値の向き・keycode の一致 → **除外**。
-- 【task_02c】`on_escape` の先頭で残ったリピートなら捨てる。実装 = codex-implementer。reviewer = **採用**。verifier = test_grid_editor_window 51・test_grid_editor_command_keys 8・tests 2661（skip 36）・smoke pass。
-- 【/refactor_check】**不要**（verifier の計測: 8 ファイル +133/-6・M1〜M5 該当なし・M6 の候補〔Tk の state ビット 0x1/0x4/0x10〕は同じ意味の既存の定数が無い）。

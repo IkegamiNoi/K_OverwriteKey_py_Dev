@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)**（macOS のキーの記録中の Command 付きのキー・2026-12-17 起票・主入力 = [暫定 77](../history/77_mac_command_key_in_capture.md)・起票元 idea_93）。
-- 直近の一連の作業の領域（phase 104〜106）= macOS の終了の入口と OS のファイル選択の入口（104）・記録した記号キーの名前（105）・記録中の入力ソースの切替（106）。残件 = Windows での全体テストと記号キーの記録の目視・再起動 / システム終了の実機・編集の窓の間の Cmd+Q（[idea_93](../backlog/idea_93_mac_cmd_q_blocked_in_grid_editor.md)）（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・[105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・[106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)「残件」）。
+- **アクティブなフェーズ = なし**（phase 107 完了・2026-12-18）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 104〜107）= macOS の終了の入口と OS のファイル選択の入口（104）・記録した記号キーの名前（105）・記録中の入力ソースの切替（106）・記録中の Command 付きのキー（107）。残件 = Windows での全体テストと記号キーの記録の目視（104〜107 とも Windows では未実行）・再起動 / システム終了の実機（[decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・[105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・[106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・[107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)「残件」）。
   **次採番 = phase 108 / 暫定 78 / decisions 108 / 提案書 36 / idea 94**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む）。
-- 直前の完了フェーズ = [phase 106](106_mac_input_source_switch/phase.md)（2026-12-17・判断は [decisions_archive/106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・refactor_check 不要）。
+- 直前の完了フェーズ = [phase 107](107_mac_command_key_in_capture/phase.md)（2026-12-18・判断は [decisions_archive/107](../../.claude_data/state/decisions_archive/107_mac_command_key_in_capture.md)・refactor_check 不要）。
+- その前の完了フェーズ = [phase 106](106_mac_input_source_switch/phase.md)（2026-12-17・判断は [decisions_archive/106](../../.claude_data/state/decisions_archive/106_mac_input_source_switch.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 105](105_input_key_symbol_names/phase.md)（2026-12-13・判断は [decisions_archive/105](../../.claude_data/state/decisions_archive/105_input_key_symbol_names.md)・refactor_check = 提案書 35 を実施）。
-- その前の完了フェーズ = [phase 104](104_mac_quit_entry/phase.md)（2026-12-13・判断は [decisions_archive/104](../../.claude_data/state/decisions_archive/104_mac_quit_entry.md)・refactor_check 不要）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。

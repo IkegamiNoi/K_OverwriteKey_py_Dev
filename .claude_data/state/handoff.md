@@ -3,12 +3,12 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 106（macOS の記録中の入力ソースの切替で落ちないようにする・idea_92）まで完了。アクティブなフェーズなし。
+phase 107（macOS のキーの記録中の Command 付きのキー・idea_93）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜106 の分）。
-- 取り込みの後、Windows で全体テストと記号キーの記録の目視（`.claude_data/state/decisions_archive/105`・`106`「残件」）。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜107 の分）。
+- 取り込みの後、Windows で全体テストと記号キーの記録の目視（`.claude_data/state/decisions_archive/105`〜`107`「残件」）。
 
 ## blockers
 - なし
