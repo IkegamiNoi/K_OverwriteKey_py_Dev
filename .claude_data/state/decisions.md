@@ -716,3 +716,7 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 画面上の識別子は `counter_group`（保存値の照合に使わない）。カウンターの欄は `action_counter_fields.py`（新規 242 行）へ移し、`action_control_fields.py` は 447 → 284 行。
 - verifier: compileall OK / tests_ui 5 モジュール 84 OK / tests 2665 OK（skip 36）。
 - reviewer の参考 3 点（採らず）: テストが種類を内部識別子で選ぶ・未知の op の既定は edit だけ検査・`_operation_code` の未知のラベルの倒し先（readonly で実害なし）。
+
+### 【task_02】ヘルプ 3 言語 = 完了（2026-12-18・reviewer 採用）
+- 実装 = codex-implementer（Luna high）。`sequence.actions` にカウンターの 1 行・`sequence.system` からカウンターを抜く・**新しい項目 `sequence.counter`（`sequence.system` の直後）を main の判断で追加**（暫定 78 §6 は「2 項目を直す」まで。説明の移し先として reviewer も採用）。
+- verifier: test_help_content + test_i18n 44 OK / tests 2665 OK（skip 36）。

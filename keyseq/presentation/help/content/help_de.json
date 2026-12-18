@@ -177,10 +177,9 @@
               "text: Gibt eine Zeichenfolge ein.",
               "mouse_click: Klickt oder zieht.",
               "mouse_scroll: Bewegt das Mausrad. Unter Einstellungen > Scrollrichtung können Sie die Richtung umkehren, etwa wenn Sie auf einem Mac natürliches Scrollen verwenden.",
-              "file_line: Gibt eine Zeile aus einer Textdatei ein. Ein Zähler bestimmt die Zeilennummer.",
-              "counter_text: Gibt den Zählerwert unverändert ein.",
               "key_hold: Hält eine Taste oder Maustaste gedrückt oder lässt sie los. Halten Sie zum Beispiel Shift gedrückt, während Sie mit den Pfeiltasten einen Bereich auswählen.",
-              "system: Ändert den Ablauf der Ausgabesequenz, ohne Tasten zu senden: mit Schleife, Zähler, Warten, Stopp, Zurück, Zurückspulen und Aufrufen."
+              "system: Ändert den Ablauf der Ausgabesequenz, ohne Tasten zu senden: mit Schleife, Warten, Stopp, Zurück, Zurückspulen und Aufrufen.",
+              "Zähler: Erhöht oder setzt eine benannte Zahl zurück und gibt ihren Wert oder eine Dateizeile ein (Erhöhen / Zurücksetzen / Wert eingeben / Dateizeile; siehe „Zähler-Aktionen“ unten)."
             ]}]
           },
           {
@@ -189,11 +188,22 @@
               {"type": "p", "text": "Aktionen vom Typ system ändern den Ablauf der Ausgabesequenz, etwa durch Wiederholen, Warten oder Stoppen, statt Tasten zu senden. Wählen Sie einen dieser Vorgänge."},
               {"type": "list", "items": [
                 "Schleife: Wiederholt die Zeilen zwischen Anfang und Ende eine festgelegte Anzahl von Malen oder unbegrenzt. Schleifen können bis zu 9 Ebenen verschachtelt werden.",
-                "Zähler / Zähler zurücksetzen: Ändert einen benannten Zahlenwert. Die Schrittweite kann negativ oder null sein; der Startwert wird im Profil gespeichert und beim Zurücksetzen wiederhergestellt. Der Wert dient als Zeilennummer für file_line oder als Eingabe für counter_text; aktuelle Werte bleiben bis zum Beenden der App erhalten.",
                 "Warten: Fügt zwischen der vorherigen und der nächsten Zeile eine Verzögerung in Millisekunden ein.",
                 "Stopp: Beendet an dieser Stelle einen fortlaufenden Lauf. Wenn dabei noch nichts gesendet wurde, wird die Aktion übersprungen. Bei Einzelschritten wird sie ebenfalls übersprungen.",
                 "Zurück / Zurückspulen: Versetzt den Ziel-Trigger in den Zustand vor dem vorherigen Lauf oder an den Anfang.",
                 "Aufrufen: Führt die Ausgabesequenz eines anderen Triggers aus derselben Trigger-Liste aus."
+              ]}
+            ]
+          },
+          {
+            "id": "sequence.counter", "title": "Zähler-Aktionen",
+            "body": [
+              {"type": "p", "text": "Zähler-Aktionen verwenden eine benannte Zahl (einen Zähler). Wählen Sie einen dieser Vorgänge. Der Zählername bleibt beim Wechsel des Vorgangs erhalten, und der aktuelle Wert bleibt bis zum Beenden der App erhalten."},
+              {"type": "list", "items": [
+                "Erhöhen: Addiert einen Betrag zum Zähler. Der Betrag kann negativ oder null sein. Der Startwert wird im Profil gespeichert und gilt für alle Zeilen mit demselben Namen.",
+                "Zurücksetzen: Setzt den Zähler auf seinen Startwert zurück.",
+                "Wert eingeben: Gibt den aktuellen Zählerwert unverändert ein (counter_text).",
+                "Dateizeile: Gibt eine Zeile aus einer Textdatei ein. Der Zähler bestimmt die Zeilennummer (file_line)."
               ]}
             ]
           },

@@ -177,10 +177,9 @@
               "text: Enters a text string.",
               "mouse_click: Clicks or drags.",
               "mouse_scroll: Scrolls the mouse wheel. You can invert the direction in Settings > Scroll direction (for example, when you use natural scrolling on a Mac).",
-              "file_line: Enters one line from a text file. A counter determines the line number.",
-              "counter_text: Types the counter value as it is.",
               "key_hold: Holds down or releases a key or mouse button. For example, hold shift while using arrow keys to select a range.",
-              "system: Changes how the Output Sequence advances without sending keys: loops, counters, Wait, Stop, Back, Rewind, and Call."
+              "system: Changes how the Output Sequence advances without sending keys: loops, Wait, Stop, Back, Rewind, and Call.",
+              "Counter: Increases or resets a named number, and types its value or a file line (Increase / Reset / Type value / File line; see “Counter Actions” below)."
             ]}]
           },
           {
@@ -189,11 +188,22 @@
               {"type": "p", "text": "Actions of type system change how the Output Sequence advances, such as repeating, waiting, or stopping, instead of sending keys. Choose from these operations."},
               {"type": "list", "items": [
                 "Loop: Repeats the rows between the start and end a specified number of times, or indefinitely. Loops can be nested up to 9 levels deep.",
-                "Counter / Reset counter: Changes a named number. The amount can be negative or zero; the start value is saved in the Profile and restored by reset. Used for file_line line numbers or counter_text input; current values are kept until the app exits.",
                 "Wait: Inserts a delay of the specified milliseconds between the previous and next rows.",
                 "Stop: Ends a continuous run at that point. It is skipped if nothing has been sent yet in that continuous run. It is also skipped in single-step runs.",
                 "Back / Rewind: Returns the target Trigger to its state before the previous run, or to the beginning.",
                 "Call: Runs another Trigger's Output Sequence from the same Trigger list."
+              ]}
+            ]
+          },
+          {
+            "id": "sequence.counter", "title": "Counter Actions",
+            "body": [
+              {"type": "p", "text": "Counter actions use a named number (a counter). Choose one of these operations. The counter name carries over when you switch operations, and its current value is kept until the app exits."},
+              {"type": "list", "items": [
+                "Increase: Adds an amount to the counter. The amount can be negative or zero. The start value is saved in the Profile and applies to all rows with the same name.",
+                "Reset: Returns the counter to its start value.",
+                "Type value: Types the counter's current value as it is (counter_text).",
+                "File line: Enters one line from a text file. The counter determines the line number (file_line)."
               ]}
             ]
           },
