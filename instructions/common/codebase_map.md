@@ -145,7 +145,9 @@ keyseq/presentation/
     dialogs/                   # ダイアログ群（計画07 項目2 で dialogs.py 1026 行から分割・1クラス1ファイル）
       __init__.py              # 公開面（明示列挙の再輸出のみ。tk / messagebox は持たない）
       action_dialog.py         # ActionDialog（+ キーキャプチャ）。mode = add / edit / edit_loop（phase 37）。種別ごとの表示 = `_sync_capture_ui` → `_sync_type_visibility` / `_sync_hotkey_controls` / `_sync_mouse_visibility`（grid_remove）・非表示の欄からのフォーカス移動 = `_focus_is_hidden_for_type`・初期フォーカス = `_initial_focus_widget`（phase 47）。key_hold のリピート設定の組み直し（phase 52）
-      action_control_fields.py # system / file_line の入力欄の組み立て・値の読み取り・検証（ActionDialog 専用の補助・再輸出しない・phase 37）
+      action_control_fields.py # 制御（system）の入力欄の組み立て・値の読み取り・検証（ActionDialog 専用の補助・再輸出しない・phase 37。カウンターの欄は phase 109 で action_counter_fields へ）
+      action_counter_fields.py # 種類「カウンター」（画面の上だけ・`counter_group`）の枠: 操作（増やす / リセット / 値を入力 / ファイルの行）・共有のカウンター名と開始値の入れ直し・`load` / `build_result`（保存は counter_inc / counter_reset / counter_text / file_line の今の形・ActionDialog 専用・再輸出しない・phase 109）
+      grid_visibility.py       # show_in_grid: grid の表示 / 非表示の切替（ActionDialog・action_control_fields・action_counter_fields で共用・再輸出しない・phase 109 提案書 37）
       coordinate_capture_hint.py # coordinate_capture_hint: 座標の取得の説明の行（FixedHint）を作る（mouse_click・ドラッグ・mouse_scroll・key_hold で共用・phase 103）
       preset_manager.py        # PresetManagerDialog + format_preset_manager_source_labels（純関数）
       preset_dialog.py         # PresetDialog（プリセットの追加・編集）

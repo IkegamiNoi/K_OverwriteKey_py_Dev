@@ -118,6 +118,7 @@
 | 106_mac_input_source_switch | [106_mac_input_source_switch.md](decisions_archive/106_mac_input_source_switch.md) | macOS の記録中の入力ソースの切替でアプリごと落ちないようにする（2026-12-17 完了・**infrastructure と main.py・スキーマ不変・暫定 76**・idea_92）。切替をメインキューへ Python を挟まずに渡し、終了時は `mainloop` の後に戻す。残件 = Windows の全体テスト・編集の窓の間の Cmd+Q（idea_93） |
 | 107_mac_command_key_in_capture | [107_mac_command_key_in_capture.md](decisions_archive/107_mac_command_key_in_capture.md) | macOS のキーの記録中の Command 付きのキー（2026-12-18 完了・**暫定仕様先行モード**・暫定 77）。グリッドの編集の窓の Cmd+Q を終了の要求に・Command 付きのキーを記録しない・記録用のフックは Command 付きを通す（ホットキーだけ受け取る）・ホットキーの記録中は OS からの終了の要求を捨てる。refactor_check: 不要 |
 | 108_grid_editor_add_and_mac_select | [108_grid_editor_add_and_mac_select.md](decisions_archive/108_grid_editor_add_and_mac_select.md) | カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示（2026-12-18 完了・**直接改訂モード**・ユーザー要望）。追加の画面の新規の行に「カーソルグリッドを編集…」・macOS の操作パネルのキーのボタンは Label・形を grid へ写す処理を domain の `apply_grid_shapes` へ。refactor_check: 推奨 → 提案書 36 を task_03b で実施 |
+| 109_counter_action_group | [109_counter_action_group.md](decisions_archive/109_counter_action_group.md) | カウンターのアクションを種類「カウンター」にまとめる（2026-12-18 完了・**暫定仕様先行**・暫定 78・idea_94）。画面の上だけの種類 `counter_group` で 増やす / リセット / 値を入力 / ファイルの行 を選ぶ・制御からカウンターを外す・保存の形は不変・ヘルプに `sequence.counter`。refactor_check: 推奨 → 提案書 37 を task_03b で実施 |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -703,20 +704,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-## 2026-12-18〜 (phase 109: カウンターのアクションを種類「カウンター」にまとめる・暫定 78)
-
-### 【起票時】暫定仕様先行モード・暫定 78 v0.4 を確定（2026-12-18・ユーザー確定）
-- 操作名は「値を入力」（一度「表示」としたが、値を文字で入力する動作なので戻した）。英 Type value / 独 Wert eingeben。
-- 枠 1 つ・カウンター名を共有 / 未知の op は候補の先頭 / 隠れた欄からのフォーカスは移す（**正本を実装に合わせる**・正本の記述と実装が食い違っていた）。
-- Codex 敵対的レビュー（needs-attention 2 件）: 開始値は名前に属し名前を変えたら入れ直す / 制御の操作は候補にあれば往復でも残す（いずれも推奨案を採用）。
-
-### 【task_01】ダイアログに種類「カウンター」を置く = 完了（2026-12-18・reviewer 採用）
-- 実装 = codex-delegating-implementer（Sol medium）。**サブエージェント 2 体が起動**（rollout の `thread_source: subagent` で実測。ただし `model` は gpt-6.1-sol と記録され、自己申告の Luna とは食い違う）。
-- 画面上の識別子は `counter_group`（保存値の照合に使わない）。カウンターの欄は `action_counter_fields.py`（新規 242 行）へ移し、`action_control_fields.py` は 447 → 284 行。
-- verifier: compileall OK / tests_ui 5 モジュール 84 OK / tests 2665 OK（skip 36）。
-- reviewer の参考 3 点（採らず）: テストが種類を内部識別子で選ぶ・未知の op の既定は edit だけ検査・`_operation_code` の未知のラベルの倒し先（readonly で実害なし）。
-
-### 【task_02】ヘルプ 3 言語 = 完了（2026-12-18・reviewer 採用）
-- 実装 = codex-implementer（Luna high）。`sequence.actions` にカウンターの 1 行・`sequence.system` からカウンターを抜く・**新しい項目 `sequence.counter`（`sequence.system` の直後）を main の判断で追加**（暫定 78 §6 は「2 項目を直す」まで。説明の移し先として reviewer も採用）。
-- verifier: test_help_content + test_i18n 44 OK / tests 2665 OK（skip 36）。

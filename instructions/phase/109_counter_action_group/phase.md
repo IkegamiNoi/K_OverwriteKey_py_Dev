@@ -53,6 +53,7 @@
 - task_01: ダイアログに種類「カウンター」と操作を置き、制御の操作からカウンターを外す（暫定 78 §3〜§6 の文言・§5 の復元・フォーカス・既存テストの期待値。ヘルプは含まない。Mac の実機目視〔ja / en / de でダイアログの高さ・欄の幅〕はユーザー）
 - task_02: ヘルプ 3 言語の `sequence.actions` / `sequence.system` を直す（暫定 78 §6）
 - task_03: 正本反映・フェーズの締め（暫定 78 §11 を正本へ昇格〔`features.md` §4.6・`ui_terms.md`・`codebase_map.md`〕・暫定 78 の凍結・`decisions_archive/109_counter_action_group.md`・`current.md`・idea_94 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。Windows の目視と全体テストは残件に書く）
+- task_03b_refactor_counter_action_group: 提案書 37（`ActionCounterFields.__init__` の分割・`_show` の集約・保存値の種類の判定の集約・挙動不変。task_03 の /refactor_check の推奨をユーザーが承認 2026-12-18。task_03 の締めの前に行う）
 
 ## レビュー方針
 

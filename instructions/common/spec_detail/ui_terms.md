@@ -72,10 +72,12 @@
 | `mouse_scroll` | マウスのスクロール | Mouse scroll |
 | `key_hold` | 押下・解放 | Press / Release |
 | `system` | 制御 | Control |
-| `file_line` | ファイルの行 | File line |
-| `counter_text` | カウンターの値を入力 | Type counter value |
+| `counter_group`（画面の上だけ・phase 109） | カウンター | Counter |
 
-制御（`system`）の操作のうちカウンターの 2 つ（phase 76 で改称）: `counter_inc` = カウンター / Counter（旧「カウンター +1」）・`counter_reset` = カウンターリセット / Reset counter（旧「カウンターを0に」）。カウンターの行の欄は「増やす量」/ Amount・「開始値」/ Start value（`features.md` §4.6「出力シーケンスの編集」）。
+`counter_group` は画面の上だけの識別子で、保存しない（カウンターの行の保存値は下の 4 つの内部名のまま）。
+
+**カウンター**の操作（phase 109・暫定 78。保存値は変えない）: `counter_inc` = 増やす / Increase・`counter_reset` = リセット / Reset・`counter_text` = 値を入力 / Type value・`file_line` = ファイルの行 / File line。枠の題は「カウンター設定」/ Counter settings。
+`file_line` / `counter_text` は種類の候補に出さない（phase 109 まではそれぞれ種類「ファイルの行」「カウンターの値を入力」/ Type counter value。`counter_inc` / `counter_reset` は制御の操作「カウンター」「カウンターリセット」〔phase 76 で「カウンター +1」「カウンターを0に」から改称〕だった）。カウンターの行の欄は「増やす量」/ Amount・「開始値」/ Start value（`features.md` §4.6「出力シーケンスの編集」）。
 
 #### 用語の細則
 

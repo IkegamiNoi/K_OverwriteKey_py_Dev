@@ -621,8 +621,8 @@ hotkey の検証エラー・`x` / `y` 不正（§5.11.2）・`to_x` / `to_y` 不
 |---|---|---|
 | `loop_start` | `count` / `infinite` | ループの始まり。`count` = 周回数（1 以上の整数）/ `infinite` = true で無限 |
 | `loop_end` | — | ループの終わり（始まりとの対応は括弧の対応で決める。ID は持たない） |
-| `counter_inc` | `counter` / `amount`（任意・phase 76） | カウンター `counter` に `amount` を足す（既定 1・負は減らす・0 は値を変えない〔反映すると「値が入った」扱いになり、以後の開始値の変更には追従しない・`features.md` §4.2.3〕）。表示名「カウンター」 |
-| `counter_reset` | `counter` | カウンター `counter` を**開始値**（§5.3 `counter_starts`・無ければ 0）にする（phase 76 で「0 にする」から改訂。開始値の無い名前は従来どおり 0）。表示名「カウンターリセット」 |
+| `counter_inc` | `counter` / `amount`（任意・phase 76） | カウンター `counter` に `amount` を足す（既定 1・負は減らす・0 は値を変えない〔反映すると「値が入った」扱いになり、以後の開始値の変更には追従しない・`features.md` §4.2.3〕）。表示名は種類「カウンター」の操作「増やす」（phase 109・`ui_terms.md`） |
+| `counter_reset` | `counter` | カウンター `counter` を**開始値**（§5.3 `counter_starts`・無ければ 0）にする（phase 76 で「0 にする」から改訂。開始値の無い名前は従来どおり 0）。表示名は種類「カウンター」の操作「リセット」（phase 109・`ui_terms.md`） |
 | `wait` | `ms` | `ms` ミリ秒（1 以上の整数）待つ |
 | `back` / `rewind` | `target`（任意・phase 46） | `target`（トリガーキー・1 つ）があれば同じトリガー一覧のそのトリガーを、無ければ一覧で選ばれているトリガー（使えなければ直前のトリガー・phase 50）を 1 段戻す / 先頭へ（`features.md` §4.2.6・出力シーケンスにそれ 1 つだけで登録する） |
 | `stop` | — | 連続実行の区切り（phase 39・`features.md` §4.2.8）。他の行と混ぜてよい |
@@ -731,14 +731,14 @@ hotkey の検証エラー・`x` / `y` 不正（§5.11.2）・`to_x` / `to_y` 不
 * 一覧の書式は `[scroll] 下3` / `[scroll] 右60（生）` / `[scroll] 下3 (100, 200)`（不正な行は `[scroll] <direction>`・行頭の印は全言語共通・phase 72）。`features.md` §4.6「一覧の表示形式」
 * 旧版アプリは `mouse_scroll` を未知の種類として読み、実行時にエラー通知する（§5.11.1・受容）
 
-#### 5.11.11 counter_text（カウンターの値を入力・phase 76）
+#### 5.11.11 counter_text（カウンターの値を入力・phase 76。画面では種類「カウンター」の操作「値を入力」・phase 109）
 
 | キー | 型 | 意味 |
 |---|---|---|
 | `counter` | str | 入力するカウンター名（大文字小文字を区別・trim のみ） |
 | `label` | str | 一覧表示用 |
 
-* 例: `{"type": "counter_text", "counter": "n", "label": ""}`。種類の表示名は「カウンターの値を入力」/ 英語「Type counter value」（`ui_terms.md`）
+* 例: `{"type": "counter_text", "counter": "n", "label": ""}`。表示名は種類「カウンター」の操作「値を入力」/ 英語「Type value」（phase 109 まで種類「カウンターの値を入力」・`ui_terms.md`）
 * **通常アクション**（入力を送る・1 押下 1 ステップを消費・停止の行の読み飛ばしの判定で「送った」に数える・呼び出し先の中でも同じ。`features.md` §4.2）
 * 送る文字列 = **実行時点のカウンターの実効値**（`features.md` §4.2.3「カウンター」）を 10 進の文字列にしたもの（`5` / `-3` / `0`）。**書式指定はしない**（ゼロ埋め等なし）。
   **text と同じ経路・send guard**。file_line と違い読込の保留を経ない

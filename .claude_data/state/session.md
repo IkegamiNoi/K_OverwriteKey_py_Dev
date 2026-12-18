@@ -4,31 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-18T23:10:00
-phase: instructions/phase/109_counter_action_group（task_01・task_02 完了・task_03 未着手）。次採番 = phase 110 / 暫定 79 / decisions 110 / 提案書 37 / idea 95
-直前の完了フェーズ = **phase 108**（2026-12-18・`decisions_archive/108_grid_editor_add_and_mac_select.md`）
+last_updated: 2026-12-19T00:30:00
+phase: なし（phase 109 完了・次フェーズ未定）。次採番 = phase 110 / 暫定 79 / decisions 110 / 提案書 38 / idea 96
+直前の完了フェーズ = **phase 109**（カウンターのアクションを種類「カウンター」にまとめる・2026-12-18・`decisions_archive/109_counter_action_group.md`）
 last_commit_location: worktree `claude/hopeful-mendeleev-04db2d`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 109 task_02 完了（reviewer 採用）。次は task_03（正本反映・締め）
-mode: implementing
+focus: なし（phase 109 を完了。次フェーズはユーザーに確認する）
+mode: idle
 
 ## last_action
-ts: 2026-12-18T23:10:00
+ts: 2026-12-19T00:30:00
 who: main
 summary: |
-  task_02 完了: ヘルプ 3 言語（sequence.actions にカウンターの行・sequence.system からカウンターを抜く・新項目 sequence.counter）。codex-implementer → verifier pass → reviewer 採用。
-result_files: keyseq/presentation/help/content/help_{ja,en,de}.json / tasks/task_02_help_counter_actions.md
-verified: test_help_content + test_i18n 44 OK / tests 2665 OK（skip 36）
+  phase 109 を締めた（task_03 = 正本反映〔features.md §4.6・ui_terms・data_schema の表示名・codebase_map〕・暫定 78 凍結・idea_94 完了 / refactor_check = 推奨 → 提案書 37 を task_03b で実施 / deep-reviewer 修正して採用 → 反映 / Codex 敵対的 high は phase 72 からの既存 → idea_95）。
+verified: compileall OK / tests 2665 OK（skip 36）/ tests_ui 5 モジュール 84 OK。Mac の目視・Windows は未
 
 ## next_action
-- Mac の実機目視（ja / en / de でダイアログの高さ・欄の幅・操作の切替・ヘルプの「カウンターのアクション」）をユーザーへ依頼。
-- `/task_new` で task_03（正本反映・締め: 暫定 78 §11 を features.md §4.6 / ui_terms.md / codebase_map.md へ・暫定 78 凍結・decisions_archive/109・current.md・idea_94 を INDEX_done へ・/refactor_check・/save_state → /save_handoff）を起票。
-- phase 104〜108 の main への取り込み・push と Windows の全体テスト・目視はユーザー（`decisions_archive/105`〜`108`「残件」）。
+- Mac の実機目視（ja / en / de でダイアログの種類「カウンター」・欄の幅・操作の切替・ヘルプの「カウンターのアクション」）をユーザーへ依頼。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜109 の分）。取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/109`「残件」）。
+- 次フェーズの候補は `instructions/phase/current.md`。
 
 ## blockers
 - なし
 
 ## resume_hints
-- 主な実装先は `keyseq/presentation/dialogs/action_dialog.py`・`action_control_fields.py`（447 行・カウンターの枠は新しい補助ファイルへ）・locales 3 言語・help 3 言語（暫定 78 §11）。
+- なし

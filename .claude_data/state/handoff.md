@@ -3,12 +3,13 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 108（カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示）まで完了。アクティブなフェーズなし。
+phase 109（カウンターのアクションを種類「カウンター」にまとめる）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
+- Mac の実機目視（ja / en / de でダイアログの種類「カウンター」とヘルプの「カウンターのアクション」）をユーザーへ依頼。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜108 の分）。
-- 取り込みの後、Windows で全体テストと目視（`.claude_data/state/decisions_archive/105`〜`108`「残件」）。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜109 の分）。
+- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/109`「残件」）。
 
 ## blockers
 - なし
