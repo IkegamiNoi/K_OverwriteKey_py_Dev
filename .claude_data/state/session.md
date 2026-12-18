@@ -4,30 +4,32 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-18T19:00:00
-phase: なし（phase 108 完了・次フェーズ未定）。次採番 = phase 109 / 暫定 78 / decisions 109 / 提案書 37 / idea 95
-直前の完了フェーズ = **phase 108**（カーソルグリッド編集の追加の画面からの入口と Mac での選択の表示・2026-12-18・`decisions_archive/108_grid_editor_add_and_mac_select.md`）
-last_commit_location: worktree `claude/busy-mendel-870a5b`。push はユーザー
+last_updated: 2026-12-18T21:30:00
+phase: instructions/phase/109_counter_action_group（起票済・task_01 未着手）。次採番 = phase 110 / 暫定 79 / decisions 110 / 提案書 37 / idea 95
+直前の完了フェーズ = **phase 108**（2026-12-18・`decisions_archive/108_grid_editor_add_and_mac_select.md`）
+last_commit_location: worktree `claude/hopeful-mendeleev-04db2d`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: なし（phase 108 を完了。次フェーズはユーザーに確認する）
-mode: idle
+focus: phase 109（暫定 78 v0.4 確定済）を起票。次は task_01 の定義の起票と実装の委任
+mode: implementing
 
 ## last_action
-ts: 2026-12-18T19:00:00
+ts: 2026-12-18T21:00:00
 who: main
 summary: |
-  phase 108 を締めた（task_03 = §4.7「編集の窓」・ヘルプ 3 言語・codebase_map / refactor_check = 推奨 → 提案書 36 を task_03b で実施・reviewer いずれも採用）。
-verified: compileall OK / tests 2665 OK（skip 36）/ tests_ui（grid_editor_window 54・pointer_focus 9・keymap_switch_batch_dialog 16・task06 47・teardown 10・modal_wait_guard 4）OK / Mac の目視 OK。Windows は未実行
+  idea_94 を起票・コミット。暫定 78 を起票（v0.1 → deep-reviewer「修正して採用」→ v0.2 → §8 の 5 点をユーザー確定 → v0.3 → Codex 敵対的レビュー needs-attention 2 件をユーザー採否 → v0.4）。
+  ユーザー判断: 操作名は「値を入力」（英 Type value / 独 Wert eingeben）・枠 1 つでカウンター名共有・未知の op は候補の先頭・フォーカスの移しは正本を実装に合わせる・開始値は名前に属す・制御の操作は往復で残す。
+  history/README・current.md の次採番・backlog/INDEX（idea_94 = 着手）を更新。ユーザー確定後に phase 109 を起票（reviewer 整合チェック = 採用・軽微 2 件を反映）。
+result_files: instructions/history/78_counter_action_group.md / instructions/history/README.md / instructions/phase/current.md / instructions/backlog/INDEX.md / instructions/backlog/idea_94_counter_action_group.md
+verified: 文書のみ（コード変更なし）
 
 ## next_action
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜108 の分）。
-- 取り込みの後、Windows で全体テストと目視（`decisions_archive/105`〜`108`「残件」）。
-- 次フェーズの候補は `instructions/phase/current.md`。
+- `/task_new` で `instructions/phase/109_counter_action_group/tasks/task_01_*.md` を起票し、`codex-delegating-implementer` へ委任（本体 5 ファイル以上・既存テストの期待値の変更あり）。
+- phase 104〜108 の main への取り込み・push と Windows の全体テスト・目視はユーザー（`decisions_archive/105`〜`108`「残件」）。
 
 ## blockers
 - なし
 
 ## resume_hints
-- なし
+- 主な実装先は `keyseq/presentation/dialogs/action_dialog.py`・`action_control_fields.py`（447 行・カウンターの枠は新しい補助ファイルへ）・locales 3 言語・help 3 言語（暫定 78 §11）。
