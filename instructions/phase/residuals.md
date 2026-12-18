@@ -3,6 +3,7 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 110 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）
 - phase 109 = Mac の実機目視（3 言語でダイアログの種類「カウンター」とヘルプ）・Windows の目視と全体テスト（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）・[idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)
 - phase 104〜108 = Windows での全体テストと記号キーの記録の目視・再起動 / システム終了の実機・操作パネルの見た目と追加の画面のボタンの位置（`decisions_archive/104`〜`108`「残件」）
 - phase 103 = 訳の質（読める人の確認）・QWERTZ 配列（[idea_56](../backlog/idea_56_more_ui_languages.md)）

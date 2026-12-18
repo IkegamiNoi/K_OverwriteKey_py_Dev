@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 111](111_unknown_action_round_trip/phase.md)**（2026-12-18 起票・直接改訂モード・起票元 [idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)・番号対応 phase 111 / 暫定なし / decisions 111）。知らない種類のアクションの行を OK したとき、値・ラベルの欄ごとに、変えていなければ元の値を残す（ユーザー確定 2026-12-18「欄ごとの方針」）。
-- 直近の一連の作業の領域（phase 110）= ヘルプの「ライセンス」のサブメニューと 2 つの窓（`keyseq/presentation/help/license_window.py`・メニュー・App の配線・文言・配布物の README）。残件 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）。
+- **アクティブなフェーズ = なし**（phase 111 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 111）= アクションの編集ダイアログで、知らない種類の行を OK したときの保存（`keyseq/presentation/dialogs/action_dialog.py` の `on_ok`・正本 `features.md` §4.6 の 922 行）。残件 = Windows での全体テスト・Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）。
   **次採番 = phase 112 / 暫定 80 / decisions 112 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
-  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜108 の Windows の残件もここ）。
-- 直前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。
+  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜110 の Windows の残件もここ）。
+- 直前の完了フェーズ = [phase 111](111_unknown_action_round_trip/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)・refactor_check 不要）。
+- その前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 109](109_counter_action_group/phase.md)（2026-12-18・暫定 [78](../history/78_counter_action_group.md)・判断は [decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)・refactor_check = 提案書 37 を実施）。
-- その前の完了フェーズ = [phase 108](108_grid_editor_add_and_mac_select/phase.md)（2026-12-18・判断は [decisions_archive/108](../../.claude_data/state/decisions_archive/108_grid_editor_add_and_mac_select.md)・refactor_check = 提案書 36 を実施）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。
