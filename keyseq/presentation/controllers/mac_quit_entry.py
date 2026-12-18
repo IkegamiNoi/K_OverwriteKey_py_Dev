@@ -4,6 +4,7 @@ import logging
 from collections.abc import Callable
 
 from keyseq.presentation import modal
+from keyseq.presentation import key_capture_ime
 from keyseq.presentation.tk_platform import is_aqua
 
 
@@ -13,7 +14,8 @@ def make_mac_quit_handler(app, entry: Callable[..., None]) -> Callable[..., None
             if not modal.window_alive(app):
                 return
             if (app.quit_flow.in_progress or app._closing
-                    or modal.message_box_open() or modal.file_dialog_open()):
+                    or modal.message_box_open() or modal.file_dialog_open()
+                    or key_capture_ime.capture_accepts_command()):
                 return
             entry()
         except Exception:

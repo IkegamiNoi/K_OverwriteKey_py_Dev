@@ -10,7 +10,7 @@ macOS でカーソルグリッドの編集の窓を開いている間も Cmd+Q �
 **対象レイヤ = presentation と infrastructure（macOS のイベントタップ）。JSON スキーマ・domain / application は変えない。Windows の挙動は不変。**
 
 - 起票元: [idea_93](../../backlog/idea_93_mac_cmd_q_blocked_in_grid_editor.md)（着手はユーザー 2026-12-17）。
-- 主入力（暫定仕様）: [77_mac_command_key_in_capture.md](../../history/77_mac_command_key_in_capture.md)（v0.4・ユーザー確定済）。
+- 主入力（暫定仕様）: [77_mac_command_key_in_capture.md](../../history/77_mac_command_key_in_capture.md)（v0.5・ユーザー確定済）。
 - モード: **暫定仕様先行モード**。番号対応: phase 107 / 暫定 77 / decisions 107。
 
 ## 確定（ユーザー 2026-12-17）
@@ -40,6 +40,7 @@ macOS でカーソルグリッドの編集の窓を開いている間も Cmd+Q �
 
 - task_01: 実装の前提の実測（§5「最初に実測すること」）と、結果による §3.1 の止め方の確定。本体は変えない
 - task_02: 本体とテスト（§3.1・§3.2）
+- task_02b: ホットキーの記録中の OS からの終了の要求を捨てる（§3.3・task_03 の目視の後のユーザーの決定 2026-12-18）
 - task_03: Mac の実機目視（§5 の 1〜5・目視はユーザー）と結果の記録。ホットキーの記録中の Cmd+Q をこのフェーズで直すか分けるかをユーザーが決め、暫定 77 §2・§3（直すとき）か §6（分けるとき）へ書く
 - task_04: 正本反映・フェーズの締め（§7・暫定 77 の凍結・`decisions_archive/107`・`current.md`・idea_93 の行を `backlog/INDEX_done.md` へ移す・`/refactor_check`・`/save_state` → `/save_handoff`）
 

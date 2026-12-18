@@ -157,3 +157,18 @@ class MacQuitEntryTests(unittest.TestCase):
         self.app.menu_commands.defer_quit(ordinary)()
         self._pump_until(lambda: ordinary.called)
         ordinary.assert_called_once_with()
+
+    def test_rejects_quit_while_capture_accepts_command(self):
+        accepts_command = self._patch(
+            "keyseq.presentation.controllers.mac_quit_entry.key_capture_ime.capture_accepts_command",
+            return_value=True,
+        )
+        entry = Mock()
+        handler = make_mac_quit_handler(self.app, entry)
+
+        handler()
+        entry.assert_not_called()
+
+        accepts_command.return_value = False
+        handler()
+        entry.assert_called_once_with()

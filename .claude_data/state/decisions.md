@@ -709,4 +709,6 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
   reviewer = 修正して採用。「フック経由では残ったリピートが記録される」は **除外**（通したキーは離しまで `_passing_through` に残り Tk へ通る）。
 - 【task_02】実装 = codex-delegating-implementer（本体 7・テスト 6 ファイル。目安の試行: Luna の子 2 体が起動したことを rollout で確認）。reviewer = **採用**（必須の修正なし）。
   verifier（Mac）= compile / tests 2661・skip 36・失敗 0 / tests_ui 4 本（49・10・15・8）/ smoke とも pass。単独実行の失敗 1 件は変更前でも同じ（`pitfalls/test_baseline.md`）。
-- 【未決】ホットキーの記録中の Cmd+Q（終了の要求が先に出る）を、このフェーズで直すか分けるか。
+- 【task_03 の目視・2026-12-18】開発実行・.app とも M1〜M4 は期待どおり。画面の切替の一覧を開いている間の Cmd+Q は効かない → ユーザー判断で **受容**（暫定 77 §2）。
+  M5 = ホットキーの記録中の Cmd+Q は 1 回目は記録されたが、やり直すと開発実行・.app とも終了の流れへ進んだ（理由は不明）→ ユーザー判断で **このフェーズで直す**（暫定 77 v0.5 §3.3・task_02b）。
+- 【task_02b】記録中の入口が Command 付きを受け取る間は `::tk::mac::Quit` を捨てる（受容 = その間は Dock の「終了」・ログアウトも捨てる）。実装 = codex-implementer。reviewer = **採用**。verifier = test_mac_quit_entry 9・tests 2661（skip 36）・smoke pass。
