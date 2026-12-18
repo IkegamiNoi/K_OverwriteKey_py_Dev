@@ -705,3 +705,14 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
+
+## 2026-12-18〜 (phase 111: 知らない種類のアクションの行を、変えていない欄は元のまま保存し直す・idea_95)
+
+### 【起票】欄ごとに「変えていなければ元の値を残す」（2026-12-18・ユーザー判断「欄ごとの方針で起票」）
+- 値・ラベルの欄ごとに、OK 時の欄の文字が開いたときと同じなら元の dict の値をそのまま残す（キーの有無・型・空白）。変えた欄だけ従来どおり写す（ラベルは strip）。
+- 不採用: 両方とも変えていないときだけ元の dict を返す案（片方を変えるともう片方も変わるため）。
+- 直接改訂モード（正本 `features.md` §4.6 の 1 文を task_01 で先に改訂）。
+
+### 【task_01・task_02 完了】reviewer 採用（2026-12-18）
+- task_01: 正本 `features.md:922` を欄ごとの扱いへ改訂。task_02: `codex-implementer`（Luna high）が `action_dialog.py` と往復テスト 4 件を実装。
+- verifier: compileall OK / tests_ui.test_action_dialog_labels 12 OK / test_action_dialog_control 51 OK / test_internal_value_codes 6 OK。

@@ -47,6 +47,8 @@ class ActionDialog(tk.Toplevel):
         self.mode = mode
         self._initial_action = dict(initial or {})
         self._unknown_type: str | None = None
+        self._initial_value_text = ""
+        self._initial_label_text = ""
         self.append_to_end = True
         self.title(title)
         self.resizable(False, False)
@@ -205,6 +207,8 @@ class ActionDialog(tk.Toplevel):
             self.type_var.set(initial_type if self._unknown_type is not None else self._type_labels[initial_type])
             self.value_var.set(initial.get("value") or "")
             self.action_label_var.set(initial.get("label") or "")
+            self._initial_value_text = self.value_var.get()
+            self._initial_label_text = self.action_label_var.get()
             self.control_fields.load(initial)
             self.counter_fields.load(initial)
             # mouse_click の初期値
@@ -257,9 +261,9 @@ class ActionDialog(tk.Toplevel):
         if t not in ("hotkey", "text", "mouse_click", "mouse_scroll", "key_hold"):
             if t == self._initial_action.get("type"):
                 result = dict(self._initial_action)
-                if "value" in result or v:
+                if self.value_var.get() != self._initial_value_text and ("value" in result or v):
                     result["value"] = v
-                if "label" in result or label:
+                if self.action_label_var.get() != self._initial_label_text and ("label" in result or label):
                     result["label"] = label
                 self.parent._dialog_result = result
                 if self.mode == "add": self.append_to_end = bool(self.append_to_end_var.get())

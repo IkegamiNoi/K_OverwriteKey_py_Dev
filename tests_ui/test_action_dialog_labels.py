@@ -167,3 +167,48 @@ class ActionDialogLabelsTest(unittest.TestCase):
                     action.update(drag=True, to_x=30, to_y=40)
                     self.assertEqual(format_action_list_item(0, action),
                                      f"01. [click] (10, 20)→(30, 40) {label} 1000px/s")
+
+    def test_unknown_type_unchanged_fields_preserve_original_dict(self) -> None:
+        cases = (
+            {"type": "future_type", "value": 5, "label": "  memo  ", "extra": [1]},
+            {"type": "future_type", "value": None, "label": ""},
+            {"type": "future_type", "value": 0},
+            {"type": "future_type", "label": " x "},
+        )
+        for lang in ("ja", "en"):
+            for initial in cases:
+                with self.subTest(lang=lang, initial=initial), self.language(lang):
+                    dialog = self.make_dialog(initial)
+                    dialog.on_ok()
+                    self.assertEqual(self.root._dialog_result, initial)
+
+    def test_unknown_type_label_edit_preserves_original_value(self) -> None:
+        for lang in ("ja", "en"):
+            with self.subTest(lang=lang), self.language(lang):
+                initial = {"type": "future_type", "value": 5, "label": "  memo  "}
+                dialog = self.make_dialog(initial)
+                dialog.action_label_var.set("  new  ")
+                dialog.on_ok()
+                self.assertEqual(self.root._dialog_result,
+                                 {"type": "future_type", "value": 5, "label": "new"})
+
+    def test_unknown_type_value_edit_preserves_original_label(self) -> None:
+        for lang in ("ja", "en"):
+            with self.subTest(lang=lang), self.language(lang):
+                initial = {"type": "future_type", "value": 5, "label": "  memo  "}
+                dialog = self.make_dialog(initial)
+                dialog.value_var.set("abc")
+                dialog.on_ok()
+                self.assertEqual(self.root._dialog_result,
+                                 {"type": "future_type", "value": "abc", "label": "  memo  "})
+
+    def test_unknown_type_empty_value_changed_and_restored_does_not_add_key(self) -> None:
+        for lang in ("ja", "en"):
+            with self.subTest(lang=lang), self.language(lang):
+                initial = {"type": "future_type"}
+                dialog = self.make_dialog(initial)
+                dialog.value_var.set("a")
+                dialog.value_var.set("")
+                dialog.on_ok()
+                self.assertEqual(self.root._dialog_result, initial)
+                self.assertNotIn("value", self.root._dialog_result)
