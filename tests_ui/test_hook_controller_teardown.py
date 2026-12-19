@@ -283,6 +283,7 @@ class HookControllerTeardownTest(unittest.TestCase):
                 self.hook.suspend_hook_for_dialog(window)
             stop.assert_called_once_with(reset_custom_input_mode=False)
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertTrue(self.hook.hook_active)
         self.assertFalse(self.hook.hook_was_active_before_dialog)
         self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
         with patch.object(self.hook, "resume_hook_after_dialog") as resume:
@@ -300,3 +301,21 @@ class HookControllerTeardownTest(unittest.TestCase):
             stop.assert_not_called()
         self.app.hook_coordinator.stop.assert_called_once_with()
         self.assertEqual(self.hook.get_hook_pause_count(), 2)
+
+    def test_failed_suspend_after_partial_stop_keeps_hook_stopped(self):
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+        self.hook.hook_active = True
+
+        def stop_then_fail(*, reset_custom_input_mode):
+            self.hook.hook_active = False
+            raise RuntimeError("stop failed after stopping")
+
+        with patch.object(self.hook, "stop_hook", side_effect=stop_then_fail) as stop:
+            with self.assertRaisesRegex(RuntimeError, "stop failed after stopping"):
+                self.hook.suspend_hook_for_dialog()
+
+        stop.assert_called_once_with(reset_custom_input_mode=False)
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertFalse(self.hook.hook_active)
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")

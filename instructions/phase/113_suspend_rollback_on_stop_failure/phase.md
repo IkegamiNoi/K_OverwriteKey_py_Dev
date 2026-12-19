@@ -53,6 +53,7 @@
 
 - task_01: 正本 `key_input.md` §7.2 に「停止要求の取得に失敗したら巻き戻す」を足し、終了の流れの項（41 行）の「一時停止の途中で例外が出ても、流れが持った 1 つとして外す」を「一時停止に成功したときだけ流れが 1 つ持つ。失敗したら何も持たず、中止しても外さない」の趣旨へ書き換える（メインセッション・実装の前）
 - task_02: `hook_controller.py`・`key_capture.py`・`keyboard_window.py` の失敗時の巻き戻しとテスト（既存の期待値の変更を含むため `codex-delegating-implementer`）
+- task_02b: ヘルプの絞り込み欄で一時停止が失敗したら欄からフォーカスを外す・巻き戻しの同期の例外をログに残す・テスト 2 件（完了判定レビューの指摘・ユーザー判断 2026-12-19・`codex-implementer`）
 - task_03: 締め（全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/113_suspend_rollback_on_stop_failure.md`・`decisions.md`「アーカイブ索引」・`current.md`・idea_97 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。Windows の全体テストは残件）
 
 ## レビュー方針

@@ -100,7 +100,15 @@ class HelpWindow(tk.Toplevel):
 
     def _on_filter_focus_in(self, _event: tk.Event) -> None:
         if not self._filter_hook_suspended:
-            self._suspend_hook()
+            try:
+                self._suspend_hook()
+            except Exception:
+                try:
+                    self.focus_set()
+                except tk.TclError:
+                    # 壊れかけの窓ではフォーカスを移せない。元の例外を優先して上へ送る。
+                    pass
+                raise
             self._filter_hook_suspended = True
 
     def _on_filter_focus_out(self, _event: tk.Event) -> None:

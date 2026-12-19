@@ -78,7 +78,9 @@ class HookController:
                     try:
                         self.sync_hook_toggle_buttons()
                     except Exception:
-                        pass
+                        logging.getLogger(__name__).exception(
+                            "Could not sync hook buttons after failed suspend"
+                        )
                     raise
             else:
                 self.sync_hook_toggle_buttons()

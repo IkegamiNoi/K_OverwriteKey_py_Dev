@@ -910,3 +910,28 @@ class HelpWindowTest(unittest.TestCase):
         finally:
             self.app.third_party_license.close()
 
+    def test_filter_focus_failure_moves_focus_to_help_window(self) -> None:
+        self.app.report_callback_exception = Mock()
+        resume = Mock()
+        window = self._open()
+        with patch.object(
+            self.app.hook, "suspend_hook_for_dialog", side_effect=RuntimeError("stop failed")
+        ), patch.object(
+            self.app.hook, "resume_hook_after_dialog", side_effect=resume
+        ), patch.object(window, "focus_set", wraps=window.focus_set) as focus_set:
+            window.filter_entry.focus_force()
+            self.app.update()
+
+            self.app.report_callback_exception.assert_called_once()
+            focus_set.assert_called_once()
+            self.assertIsNot(window.focus_get(), window.filter_entry)
+            self.assertEqual(self.app.hook.get_hook_pause_count(), 0)
+            self.assertFalse(window._filter_hook_suspended)
+
+            focus_out_seen = Mock()
+            window.filter_entry.bind("<FocusOut>", focus_out_seen, add="+")
+            window.filter_entry.event_generate("<FocusOut>")
+            self.app.update()
+            focus_out_seen.assert_called_once()
+            resume.assert_not_called()
+
