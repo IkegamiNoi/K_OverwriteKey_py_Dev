@@ -53,6 +53,7 @@
 ## タスク
 
 - task_01: 実装とテスト（暫定 80 §3〜§5・§7。未解消の集合・確認・通知の出し直し・データ全体の置き換えでの消去・文言 3 言語）。実装エージェントは着手時に `agent_selection.md` の量の目安で選ぶ
+- task_01b: 完了判定のレビュー（deep-reviewer・Codex 敵対的）でユーザーが直すと決めた A〜C・E（共有トリガーセットの識別・保存ごとの刈り取り・出し直す通知・既定の assert）。D は正本 §5.8.6 の改訂（メイン）。`codex-implementer`
 - task_02: 締め（正本反映: 暫定 80 を `5_08_06_dependency_index.md`・`features.md`・必要なら `ui_terms.md` へ昇格し凍結・全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/115_implicit_save_deferred_parent_confirm.md`・`decisions.md`「アーカイブ索引」・`current.md`・`history/README.md`・idea_82 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。実機の目視〔Windows / macOS: 確認の既定が「やめる」で Enter・×・Esc のどれでも中止される〕はユーザーが行い結果を報告する。`data_schema.md:244`〔キーボード配列の変更の前の保存〕と実装の食い違いは完了報告に残す）
 
 ## レビュー方針

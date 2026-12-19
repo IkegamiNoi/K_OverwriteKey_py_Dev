@@ -51,8 +51,8 @@ class KeymapSetIo:
     def __init__(self, app) -> None:
         self._app = app
         self._child_save = KeymapSetChildSaveCollector(app)
-        self._deferred_parents: dict[tuple[str, str], None] = {}
-        self._deferred_flash: tuple[str, bool] | None = None
+        self._deferred_parents: dict[tuple[str, str], tuple[str, ...]] = {}
+        self._deferred_flash: tuple[str, bool, str | None] | None = None
 
     def confirm_save_if_dirty(self, action_name: str, parent=None) -> bool:
         if not self._app.dirty_tracker.has_unsaved_changes():
@@ -86,8 +86,7 @@ class KeymapSetIo:
             default="abort", cancel="abort",
         )
         if choice == "abort":
-            if self._deferred_flash is not None:
-                self._app._set_flash_message(self._deferred_flash[0], auto_clear=self._deferred_flash[1])
+            self._replay_deferred_flash()
             return False
         return True
 
@@ -98,7 +97,8 @@ class KeymapSetIo:
                 item = keymaps.get(key)
                 resolved = item is None or not item.get(self._app.config_service.INTERNAL_KEYMAP_DIRTY, False)
             else:
-                members = trigger_set_members(self._app.data, key)
+                representative = next((member for member in self._deferred_parents[(kind, key)] if member in keymaps), None)
+                members = trigger_set_members(self._app.data, representative) if representative is not None else []
                 resolved = not members or not members[0].get(INTERNAL_TRIGGER_SET_DIRTY, False)
             if resolved:
                 del self._deferred_parents[(kind, key)]
@@ -110,12 +110,13 @@ class KeymapSetIo:
             name = str(item.get("label") or key)
             path = item.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH, "")
         else:
-            members = trigger_set_members(self._app.data, key)
-            owner = members[0]
             representative = next(
-                item for item in self._app.data["keymaps"] if str(item.get("id") or "") == key
+                item for member in self._deferred_parents[parent]
+                for item in self._app.data["keymaps"] if str(item.get("id") or "") == member
             )
-            name = tr("config_io.child_save.name.trigger_set", name=str(representative.get("label") or key))
+            representative_id = str(representative.get("id") or "")
+            owner = trigger_set_members(self._app.data, representative_id)[0]
+            name = tr("config_io.child_save.name.trigger_set", name=str(representative.get("label") or representative_id))
             path = owner.get(self._app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH, "")
         if path:
             name = tr(
@@ -123,6 +124,35 @@ class KeymapSetIo:
                 path=self._app.config_service.to_config_relative_or_absolute(path, self._app.config_root),
             )
         return name
+
+    def _remember_deferred_parent(self, kind: str, key: str) -> None:
+        members = tuple(str(item.get("id") or "") for item in trigger_set_members(self._app.data, key)) if kind == CHILD_TRIGGER_SET else ()
+        if kind == CHILD_TRIGGER_SET:
+            for parent, remembered in self._deferred_parents.items():
+                if parent[0] == kind and any(member in remembered for member in members):
+                    self._deferred_parents[parent] = tuple(dict.fromkeys((*remembered, *members)))
+                    return
+        self._deferred_parents[(kind, key)] = members
+
+    @staticmethod
+    def _deferred_notice(parents) -> str:
+        notice_key = (
+            "config_io.keymap_set.deferred_trigger_set_notice"
+            if all(kind == CHILD_TRIGGER_SET for kind, _ in parents)
+            else "config_io.keymap_set.deferred_child_files_notice"
+        )
+        return tr(notice_key)
+
+    def _replay_deferred_flash(self) -> None:
+        if self._deferred_flash is None:
+            return
+        completion, had_notice, failure_reason = self._deferred_flash
+        if failure_reason is not None:
+            self._app._set_flash_message(failure_reason, auto_clear=False)
+            return
+        if not had_notice and self._deferred_parents:
+            completion = "\n".join((completion, self._deferred_notice(self._deferred_parents)))
+        self._app._set_flash_message(completion, auto_clear=True)
 
     def new_config(self):
         if not self.confirm_save_if_dirty(tr("menu.file.new")):
@@ -280,12 +310,7 @@ class KeymapSetIo:
             notices = [notice for notice in (recalculation_notice,) if notice]
             notices.extend(post_save_warnings)
             if deferred_index:
-                notice_key = (
-                    "config_io.keymap_set.deferred_trigger_set_notice"
-                    if all(kind == CHILD_TRIGGER_SET for kind, _ in deferred_parents)
-                    else "config_io.keymap_set.deferred_child_files_notice"
-                )
-                notices.append(tr(notice_key))
+                notices.append(self._deferred_notice(deferred_parents))
             completion_message = "\n".join((flash_message, *notices))
             self._app._set_flash_message(completion_message)
             if show_success_dialog:
@@ -302,8 +327,10 @@ class KeymapSetIo:
             recorded, reason = self._app.keymap_set_history_io.record(self._app.keymap_set_path)
             if not recorded:
                 self._app._set_flash_message(reason, auto_clear=False)
-            self._deferred_parents.update(dict.fromkeys((kind, key) for kind, key in deferred_parents))
-            self._deferred_flash = (reason, False) if not recorded else (completion_message, True)
+            self._remove_resolved_deferred_parents()
+            for kind, key in deferred_parents:
+                self._remember_deferred_parent(kind, key)
+            self._deferred_flash = (completion_message, bool(deferred_index), reason if not recorded else None)
             return True
         except Exception as e:
             if save_target is not None and not snapshot_matches(self._app.data, save_target):

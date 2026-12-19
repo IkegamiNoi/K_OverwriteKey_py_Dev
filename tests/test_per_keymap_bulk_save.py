@@ -1274,7 +1274,10 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             self.assertTrue(io.save_keymap_set_to(
                 self.path, flash_message="Saved", show_success_dialog=False,
             ))
-        self.assertEqual(io._deferred_flash, ("history failed", False))
+        from keyseq.shared.i18n import tr
+        self.assertEqual(io._deferred_flash, (
+            "Saved\n" + tr("config_io.keymap_set.deferred_child_files_notice"), True, "history failed",
+        ))
         io._test_app._set_flash_message.reset_mock()
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(io, "save_keymap_set", return_value=True), \
@@ -1282,3 +1285,24 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             self.assertFalse(io.confirm_save_if_dirty("Open"))
         ask.assert_called_once()
         io._test_app._set_flash_message.assert_called_once_with("history failed", auto_clear=False)
+
+    def test_successful_save_removes_resolved_deferred_parent_but_keeps_current_skip(self):
+        data = {"active_keymap_id": "a", "keymaps": [
+            {"id": "a", "label": "A", "mappings": {}, "triggers": [],
+             self.service.INTERNAL_KEYMAP_DIRTY: False},
+            {"id": "b", "label": "B", "mappings": {}, "triggers": [],
+             self.service.INTERNAL_KEYMAP_DIRTY: True},
+        ]}
+        plan = SavePlan((ChildSaveEntry(CHILD_KEYMAP, "b", ACTION_SKIP),))
+        io = self._make_keymap_set_io(data, plan)
+        io._deferred_parents[(CHILD_KEYMAP, "a")] = ()
+        io._child_save._collect_child_save_plan = lambda *args, **kwargs: (plan, "", True)
+        io._child_save._blocked_parents = lambda *args, **kwargs: {(CHILD_KEYMAP, "b"): ["b"]}
+
+        with patch.object(self.service, "save_runtime_data", return_value=(data, {})):
+            self.assertTrue(io.save_keymap_set_to(
+                self.path, flash_message="Saved", show_success_dialog=False,
+            ))
+
+        self.assertNotIn((CHILD_KEYMAP, "a"), io._deferred_parents)
+        self.assertEqual(io._deferred_parents[(CHILD_KEYMAP, "b")], ())
