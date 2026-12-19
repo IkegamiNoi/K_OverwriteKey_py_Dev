@@ -279,6 +279,9 @@ class TriggerSetFileIo:
         self._sync_loaded_trigger_set_state(active_id, existing=existing[1] if existing else None)
         if joins_existing_set:
             self._app.dirty_tracker.mark_trigger_set_dirty(active_id)
+            self._app.keymap_set_io.add_deferred_trigger_set_member(
+                str(existing[1].get("id") or ""), active_id
+            )
         if self._path_changed(previous_path, stored_path):
             self._app.dirty_tracker.mark_keymap_dirty(active)
             self._app.keymap_set_io.remember_unrecorded_parent(

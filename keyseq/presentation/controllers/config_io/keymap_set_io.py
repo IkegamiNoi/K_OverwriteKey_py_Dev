@@ -58,6 +58,9 @@ class KeymapSetIo:
     def prune_unresolved_parents(self) -> None:
         self._deferred.prune()
 
+    def add_deferred_trigger_set_member(self, existing_member_id: str, new_member_id: str) -> None:
+        self._deferred.add_trigger_set_member(existing_member_id, new_member_id)
+
     def confirm_save_if_dirty(self, action_name: str, parent=None) -> bool:
         if not self._app.dirty_tracker.has_unsaved_changes():
             return True

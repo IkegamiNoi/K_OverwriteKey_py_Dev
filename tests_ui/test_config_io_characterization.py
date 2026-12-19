@@ -27,7 +27,7 @@ from keyseq.presentation import modal as modal_module
 from keyseq.presentation.config_paths import FOLDER_KIND_KEYMAP
 from keyseq.presentation.controllers.config_io import child_save_dialog as child_save_dialog_module
 from keyseq.presentation.controllers.config_io import choice_dialog as choice_dialog_module
-from keyseq.shared.i18n import fix_language
+from keyseq.shared.i18n import fix_language, tr
 
 fix_language("ja")
 
@@ -2293,6 +2293,63 @@ class ConfigIoCharacterizationTest(unittest.TestCase):
                 ],
                 "user/trigger_sets/alias.json",
             )
+
+    def test_save_confirmation_checks_skipped_keymap_after_trigger_alias_save(self):
+        for action, expected, deferred_choice in (
+            (ACTION_SKIP, False, "abort"), (ACTION_SAVE, True, "continue"),
+        ):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as root:
+                keymap_set_path = self._prepare_loaded_keymap_set(root)
+                target = os.path.join(root, "user", "trigger_sets", "alias.json")
+                self.assertTrue(self._save_trigger_set_to_path(target))
+                self.app.dirty_tracker.set_dirty(True)
+                def answer_child_rows(rows):
+                    # 本物の一覧と同じく {(種類, キー): (操作, 保存先)} を返す。km1 だけ操作を決め、ほかの行は既定の操作。
+                    return {
+                        (row.kind, row.key): (
+                            action if (row.kind, row.key) == (CHILD_KEYMAP, "km1") else row.default_action, "",
+                        )
+                        for row in rows
+                    }
+
+                def answer_choice(_app, *, choices, **_kwargs):
+                    choice_ids = [choice_id for choice_id, _label in choices]
+                    if "default" in choice_ids:
+                        return "default"
+                    if choice_ids == ["continue", "abort"]:
+                        return deferred_choice
+                    self.fail(f"予期しない選択肢: {choice_ids}")
+
+                with patch.object(tkinter.messagebox, "askyesnocancel", return_value=True), \
+                     patch.object(self.app.child_save_dialog, "ask_child_save_actions",
+                                  side_effect=answer_child_rows) as child_rows, \
+                     patch.object(choice_dialog_module, "ask_choice", side_effect=answer_choice) as ask:
+                    self.assertEqual(self.app.keymap_set_io.confirm_save_if_dirty("Open"), expected)
+                self.assertTrue(any(
+                    (row.kind, row.key) == (CHILD_KEYMAP, "km1")
+                    for call in child_rows.call_args_list for row in call.args[0]
+                ))
+                save_location_calls = [
+                    call for call in ask.call_args_list
+                    if "default" in [choice_id for choice_id, _label in call.kwargs["choices"]]
+                ]
+                self.assertGreaterEqual(len(save_location_calls), 1)
+                if action == ACTION_SKIP:
+                    deferred_calls = [
+                        call for call in ask.call_args_list
+                        if [choice_id for choice_id, _label in call.kwargs["choices"]]
+                        == ["continue", "abort"]
+                    ]
+                    self.assertEqual(len(deferred_calls), 1)
+                    deferred_call = deferred_calls[0]
+                    self.assertEqual(deferred_call.kwargs["title"], tr("config_io.keymap_set.unsaved_title"))
+                    self.assertIn("Main", deferred_call.kwargs["message"])
+                else:
+                    self.assertFalse(any(
+                        [choice_id for choice_id, _label in call.kwargs["choices"]]
+                        == ["continue", "abort"]
+                        for call in ask.call_args_list
+                    ))
 
     def test_individual_trigger_load_marks_keymap_and_bulk_updates_index(self):
         with tempfile.TemporaryDirectory() as root:

@@ -20,6 +20,17 @@ class DeferredParentTracker:
     def prune(self) -> None:
         self._remove_resolved_deferred_parents()
 
+    def add_trigger_set_member(self, existing_member_id: str, new_member_id: str) -> None:
+        current_members = tuple(
+            str(item.get("id") or "")
+            for item in trigger_set_members(self._app.data, existing_member_id)
+        )
+        if not current_members:
+            return
+        for parent, remembered in self._deferred_parents.items():
+            if parent[0] == CHILD_TRIGGER_SET and any(member in remembered for member in current_members):
+                self._deferred_parents[parent] = tuple(dict.fromkeys((*remembered, new_member_id)))
+
     def confirm_continue(self, action_name: str) -> bool:
         self._remove_resolved_deferred_parents()
         if not self._deferred_parents:
@@ -66,6 +77,8 @@ class DeferredParentTracker:
             path = item.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH, "")
         else:
             representative = self._unresolved_trigger_set_member(parent)
+            if representative is None:
+                return ""
             representative_id = str(representative.get("id") or "")
             owner = trigger_set_members(self._app.data, representative_id)[0]
             name = tr("config_io.child_save.name.trigger_set", name=str(representative.get("label") or representative_id))
@@ -80,6 +93,8 @@ class DeferredParentTracker:
     def _remember_deferred_parent(self, kind: str, key: str) -> None:
         members = tuple(str(item.get("id") or "") for item in trigger_set_members(self._app.data, key)) if kind == CHILD_TRIGGER_SET else ()
         if kind == CHILD_TRIGGER_SET:
+            if not members:
+                return
             for parent, remembered in self._deferred_parents.items():
                 if parent[0] == kind and any(member in remembered for member in members):
                     self._deferred_parents[parent] = tuple(dict.fromkeys((*remembered, *members)))

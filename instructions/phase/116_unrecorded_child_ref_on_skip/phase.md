@@ -53,6 +53,7 @@ phase 115 の穴を塞ぐ。個別保存・個別読込で子の参照先が先�
 ## タスク
 
 - task_01: 実装とテスト（暫定 81 §3〜§5・§5b）。実装エージェントは着手時に `agent_selection.md` の量の目安で選ぶ（本体 6 ファイル以上の見込み）
+- task_01b: 完了判定のレビュー（deep-reviewer・Codex 敵対的）でユーザーが直すと決めた 3 点（個別読込で共有に加わったメンバーを足す・呼ぶ順序に頼らない・本物の流れを通す結合テスト）。`codex-implementer`
 - task_02: 締め（正本反映: 暫定 81 を `5_08_06_dependency_index.md`・`5_08_07_individual_save.md` へ昇格し凍結・全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/116_unrecorded_child_ref_on_skip.md`・`decisions.md`「アーカイブ索引」・`current.md`・`history/README.md`・idea_99 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。実機目視〔ユーザーの再現の流れで確認が出る・新しい文言・Enter / × / Esc〕は phase 115 の残件とまとめてユーザーへ依頼する）
 
 ## レビュー方針

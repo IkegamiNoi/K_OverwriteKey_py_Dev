@@ -324,3 +324,22 @@ class DeferredParentConfirmTest(unittest.TestCase):
                 text = tr_in(language, "config_io.keymap_set.deferred_parent_confirm_prompt")
                 self.assertIn("{action}", text)
                 self.assertIn("{parents}", text)
+
+    def test_joined_member_keeps_shared_deferred_parent_unresolved_after_old_members_leave(self):
+        shared = []
+        self.parent.update(triggers=shared, _trigger_set_dirty=True)
+        peer = {"id": "b", "triggers": shared, INTERNAL_TRIGGER_SET_DIRTY: True}
+        self.app.data["keymaps"].append(peer)
+        self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
+        joined = {"id": "c", "triggers": shared, INTERNAL_TRIGGER_SET_DIRTY: True}
+        self.app.data["keymaps"].append(joined)
+        self.io._deferred.add_trigger_set_member("a", "c")
+        self.parent["triggers"] = []
+        peer["triggers"] = []
+        self.io.prune_unresolved_parents()
+        self.assertEqual(self.io._deferred._deferred_parents[(CHILD_TRIGGER_SET, "a")], ("a", "b", "c"))
+        self.assertIsNotNone(self.io._deferred._unresolved_trigger_set_member((CHILD_TRIGGER_SET, "a")))
+
+    def test_resolved_trigger_set_name_does_not_raise(self):
+        self.io._deferred._deferred_parents[(CHILD_TRIGGER_SET, "a")] = ("missing",)
+        self.assertEqual(self.io._deferred._deferred_parent_name((CHILD_TRIGGER_SET, "a")), "")
