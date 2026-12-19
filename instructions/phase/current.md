@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 113 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- **アクティブなフェーズ = [phase 114](114_partial_dialog_on_suspend_failure/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_98](../backlog/idea_98_partial_dialog_on_suspend_failure.md)）。窓を作ってから一時停止するダイアログで一時停止が失敗したら、一時停止の入口でその窓を壊す（ユーザー確定 2026-12-19）。番号対応: phase 114 / 暫定なし / decisions 114。 進捗: task_01（正本 `key_input.md` §7.2）完了 → 次は task_02。
 - 直近の一連の作業の領域（phase 112〜113）= フックの一時停止の開始・解除の失敗時の扱い（`keyseq/presentation/controllers/hook_controller.py` の `suspend_hook_for_dialog`・`resume_hook_after_dialog`・`start_hook`・`hold_for_quit`、`key_capture.py` の `start`、`keyboard_window.py` の `_begin_edit`、`help/help_window.py` の絞り込み欄・正本 `key_input.md` §7.2）。残件 = Windows の全体テスト・窓を作った後の一時停止の失敗で途中の窓が残る（[idea_98](../backlog/idea_98_partial_dialog_on_suspend_failure.md)）（[decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)「残件」）。
-  **次採番 = phase 114 / 暫定 80 / decisions 114 / 提案書 38 / idea 99**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 115 / 暫定 80 / decisions 115 / 提案書 38 / idea 99**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜112 の Windows の残件もここ）。
 - 直前の完了フェーズ = [phase 113](113_suspend_rollback_on_stop_failure/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 112](112_hook_start_during_capture/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)・refactor_check 不要）。
@@ -20,7 +20,7 @@
 
 ## 次採番
 
-- **phase**: 次は **`114_<topic>`**・decisions も **114**（欠番が出た場合はここに明記し、再利用しない）。
+- **phase**: 次は **`115_<topic>`**・decisions も **115**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`80_<topic>`**（79 = ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・idea_96）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`38_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_99`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
