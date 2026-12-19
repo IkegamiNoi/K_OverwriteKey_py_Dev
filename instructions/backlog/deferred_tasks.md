@@ -112,6 +112,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 ### 定数・直値の重複（M6 の境界）
 
+- phase 116 の /refactor_check の M3 境界: 子の保存先の比較（`canonical_path(prev, root) != canonical_path(cur, root)`）が `keymap_file_io._path_changed`・`trigger_set_file_io._path_changed`・`sequence_file_io.py` の保存と読込（読込は前の保存先が空なら変わったとする）の 4 か所。次に比べ方を変えるとき 1 か所の関数へ寄せる
 - phase 115 の /refactor_check の M3 境界: トリガーセット・キーマップの表示名の組み立て（`tr("config_io.child_save.name.trigger_set", name=label or id)`・`str(label or id)`）が `keymap_set_io.py`（`_deferred_parent_name`）・`keymap_set_child_save_collection.py:460`・`:487`・`child_save_rows.py:197` の 4 か所。名前の決まりを変えるときに 1 か所の関数へ寄せる
 
 - `domain/config.py` の「キーがあれば `coerce_label`」2 行が **5 箇所**（`normalize_actions` の `type` / `button`、

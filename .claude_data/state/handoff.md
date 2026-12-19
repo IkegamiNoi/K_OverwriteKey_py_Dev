@@ -3,13 +3,13 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 115（暗黙の保存で親の保存を見送ったら続けるかを確かめる）まで完了。アクティブなフェーズなし。
+phase 116（子の新しい保存先をまだ記録していない親も未解消として確かめる）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- 実機目視をユーザーへ依頼（phase 115 = `decisions_archive/115`「残件」・phase 109・112 = `residuals.md`）。
+- 実機目視をユーザーへ依頼（phase 115〜116 = `decisions_archive/116`「残件」・phase 109・112 = `residuals.md`）。`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜115 の分）。
-- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/115`「残件」）。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜116 の分）。
+- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/116`「残件」）。
 
 ## blockers
 - なし

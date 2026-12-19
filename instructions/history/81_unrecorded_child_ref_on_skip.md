@@ -1,7 +1,6 @@
 # 暫定仕様 81: 子の新しい保存先をまだ記録していない親も、未解消として確かめる（unrecorded_child_ref_on_skip）
 
-> 状態: **未凍結・v0.3・ユーザー確定済（2026-12-20）・実装着手可・主入力**。本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。
-> フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-20・正本反映済）**。正本が最新（`spec_detail/data_schema/5_08_06_dependency_index.md` の「見送りの持ち越しと、保存確認での確認」・`5_08_07_individual_save.md`）。本書は経緯記録として凍結（最終 v0.3・phase 116 の主入力）。
 > 起票元: [idea_99](../backlog/idea_99_unrecorded_child_ref_on_skip.md)（2026-12-19・phase 115 の後のユーザーの実機確認で見つかった穴）。
 > 番号対応: phase [116](../phase/116_unrecorded_child_ref_on_skip/phase.md) / 暫定 81 / decisions 116。
 > 版の経緯: v0.1 → 起票時 deep-reviewer「修正して採用」（H1・M1〜M4・L1〜L5。M2 = 個別読込はユーザー判断で**対象にして文言を変える**・ほかは推奨どおり。L5 は代替案の参考で変更なし）= v0.2 → Codex 敵対的 needs-attention（3 件）をユーザー判断で反映（high = 共有一覧の判定をメンバー全員で見る・medium 2 = 既知の限界として保留）= v0.3・ユーザー確定。
