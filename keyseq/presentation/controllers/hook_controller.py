@@ -81,6 +81,13 @@ class HookController:
                         logging.getLogger(__name__).exception(
                             "Could not sync hook buttons after failed suspend"
                         )
+                    if window is not None:
+                        try:
+                            window.destroy()
+                        except Exception:
+                            logging.getLogger(__name__).exception(
+                                "Could not destroy dialog after failed suspend"
+                            )
                     raise
             else:
                 self.sync_hook_toggle_buttons()

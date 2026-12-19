@@ -708,3 +708,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
+
+### 【phase 114】窓を作ってから一時停止するダイアログで、一時停止が失敗したら途中の窓を壊す（2026-12-19）
+- 起票: 一時停止の入口（`suspend_hook_for_dialog`）で窓を壊す案（ユーザー判断。各ダイアログで try を書く案は不採用）・直接改訂モード。監査（codex-explorer）の裏取りで、作りかけで閉じると落ちるのは `ActionDialog`・`OrphanSweepDialog` の 2 つ（Codex の preset_manager の grab・`_dialog_counter_start` の主張は誤り）。
+- task_01: 正本 `key_input.md` §7.2 に入れ子の 1 項（36-37 行）。reviewer = 修正して採用（destroy の規定に条件を付けた）。
+- task_02: `codex-delegating-implementer`（目安「テスト 3 ファイル」で delegating）。**サブエージェントは起動されず Sol 単独**（rollout 実測）。既存テスト 1 本（`test_failed_suspend_rolls_back_without_destroy_resume`）の期待値を「窓は壊れる」へ変更。ActionDialog のテストは代替の形（作りかけの destroy 単体）。reviewer = 採用・verifier 6 項目 pass。

@@ -477,7 +477,9 @@ class ActionDialog(tk.Toplevel):
         self.bind("<KeyRelease>", self._on_key_release, add="+")
 
     def _stop_recording(self):
-        self.key_hold_fields.stop_recording()
+        fields = getattr(self, "key_hold_fields", None)
+        if fields is not None:
+            fields.stop_recording()
         if not getattr(self, "_recording", False):
             return
         self._recording = False

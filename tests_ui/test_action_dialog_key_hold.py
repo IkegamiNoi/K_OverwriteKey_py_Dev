@@ -500,6 +500,18 @@ class ActionDialogKeyHoldTest(unittest.TestCase):
                 self.showerror.assert_called_once()
                 self.assertEqual(self.showerror.call_args.args[1], expected_message)
 
+    def test_partial_dialog_without_key_hold_fields_can_be_destroyed(self) -> None:
+        dialog = ActionDialog.__new__(ActionDialog)
+        tk.Toplevel.__init__(dialog, self.root)
+        self.dialogs.append(dialog)
+        self.assertTrue(dialog.winfo_exists())
+        self.assertIsNone(getattr(dialog, "key_hold_fields", None))
+        with patch.object(self.root, "report_callback_exception") as callback_error:
+            dialog.destroy()
+            self.root.update()
+        self.assertFalse(dialog.winfo_exists())
+        callback_error.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

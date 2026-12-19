@@ -548,6 +548,24 @@ class OrphanSweepDialogTest(unittest.TestCase):
                 self.assertFalse(dialog.result)
                 self.assertEqual(dialog.scan_dirs, ("one", "two"))
 
+    def test_failed_suspend_destroys_partial_dialog(self):
+        wait_for_hook_pause_count(self, self.app, 0)
+        failure = RuntimeError("stop failed")
+        with patch.object(self.app.hook, "hook_active", True), \
+                patch.object(self.app.hook, "stop_hook", side_effect=failure) as stop, \
+                patch.object(self.app, "report_callback_exception") as callback_error:
+            with self.assertRaises(RuntimeError) as raised:
+                self._dialog()
+            self.app.update()
+        stop.assert_called_once_with(reset_custom_input_mode=False)
+        self.assertIs(raised.exception, failure)
+        self.assertFalse(any(
+            isinstance(child, orphan_sweep_dialog.OrphanSweepDialog)
+            for child in self.app.winfo_children()
+        ))
+        self.assertEqual(self.app.hook.get_hook_pause_count(), 0)
+        callback_error.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

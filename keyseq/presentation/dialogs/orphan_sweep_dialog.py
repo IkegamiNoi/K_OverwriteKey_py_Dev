@@ -68,5 +68,7 @@ class OrphanSweepDialog(tk.Toplevel):
         self.destroy()
 
     def destroy(self) -> None:
-        self.scan_dirs = tuple(self.listbox.get(0, tk.END))
+        listbox = getattr(self, "listbox", None)
+        if listbox is not None:
+            self.scan_dirs = tuple(listbox.get(0, tk.END))
         super().destroy()

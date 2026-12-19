@@ -278,18 +278,20 @@ class HookControllerTeardownTest(unittest.TestCase):
         hook_button = Mock()
         self.hook.register_hook_buttons(hook_button, Mock())
         self.hook.hook_active = True
-        with patch.object(self.hook, "stop_hook", side_effect=RuntimeError("stop failed")) as stop:
+        with patch.object(self.hook, "stop_hook", side_effect=RuntimeError("stop failed")) as stop, \
+                patch.object(self.hook, "resume_hook_after_dialog") as resume, \
+                patch.object(window, "destroy", wraps=window.destroy) as destroy:
             with self.assertRaisesRegex(RuntimeError, "stop failed"):
                 self.hook.suspend_hook_for_dialog(window)
             stop.assert_called_once_with(reset_custom_input_mode=False)
+            destroy.assert_called_once_with()
+            self.app.update()
+            resume.assert_not_called()
+        self.assertFalse(window.winfo_exists())
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
         self.assertTrue(self.hook.hook_active)
         self.assertFalse(self.hook.hook_was_active_before_dialog)
         self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
-        with patch.object(self.hook, "resume_hook_after_dialog") as resume:
-            window.destroy()
-            self.app.update()
-            resume.assert_not_called()
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
 
     def test_second_suspend_does_not_stop_hook_again(self):
@@ -319,3 +321,31 @@ class HookControllerTeardownTest(unittest.TestCase):
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
         self.assertFalse(self.hook.hook_active)
         self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+
+    def test_failed_suspend_destroys_window(self):
+        window = self.make_window()
+        self.hook.hook_active = True
+        failure = RuntimeError("stop failed")
+        with patch.object(self.hook, "stop_hook", side_effect=failure) as stop:
+            with self.assertRaises(RuntimeError) as raised:
+                self.hook.suspend_hook_for_dialog(window)
+        stop.assert_called_once_with(reset_custom_input_mode=False)
+        self.assertIs(raised.exception, failure)
+        self.assertFalse(window.winfo_exists())
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+    def test_failed_suspend_preserves_stop_error_when_destroy_fails(self):
+        window = self.make_window()
+        self.hook.hook_active = True
+        failure = RuntimeError("stop failed")
+        with patch.object(self.hook, "stop_hook", side_effect=failure) as stop, \
+                patch.object(window, "destroy", side_effect=RuntimeError("destroy failed")) as destroy:
+            with self.assertLogs("keyseq.presentation.controllers.hook_controller", level="ERROR") as logs:
+                with self.assertRaises(RuntimeError) as raised:
+                    self.hook.suspend_hook_for_dialog(window)
+        stop.assert_called_once_with(reset_custom_input_mode=False)
+        destroy.assert_called_once_with()
+        self.assertIs(raised.exception, failure)
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertIn("Could not destroy dialog after failed suspend", logs.output[0])
+        self.assertIn("destroy failed", logs.output[0])
