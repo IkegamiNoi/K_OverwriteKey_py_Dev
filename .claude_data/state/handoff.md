@@ -3,13 +3,13 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 111（知らない種類のアクションの行を、変えていない欄は元のまま保存し直す）まで完了。アクティブなフェーズなし。
+phase 112（キーの取得中にフックの開始を受け付けない）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- Mac の実機目視の残り（phase 109 = `residuals.md`）をユーザーへ依頼。
+- Mac の実機目視の残り（phase 109 = `residuals.md`・phase 112 = `decisions_archive/112`「残件」）をユーザーへ依頼。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜111 の分）。
-- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/111`「残件」）。
+- ローカルの main への取り込みと push はユーザーが行う（phase 104〜112 の分）。
+- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/112`「残件」）。
 
 ## blockers
 - なし

@@ -121,6 +121,7 @@
 | 109_counter_action_group | [109_counter_action_group.md](decisions_archive/109_counter_action_group.md) | カウンターのアクションを種類「カウンター」にまとめる（2026-12-18 完了・**暫定仕様先行**・暫定 78・idea_94）。画面の上だけの種類 `counter_group` で 増やす / リセット / 値を入力 / ファイルの行 を選ぶ・制御からカウンターを外す・保存の形は不変・ヘルプに `sequence.counter`。refactor_check: 推奨 → 提案書 37 を task_03b で実施 |
 | 110_split_license_window | [110_split_license_window.md](decisions_archive/110_split_license_window.md) | ライセンスの窓を「このアプリ」と「サードパーティ」に分ける（2026-12-19 完了・**暫定仕様先行**・暫定 79・idea_96）。ヘルプの「ライセンス」をサブメニューに・サードパーティは一覧（名前・版）と全文の 2 ペイン・表示中は deiconify しない・README の案内。refactor_check: 不要 |
 | 111_unknown_action_round_trip | [111_unknown_action_round_trip.md](decisions_archive/111_unknown_action_round_trip.md) | 知らない種類のアクションの行を、変えていない値・ラベルの欄は元のまま保存し直す（2026-12-19 完了・直接改訂モード・presentation のみ・idea_95） |
+| 112_hook_start_during_capture | [112_hook_start_during_capture.md](decisions_archive/112_hook_start_during_capture.md) | キーの取得中・UI 編集の一時停止中はフックの開始ボタンを無効にし start_hook でも断る（2026-12-19 完了・直接改訂モード・presentation のみ・idea_48） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。

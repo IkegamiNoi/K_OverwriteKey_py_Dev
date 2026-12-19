@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 112](112_hook_start_during_capture/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_48](../backlog/idea_48_hook_resume_during_key_capture.md)）。キーの取得・UI 編集でフックを一時停止している間は、開始ボタンを無効にし `start_hook` でも開始を断る（ユーザー確定 2026-12-19 = 受け付けない案）。番号対応: phase 112 / 暫定なし / decisions 112。 進捗: task_01（正本）・task_02（`hook_controller.py`・テスト 5 本）完了 → 次は task_03（締め）。
-- 直近の一連の作業の領域（phase 111）= アクションの編集ダイアログで、知らない種類の行を OK したときの保存（`keyseq/presentation/dialogs/action_dialog.py` の `on_ok`・正本 `features.md` §4.6 の 922 行）。残件 = Windows での全体テスト・Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）。
-  **次採番 = phase 113 / 暫定 80 / decisions 113 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
-  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜110 の Windows の残件もここ）。
-- 直前の完了フェーズ = [phase 111](111_unknown_action_round_trip/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)・refactor_check 不要）。
+- **アクティブなフェーズ = なし**（phase 112 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 112）= フックの一時停止中の開始の拒否（`keyseq/presentation/controllers/hook_controller.py` の `start_hook`・`sync_hook_toggle_buttons`・`suspend_hook_for_dialog`・`resume_hook_after_dialog`・正本 `key_input.md` §7.2）。残件 = Windows の全体テスト・実機目視（取得中に開始ボタンが灰色・ヘルプの絞り込み欄からの 1 クリック目）・一時停止を始めるときの `stop_hook` の例外で数が残る（[idea_97](../backlog/idea_97_suspend_rollback_on_stop_failure.md)）（[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）。
+  **次採番 = phase 113 / 暫定 80 / decisions 113 / 提案書 38 / idea 98**（暫定 47 は idea_53 で保留中の番号）。
+  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜111 の Windows の残件もここ）。
+- 直前の完了フェーズ = [phase 112](112_hook_start_during_capture/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)・refactor_check 不要）。
+- その前の完了フェーズ = [phase 111](111_unknown_action_round_trip/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 110](110_split_license_window/phase.md)（2026-12-19・暫定 [79](../history/79_split_license_window.md)・判断は [decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 109](109_counter_action_group/phase.md)（2026-12-18・暫定 [78](../history/78_counter_action_group.md)・判断は [decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)・refactor_check = 提案書 37 を実施）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。
@@ -23,7 +23,7 @@
 - **phase**: 次は **`113_<topic>`**・decisions も **113**（欠番が出た場合はここに明記し、再利用しない）。
 - **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`80_<topic>`**（79 = ライセンスの窓を「このアプリ」と「サードパーティ」に分ける・idea_96）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`38_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
-- **idea**: 次は **`idea_97`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
+- **idea**: 次は **`idea_98`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
 ## 次フェーズ候補（参考）
 
