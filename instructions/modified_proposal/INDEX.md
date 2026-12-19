@@ -34,5 +34,6 @@
   **35 = phase 105 由来・実施済＝phase 105 task_01b**（2026-12-13）〔[35_refactor_input_key_name_owner.md](35_refactor_input_key_name_owner.md)・記録の 4 か所の同じ式（M3）を `resolve_input_key_name` の中へ・挙動不変〕 /
   **36 = phase 108 由来・実施済＝phase 108 task_03b_refactor_grid_shapes**（2026-12-18）〔[36_refactor_grid_shapes_reflection.md](36_refactor_grid_shapes_reflection.md)・形を grid へ写す処理の列挙が 2 か所に（M4）→ domain の 1 関数へ・挙動不変〕
   **37 = phase 109 由来・実施済＝phase 109 task_03b_refactor_counter_action_group**（2026-12-18）〔[37_refactor_counter_action_group.md](37_refactor_counter_action_group.md)・`ActionCounterFields.__init__` 82 行（M2）・`_show` が 3 か所（M3）・保存値の種類の列挙の増加（M4）・挙動不変〕
-  次採番は **`38_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
+  **38 = phase 115 由来・実施済＝phase 115 task_03_refactor_deferred_parent_tracker**（598 → 518 / 101 行）（2026-12-19）〔[38_refactor_deferred_parent_tracker.md](38_refactor_deferred_parent_tracker.md)・`config_io/keymap_set_io.py`（598 行・M1 境界 + M3 境界 + 責務 3 つ以上）の見送った親の持ち越しと確認を兄弟モジュール `keymap_set_deferred_parents.py` へ・挙動不変〕 /
+  次採番は **`39_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割で、
   規範は `.claude/skills/spec_split/SKILL.md`。**提案書 09 とは別物**）。

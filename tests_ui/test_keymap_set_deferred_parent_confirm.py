@@ -23,18 +23,18 @@ class DeferredParentConfirmTest(unittest.TestCase):
             _set_flash_message=Mock(),
         )
         self.io = KeymapSetIo(self.app)
-        self.io._deferred_parents[(CHILD_KEYMAP, "a")] = ()
+        self.io._deferred._deferred_parents[(CHILD_KEYMAP, "a")] = ()
 
     def tearDown(self):
-        self.io._deferred_parents.clear()
+        self.io._deferred._deferred_parents.clear()
 
     def test_abort_replays_flash_and_keeps_unresolved_parent(self):
-        self.io._deferred_flash = ("Saved\nNotice", True, None)
+        self.io._deferred._deferred_flash = ("Saved\nNotice", True, None)
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort") as ask:
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
-        self.assertIn((CHILD_KEYMAP, "a"), self.io._deferred_parents)
+        self.assertIn((CHILD_KEYMAP, "a"), self.io._deferred._deferred_parents)
         ask.assert_called_once()
         self.app._set_flash_message.assert_called_once_with("Saved\nNotice", auto_clear=True)
 
@@ -42,15 +42,15 @@ class DeferredParentConfirmTest(unittest.TestCase):
         self.parent["_keymap_dirty"] = False
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_continue_confirms_and_returns_true(self):
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="continue") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="continue") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_called_once()
         self.assertIn("Alpha", ask.call_args.kwargs["message"])
@@ -58,7 +58,7 @@ class DeferredParentConfirmTest(unittest.TestCase):
     def test_deferred_parent_carries_to_next_save_confirmation(self):
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="continue") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="continue") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
             self.assertTrue(self.io.confirm_save_if_dirty("Import"))
         self.assertEqual(ask.call_count, 2)
@@ -68,7 +68,7 @@ class DeferredParentConfirmTest(unittest.TestCase):
             with self.subTest(response=response), \
                  patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=response), \
                  patch.object(self.io, "save_keymap_set") as save, \
-                 patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+                 patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
                 self.assertEqual(self.io.confirm_save_if_dirty("Open"), response is False)
             save.assert_not_called()
             ask.assert_not_called()
@@ -76,13 +76,13 @@ class DeferredParentConfirmTest(unittest.TestCase):
     def test_failed_save_and_no_deferred_parent_do_not_confirm(self):
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=False), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
-        self.io._deferred_parents.clear()
+        self.io._deferred._deferred_parents.clear()
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
 
@@ -90,14 +90,14 @@ class DeferredParentConfirmTest(unittest.TestCase):
         self.app.data["keymaps"].clear()
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_loaded_data_and_new_data_clear_deferred_parents(self):
-        self.io._deferred_parents.clear()
-        self.io._deferred_parents[(CHILD_KEYMAP, "a")] = ()
+        self.io._deferred._deferred_parents.clear()
+        self.io._deferred._deferred_parents[(CHILD_KEYMAP, "a")] = ()
         # 偽の App（SimpleNamespace）には属性が無いので、patch ではなく Mock を直に置く。
         for name in (
             "sync_trigger_set_source_path_from_data", "clear_individual_dirty_flags",
@@ -107,7 +107,7 @@ class DeferredParentConfirmTest(unittest.TestCase):
         for name in ("discard_retained_hook_keys", "_sync_control_vars_from_data", "_refresh_key_overlap_report"):
             setattr(self.app, name, Mock())
         self.io.apply_loaded_data_to_ui()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
         self.app.config_service.new_base_data = Mock(return_value={"keymaps": []})
         self.app.config_service.apply_global_defaults = Mock()
         self.app.config_service.normalize_runtime_data = Mock(return_value={"keymaps": []})
@@ -118,9 +118,9 @@ class DeferredParentConfirmTest(unittest.TestCase):
         self.app._sync_control_vars_from_data = Mock()
         self.app.state = SimpleNamespace(reset_indices=Mock())
         self.app.trigger_panel = SimpleNamespace(refresh_triggers=Mock(), refresh_actions=Mock())
-        self.io._deferred_parents[(CHILD_KEYMAP, "a")] = ()
+        self.io._deferred._deferred_parents[(CHILD_KEYMAP, "a")] = ()
         self.io._start_new_data()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_parent_rows_use_keymap_and_trigger_set_names_and_empty_path(self):
         keymap_b = {"id": "b", "label": "Alpha", "_keymap_dirty": True,
@@ -131,16 +131,16 @@ class DeferredParentConfirmTest(unittest.TestCase):
         self.parent["_trigger_set_dirty"] = True
         self.parent["_trigger_set_source_path"] = "user/trigger_sets/a.json"
         self.app.data["keymaps"].append(keymap_b)
-        self.io._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
-        rows = [self.io._deferred_parent_name((CHILD_KEYMAP, "a")),
-                self.io._deferred_parent_name((CHILD_KEYMAP, "b")),
-                self.io._deferred_parent_name((CHILD_TRIGGER_SET, "a"))]
+        self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
+        rows = [self.io._deferred._deferred_parent_name((CHILD_KEYMAP, "a")),
+                self.io._deferred._deferred_parent_name((CHILD_KEYMAP, "b")),
+                self.io._deferred._deferred_parent_name((CHILD_TRIGGER_SET, "a"))]
         self.assertEqual(len(rows), 3)
         self.assertIn("Alpha", rows[0])
         self.assertIn("Alpha", rows[1])
         self.assertIn("a.json", rows[2])
         self.parent.pop("_keymap_source_path")
-        self.assertEqual(self.io._deferred_parent_name((CHILD_KEYMAP, "a")), "Alpha")
+        self.assertEqual(self.io._deferred._deferred_parent_name((CHILD_KEYMAP, "a")), "Alpha")
 
     def test_trigger_set_name_uses_representative_keymap_label(self):
         shared = []
@@ -148,8 +148,8 @@ class DeferredParentConfirmTest(unittest.TestCase):
         self.parent["label"] = "Representative"
         second = {"id": "b", "label": "Other", "triggers": shared, INTERNAL_TRIGGER_SET_DIRTY: True}
         self.app.data["keymaps"].append(second)
-        self.io._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
-        row = self.io._deferred_parent_name((CHILD_TRIGGER_SET, "a"))
+        self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
+        row = self.io._deferred._deferred_parent_name((CHILD_TRIGGER_SET, "a"))
         self.assertIn("Representative", row)
         self.assertNotIn("Other", row)
 
@@ -169,42 +169,42 @@ class DeferredParentConfirmTest(unittest.TestCase):
         with patch.object(self.io, "confirm_save_if_dirty", return_value=True), \
              patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesno", return_value=True):
             self.io.restore_default()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_trigger_set_with_clean_first_member_is_resolved(self):
         self.parent["triggers"] = []
         self.parent[INTERNAL_TRIGGER_SET_DIRTY] = False
-        self.io._deferred_parents.clear()
-        self.io._deferred_parents[(CHILD_TRIGGER_SET, "a")] = ("a",)
+        self.io._deferred._deferred_parents.clear()
+        self.io._deferred._deferred_parents[(CHILD_TRIGGER_SET, "a")] = ("a",)
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_trigger_set_without_members_is_resolved(self):
         self.parent["triggers"] = []
-        self.io._deferred_parents.clear()
-        self.io._deferred_parents[(CHILD_TRIGGER_SET, "a")] = ("a",)
+        self.io._deferred._deferred_parents.clear()
+        self.io._deferred._deferred_parents[(CHILD_TRIGGER_SET, "a")] = ("a",)
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
             self.assertTrue(self.io.confirm_save_if_dirty("Open"))
         ask.assert_not_called()
-        self.assertFalse(self.io._deferred_parents)
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_same_label_keymaps_are_separate_prompt_rows_by_save_path(self):
         self.parent["_keymap_source_path"] = "user/keymaps/first.json"
         second = {"id": "b", "label": "Alpha", "_keymap_dirty": True,
                   "_keymap_source_path": "user/keymaps/second.json", "triggers": []}
         self.app.data["keymaps"].append(second)
-        self.io._deferred_parents.clear()
-        self.io._deferred_parents[(CHILD_KEYMAP, "a")] = ()
-        self.io._deferred_parents[(CHILD_KEYMAP, "b")] = ()
+        self.io._deferred._deferred_parents.clear()
+        self.io._deferred._deferred_parents[(CHILD_KEYMAP, "a")] = ()
+        self.io._deferred._deferred_parents[(CHILD_KEYMAP, "b")] = ()
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort") as ask:
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
         message = ask.call_args.kwargs["message"]
         self.assertEqual(message.count("Alpha"), 2)
@@ -219,37 +219,37 @@ class DeferredParentConfirmTest(unittest.TestCase):
         second = {"id": "b", "label": "Beta", "triggers": shared,
                   INTERNAL_TRIGGER_SET_DIRTY: True, "_trigger_set_source_path": "sets/shared.json"}
         self.app.data["keymaps"].append(second)
-        self.io._deferred_parents.clear()
-        self.io._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
-        self.assertEqual(self.io._deferred_parents[(CHILD_TRIGGER_SET, "a")], ("a", "b"))
+        self.io._deferred._deferred_parents.clear()
+        self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
+        self.assertEqual(self.io._deferred._deferred_parents[(CHILD_TRIGGER_SET, "a")], ("a", "b"))
         self.app.data["keymaps"].remove(self.parent)
-        self.io._remember_deferred_parent(CHILD_TRIGGER_SET, "b")
-        self.assertEqual(len(self.io._deferred_parents), 1)
+        self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "b")
+        self.assertEqual(len(self.io._deferred._deferred_parents), 1)
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort") as ask:
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
         ask.assert_called_once()
         self.assertIn("Beta", ask.call_args.kwargs["message"])
         self.assertIn("sets/shared.json", ask.call_args.kwargs["message"])
         self.assertNotIn("Alpha", ask.call_args.kwargs["message"])
         self.app.data["keymaps"].clear()
-        self.io._remove_resolved_deferred_parents()
-        self.assertFalse(self.io._deferred_parents)
+        self.io._deferred._remove_resolved_deferred_parents()
+        self.assertFalse(self.io._deferred._deferred_parents)
 
     def test_abort_adds_carried_notice_for_remaining_parent_kinds(self):
         for trigger_only in (False, True):
             with self.subTest(trigger_only=trigger_only):
-                self.io._deferred_parents.clear()
+                self.io._deferred._deferred_parents.clear()
                 kind = CHILD_TRIGGER_SET if trigger_only else CHILD_KEYMAP
                 self.parent["triggers"] = []
                 self.parent[INTERNAL_TRIGGER_SET_DIRTY] = True
-                self.io._remember_deferred_parent(kind, "a")
-                self.io._deferred_flash = ("Saved", False, None)
+                self.io._deferred._remember_deferred_parent(kind, "a")
+                self.io._deferred._deferred_flash = ("Saved", False, None)
                 self.app._set_flash_message.reset_mock()
                 with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
                      patch.object(self.io, "save_keymap_set", return_value=True), \
-                     patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort"):
+                     patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort"):
                     self.assertFalse(self.io.confirm_save_if_dirty("Open"))
                 notice_key = ("config_io.keymap_set.deferred_trigger_set_notice" if trigger_only
                               else "config_io.keymap_set.deferred_child_files_notice")
@@ -257,17 +257,17 @@ class DeferredParentConfirmTest(unittest.TestCase):
 
     def test_abort_does_not_duplicate_current_save_notice(self):
         notice = tr("config_io.keymap_set.deferred_child_files_notice")
-        self.io._deferred_flash = ("Saved\n" + notice, True, None)
+        self.io._deferred._deferred_flash = ("Saved\n" + notice, True, None)
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort"):
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort"):
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
         self.app._set_flash_message.assert_called_once_with("Saved\n" + notice, auto_clear=True)
 
     def test_deferred_confirmation_defaults_and_cancels_to_abort(self):
         with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
              patch.object(self.io, "save_keymap_set", return_value=True), \
-             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort") as ask:
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice", return_value="abort") as ask:
             self.assertFalse(self.io.confirm_save_if_dirty("Open"))
         ask.assert_called_once()
         self.assertEqual(ask.call_args.kwargs["default"], "abort")
