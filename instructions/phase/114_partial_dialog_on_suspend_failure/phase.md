@@ -52,6 +52,7 @@
 
 - task_01: 正本 `key_input.md` §7.2 の phase 113 の項に「窓を渡した停止要求では、その窓を壊す（壊す処理の例外は元の例外を隠さない）」を足す（メインセッション・実装の前）
 - task_02: `hook_controller.py` の失敗時に窓を壊す・`ActionDialog` と `OrphanSweepDialog` の作りかけの閉じる処理・テスト（`codex-implementer`）
+- task_02b: ActionDialog のテストを本物のコンストラクタが一時停止で失敗する形へ（完了判定 deep-reviewer L1・ユーザー判断 2026-12-19・`codex-implementer`）
 - task_03: 締め（全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/114_partial_dialog_on_suspend_failure.md`・`decisions.md`「アーカイブ索引」・`current.md`・idea_98 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。Windows の全体テストは残件）
 
 ## レビュー方針

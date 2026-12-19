@@ -500,15 +500,23 @@ class ActionDialogKeyHoldTest(unittest.TestCase):
                 self.showerror.assert_called_once()
                 self.assertEqual(self.showerror.call_args.args[1], expected_message)
 
-    def test_partial_dialog_without_key_hold_fields_can_be_destroyed(self) -> None:
-        dialog = ActionDialog.__new__(ActionDialog)
-        tk.Toplevel.__init__(dialog, self.root)
-        self.dialogs.append(dialog)
-        self.assertTrue(dialog.winfo_exists())
-        self.assertIsNone(getattr(dialog, "key_hold_fields", None))
+    def test_suspend_failure_in_constructor_destroys_partial_dialog(self) -> None:
+        partial_dialogs: list[ActionDialog] = []
+
+        def destroy_then_fail(window: ActionDialog) -> None:
+            partial_dialogs.append(window)
+            window.destroy()
+            raise RuntimeError("stop failed")
+
+        self.root.hook.suspend_hook_for_dialog.side_effect = destroy_then_fail
         with patch.object(self.root, "report_callback_exception") as callback_error:
-            dialog.destroy()
-            self.root.update()
+            with self.assertRaisesRegex(RuntimeError, "stop failed"):
+                ActionDialog(self.root, "アクション", mode="add")
+
+        self.root.hook.suspend_hook_for_dialog.assert_called_once()
+        self.assertEqual(len(partial_dialogs), 1)
+        dialog = partial_dialogs[0]
+        self.assertNotIn(dialog, self.root.winfo_children())
         self.assertFalse(dialog.winfo_exists())
         callback_error.assert_not_called()
 
