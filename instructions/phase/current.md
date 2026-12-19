@@ -7,7 +7,7 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 113](113_suspend_rollback_on_stop_failure/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_97](../backlog/idea_97_suspend_rollback_on_stop_failure.md)）。一時停止を始めるときの停止処理が例外なら、その一時停止を巻き戻して例外を上へ送る（ユーザー確定 2026-12-19 = 巻き戻す案）。番号対応: phase 113 / 暫定なし / decisions 113。 進捗: task_01（正本 `key_input.md` §7.2）完了 → 次は task_02。
+- **アクティブなフェーズ = [phase 113](113_suspend_rollback_on_stop_failure/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_97](../backlog/idea_97_suspend_rollback_on_stop_failure.md)）。一時停止を始めるときの停止処理が例外なら、その一時停止を巻き戻して例外を上へ送る（ユーザー確定 2026-12-19 = 巻き戻す案）。番号対応: phase 113 / 暫定なし / decisions 113。 進捗: task_01（正本）・task_02（本体 3・テスト）完了 → 次は task_03（締め）。
 - 直近の一連の作業の領域（phase 112）= フックの一時停止中の開始の拒否（`keyseq/presentation/controllers/hook_controller.py` の `start_hook`・`sync_hook_toggle_buttons`・`suspend_hook_for_dialog`・`resume_hook_after_dialog`・正本 `key_input.md` §7.2）。残件 = Windows の全体テスト・実機目視（取得中に開始ボタンが灰色・ヘルプの絞り込み欄からの 1 クリック目）・一時停止を始めるときの `stop_hook` の例外で数が残る（[idea_97](../backlog/idea_97_suspend_rollback_on_stop_failure.md)）（[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）。
   **次採番 = phase 114 / 暫定 80 / decisions 114 / 提案書 38 / idea 98**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜111 の Windows の残件もここ）。

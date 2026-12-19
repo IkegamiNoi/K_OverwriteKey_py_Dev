@@ -65,11 +65,21 @@ class HookController:
     # ---------------- Hook suspend/resume for modal dialogs ----------------
     def suspend_hook_for_dialog(self, window: tk.Misc | None = None) -> None:
         """フックを一時停止し、window 指定時は破棄後に自動解除する（ネスト対応）。"""
+        was_active_before_dialog = self.hook_was_active_before_dialog
         self.hook_suspend_count += 1
         if self.hook_suspend_count == 1:
             self.hook_was_active_before_dialog = bool(self.hook_active)
             if self.hook_was_active_before_dialog:
-                self.stop_hook(reset_custom_input_mode=False)
+                try:
+                    self.stop_hook(reset_custom_input_mode=False)
+                except Exception:
+                    self.hook_suspend_count -= 1
+                    self.hook_was_active_before_dialog = was_active_before_dialog
+                    try:
+                        self.sync_hook_toggle_buttons()
+                    except Exception:
+                        pass
+                    raise
             else:
                 self.sync_hook_toggle_buttons()
 
@@ -108,10 +118,8 @@ class HookController:
         """Keep one hook suspension and refuse starts for the quit flow."""
         if self._hold_start_for_quit:
             return
-        try:
-            self.suspend_hook_for_dialog()
-        finally:
-            self._hold_start_for_quit = True
+        self.suspend_hook_for_dialog()
+        self._hold_start_for_quit = True
 
     def release_for_quit(self) -> None:
         """Release only the suspension owned by the quit flow."""

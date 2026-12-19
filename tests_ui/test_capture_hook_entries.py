@@ -345,5 +345,21 @@ class CaptureHookEntriesUiTest(unittest.TestCase):
         window.destroy()
 
 
+    def test_keyboard_suspend_failure_ends_capture_without_editing(self):
+        window = KeyboardWindow(self.app, on_assign_keymap=Mock(return_value=True))
+        try:
+            with patch.object(
+                self.app.hook, "suspend_hook_for_dialog", side_effect=RuntimeError("stop failed"),
+            ) as suspend, patch.object(self.tracker, "begin", wraps=self.tracker.begin) as begin:
+                with self.assertRaisesRegex(RuntimeError, "stop failed"):
+                    window._begin_edit("a")
+                suspend.assert_called_once_with()
+                begin.assert_called_once_with(window, window, window._record_key, accepts_command=False)
+                self.assertIsNone(window._editing_source_key)
+                self.assertFalse(self.tracker.is_capturing(window))
+        finally:
+            window.destroy()
+
+
 if __name__ == "__main__":
     unittest.main()

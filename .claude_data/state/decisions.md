@@ -707,3 +707,8 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
+
+### 【phase 113】一時停止を始めるときの停止処理の例外で巻き戻す（2026-12-19）
+- 起票: 巻き戻す案（ユーザー判断。数を残して解除を保証する案は不採用）・直接改訂モード。呼び出し元 24 か所の監査（codex-explorer）で直すのは #1 取得・#7 キーボードUI・hold_for_quit の 3 か所。
+- task_01: 正本 `key_input.md` §7.2 に新項（33-35 行）・44 行の終了の流れを「成功したときだけ持つ」へ。reviewer = 修正して採用。
+- task_02: `codex-delegating-implementer`（目安「既存のテストの期待値を変える」で delegating）。**サブエージェントは起動されず Sol medium 単独**（rollout の `model` が gpt-6.1-sol のみ・`thread_source` なし で実測）。reviewer = 採用・verifier 8 項目 pass。参考指摘（`hook_active` 不変の assert・空行）は見送り。

@@ -185,18 +185,18 @@ class HookControllerTeardownTest(unittest.TestCase):
         self.hook.resume_hook_after_dialog()
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
 
-    def test_quit_hold_releases_suspension_after_stop_exception(self):
+    def test_quit_hold_failure_holds_nothing(self):
         self.hook.hook_active = True
         with patch.object(self.hook, "stop_hook", side_effect=RuntimeError("stop failed")) as stop:
             with self.assertRaisesRegex(RuntimeError, "stop failed"):
                 self.hook.hold_for_quit()
             stop.assert_called_once()
-            self.assertEqual(self.hook.get_hook_pause_count(), 1)
+            self.assertEqual(self.hook.get_hook_pause_count(), 0)
+            self.assertFalse(self.hook._hold_start_for_quit)
 
-        # 一時停止の前に動いていたので、外すと開始し直す（ここでは開始そのものは偽物にする）。
         with patch.object(self.hook, "start_hook") as start:
             self.hook.release_for_quit()
-        start.assert_called_once_with()
+        start.assert_not_called()
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
 
     def test_suspended_inactive_hook_disables_button_and_refuses_start(self):
@@ -272,3 +272,31 @@ class HookControllerTeardownTest(unittest.TestCase):
             self.hook.start_hook()
 
         self.app.hook_coordinator.start.assert_called_once()
+
+    def test_failed_suspend_rolls_back_without_destroy_resume(self):
+        window = self.make_window()
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+        self.hook.hook_active = True
+        with patch.object(self.hook, "stop_hook", side_effect=RuntimeError("stop failed")) as stop:
+            with self.assertRaisesRegex(RuntimeError, "stop failed"):
+                self.hook.suspend_hook_for_dialog(window)
+            stop.assert_called_once_with(reset_custom_input_mode=False)
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertFalse(self.hook.hook_was_active_before_dialog)
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+        with patch.object(self.hook, "resume_hook_after_dialog") as resume:
+            window.destroy()
+            self.app.update()
+            resume.assert_not_called()
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+    def test_second_suspend_does_not_stop_hook_again(self):
+        self.hook.hook_active = True
+        self.hook.suspend_hook_for_dialog()
+        self.assertFalse(self.hook.hook_active)
+        with patch.object(self.hook, "stop_hook") as stop:
+            self.hook.suspend_hook_for_dialog()
+            stop.assert_not_called()
+        self.app.hook_coordinator.stop.assert_called_once_with()
+        self.assertEqual(self.hook.get_hook_pause_count(), 2)

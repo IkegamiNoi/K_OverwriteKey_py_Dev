@@ -74,7 +74,16 @@ class SingleKeyCaptureController:
             self._clear_btn.configure(state="disabled")
 
         # キャプチャ中なのでフックを一時停止（開始中なら止まる / 終了時に元に戻る）
-        self._app.hook.suspend_hook_for_dialog()
+        try:
+            self._app.hook.suspend_hook_for_dialog()
+        except Exception:
+            end_key_capture(self)
+            self.capturing = False
+            if self._capture_btn is not None:
+                self._capture_btn.configure(text=capture_idle_text())
+            if self._clear_btn is not None:
+                self._clear_btn.configure(state="normal")
+            raise
 
         # フォーカスは表示欄に（入力はしないが、キーを拾いやすくする）
         unblock_clipboard_events(self._clipboard_blocked_entry)

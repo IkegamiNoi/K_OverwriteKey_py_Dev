@@ -601,7 +601,11 @@ class KeyboardWindow(tk.Toplevel):
         begin_key_capture(self, self, self._record_key)
         if not self._editing_source_key:
             if hasattr(self.master, "hook"):
-                self.master.hook.suspend_hook_for_dialog()
+                try:
+                    self.master.hook.suspend_hook_for_dialog()
+                except Exception:
+                    end_key_capture(self)
+                    raise
         self._editing_source_key = normalize_key_name(source_key)
         self.focus_force()
         self.canvas.focus_set()

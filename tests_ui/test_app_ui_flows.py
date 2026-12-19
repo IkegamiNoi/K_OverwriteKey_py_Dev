@@ -18,7 +18,8 @@ from keyseq.application.config_service import ConfigService
 from keyseq.application.save_plan import SavePlan
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.app import App
-from keyseq.presentation import modal
+from keyseq.presentation import key_capture_ime, modal
+from keyseq.presentation.hook_button_texts import capture_idle_text
 from keyseq.presentation.keyboard_layouts import (
     BUILTIN_LAYOUTS,
     load_layout_from_json,
@@ -3349,6 +3350,26 @@ class AppUiFlowsTest(unittest.TestCase):
         self.app.update_idletasks()
         self.assertTrue(full_button.instate(["!disabled"]))
         self.assertTrue(compact_button.instate(["!disabled"]))
+
+
+    def test_capture_suspend_failure_restores_capture_state(self):
+        tracker = key_capture_ime.KeyCaptureImeTracker(
+            get_open=lambda _hwnd: False,
+            set_open=lambda _hwnd, _value: True,
+        )
+        controller = self.app.stop_key_capture
+        frame = self.app.full_view.hook_frame
+        with patch.object(key_capture_ime, "_default_tracker", tracker), patch.object(
+            self.app.hook, "suspend_hook_for_dialog", side_effect=RuntimeError("stop failed"),
+        ) as suspend, patch.object(tracker, "begin", wraps=tracker.begin) as begin:
+            with self.assertRaisesRegex(RuntimeError, "stop failed"):
+                controller.start()
+            suspend.assert_called_once_with()
+            begin.assert_called_once_with(controller, self.app, controller._record_key, accepts_command=False)
+            self.assertFalse(controller.capturing)
+            self.assertEqual(frame.stop_key_capture_btn.cget("text"), capture_idle_text())
+            self.assertTrue(frame.stop_key_clear_btn.instate(["!disabled"]))
+            self.assertFalse(tracker.is_capturing(controller))
 
 
 if __name__ == "__main__":
