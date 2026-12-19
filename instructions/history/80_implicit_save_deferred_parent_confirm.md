@@ -1,7 +1,6 @@
 # 暫定仕様 80: 暗黙の保存で親の保存を見送ったら、続けるかを確かめる（implicit_save_deferred_parent_confirm）
 
-> 状態: **未凍結・v0.4・ユーザー確定済（2026-12-19）・実装着手可・主入力**。本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。
-> フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-19・正本反映済）**。正本が最新（`spec_detail/data_schema/5_08_06_dependency_index.md` の deferred index の項）。本書は経緯記録として凍結（最終 v0.4・phase 115 の主入力）。
 > 起票元: [idea_82](../backlog/idea_82_implicit_save_deferred_parent_refs.md)（2026-12-03 暫定 68 の Codex 敵対的レビュー 5 から分離）。2026-12-19 ユーザーが着手を指示。
 > 番号対応: phase [115](../phase/115_implicit_save_deferred_parent_confirm/phase.md) / 暫定 80 / decisions 115。
 > 版の経緯: v0.1 → 起票時 deep-reviewer「修正して採用」（9 件。1〜7 を反映・8 はスコープ外・9 は代替案の否定で変更なし）= v0.2 → §6 の 2 点をユーザーが確定（名前を並べる・既定ボタンは「いいえ」）= v0.3 → Codex 敵対的レビュー〔needs-attention・5 件〕をユーザー判断で反映〔1 = 見送りを持ち越す・2・3・5 = 推奨どおり・4 = 理由を直してスコープ外〕= v0.4。

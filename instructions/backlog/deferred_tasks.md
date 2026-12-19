@@ -112,6 +112,8 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 
 ### 定数・直値の重複（M6 の境界）
 
+- phase 115 の /refactor_check の M3 境界: トリガーセット・キーマップの表示名の組み立て（`tr("config_io.child_save.name.trigger_set", name=label or id)`・`str(label or id)`）が `keymap_set_io.py`（`_deferred_parent_name`）・`keymap_set_child_save_collection.py:460`・`:487`・`child_save_rows.py:197` の 4 か所。名前の決まりを変えるときに 1 か所の関数へ寄せる
+
 - `domain/config.py` の「キーがあれば `coerce_label`」2 行が **5 箇所**（`normalize_actions` の `type` / `button`、
   `ensure_config_compatibility` の内部キー 3 種）。内部キー名の文字列直値も同ファイル内で各 3 回（`_trigger_set_*` は phase 34 task_09 で定数化済・`_keymap_source_path` / `_sequence_source_path` は直値のまま）。
   提案書 [12](../modified_proposal/12_refactor_action_and_internal_key_type_coercion.md) は**見送り**（効果小・同一ファイル内で近接）。
