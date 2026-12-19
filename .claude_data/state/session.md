@@ -4,31 +4,31 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-20T02:30:00
-phase: なし（phase 115 完了・次フェーズ未定）。次採番 = phase 116 / 暫定 81 / decisions 116 / 提案書 39 / idea 99
+last_updated: 2026-12-20T05:00:00
+phase: instructions/phase/116_unrecorded_child_ref_on_skip（暫定仕様先行・主入力 = 暫定 81 v0.3 ユーザー確定済）。次採番 = phase 117 / 暫定 82 / decisions 117 / 提案書 39 / idea 100
 直前の完了フェーズ = **phase 115**（暗黙の保存で親の保存を見送ったら続けるかを確かめる・2026-12-19・`decisions_archive/115_implicit_save_deferred_parent_confirm.md`）
 last_commit_location: worktree `claude/cool-hofstadter-80cda2`（phase 115）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 115（暗黙の保存で親の保存を見送ったら続けるかを確かめる）まで完了。アクティブなフェーズなし
-mode: completed
+focus: phase 116 を起票した（idea_99・phase 115 の穴）。task_01 は未着手
+mode: implementing
 
 ## last_action
-ts: 2026-12-20T02:30:00
+ts: 2026-12-20T05:00:00
 who: main
 summary: |
-  phase 115 task_02（締め）: 正本 §5.8.6 へ昇格・暫定 80 凍結。完了判定 deep-reviewer「修正要（軽微）」・Codex needs-attention → ユーザー判断で A〜E を task_01b（delegating・子起動あり）で修正、保留 3 は残件。
-  refactor_check = 推奨 → 提案書 38 をユーザー判断で task_03 として実施（keymap_set_io.py 598 → 518 行・reviewer 採用）。decisions_archive/115・索引・current.md・residuals・idea_82 を INDEX_done へ・codebase_map に 1 行。
-verified: 全体（Mac・task_01b 前）tests 2668 OK / tests_ui 111 モジュール・失敗 2 モジュール = 既知 / smoke OK。task_03 後: 新規 tests_ui 18・関連 50・保存確認 12・tests 2669（skip 36）・smoke OK
+  暫定 81 を v0.3 で確定（Codex 敵対的 needs-attention: high = 共有一覧の判定をメンバー全員で見る・medium 2 = 既知の限界として保留〔ユーザー判断〕）。
+  /phase_start で phase 116 を起票。reviewer の整合確認 = 採用（locales のパス・行範囲を修正）。
+result_files: instructions/history/81_unrecorded_child_ref_on_skip.md / instructions/phase/116_unrecorded_child_ref_on_skip/phase.md / instructions/backlog/idea_99_unrecorded_child_ref_on_skip.md / instructions/backlog/INDEX.md / instructions/history/README.md / instructions/phase/current.md
+verified: 文書のみ
 
 ## next_action
-- 実機目視（Windows / macOS: 続けるかの確認の既定が「やめる」で Enter・×・Esc のどれでも中止・名前（保存先）の並び）をユーザーへ依頼（`decisions_archive/115`「残件」）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜115 の分）。取り込みの後、Windows で全体テスト（`instructions/phase/residuals.md`）。
-- 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`）。
+- `/task_new` で `instructions/phase/116_unrecorded_child_ref_on_skip/tasks/task_01_*.md` を起票（暫定 81 §3〜§5b）し、量の目安（本体 6 ファイル以上）で `codex-delegating-implementer` に委任する。
+- phase 115 の実機目視（`decisions_archive/115`「残件」）・main への取り込みと push はユーザー。
 
 ## blockers
 - なし
 
 ## resume_hints
-- なし
+- 主入力は暫定 81。正本は phase 116 の task_02 まで直接改訂しない。
