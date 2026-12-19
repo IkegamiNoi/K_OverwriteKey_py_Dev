@@ -3,6 +3,7 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 112 = Windows での全体テスト・実機目視（Windows / Mac: 停止 / トグルキーの取得中・キーボードUI の編集中に開始ボタンが灰色で押せず終われば戻る / ヘルプの絞り込み欄からの 1 回目のクリック・[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）
 - phase 111 = Windows での全体テスト（tests_ui の `test_action_dialog_labels` を含む）・Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）
 - phase 110 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）
 - phase 109 = Mac の実機目視（3 言語でダイアログの種類「カウンター」とヘルプ）・Windows の目視と全体テスト（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）・[idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)
