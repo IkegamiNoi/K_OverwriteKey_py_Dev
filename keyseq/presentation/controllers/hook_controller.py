@@ -95,7 +95,10 @@ class HookController:
             was_on = self.hook_was_active_before_dialog
             self.hook_was_active_before_dialog = False
             if was_on:
-                self.start_hook()
+                try:
+                    self.start_hook()
+                finally:
+                    self.sync_hook_toggle_buttons()
             else:
                 self.sync_hook_toggle_buttons()
                 if not self._shutting_down:

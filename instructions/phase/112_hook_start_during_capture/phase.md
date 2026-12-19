@@ -47,6 +47,7 @@
 
 - task_01: 正本 `key_input.md` §7.2 に「一時停止中はフックの開始を断る（ボタンの無効化・`start_hook` の拒否）」を足し、終了の流れの項（36-37 行）の「一時停止の数は遅れて来る再開しか止めないため」を新しい規定に合わせて書き換え、`features.md` §4.5 に 1 句足す（メインセッション・実装の前）
 - task_02: `hook_controller.py` で開始を断り・ボタンを無効にし、テストを足す（`codex-implementer`）。フックが止まっていた状態で一時停止 → 解除したとき（`resume_hook_after_dialog` の `was_on` が偽の経路・今はボタンを同期しない）にボタンが有効へ戻るテストと、フックが止まっていた状態で一時停止したとき（`suspend_hook_for_dialog` が `stop_hook` を通らない経路）にボタンが無効になるテストを必須にする
+- task_02b: 最後の解除で再開が例外でも開始ボタンを有効に戻す（完了判定レビューの指摘・`codex-implementer`）
 - task_03: 締め（`decisions_archive/112_hook_start_during_capture.md`・`decisions.md`「アーカイブ索引」・`current.md`・idea_48 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。Windows の全体テスト・実機目視は残件に書く）
 
 ## レビュー方針

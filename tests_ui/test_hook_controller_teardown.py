@@ -245,9 +245,30 @@ class HookControllerTeardownTest(unittest.TestCase):
         self.app.hook_coordinator.start.return_value = True
 
         self.hook.suspend_hook_for_dialog()
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "disabled")
         with patch.object(self.hook, "validate_hook_configuration", return_value=True):
             self.hook.resume_hook_after_dialog()
 
         self.app.hook_coordinator.start.assert_called_once()
         self.assertTrue(self.hook.hook_active)
         self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+
+    def test_resume_start_error_enables_button_for_manual_retry(self):
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+        self.hook.hook_active = True
+
+        self.hook.suspend_hook_for_dialog()
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "disabled")
+        with patch.object(self.hook, "validate_hook_configuration", side_effect=RuntimeError("start failed")):
+            with self.assertRaisesRegex(RuntimeError, "start failed"):
+                self.hook.resume_hook_after_dialog()
+
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertFalse(self.hook.hook_active)
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+
+        with patch.object(self.hook, "validate_hook_configuration", return_value=True):
+            self.hook.start_hook()
+
+        self.app.hook_coordinator.start.assert_called_once()
