@@ -7,13 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 114](114_partial_dialog_on_suspend_failure/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_98](../backlog/idea_98_partial_dialog_on_suspend_failure.md)）。窓を作ってから一時停止するダイアログで一時停止が失敗したら、一時停止の入口でその窓を壊す（ユーザー確定 2026-12-19）。番号対応: phase 114 / 暫定なし / decisions 114。 進捗: task_01（正本）・task_02（本体 3・テスト）完了 → 次は task_03（締め）。
-- 直近の一連の作業の領域（phase 112〜113）= フックの一時停止の開始・解除の失敗時の扱い（`keyseq/presentation/controllers/hook_controller.py` の `suspend_hook_for_dialog`・`resume_hook_after_dialog`・`start_hook`・`hold_for_quit`、`key_capture.py` の `start`、`keyboard_window.py` の `_begin_edit`、`help/help_window.py` の絞り込み欄・正本 `key_input.md` §7.2）。残件 = Windows の全体テスト・窓を作った後の一時停止の失敗で途中の窓が残る（[idea_98](../backlog/idea_98_partial_dialog_on_suspend_failure.md)）（[decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)「残件」）。
+- **アクティブなフェーズ = なし**（phase 114 完了・2026-12-19）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 112〜114）= フックの一時停止の開始・解除の失敗時の扱い（`keyseq/presentation/controllers/hook_controller.py` の `suspend_hook_for_dialog`・`resume_hook_after_dialog`・`start_hook`・`hold_for_quit`、`key_capture.py` の `start`、`keyboard_window.py` の `_begin_edit`、`help/help_window.py` の絞り込み欄、`dialogs/action_dialog.py`・`orphan_sweep_dialog.py` の作りかけの `destroy`・正本 `key_input.md` §7.2）。残件 = Windows の全体テスト（[decisions_archive/114](../../.claude_data/state/decisions_archive/114_partial_dialog_on_suspend_failure.md)「残件」）。
   **次採番 = phase 115 / 暫定 80 / decisions 115 / 提案書 38 / idea 99**（暫定 47 は idea_53 で保留中の番号）。
-  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜112 の Windows の残件もここ）。
-- 直前の完了フェーズ = [phase 113](113_suspend_rollback_on_stop_failure/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)・refactor_check 不要）。
+  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜113 の Windows の残件もここ）。
+- 直前の完了フェーズ = [phase 114](114_partial_dialog_on_suspend_failure/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/114](../../.claude_data/state/decisions_archive/114_partial_dialog_on_suspend_failure.md)・refactor_check 不要）。
+- その前の完了フェーズ = [phase 113](113_suspend_rollback_on_stop_failure/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)・refactor_check 不要）。
 - その前の完了フェーズ = [phase 112](112_hook_start_during_capture/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)・refactor_check 不要）。
-- その前の完了フェーズ = [phase 111](111_unknown_action_round_trip/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)・refactor_check 不要）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。

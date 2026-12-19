@@ -123,6 +123,7 @@
 | 111_unknown_action_round_trip | [111_unknown_action_round_trip.md](decisions_archive/111_unknown_action_round_trip.md) | 知らない種類のアクションの行を、変えていない値・ラベルの欄は元のまま保存し直す（2026-12-19 完了・直接改訂モード・presentation のみ・idea_95） |
 | 112_hook_start_during_capture | [112_hook_start_during_capture.md](decisions_archive/112_hook_start_during_capture.md) | キーの取得中・UI 編集の一時停止中はフックの開始ボタンを無効にし start_hook でも断る（2026-12-19 完了・直接改訂モード・presentation のみ・idea_48） |
 | 113_suspend_rollback_on_stop_failure | [113_suspend_rollback_on_stop_failure.md](decisions_archive/113_suspend_rollback_on_stop_failure.md) | 一時停止を始めるときの停止処理が例外なら一時停止を巻き戻し、呼び出し元は取得・編集・所有を始めない（2026-12-19 完了・直接改訂モード・presentation のみ・idea_97） |
+| 114_partial_dialog_on_suspend_failure | [114_partial_dialog_on_suspend_failure.md](decisions_archive/114_partial_dialog_on_suspend_failure.md) | 窓を渡した一時停止が失敗したら途中のダイアログの窓を壊し、作りかけでも閉じる処理が落ちないようにする（2026-12-19 完了・直接改訂モード・presentation のみ・idea_98） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。
@@ -708,8 +709,3 @@ phase 13 は記録とフェーズ完了処理まで終えて閉じているた�
 - 原因: フックはメインのフォルダで実行される。SessionStart だけが stdin の `cwd` へ移ってから読み、`UserPromptSubmit`（毎回の状態の注入）と `PreCompact`（チェックポイント）は相対パスのままだった。
 - 変更: 3 つとも「`cwd` へ移る → git のルートへ移る」を先頭に置く（サブフォルダにいるときも読める）。`.claude/settings.json` と save_mode の全変種・`full_hooks.json` へ反映。
 - 確認: メインのフォルダから実際の形の入力で実行し、worktree・サブフォルダで worktree の session.md を読む / `cwd` なしは従来どおり。PreCompact は使い捨てのリポジトリで確認。
-
-### 【phase 114】窓を作ってから一時停止するダイアログで、一時停止が失敗したら途中の窓を壊す（2026-12-19）
-- 起票: 一時停止の入口（`suspend_hook_for_dialog`）で窓を壊す案（ユーザー判断。各ダイアログで try を書く案は不採用）・直接改訂モード。監査（codex-explorer）の裏取りで、作りかけで閉じると落ちるのは `ActionDialog`・`OrphanSweepDialog` の 2 つ（Codex の preset_manager の grab・`_dialog_counter_start` の主張は誤り）。
-- task_01: 正本 `key_input.md` §7.2 に入れ子の 1 項（36-37 行）。reviewer = 修正して採用（destroy の規定に条件を付けた）。
-- task_02: `codex-delegating-implementer`（目安「テスト 3 ファイル」で delegating）。**サブエージェントは起動されず Sol 単独**（rollout 実測）。既存テスト 1 本（`test_failed_suspend_rolls_back_without_destroy_resume`）の期待値を「窓は壊れる」へ変更。ActionDialog のテストは代替の形（作りかけの destroy 単体）。reviewer = 採用・verifier 6 項目 pass。
