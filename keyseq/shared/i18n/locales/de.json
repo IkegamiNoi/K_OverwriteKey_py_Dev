@@ -529,7 +529,7 @@
   "config_io.keymap_set.trigger_set_saved_notice": "Der Trigger-Satz wurde ebenfalls gespeichert und sein Speicherortvermerk aktualisiert.",
   "config_io.keymap_set.unsaved_prompt": "Es gibt ungespeicherte Änderungen.\nVor folgendem Vorgang speichern: {action}?",
   "config_io.keymap_set.unsaved_title": "Ungespeicherte Änderungen",
-  "config_io.keymap_set.deferred_parent_confirm_prompt": "Gespeichert. Diese Dateien, deren Speicherung Sie abgelehnt haben, bleiben jedoch ungespeichert und verweisen noch nicht auf die an den neuen Speicherorten gespeicherten Kinddateien:\n{parents}\nWenn Sie mit {action} fortfahren, können diese Änderungen verloren gehen. Fortfahren?",
+  "config_io.keymap_set.deferred_parent_confirm_prompt": "Gespeichert. Diese Dateien, deren Speicherung Sie abgelehnt haben, bleiben jedoch ungespeichert und haben die neuen Speicherorte ihrer Kinddateien noch nicht erfasst:\n{parents}\nWenn Sie mit {action} fortfahren, können diese Änderungen verloren gehen. Fortfahren?",
   "config_io.keymap_set.deferred_parent_continue": "Fortfahren",
   "config_io.keymap_set.deferred_parent_abort": "Abbrechen",
   "config_io.keymap_set.deferred_parent_row": "{name} ({path})",

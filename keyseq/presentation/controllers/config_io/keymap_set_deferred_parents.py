@@ -13,6 +13,13 @@ class DeferredParentTracker:
     def clear(self) -> None:
         self._deferred_parents.clear()
 
+    def remember(self, kind: str, key: str) -> None:
+        self._remove_resolved_deferred_parents()
+        self._remember_deferred_parent(kind, key)
+
+    def prune(self) -> None:
+        self._remove_resolved_deferred_parents()
+
     def confirm_continue(self, action_name: str) -> bool:
         self._remove_resolved_deferred_parents()
         if not self._deferred_parents:
@@ -37,11 +44,19 @@ class DeferredParentTracker:
                 item = keymaps.get(key)
                 resolved = item is None or not item.get(self._app.config_service.INTERNAL_KEYMAP_DIRTY, False)
             else:
-                representative = next((member for member in self._deferred_parents[(kind, key)] if member in keymaps), None)
-                members = trigger_set_members(self._app.data, representative) if representative is not None else []
-                resolved = not members or not members[0].get(INTERNAL_TRIGGER_SET_DIRTY, False)
+                resolved = self._unresolved_trigger_set_member((kind, key)) is None
             if resolved:
                 del self._deferred_parents[(kind, key)]
+
+    def _unresolved_trigger_set_member(self, parent: tuple[str, str]) -> dict | None:
+        keymaps = {str(item.get("id") or ""): item for item in self._app.data.get("keymaps", []) if isinstance(item, dict)}
+        for member in self._deferred_parents[parent]:
+            if member not in keymaps:
+                continue
+            members = trigger_set_members(self._app.data, member)
+            if members and members[0].get(INTERNAL_TRIGGER_SET_DIRTY, False):
+                return keymaps[member]
+        return None
 
     def _deferred_parent_name(self, parent: tuple[str, str]) -> str:
         kind, key = parent
@@ -50,10 +65,7 @@ class DeferredParentTracker:
             name = str(item.get("label") or key)
             path = item.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH, "")
         else:
-            representative = next(
-                item for member in self._deferred_parents[parent]
-                for item in self._app.data["keymaps"] if str(item.get("id") or "") == member
-            )
+            representative = self._unresolved_trigger_set_member(parent)
             representative_id = str(representative.get("id") or "")
             owner = trigger_set_members(self._app.data, representative_id)[0]
             name = tr("config_io.child_save.name.trigger_set", name=str(representative.get("label") or representative_id))

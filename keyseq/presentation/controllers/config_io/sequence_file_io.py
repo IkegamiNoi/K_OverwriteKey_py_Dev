@@ -4,6 +4,7 @@ from keyseq.presentation import message_box as messagebox
 from keyseq.presentation.config_paths import FOLDER_KIND_SEQUENCE
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
 from keyseq.domain.keymap_triggers import get_active_triggers
+from keyseq.application.save_plan import CHILD_TRIGGER_SET
 
 from keyseq.shared.i18n import tr
 
@@ -92,6 +93,11 @@ class SequenceFileIo:
                 )
             )
             self._app.dirty_tracker.mark_trigger_set_dirty()
+            if source_path_changed:
+                keymap_id = str(self._app.data.get("active_keymap_id") or "")
+                self._app.keymap_set_io.remember_unrecorded_parent(
+                    CHILD_TRIGGER_SET, keymap_id
+                )
             self._app.trigger_panel.refresh_triggers()
             self._app.trigger_panel.refresh_actions()
             if source_path_changed:
@@ -121,6 +127,9 @@ class SequenceFileIo:
         if not path:
             return
         try:
+            previous_source_path = str(
+                trigger.get(self._app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or ""
+            ).strip()
             sequence = self._app.config_service.load_sequence_file(
                 path,
                 imported=True,
@@ -136,6 +145,21 @@ class SequenceFileIo:
             )
             trigger.update(sequence)
             self._app.dirty_tracker.mark_trigger_set_dirty()
+            loaded_source_path = str(
+                sequence.get(self._app.config_service.INTERNAL_SEQUENCE_SOURCE_PATH) or path
+            ).strip()
+            source_path_changed = not previous_source_path or (
+                self._app.config_service.canonical_path(
+                    previous_source_path, self._app.config_root
+                ) != self._app.config_service.canonical_path(
+                    loaded_source_path, self._app.config_root
+                )
+            )
+            if source_path_changed:
+                keymap_id = str(self._app.data.get("active_keymap_id") or "")
+                self._app.keymap_set_io.remember_unrecorded_parent(
+                    CHILD_TRIGGER_SET, keymap_id
+                )
             self._app.trigger_panel.refresh_triggers()
             self._app.trigger_panel.refresh_actions()
             self._app._set_flash_message(tr("config_io.sequence.loaded_flash"))

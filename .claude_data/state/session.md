@@ -4,28 +4,29 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-20T05:00:00
+last_updated: 2026-12-20T05:30:00
 phase: instructions/phase/116_unrecorded_child_ref_on_skip（暫定仕様先行・主入力 = 暫定 81 v0.3 ユーザー確定済）。次採番 = phase 117 / 暫定 82 / decisions 117 / 提案書 39 / idea 100
 直前の完了フェーズ = **phase 115**（暗黙の保存で親の保存を見送ったら続けるかを確かめる・2026-12-19・`decisions_archive/115_implicit_save_deferred_parent_confirm.md`）
 last_commit_location: worktree `claude/cool-hofstadter-80cda2`（phase 115）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 116 を起票した（idea_99・phase 115 の穴）。task_01 は未着手
+focus: phase 116 task_01 完了（reviewer 修正して採用 → テスト 2 件を追加して反映）。task_02（締め）へ
 mode: implementing
 
 ## last_action
-ts: 2026-12-20T05:00:00
+ts: 2026-12-20T05:10:00
 who: main
 summary: |
-  暫定 81 を v0.3 で確定（Codex 敵対的 needs-attention: high = 共有一覧の判定をメンバー全員で見る・medium 2 = 既知の限界として保留〔ユーザー判断〕）。
-  /phase_start で phase 116 を起票。reviewer の整合確認 = 採用（locales のパス・行範囲を修正）。
-result_files: instructions/history/81_unrecorded_child_ref_on_skip.md / instructions/phase/116_unrecorded_child_ref_on_skip/phase.md / instructions/backlog/idea_99_unrecorded_child_ref_on_skip.md / instructions/backlog/INDEX.md / instructions/history/README.md / instructions/phase/current.md
-verified: 文書のみ
+  task_01 は Codex の利用上限で一度止まり、復旧（04:39）を待って codex-delegating-implementer で再実行（Sol 主・Luna 子 1 本を rollout で実測）。
+  verifier 8 項目 pass（新規 5・確認 22・関連 50・特性 62・tests 2669・smoke）。reviewer = 修正して採用（個別読込で別パス・キーマップ個別保存で保存先が変わらない、の 2 件のテスト不足）。
+result_files: keyseq/presentation/controllers/config_io/{keymap_set_deferred_parents,keymap_set_io,trigger_set_file_io,sequence_file_io,keymap_file_io}.py / locales 3 / tests_ui/test_unrecorded_child_ref_on_skip.py / tests_ui/test_keymap_set_deferred_parent_confirm.py / tests/test_per_keymap_bulk_save.py
+verified: 追加後: 新規 tests_ui 7・確認 22・tests 2669（skip 36）。追加前: 特性 62・関連 50・保存確認 12・smoke OK
 
 ## next_action
-- `/task_new` で `instructions/phase/116_unrecorded_child_ref_on_skip/tasks/task_01_*.md` を起票（暫定 81 §3〜§5b）し、量の目安（本体 6 ファイル以上）で `codex-delegating-implementer` に委任する。
-- phase 115 の実機目視（`decisions_archive/115`「残件」）・main への取り込みと push はユーザー。
+- task_02（正本反映・締め）を `/task_new` で起票して進める。
+- ユーザーは task の連続実行を許可済み（2026-12-20）: task_01 の後は task_02（締め）へ続ける。Codex が使えないときは使えるまで待つ。
+- phase 115 の実機目視・main への取り込みと push はユーザー。
 
 ## blockers
 - なし

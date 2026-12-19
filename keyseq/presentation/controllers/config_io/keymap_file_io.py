@@ -108,12 +108,14 @@ class KeymapFileIo:
 
     def _perform_keymap_save(self, index: int, keymap: dict, path: str) -> bool:
         previous_path = str(keymap.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH) or "")
+        trigger_set_before = self._trigger_set_source_snapshot(keymap)
         runtime_data = self._scope_for_keymap(keymap)
         save_plan = self._collect_keymap_save_plan(runtime_data, keymap, path)
         if save_plan is None:
             self._app._set_flash_message(tr("config_io.keymap.save_cancelled"))
             return False
         saved = self._save_keymap_file(path, keymap, runtime_data, save_plan)
+        self._remember_changed_trigger_set_peers(trigger_set_before, keymap)
         self._app.config_service.merge_vacated_paths(runtime_data, self._app.data, replace=True)
         self._sync_saved_keymap(keymap, saved)
         self._app.keymap_panel.refresh_keymap_list_ui(preferred_index=index)
@@ -125,8 +127,33 @@ class KeymapFileIo:
         if changed:
             self._app.dirty_tracker.set_dirty(True)
         self._app.dirty_tracker.sync_dirty_state()
+        self._app.keymap_set_io.prune_unresolved_parents()
         self._show_save_success(path, changed)
         return True
+
+    def _trigger_set_source_snapshot(self, keymap: dict) -> tuple[str, list[str]]:
+        key = normalize_identifier(str(keymap.get("id") or ""))
+        members = trigger_set_members(self._app.data, key)
+        source_path = str(
+            members[0].get(self._app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH) or ""
+        ) if members else ""
+        member_ids = [str(member.get("id") or "") for member in members]
+        return source_path, member_ids
+
+    def _remember_changed_trigger_set_peers(
+        self, before: tuple[str, list[str]], keymap: dict,
+    ) -> None:
+        previous_path, member_ids = before
+        current_path, _ = self._trigger_set_source_snapshot(keymap)
+        if not self._path_changed(previous_path, current_path):
+            return
+        saved_id = normalize_identifier(str(keymap.get("id") or ""))
+        for member_id in member_ids:
+            if normalize_identifier(member_id) == saved_id:
+                continue
+            member = self._app.keymap_service.find_keymap(self._app.data, member_id)
+            if member and member.get(self._app.config_service.INTERNAL_KEYMAP_DIRTY):
+                self._app.keymap_set_io.remember_unrecorded_parent(CHILD_KEYMAP, member_id)
 
     def _save_keymap_file(
         self, path: str, keymap: dict, runtime_data: dict, save_plan: SavePlan,

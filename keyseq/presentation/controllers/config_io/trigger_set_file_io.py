@@ -7,6 +7,7 @@ from keyseq.presentation.controllers.config_io import destination_kind_confirm
 
 from keyseq.application.save_plan import (
     ACTION_SAVE_AS,
+    CHILD_KEYMAP,
     CHILD_SEQUENCE,
     CHILD_TRIGGER_SET,
     ChildSaveEntry,
@@ -123,7 +124,11 @@ class TriggerSetFileIo:
         if source_path_changed:
             for member in trigger_set_members(self._app.data):
                 self._app.dirty_tracker.mark_keymap_dirty(member)
+                self._app.keymap_set_io.remember_unrecorded_parent(
+                    CHILD_KEYMAP, str(member.get("id") or "")
+                )
             self._app.dirty_tracker.set_dirty(True)
+        self._app.keymap_set_io.prune_unresolved_parents()
         self._app.dirty_tracker.sync_dirty_state()
         return source_path_changed
 
@@ -276,6 +281,9 @@ class TriggerSetFileIo:
             self._app.dirty_tracker.mark_trigger_set_dirty(active_id)
         if self._path_changed(previous_path, stored_path):
             self._app.dirty_tracker.mark_keymap_dirty(active)
+            self._app.keymap_set_io.remember_unrecorded_parent(
+                CHILD_KEYMAP, str(active.get("id") or "")
+            )
         self._refresh_after_load(path)
 
     def _existing_trigger_set(self, path: str) -> tuple[list[dict], dict] | None:

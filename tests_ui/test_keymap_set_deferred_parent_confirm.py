@@ -5,7 +5,9 @@ from unittest.mock import Mock, patch
 from keyseq.application.save_plan import CHILD_KEYMAP, CHILD_TRIGGER_SET
 from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
 from keyseq.domain.keymap_triggers import INTERNAL_TRIGGER_SET_DIRTY
-from keyseq.shared.i18n import tr
+from keyseq.shared.i18n import fix_language, tr, tr_in
+
+fix_language("ja")
 
 
 class DeferredParentConfirmTest(unittest.TestCase):
@@ -146,6 +148,7 @@ class DeferredParentConfirmTest(unittest.TestCase):
         shared = []
         self.parent["triggers"] = shared
         self.parent["label"] = "Representative"
+        self.parent[INTERNAL_TRIGGER_SET_DIRTY] = True
         second = {"id": "b", "label": "Other", "triggers": shared, INTERNAL_TRIGGER_SET_DIRTY: True}
         self.app.data["keymaps"].append(second)
         self.io._deferred._remember_deferred_parent(CHILD_TRIGGER_SET, "a")
@@ -272,3 +275,52 @@ class DeferredParentConfirmTest(unittest.TestCase):
         ask.assert_called_once()
         self.assertEqual(ask.call_args.kwargs["default"], "abort")
         self.assertEqual(ask.call_args.kwargs["cancel"], "abort")
+
+    def test_remember_prunes_resolved_parents_before_adding(self):
+        self.parent["_keymap_dirty"] = False
+        second = {"id": "b", "_keymap_dirty": True}
+        self.app.data["keymaps"].append(second)
+        self.io.remember_unrecorded_parent(CHILD_KEYMAP, "b")
+        self.assertEqual(self.io._deferred._deferred_parents, {(CHILD_KEYMAP, "b"): ()})
+
+    def test_pruned_parent_does_not_reappear_after_edit(self):
+        self.io.remember_unrecorded_parent(CHILD_KEYMAP, "a")
+        self.parent["_keymap_dirty"] = False
+        self.io.prune_unresolved_parents()
+        self.parent["_keymap_dirty"] = True
+        with patch.object(self.io._deferred, "confirm_continue", wraps=self.io._deferred.confirm_continue) as confirm, \
+             patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice") as ask:
+            self.assertTrue(self.io._deferred.confirm_continue("Open"))
+        confirm.assert_called_once_with("Open")
+        ask.assert_not_called()
+
+    def test_shared_trigger_set_uses_remaining_dirty_members_list(self):
+        self.io._deferred.clear()
+        shared = []
+        self.parent.update(triggers=shared, _trigger_set_dirty=True)
+        second = {"id": "b", "label": "Beta", "triggers": shared,
+                  INTERNAL_TRIGGER_SET_DIRTY: True, "_trigger_set_source_path": "sets/b.json"}
+        self.app.data["keymaps"].append(second)
+        self.io.remember_unrecorded_parent(CHILD_TRIGGER_SET, "a")
+        self.parent.update(triggers=[], _trigger_set_dirty=False)
+        with patch("keyseq.presentation.controllers.config_io.keymap_set_deferred_parents.choice_dialog.ask_choice",
+                   return_value="abort") as ask:
+            self.assertFalse(self.io._deferred.confirm_continue("Open"))
+        ask.assert_called_once()
+        message = ask.call_args.kwargs["message"]
+        self.assertIn("Beta", message)
+        self.assertIn("sets/b.json", message)
+        self.assertNotIn("Alpha", message)
+        second["label"] = ""
+        row = self.io._deferred._deferred_parent_name((CHILD_TRIGGER_SET, "a"))
+        self.assertIn(tr("config_io.child_save.name.trigger_set", name="b"), row)
+        second[INTERNAL_TRIGGER_SET_DIRTY] = False
+        self.io.prune_unresolved_parents()
+        self.assertFalse(self.io._deferred._deferred_parents)
+
+    def test_deferred_prompt_preserves_placeholders_in_all_languages(self):
+        for language in ("ja", "en", "de"):
+            with self.subTest(language=language):
+                text = tr_in(language, "config_io.keymap_set.deferred_parent_confirm_prompt")
+                self.assertIn("{action}", text)
+                self.assertIn("{parents}", text)

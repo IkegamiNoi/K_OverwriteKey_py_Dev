@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from keyseq.application.app_state import AppState
 from keyseq.application.config_service import ConfigService
@@ -141,6 +141,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             keymap_set_path="",
             keymap_service=KeymapService(),
             dirty_tracker=tracker,
+            keymap_set_io=Mock(),
             state=AppState(),
             trigger_panel=SimpleNamespace(refresh_triggers=Mock(), refresh_actions=Mock()),
             _set_flash_message=Mock(),
@@ -156,6 +157,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         self.assertIs(data["keymaps"][0]["triggers"], data["keymaps"][1]["triggers"])
         self.assertTrue(data["keymaps"][0][INTERNAL_TRIGGER_SET_DIRTY])
         self.assertTrue(data["keymaps"][1][INTERNAL_TRIGGER_SET_DIRTY])
+        app.keymap_set_io.remember_unrecorded_parent.assert_called_once_with("keymap", "a")
         self.save_all_rows(data)
         self.assertEqual(
             set(self.read("user/trigger_sets/shared.json")[self.service.PARENT_REFS_KEY]),
@@ -345,12 +347,18 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         app = SimpleNamespace(
             data=data, config_service=self.service, config_root=self.root,
             keymap_set_path=self.path, dirty_tracker=tracker, trigger_panel=Mock(),
+            keymap_set_io=Mock(),
             _set_flash_message=Mock(),
         )
 
         TriggerSetFileIo(app)._save_trigger_set(
             os.path.join(self.root, "user", "trigger_sets", "individual.json"), SavePlan(),
         )
+        self.assertEqual(
+            app.keymap_set_io.remember_unrecorded_parent.call_args_list,
+            [call("keymap", "a")],
+        )
+        app.keymap_set_io.prune_unresolved_parents.assert_called_once_with()
         saved_trigger_set_id = KeymapService.get_active_trigger_set_id(data)
 
         self.assertEqual(saved_trigger_set_id, trigger_set_id)
@@ -465,9 +473,14 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         app = SimpleNamespace(data=data, config_service=self.service, config_root=self.root,
                               keymap_set_path=self.path, dirty_tracker=tracker,
                               child_save_dialog=Mock(), trigger_panel=Mock(), _set_flash_message=Mock())
+        app.keymap_set_io = Mock()
         target = os.path.join(self.root, "user", "trigger_sets", "renamed.json")
         with patch("keyseq.presentation.controllers.config_io.trigger_set_file_io.messagebox.showinfo"):
             self.assertTrue(TriggerSetFileIo(app).save_trigger_set_to_path(target))
+        self.assertEqual(
+            app.keymap_set_io.remember_unrecorded_parent.call_args_list,
+            [call("keymap", "a"), call("keymap", "b")],
+        )
         self.assertEqual(self.read("user/trigger_sets/renamed.json")["_parent_refs"], [
             "user/keymaps/a.json", "user/keymaps/b.json",
         ])
@@ -1017,6 +1030,7 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
             _set_flash_message=Mock(),
             state=state,
             _indices=indices,
+            keymap_set_io=Mock(),
         )
         app.dirty_tracker = DirtyStateTracker(
             get_data=lambda: app.data,

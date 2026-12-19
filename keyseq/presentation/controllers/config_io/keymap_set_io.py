@@ -52,6 +52,12 @@ class KeymapSetIo:
         self._child_save = KeymapSetChildSaveCollector(app)
         self._deferred = DeferredParentTracker(app)
 
+    def remember_unrecorded_parent(self, kind: str, key: str) -> None:
+        self._deferred.remember(kind, key)
+
+    def prune_unresolved_parents(self) -> None:
+        self._deferred.prune()
+
     def confirm_save_if_dirty(self, action_name: str, parent=None) -> bool:
         if not self._app.dirty_tracker.has_unsaved_changes():
             return True

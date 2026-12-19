@@ -529,7 +529,7 @@
   "config_io.keymap_set.trigger_set_saved_notice": "The Trigger Set was also saved and its save location record was updated.",
   "config_io.keymap_set.unsaved_prompt": "There are unsaved changes.\nSave before {action}?",
   "config_io.keymap_set.unsaved_title": "Unsaved changes",
-  "config_io.keymap_set.deferred_parent_confirm_prompt": "Saved. However, these files you chose not to save remain unsaved and do not yet point to the child files written to the new locations:\n{parents}\nIf you continue with {action}, these changes may be lost. Continue?",
+  "config_io.keymap_set.deferred_parent_confirm_prompt": "Saved. However, these files you chose not to save remain unsaved and have not yet recorded the new locations of their child files:\n{parents}\nIf you continue with {action}, these changes may be lost. Continue?",
   "config_io.keymap_set.deferred_parent_continue": "Continue",
   "config_io.keymap_set.deferred_parent_abort": "Cancel",
   "config_io.keymap_set.deferred_parent_row": "{name} ({path})",
