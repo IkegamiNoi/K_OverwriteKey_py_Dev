@@ -1230,3 +1230,55 @@ class PerKeymapBulkSaveTest(unittest.TestCase):
         with self.assertRaises(SavePlanError):
             self.save(data, plan)
         self.assertFalse(os.path.exists(self.path))
+
+    def test_save_keymap_set_to_records_deferred_parent_and_keeps_true_return(self):
+        from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
+        data = {"active_keymap_id": "a", "keymaps": [{
+            "id": "a", "label": "A", "mappings": {}, "triggers": [],
+            self.service.INTERNAL_KEYMAP_DIRTY: True,
+        }]}
+        plan = SavePlan((ChildSaveEntry(CHILD_KEYMAP, "a", ACTION_SKIP),))
+        io = self._make_keymap_set_io(data, plan)
+        io._child_save._collect_child_save_plan = lambda *args, **kwargs: (plan, "", True)
+        io._child_save._blocked_parents = lambda *args, **kwargs: {(CHILD_KEYMAP, "a"): ["a"]}
+        with patch.object(self.service, "save_runtime_data", return_value=(data, {})):
+            self.assertTrue(io.save_keymap_set_to(
+                self.path, flash_message="Saved", show_success_dialog=False,
+            ))
+        self.assertIn((CHILD_KEYMAP, "a"), io._deferred_parents)
+
+    def test_save_keymap_set_to_does_not_record_without_deferred_index(self):
+        data = {"active_keymap_id": "a", "keymaps": [{
+            "id": "a", "label": "A", "mappings": {}, "triggers": [],
+        }]}
+        plan = SavePlan(())
+        io = self._make_keymap_set_io(data, plan)
+        io._child_save._collect_child_save_plan = lambda *args, **kwargs: (plan, "", False)
+        with patch.object(self.service, "save_runtime_data", return_value=(data, {})):
+            self.assertTrue(io.save_keymap_set_to(
+                self.path, flash_message="Saved", show_success_dialog=False,
+            ))
+        self.assertFalse(io._deferred_parents)
+
+    def test_history_record_failure_flash_is_replayed_after_abort(self):
+        data = {"active_keymap_id": "a", "keymaps": [{
+            "id": "a", "label": "A", "mappings": {}, "triggers": [],
+            self.service.INTERNAL_KEYMAP_DIRTY: True,
+        }]}
+        plan = SavePlan((ChildSaveEntry(CHILD_KEYMAP, "a", ACTION_SKIP),))
+        io = self._make_keymap_set_io(data, plan)
+        io._child_save._collect_child_save_plan = lambda *args, **kwargs: (plan, "", True)
+        io._child_save._blocked_parents = lambda *args, **kwargs: {(CHILD_KEYMAP, "a"): ["a"]}
+        io._test_app.keymap_set_history_io.record = Mock(return_value=(False, "history failed"))
+        with patch.object(self.service, "save_runtime_data", return_value=(data, {})):
+            self.assertTrue(io.save_keymap_set_to(
+                self.path, flash_message="Saved", show_success_dialog=False,
+            ))
+        self.assertEqual(io._deferred_flash, ("history failed", False))
+        io._test_app._set_flash_message.reset_mock()
+        with patch("keyseq.presentation.controllers.config_io.keymap_set_io.messagebox.askyesnocancel", return_value=True), \
+             patch.object(io, "save_keymap_set", return_value=True), \
+             patch("keyseq.presentation.controllers.config_io.keymap_set_io.choice_dialog.ask_choice", return_value="abort") as ask:
+            self.assertFalse(io.confirm_save_if_dirty("Open"))
+        ask.assert_called_once()
+        io._test_app._set_flash_message.assert_called_once_with("history failed", auto_clear=False)

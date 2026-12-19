@@ -12,7 +12,9 @@ from keyseq.application.save_plan import (
     CHILD_TRIGGER_SET,
     SavePlan,
 )
-from keyseq.domain.keymap_triggers import get_active_triggers, iter_trigger_sets
+from keyseq.domain.keymap_triggers import (
+    INTERNAL_TRIGGER_SET_DIRTY, get_active_triggers, iter_trigger_sets, trigger_set_members,
+)
 from keyseq.domain.config import normalize_identifier
 from keyseq.presentation.controllers.config_io import choice_dialog
 from keyseq.presentation.controllers.config_io import destination_kind_confirm
@@ -49,6 +51,8 @@ class KeymapSetIo:
     def __init__(self, app) -> None:
         self._app = app
         self._child_save = KeymapSetChildSaveCollector(app)
+        self._deferred_parents: dict[tuple[str, str], None] = {}
+        self._deferred_flash: tuple[str, bool] | None = None
 
     def confirm_save_if_dirty(self, action_name: str, parent=None) -> bool:
         if not self._app.dirty_tracker.has_unsaved_changes():
@@ -65,8 +69,60 @@ class KeymapSetIo:
             return True
 
         if self._app.keymap_set_path:
-            return self.save_keymap_set(show_success_dialog=False)
-        return self.save_as(show_success_dialog=False)
+            saved = self.save_keymap_set(show_success_dialog=False)
+        else:
+            saved = self.save_as(show_success_dialog=False)
+        if not saved:
+            return False
+        self._remove_resolved_deferred_parents()
+        if not self._deferred_parents:
+            return True
+        rows = "\n".join(self._deferred_parent_name(item) for item in self._deferred_parents)
+        choice = choice_dialog.ask_choice(
+            self._app, title=tr("config_io.keymap_set.unsaved_title"),
+            message=tr("config_io.keymap_set.deferred_parent_confirm_prompt", action=action_name, parents=rows),
+            choices=[("continue", tr("config_io.keymap_set.deferred_parent_continue")),
+                     ("abort", tr("config_io.keymap_set.deferred_parent_abort"))],
+            default="abort", cancel="abort",
+        )
+        if choice == "abort":
+            if self._deferred_flash is not None:
+                self._app._set_flash_message(self._deferred_flash[0], auto_clear=self._deferred_flash[1])
+            return False
+        return True
+
+    def _remove_resolved_deferred_parents(self) -> None:
+        keymaps = {str(item.get("id") or ""): item for item in self._app.data.get("keymaps", []) if isinstance(item, dict)}
+        for kind, key in list(self._deferred_parents):
+            if kind == CHILD_KEYMAP:
+                item = keymaps.get(key)
+                resolved = item is None or not item.get(self._app.config_service.INTERNAL_KEYMAP_DIRTY, False)
+            else:
+                members = trigger_set_members(self._app.data, key)
+                resolved = not members or not members[0].get(INTERNAL_TRIGGER_SET_DIRTY, False)
+            if resolved:
+                del self._deferred_parents[(kind, key)]
+
+    def _deferred_parent_name(self, parent: tuple[str, str]) -> str:
+        kind, key = parent
+        if kind == CHILD_KEYMAP:
+            item = next(item for item in self._app.data["keymaps"] if str(item.get("id") or "") == key)
+            name = str(item.get("label") or key)
+            path = item.get(self._app.config_service.INTERNAL_KEYMAP_SOURCE_PATH, "")
+        else:
+            members = trigger_set_members(self._app.data, key)
+            owner = members[0]
+            representative = next(
+                item for item in self._app.data["keymaps"] if str(item.get("id") or "") == key
+            )
+            name = tr("config_io.child_save.name.trigger_set", name=str(representative.get("label") or key))
+            path = owner.get(self._app.config_service.INTERNAL_TRIGGER_SET_SOURCE_PATH, "")
+        if path:
+            name = tr(
+                "config_io.keymap_set.deferred_parent_row", name=name,
+                path=self._app.config_service.to_config_relative_or_absolute(path, self._app.config_root),
+            )
+        return name
 
     def new_config(self):
         if not self.confirm_save_if_dirty(tr("menu.file.new")):
@@ -86,6 +142,7 @@ class KeymapSetIo:
         data = self._app.config_service.new_base_data()
         self._app.config_service.apply_global_defaults(data, config_root=self._app.config_root)
         self._app.replace_runtime_data(self._app.config_service.normalize_runtime_data(data))
+        self._deferred_parents.clear()
         self._app.dirty_tracker.reset_trigger_set_state()
         self._app.keymap_set_path = ""
 
@@ -245,6 +302,8 @@ class KeymapSetIo:
             recorded, reason = self._app.keymap_set_history_io.record(self._app.keymap_set_path)
             if not recorded:
                 self._app._set_flash_message(reason, auto_clear=False)
+            self._deferred_parents.update(dict.fromkeys((kind, key) for kind, key in deferred_parents))
+            self._deferred_flash = (reason, False) if not recorded else (completion_message, True)
             return True
         except Exception as e:
             if save_target is not None and not snapshot_matches(self._app.data, save_target):
@@ -419,6 +478,7 @@ class KeymapSetIo:
             return
 
         self._app.replace_runtime_data(self._app.config_service.new_default_data())
+        self._deferred_parents.clear()
         self._app.config_service.apply_global_defaults(self._app.data, config_root=self._app.config_root)
         self._app.dirty_tracker.reset_trigger_set_state()
         self._app.keymap_set_path = ""
@@ -482,6 +542,7 @@ class KeymapSetIo:
         self.notify_migrated_legacy_trigger_set()
 
     def apply_loaded_data_to_ui(self):
+        self._deferred_parents.clear()
         clipboard = getattr(self._app, "list_clipboard", None)
         if clipboard is not None:
             clipboard.clear()
