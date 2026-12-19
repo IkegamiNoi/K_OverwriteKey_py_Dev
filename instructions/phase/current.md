@@ -7,7 +7,7 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 112](112_hook_start_during_capture/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_48](../backlog/idea_48_hook_resume_during_key_capture.md)）。キーの取得・UI 編集でフックを一時停止している間は、開始ボタンを無効にし `start_hook` でも開始を断る（ユーザー確定 2026-12-19 = 受け付けない案）。番号対応: phase 112 / 暫定なし / decisions 112。 進捗: task_01（正本 `key_input.md` §7.2・`features.md` §4.5）完了 → 次は task_02。
+- **アクティブなフェーズ = [phase 112](112_hook_start_during_capture/phase.md)**（2026-12-19 起票・直接改訂モード・起票元 [idea_48](../backlog/idea_48_hook_resume_during_key_capture.md)）。キーの取得・UI 編集でフックを一時停止している間は、開始ボタンを無効にし `start_hook` でも開始を断る（ユーザー確定 2026-12-19 = 受け付けない案）。番号対応: phase 112 / 暫定なし / decisions 112。 進捗: task_01（正本）・task_02（`hook_controller.py`・テスト 5 本）完了 → 次は task_03（締め）。
 - 直近の一連の作業の領域（phase 111）= アクションの編集ダイアログで、知らない種類の行を OK したときの保存（`keyseq/presentation/dialogs/action_dialog.py` の `on_ok`・正本 `features.md` §4.6 の 922 行）。残件 = Windows での全体テスト・Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）。
   **次採番 = phase 113 / 暫定 80 / decisions 113 / 提案書 38 / idea 97**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜110 の Windows の残件もここ）。

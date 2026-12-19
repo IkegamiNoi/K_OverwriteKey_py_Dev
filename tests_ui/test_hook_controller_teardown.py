@@ -198,3 +198,56 @@ class HookControllerTeardownTest(unittest.TestCase):
             self.hook.release_for_quit()
         start.assert_called_once_with()
         self.assertEqual(self.hook.get_hook_pause_count(), 0)
+
+    def test_suspended_inactive_hook_disables_button_and_refuses_start(self):
+        hook_button = Mock()
+        trigger_button = Mock()
+        self.hook.register_hook_buttons(hook_button, trigger_button)
+
+        self.hook.suspend_hook_for_dialog()
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "disabled")
+        with patch.object(self.hook, "validate_hook_configuration", return_value=True):
+            self.hook.start_hook()
+
+        self.app.hook_coordinator.start.assert_not_called()
+        self.assertFalse(self.hook.hook_active)
+
+    def test_resume_inactive_hook_enables_button(self):
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+
+        self.hook.suspend_hook_for_dialog()
+        self.hook.resume_hook_after_dialog()
+
+        self.assertEqual(self.hook.get_hook_pause_count(), 0)
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+
+    def test_nested_suspend_keeps_button_disabled_until_last_resume(self):
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+
+        self.hook.suspend_hook_for_dialog()
+        self.hook.suspend_hook_for_dialog()
+        self.hook.resume_hook_after_dialog()
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "disabled")
+        with patch.object(self.hook, "validate_hook_configuration", return_value=True):
+            self.hook.start_hook()
+        self.app.hook_coordinator.start.assert_not_called()
+        self.assertFalse(self.hook.hook_active)
+
+        self.hook.resume_hook_after_dialog()
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")
+
+    def test_resume_restarts_previously_active_hook_and_enables_button(self):
+        hook_button = Mock()
+        self.hook.register_hook_buttons(hook_button, Mock())
+        self.hook.hook_active = True
+        self.app.hook_coordinator.start.return_value = True
+
+        self.hook.suspend_hook_for_dialog()
+        with patch.object(self.hook, "validate_hook_configuration", return_value=True):
+            self.hook.resume_hook_after_dialog()
+
+        self.app.hook_coordinator.start.assert_called_once()
+        self.assertTrue(self.hook.hook_active)
+        self.assertEqual(hook_button.configure.call_args.kwargs["state"], "normal")

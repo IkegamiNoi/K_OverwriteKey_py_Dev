@@ -70,6 +70,8 @@ class HookController:
             self.hook_was_active_before_dialog = bool(self.hook_active)
             if self.hook_was_active_before_dialog:
                 self.stop_hook(reset_custom_input_mode=False)
+            else:
+                self.sync_hook_toggle_buttons()
 
         if window is not None:
             resume_scheduled = False
@@ -94,8 +96,10 @@ class HookController:
             self.hook_was_active_before_dialog = False
             if was_on:
                 self.start_hook()
-            elif not self._shutting_down:
-                self._app.trigger_panel.refresh_triggers()
+            else:
+                self.sync_hook_toggle_buttons()
+                if not self._shutting_down:
+                    self._app.trigger_panel.refresh_triggers()
 
     def hold_for_quit(self) -> None:
         """Keep one hook suspension and refuse starts for the quit flow."""
@@ -119,9 +123,10 @@ class HookController:
     # ---------------- Hook toggle button sync ----------------
     def sync_hook_toggle_buttons(self):
         text = tr(HOOK_STOP_TEXT if self.hook_active else HOOK_START_TEXT)
+        state = "disabled" if not self.hook_active and self.hook_suspend_count > 0 else "normal"
         for hook_btn, _trigger_btn in self._hook_button_pairs:
             try:
-                hook_btn.configure(text=text, state="normal")
+                hook_btn.configure(text=text, state=state)
             except Exception:
                 pass
 
@@ -155,7 +160,7 @@ class HookController:
 
     def start_hook(self):
         self._overloaded.clear()
-        if self._shutting_down or self._hold_start_for_quit:
+        if self._shutting_down or self._hold_start_for_quit or self.hook_suspend_count > 0:
             return
         self._clear_keymap_switch_in_progress()
         desired_custom_input_state = bool(self.custom_input_enabled)

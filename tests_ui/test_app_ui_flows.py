@@ -3335,6 +3335,21 @@ class AppUiFlowsTest(unittest.TestCase):
 
         apply_state.assert_called_once_with(self.app)
 
+    def test_capture_disables_both_hook_start_buttons_until_stopped(self):
+        full_button = self.app.full_view.hook_frame.hook_toggle_btn
+        compact_button = self.app.compact_view.hook_frame.hook_toggle_btn
+        try:
+            self.app.stop_key_capture.start()
+            self.app.update_idletasks()
+            self.assertTrue(full_button.instate(["disabled"]))
+            self.assertTrue(compact_button.instate(["disabled"]))
+        finally:
+            self.app.stop_key_capture.stop(cancel=True)
+
+        self.app.update_idletasks()
+        self.assertTrue(full_button.instate(["!disabled"]))
+        self.assertTrue(compact_button.instate(["!disabled"]))
+
 
 if __name__ == "__main__":
     unittest.main()
