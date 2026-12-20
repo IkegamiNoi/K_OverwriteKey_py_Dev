@@ -46,6 +46,7 @@ Windows で、記録したキーの名前とフックの名前が一致せず反
 - task_01: フックの名前の置き換え（暫定 83 §3・Windows の backend とテスト）。修正箇所が `windows/` に閉じるため `codex-implementer`
 - task_02: 記録の名前（暫定 83 §4・`TkKeyTranslator` の契約・両 OS の translator・`resolve_input_key_name` とテスト）。両 OS の backend にまたがるため `codex-delegating-implementer`（`agent_selection.md` の量の目安）
 - task_03: 締め（正本反映: 暫定 83 を `key_input.md` §7.1・§7.4 へ昇格して凍結・Windows の全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/118_windows_key_names_locale_independent.md`・`decisions.md`「アーカイブ索引」・`current.md`・`history/README.md`・`codebase_map.md`・idea_45 の INDEX の状態・`/refactor_check`・`/save_state` → `/save_handoff`。実機目視〔Windows: Scroll Lock のトリガー / ドイツ語の入力配列で起動して ←・Insert・右 Ctrl〕はユーザーへ依頼する）
+- task_03a: 完了判定レビューの指摘の修正（Print Screen の走査コード 0x37・走査コード 0 の項を作らない・表を最初の登録で 1 回だけ作る・テストの補強。ユーザー判断 2026-12-21）。`codex-implementer`
 
 ## レビュー方針
 

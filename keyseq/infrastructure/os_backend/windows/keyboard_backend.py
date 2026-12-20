@@ -49,7 +49,7 @@ _HOOK_KEY_NAMES = (
     (0x14, 0, "caps lock"), (0x21, 1, "page up"), (0x22, 1, "page down"),
     (0x23, 1, "end"), (0x24, 1, "home"), (0x25, 1, "left"),
     (0x26, 1, "up"), (0x27, 1, "right"), (0x28, 1, "down"),
-    (0x2C, 1, "print screen"), (0x2D, 1, "insert"), (0x2E, 1, "delete"),
+    (0x2C, 1, "print screen", (0x37,)), (0x2D, 1, "insert"), (0x2E, 1, "delete"),
     (0x5B, 1, "left windows"), (0x5C, 1, "right windows"),
     (0x5D, 1, "menu"), (0x91, 0, "scroll lock"),
 )
@@ -62,17 +62,22 @@ def _build_hook_name_map() -> dict[tuple[int, str], str]:
         map_scan = winkeyboard.user32.MapVirtualKeyExW
         result: dict[tuple[int, str], str] = {}
         duplicates: set[tuple[int, str]] = set()
-        for vk, extended, target in _HOOK_KEY_NAMES:
-            scan = int(map_scan(vk, _MAPVK_VK_TO_VSC_EX, 0)) & 0xFF
+        for row in _HOOK_KEY_NAMES:
+            vk, extended, target = row[:3]
+            mapped_scan = int(map_scan(vk, _MAPVK_VK_TO_VSC_EX, 0)) & 0xFF
             result[(-vk, None)] = target
-            names = list(winkeyboard.get_event_names(scan, vk, extended, ()))
-            if not names:
-                continue
-            key = (scan, normalize(names[0]))
-            if key in result:
-                duplicates.add(key)
-            else:
-                result[key] = target
+            scans = tuple(dict.fromkeys((mapped_scan, *row[3]))) if len(row) > 3 else (mapped_scan,)
+            for scan in scans:
+                if scan == 0:
+                    continue
+                names = list(winkeyboard.get_event_names(scan, vk, extended, ()))
+                if not names:
+                    continue
+                key = (scan, normalize(names[0]))
+                if key in result:
+                    duplicates.add(key)
+                else:
+                    result[key] = target
         for key in duplicates:
             result.pop(key, None)
         return result
@@ -180,6 +185,7 @@ def _send_numpad_event(scan: int, extended: bool, key_up: bool) -> None:
 class WindowsKeyboardBackend:
     def __init__(self) -> None:
         self._hook_failure_listener: Callable[[], None] | None = None
+        self._hook_name_map: dict[tuple[int, str], str] | None = None
 
     def accepts_key_name(self, name: str) -> bool:
         return _normalize_key_name(name) not in MAC_ONLY_MODIFIER_NAMES
@@ -202,7 +208,9 @@ class WindowsKeyboardBackend:
         *,
         suppress: bool = False,
     ) -> object:
-        name_map = _build_hook_name_map()
+        if self._hook_name_map is None:
+            self._hook_name_map = _build_hook_name_map()
+        name_map = self._hook_name_map
 
         def translated(event: object) -> bool | None:
             scan = getattr(event, "scan_code", None)

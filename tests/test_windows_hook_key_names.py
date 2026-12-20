@@ -17,9 +17,10 @@ class WindowsHookKeyNamesTests(unittest.TestCase):
         hook = Mock(side_effect=lambda *args, **kwargs: (order.append("hook"), "hook-handle")[1])
         def get_names(scan, vk, ext, mods):
             order.append("table")
-            return iter([names[vk]] if vk in names else [])
+            name = names.get((vk, ext), names.get(vk))
+            return iter([name] if name is not None else [])
         wk = SimpleNamespace(
-            user32=SimpleNamespace(MapVirtualKeyExW=lambda vk, kind, layout: vk & 0xFF),
+            user32=SimpleNamespace(MapVirtualKeyExW=lambda vk, kind, layout: 0x1D if vk in (0xA2, 0xA3) else vk & 0xFF),
             get_event_names=get_names,
         )
         with patch.object(self.module.keyboard, "hook", hook), \
@@ -39,7 +40,7 @@ class WindowsHookKeyNamesTests(unittest.TestCase):
         translator, received, order = self._register(locale_names)
         cases = [(0xA2, "ctrl"), (0xA3, "right ctrl"), (0xA0, "shift"), (0xA1, "right shift"), (0xA5, "right alt"), (0x25, "left"), (0x2D, "insert"), (0x91, "scroll lock")]
         for vk, expected in cases:
-            event = SimpleNamespace(scan_code=vk, name=locale_names[vk], event_type="down", is_keypad=False, time=4, device="d", modifiers=[])
+            event = SimpleNamespace(scan_code=0x1D if vk in (0xA2, 0xA3) else vk, name=locale_names[vk], event_type="down", is_keypad=False, time=4, device="d", modifiers=[])
             self.assertTrue(translator(event))
             self.assertEqual(received[-1].name, expected)
             self.assertIsNot(received[-1], event)
@@ -90,4 +91,56 @@ class WindowsHookKeyNamesTests(unittest.TestCase):
         translator(event)
         self.assertIs(received[-1], event)
         self.assertEqual(received[-1].name, "alt gr")
+
+    def test_print_screen_extra_scan_and_keypad_multiply(self) -> None:
+        translator, received, _ = self._register({(0x2C, 1): "locale print", (0x2C, 0): "*"})
+        event = SimpleNamespace(scan_code=0x37, name="locale print", is_keypad=False)
+        translator(event)
+        self.assertEqual(received[-1].name, "print screen")
+        keypad = SimpleNamespace(scan_code=0x37, name="*", is_keypad=True)
+        translator(keypad)
+        self.assertIs(received[-1], keypad)
+
+    def test_zero_scan_is_omitted_but_negative_vk_is_kept(self) -> None:
+        with patch.object(self.module, "_HOOK_KEY_NAMES", ((0x14, 0, "caps lock"),)), \
+             patch.object(self.module.keyboard, "_winkeyboard", SimpleNamespace(
+                 user32=SimpleNamespace(MapVirtualKeyExW=lambda *args: 0),
+                 get_event_names=lambda *args: iter(["locale caps"]),
+             )), patch.object(self.module.keyboard, "_canonical_names", SimpleNamespace(normalize_name=str.lower)):
+            mapping = self.module._build_hook_name_map()
+        self.assertNotIn((0, "locale caps"), mapping)
+        self.assertEqual(mapping[(-0x14, None)], "caps lock")
+
+    def test_name_map_is_built_once_and_failure_is_logged_once(self) -> None:
+        backend = self.module.WindowsKeyboardBackend()
+        with patch.object(self.module, "_build_hook_name_map", return_value={}) as build, \
+             patch.object(self.module.keyboard, "hook", side_effect=("first", "second")):
+            backend.register_global_hook(lambda _event: None)
+            backend.register_global_hook(lambda _event: None)
+        build.assert_called_once_with()
+
+        backend = self.module.WindowsKeyboardBackend()
+        map_scan = Mock(side_effect=RuntimeError("failed"))
+        wk = SimpleNamespace(user32=SimpleNamespace(MapVirtualKeyExW=map_scan), get_event_names=Mock())
+        with patch.object(self.module.keyboard, "_winkeyboard", wk), \
+             patch.object(self.module, "_build_hook_name_map", wraps=self.module._build_hook_name_map) as build, \
+             patch.object(self.module.keyboard, "hook", side_effect=("first", "second")), \
+             self.assertLogs(self.module.__name__, level="ERROR") as logs:
+            backend.register_global_hook(lambda _event: None)
+            backend.register_global_hook(lambda _event: None)
+        build.assert_called_once_with()
+        self.assertEqual(len(logs.records), 1)
+        self.assertEqual(backend._hook_name_map, {})
+
+    def test_extended_bit_splits_ctrl_and_keeps_scan_code_for_layout_resolution(self) -> None:
+        translator, received, _ = self._register({(0xA2, 0): "locale ctrl", (0xA3, 1): "locale right ctrl"})
+        left = SimpleNamespace(scan_code=0x1D, name="locale ctrl", is_keypad=False)
+        translator(left)
+        self.assertEqual(received[-1].name, "ctrl")
+        self.assertEqual(received[-1].scan_code, 0x1D)
+        self.assertFalse(received[-1].is_keypad)
+        right = SimpleNamespace(scan_code=0x1D, name="locale right ctrl", is_keypad=False)
+        translator(right)
+        self.assertEqual(received[-1].name, "right ctrl")
+        self.assertEqual(received[-1].scan_code, 0x1D)
 
