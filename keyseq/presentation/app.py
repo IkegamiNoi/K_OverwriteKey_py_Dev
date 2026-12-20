@@ -66,7 +66,7 @@ from keyseq.presentation.views.menu_bar import build_menu_bar, bind_menu_shortcu
 from keyseq.presentation.views.menu_command_queue import MenuCommandQueue
 from keyseq.presentation.views.menu_item_state import apply_menu_item_state
 from keyseq.presentation.views.status_bar import build_status_area
-from keyseq.presentation.startup_settings import load_startup_settings
+from keyseq.presentation.startup_settings import load_startup_language
 from keyseq.presentation.theme import apply_global_theme, coerce_font_delta
 from keyseq.presentation import modal
 from keyseq.presentation.modal import install_minimize_grab_custody
@@ -147,25 +147,20 @@ class App(tk.Tk):
             install_bundled_layouts(bundled_keylayout_dir(), Path(self.user_root))
         except OSError:
             logging.getLogger(__name__).exception("Could not install bundled key layouts")
-        self.paths = ConfigPaths(
-            base_dir=self.base_dir,
-            config_root=self.config_root,
-            user_root=self.user_root,
-            config_service=self.config_service,
-        )
+        self.paths = ConfigPaths.for_config_root(self.config_root, self.config_service)
         self.startup_path = self.paths.resolve_startup_path()
         self._first_launch = first_launch_welcome and is_first_launch(self.paths)
         if self._first_launch:
             self.withdraw()
         self.keymap_set_path = ""
         startup_read_errors: list[Exception] = []
-        self._startup_settings = load_startup_settings(
+        self._startup_settings, startup_language = load_startup_language(
             self.config_service,
             self.startup_path,
             on_read_error=startup_read_errors.append,
         )
         self._scroll_invert = coerce_scroll_invert(self._startup_settings.get("scroll_invert"))
-        set_language(resolve_language(self._startup_settings.get("ui_language")))
+        set_language(startup_language)
         for exc in startup_read_errors:
             messagebox.showwarning(
                 tr("app.startup.read_error.title"),
@@ -1086,10 +1081,3 @@ class App(tk.Tk):
                     finally:
                         self.menu_commands.cancel_all()
                         self.destroy()
-
-
-if __name__ == "__main__":
-    app = App()
-    app.mainloop()
-
-

@@ -64,6 +64,15 @@ class ConfigPaths:
         self.user_root = user_root
         self._config_service = config_service
 
+    @classmethod
+    def for_config_root(cls, config_root: str, config_service) -> ConfigPaths:
+        return cls(
+            base_dir=str(Path(config_root).parent),
+            config_root=config_root,
+            user_root=os.path.join(config_root, "user"),
+            config_service=config_service,
+        )
+
     def preferred_startup_path(self) -> str:
         return os.path.join(self.config_root, "config.json")
 

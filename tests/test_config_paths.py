@@ -7,6 +7,8 @@ from unittest.mock import patch
 from keyseq.application.config_service import ConfigService
 from keyseq.infrastructure.json_repository import JsonRepository
 from keyseq.presentation.config_paths import ConfigPaths
+from keyseq.presentation.startup_settings import load_startup_language
+from keyseq.shared.i18n import resolve_language
 
 
 class ConfigPathsTest(unittest.TestCase):
@@ -120,6 +122,44 @@ class ConfigPathsTest(unittest.TestCase):
             self.assertTrue(paths.is_within_config_root(r"C:\CONFIG\user\main.json"))
             self.assertTrue(paths.is_within_legacy_settings(r"c:\work\SETTINGS\main.json"))
             self.assertFalse(paths.is_within_config_root(r"C:\Configx\main.json"))
+
+    def test_for_config_root_sets_expected_paths(self):
+        paths = ConfigPaths.for_config_root(self.config_root, ConfigService(JsonRepository()))
+        self.assertEqual(paths.base_dir, self.base_dir)
+        self.assertEqual(paths.config_root, self.config_root)
+        self.assertEqual(paths.user_root, self.user_root)
+
+    def test_load_startup_language_defaults_and_uses_configured_language(self):
+        class Service:
+            def __init__(self, settings):
+                self.settings = settings
+
+            def load_startup(self, _path):
+                return self.settings
+
+        defaults, language = load_startup_language(Service({}), "startup", on_read_error=lambda _exc: None)
+        self.assertEqual(language, "en")
+        self.assertEqual(defaults["ui_font_delta_pt"], 0)
+        settings, language = load_startup_language(
+            Service({"ui_language": "de"}), "startup", on_read_error=lambda _exc: None
+        )
+        self.assertEqual(language, resolve_language("de"))
+        self.assertEqual(settings["ui_language"], "de")
+
+    def test_load_startup_language_reports_read_error(self):
+        error = OSError("read failed")
+        errors = []
+
+        class Service:
+            def load_startup(self, _path):
+                raise error
+
+        settings, language = load_startup_language(
+            Service(), "startup", on_read_error=errors.append
+        )
+        self.assertEqual(errors, [error])
+        self.assertEqual(language, "en")
+        self.assertEqual(settings["ui_font_delta_pt"], 0)
 
 
 if __name__ == "__main__":

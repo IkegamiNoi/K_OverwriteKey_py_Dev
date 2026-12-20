@@ -111,6 +111,46 @@ class MainRestartTest(unittest.TestCase):
         _app, _relaunch, _finish, _error, events = self._run_main(True)
         self.assertEqual(events, ["mainloop", "finish_switch", "release", "relaunch"])
 
+    def test_app_error_releases_lock_and_skips_relaunch(self):
+        error = RuntimeError("App failed")
+        backend = unittest.mock.Mock()
+        backend.app.app_data_root.return_value = Path("/temporary")
+        lock = backend.app.acquire_instance_lock.return_value
+        lock.status = InstanceLockStatus.ACQUIRED
+        events = []
+        lock.release.side_effect = lambda: events.append("release")
+        with patch.object(main_module, "get_backend", return_value=backend), patch.object(
+            main_module.os, "getcwd", return_value="C:/startup"
+        ), patch.object(main_module, "App", side_effect=error) as create_app:
+            with self.assertRaises(RuntimeError) as raised:
+                main_module.main()
+        self.assertIs(raised.exception, error)
+        create_app.assert_called_once_with(first_launch_welcome=True)
+        lock.release.assert_called_once_with()
+        backend.app.relaunch.assert_not_called()
+        self.assertEqual(events, ["release"])
+
+    def test_mainloop_error_releases_lock_and_skips_relaunch(self):
+        error = RuntimeError("Tk failed")
+        app = unittest.mock.Mock()
+        app.mainloop.side_effect = error
+        backend = unittest.mock.Mock()
+        backend.app.app_data_root.return_value = Path("/temporary")
+        lock = backend.app.acquire_instance_lock.return_value
+        lock.status = InstanceLockStatus.ACQUIRED
+        events = []
+        lock.release.side_effect = lambda: events.append("release")
+        with patch.object(main_module, "get_backend", return_value=backend), patch.object(
+            main_module.os, "getcwd", return_value="C:/startup"
+        ), patch.object(main_module, "App", return_value=app):
+            with self.assertRaises(RuntimeError) as raised:
+                main_module.main()
+        self.assertIs(raised.exception, error)
+        app.mainloop.assert_called_once_with()
+        lock.release.assert_called_once_with()
+        backend.app.relaunch.assert_not_called()
+        self.assertEqual(events, ["release"])
+
 
 if __name__ == "__main__":
     unittest.main()

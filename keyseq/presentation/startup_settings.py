@@ -1,4 +1,5 @@
 from keyseq.presentation.theme import coerce_font_delta
+from keyseq.shared.i18n import resolve_language
 
 
 def load_startup_settings(config_service, startup_path, *, on_read_error) -> dict:
@@ -15,3 +16,8 @@ def load_startup_settings(config_service, startup_path, *, on_read_error) -> dic
         startup = {}
     startup["ui_font_delta_pt"] = coerce_font_delta(startup.get("ui_font_delta_pt", 0))
     return startup
+
+
+def load_startup_language(config_service, startup_path, *, on_read_error) -> tuple[dict, str]:
+    settings = load_startup_settings(config_service, startup_path, on_read_error=on_read_error)
+    return settings, resolve_language(settings.get("ui_language"))
