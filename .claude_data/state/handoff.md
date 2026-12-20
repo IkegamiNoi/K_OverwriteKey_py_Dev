@@ -6,10 +6,10 @@
 phase 117（同じ設定のルートでの多重起動を止める）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- 実機目視をユーザーへ依頼（phase 117 = `decisions_archive/117`「残件」・phase 115〜116 ほか = `residuals.md`）。`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認。
+- 実機目視をユーザーへ依頼（phase 115〜116 ほか = `residuals.md`。phase 117 は 2026-12-20 に Windows / macOS とも OK）。`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
 - ローカルの main への取り込みと push はユーザーが行う（phase 104〜117 の分・117 は `claude/wonderful-franklin-eee513`）。
-- 取り込みの後、Windows で全体テストと目視（`instructions/phase/residuals.md`・`decisions_archive/117`「残件」）。
+- 取り込みの後、Windows で全体テスト（`tests/test_instance_lock.py` の Windows 側を含む・`decisions_archive/117`「残件」）と目視（`instructions/phase/residuals.md`）。
 
 ## blockers
 - なし

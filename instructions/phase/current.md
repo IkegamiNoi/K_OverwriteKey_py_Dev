@@ -8,7 +8,7 @@
 ## 現在の参照先
 
 - **アクティブなフェーズ = なし**（phase 117 完了・2026-12-20）。次フェーズはユーザーに確認する。
-- 直近の一連の作業の領域（phase 117）= 同じ設定のルートでの多重起動を止める（`main.py`・`keyseq/infrastructure/os_backend/contracts.py` の `InstanceLock`・`{windows,macos}/instance_lock.py`・`keyseq/presentation/already_running.py`・`config_paths.py` の `resolve_config_root` / `ConfigPaths.for_config_root`・`startup_settings.py` の `load_startup_language`・正本 `architecture.md` §3.6「多重起動を止める」）。残件 = 実機目視（Windows / macOS）・Windows の全体テスト（[decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)「残件」）。
+- 直近の一連の作業の領域（phase 117）= 同じ設定のルートでの多重起動を止める（`main.py`・`keyseq/infrastructure/os_backend/contracts.py` の `InstanceLock`・`{windows,macos}/instance_lock.py`・`keyseq/presentation/already_running.py`・`config_paths.py` の `resolve_config_root` / `ConfigPaths.for_config_root`・`startup_settings.py` の `load_startup_language`・正本 `architecture.md` §3.6「多重起動を止める」）。残件 = Windows の全体テスト（実機目視は 2026-12-20 に Windows / macOS とも OK）（[decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)「残件」）。
   **次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜116 の残件もここ）。
 - 直前の完了フェーズ = [phase 117](117_single_instance_per_config_root/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 82〕・判断は [decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)・refactor_check 不要（M3 境界: `instance_lock.py` が OS ごとに同型の 2 つ・3 個目なし））。
