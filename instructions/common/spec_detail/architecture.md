@@ -72,7 +72,7 @@ Windows と macOS（Apple Silicon）で動かすため、OS に依存する実�
 * 配置: `os_backend/__init__.py`（`get_backend()`）・`contracts.py`（Protocol と `Capabilities` / `OsBackend`）・`windows/`（Win32 と `keyboard`）・`macos/`（`pyobjc`・CGEventTap）・OS 共通の補助（`app_relaunch.py`・`pyautogui_mouse.py`）
 * **`sys.platform` の分岐は `keyseq/` 内では `get_backend()` の 1 か所だけ**。Win32 と `keyboard` の import は `windows/`、`pyobjc` は `macos/` に閉じ、選ばれた OS でだけ import する（AST の検査テストで守る）。テストの `skipUnless` は対象外。Tk の差は `tk windowingsystem`（presentation の `tk_platform.py`）で判定する
 * presentation は `os_backend` の公開面だけを参照する。domain / application は OS を判定しない（OS で変わる既定データ・語彙は backend から注入する）
-* 境界（Protocol）: `KeyboardBackend`（フック・送信・キー名の検証と解決・リピート間隔・権限）/ `MouseBackend` / `WindowBackend`（前面の判定・モニタ一覧・クリック透過・重なり順・物理状態・最前面とモーダル）/ `TkKeyTranslator`（Tk のキーの解釈）/ `ImeBackend` / `AppIdentity`（起動時の OS 固有設定・設定のルート・再起動）
+* 境界（Protocol）: `KeyboardBackend`（フック・送信・キー名の検証と解決・リピート間隔・権限）/ `MouseBackend` / `WindowBackend`（前面の判定・モニタ一覧・クリック透過・重なり順・物理状態・最前面とモーダル）/ `TkKeyTranslator`（Tk のキーの解釈）/ `ImeBackend` / `AppIdentity`（起動時の OS 固有設定・設定のルート・再起動・多重起動のロック）
   * `ImeBackend` は文字の送信の間の IME の口と、記録中の IME / 入力ソースの開閉に加え、**終了時に残っている切替を済ませる口**（`finish_own_open_switch`・phase 106）を持つ。`main.py` が `mainloop()` を正常に抜けた直後・再起動の前に 1 回呼ぶ（macOS の挙動 = `key_input.md` §7.9「記録中の入力ソース」。Windows は何もしない）
   * `InputGateway` の公開メソッドは維持し、application から見た契約を変えない
   * 窓を受ける API は Tk の窓オブジェクトを引数にする（HWND / NSWindow を Protocol に出さない）。モニタの座標は左上原点・Tk と同じ座標系
@@ -81,4 +81,12 @@ Windows と macOS（Apple Silicon）で動かすため、OS に依存する実�
 * **設定のルート**（`AppIdentity.app_data_root`）: 開発実行はリポジトリの直下・ビルド後は Windows = exe のあるフォルダ・Mac = `~/Library/Application Support/K-KeyBridge/`。どちらもその下に `config/` を置く（相対の構造を OS で揃える）
   * レイアウトの見本は同梱物（`bundled_root()` の `config/user/keylayout/`）で、設定のルートに `config/user/keylayout/` のフォルダが**無いときだけ**全部コピーする（一時フォルダへ全件コピーしてから改名・失敗したら一時フォルダを消す・上書きしない）。消した見本は戻さない・更新で増えた見本は既にフォルダがある利用者には届かない。開発実行では同梱物と設定のルートが同じなので何もしない
 * **再起動**（`AppIdentity.relaunch`）: ビルド後は argv[0] の重複を除いて起動し直す（Mac の `.app` も `open -n` は使わない・実測で 1 つだけ起き直る）
+* **多重起動を止める**（phase 117・暫定 82・idea_70）: 同じ設定のルートで 2 つ目を起動したら知らせて終了する（config.json の上書きで保存済みの値が消えるのを防ぐ）。ルートが違えば別々に起動できる
+  * ロック: `<設定のルート>/config/instance.lock`（`config/` が無ければ作る・中身は空・終了時も消さない）を **OS の排他ロック**で判定する（ファイルの有無では判定しない。プロセスが落ちても OS が外す。Windows は強制終了の直後に一瞬だけ知らせが出うる・受容）。口は `AppIdentity.acquire_instance_lock(lock_path)`、結果は `InstanceLockStatus`（`ACQUIRED` / `HELD_ELSEWHERE` / `UNAVAILABLE`）と `release()`（何度呼んでもよい・失敗はログだけ）を持つ `InstanceLock`（`contracts.py`）。取得も例外を投げない
+    * Windows（`windows/instance_lock.py`）: `seek(0)` → `msvcrt.locking(LK_NBLCK, 1)`。`errno.EACCES` だけ `HELD_ELSEWHERE`、ほかの errno と作る・開く・seek の失敗は `UNAVAILABLE`
+    * macOS（`macos/instance_lock.py`）: `fcntl.flock(LOCK_EX | LOCK_NB)`。`BlockingIOError` だけ `HELD_ELSEWHERE`、ほかの `OSError` と作る・開くの失敗は `UNAVAILABLE`（`lockf` は同じプロセスの 2 つ目を止めないので使わない）
+  * 起動の流れ（`main.py`）: `App` を作る**前**に取る（設定のルートは `App` と同じ `config_paths.resolve_config_root`）。`HELD_ELSEWHERE` = 知らせを出して `App` を作らずに終了（終了コード 0）/ `UNAVAILABLE` = ログに残してロックなしで起動 / `ACQUIRED` = 今までどおり。終わるときは `finish_own_open_switch()` → **解放** → 再起動（再起動したプロセスが知らせを出さないため）
+  * 知らせ（`presentation/already_running.py`）: `showinfo`。言語は `App` と同じ共通の関数（`ConfigPaths.for_config_root` → `resolve_startup_path()` → `startup_settings.load_startup_language`）で起動設定から決める（読めなければ `en`・警告は出さない）。2 つ目は判定のための `config/` とロックファイルの作成のほかは何も書かない。文言: 題「すでに起動しています」/ "Already running" / "Bereits gestartet"・本文「K-KeyBridge はすでに起動しています。\n起動中のウィンドウを使ってください。」/ "K-KeyBridge is already running.\nPlease use the window that is already open." / "K-KeyBridge wird bereits ausgeführt.\nBitte verwenden Sie das bereits geöffnete Fenster."
+  * 受容: ロックが取れなかったとき・ロックを取らない旧版が起動中のときは上書きが起こりうる / 言語切替の再起動の直後に別の起動が割り込むと、再起動したほうが知らせで終わる（親は気づかない）/ macOS のビルド後の `.app` は 2 回目の起動を OS が既存のアプリへ回すため、知らせは主に開発実行と Windows で出る（未実測）/ macOS で Export の保存先にロックファイル（`config/instance.lock`）をわざと選んで上書きすると、置き換わったファイルには前のロックが掛かっていないため、その後の起動がロックを取れてしまう（利用者が特殊なファイルを選んだ場合だけ・守りは足さない）
+  * 起動の入口は `main.py` だけ（`keyseq/presentation/app.py` の `__main__` は消した・ロックを通らずに開くため）
 * ビルドは PyInstaller の onedir（各 OS で実行・クロスビルドしない）。定義と手順は `packaging/`（`packaging/README.md`）。配布物の中身は `features.md` §4.6「バージョン情報・ライセンス」

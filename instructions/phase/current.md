@@ -7,14 +7,13 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = [phase 117](117_single_instance_per_config_root/phase.md)**（同じ設定のルートでの多重起動を止める・2026-12-20 起票）。暫定仕様先行モード・主入力 = [暫定 82](../history/82_single_instance_per_config_root.md)（v0.3・ユーザー確定済）・起票元 = [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)。番号対応: phase 117 / 暫定 82 / decisions 117。
-  確定: 2 つ目は「すでに起動しています」と知らせて終了・ロックが取れないときはロックなしで起動（受容）・言語切替の再起動への割り込みは受容。
-- 直近の一連の作業の領域（phase 115〜116）= 保存確認での「続けるか」の確認と、子の参照の更新が済んでいない親の持ち越し（`keyseq/presentation/controllers/config_io/` の `keymap_set_deferred_parents.py`〔`DeferredParentTracker`〕・`keymap_set_io.py` の `confirm_save_if_dirty`・個別保存 / 個別読込の `trigger_set_file_io.py`・`sequence_file_io.py`・`keymap_file_io.py`・正本 `data_schema/5_08_06_dependency_index.md` の deferred index の項・`5_08_07_individual_save.md`）。残件 = 実機目視・Windows の全体テスト・保留したレビューの指摘（[decisions_archive/115](../../.claude_data/state/decisions_archive/115_implicit_save_deferred_parent_confirm.md)・[116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)「残件」）。
+- **アクティブなフェーズ = なし**（phase 117 完了・2026-12-20）。次フェーズはユーザーに確認する。
+- 直近の一連の作業の領域（phase 117）= 同じ設定のルートでの多重起動を止める（`main.py`・`keyseq/infrastructure/os_backend/contracts.py` の `InstanceLock`・`{windows,macos}/instance_lock.py`・`keyseq/presentation/already_running.py`・`config_paths.py` の `resolve_config_root` / `ConfigPaths.for_config_root`・`startup_settings.py` の `load_startup_language`・正本 `architecture.md` §3.6「多重起動を止める」）。残件 = 実機目視（Windows / macOS）・Windows の全体テスト（[decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)「残件」）。
   **次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100**（暫定 47 は idea_53 で保留中の番号）。
-  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜114 の Windows の残件もここ）。
-- 直前の完了フェーズ = [phase 116](116_unrecorded_child_ref_on_skip/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 81〕・判断は [decisions_archive/116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)・refactor_check 不要（M3 境界: 保存先を比べる式が 4 か所目〔出力シーケンスの読込〕→ deferred_tasks へ））。
+  それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜116 の残件もここ）。
+- 直前の完了フェーズ = [phase 117](117_single_instance_per_config_root/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 82〕・判断は [decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)・refactor_check 不要（M3 境界: `instance_lock.py` が OS ごとに同型の 2 つ・3 個目なし））。
+- その前の完了フェーズ = [phase 116](116_unrecorded_child_ref_on_skip/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 81〕・判断は [decisions_archive/116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)・refactor_check 不要（M3 境界: 保存先を比べる式が 4 か所目〔出力シーケンスの読込〕→ deferred_tasks へ））。
 - その前の完了フェーズ = [phase 115](115_implicit_save_deferred_parent_confirm/phase.md)（2026-12-19・暫定仕様先行モード〔暫定 80〕・判断は [decisions_archive/115](../../.claude_data/state/decisions_archive/115_implicit_save_deferred_parent_confirm.md)・refactor_check 推奨 = [提案書 38](../modified_proposal/38_refactor_deferred_parent_tracker.md)・同フェーズの task_03 で実施済）。
-- その前の完了フェーズ = [phase 114](114_partial_dialog_on_suspend_failure/phase.md)（2026-12-19・直接改訂モード・判断は [decisions_archive/114](../../.claude_data/state/decisions_archive/114_partial_dialog_on_suspend_failure.md)・refactor_check 不要）。
 - **それ以前の完了フェーズ**は `.claude_data/state/decisions.md`「アーカイブ索引」→ `decisions_archive/<phase>.md` が正（要約はここに積まない）。2026-11-26 より前にここへ溜めていた要約と過去の「直近の領域」は [past_areas.md](past_areas.md)（凍結）。
 - 台帳の置き場: 暫定仕様の一覧と状態 = [history/README.md](../history/README.md) / リファクタ提案書の一覧と実施状況 = [modified_proposal/INDEX.md](../modified_proposal/INDEX.md) / 別タスク化候補 = [backlog/deferred_tasks.md](../backlog/deferred_tasks.md) / idea = [backlog/INDEX.md](../backlog/INDEX.md)。
 - テンプレート導入前の経緯・過去仕様は `instructions/history/archive/` を参照（凍結済み）。

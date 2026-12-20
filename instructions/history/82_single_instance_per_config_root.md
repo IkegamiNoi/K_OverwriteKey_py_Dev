@@ -1,7 +1,6 @@
 # 暫定仕様 82: 同じ設定のルートでの多重起動を止める（single_instance_per_config_root）
 
-> 状態: **未凍結・v0.3・主入力・ユーザー確定済（2026-12-20）・実装着手可**。本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。
-> フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-20・正本反映済）**。正本が最新（`spec_detail/architecture.md` §3.6「多重起動を止める」・`data_schema.md` / `features.md` の受容の行）。本書は経緯記録として凍結（最終 v0.3・phase 117 の主入力）。完了判定のレビューで決めた変更（文言の置き場所・Export の受容・入口の一本化・言語の解決の共通の関数）は正本と [decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md) が正。
 > 起票元: [idea_70](../backlog/idea_70_config_overwrite_on_multiple_instances.md)（2026-11-26・phase 82 の Codex 敵対的レビュー）の案 A。ユーザー判断 2026-12-20。
 > 番号対応: phase [117](../phase/117_single_instance_per_config_root/phase.md) / 暫定 82 / decisions 117。
 > 版の経緯: v0.1 → 起票時 deep-reviewer「修正して採用」（H1・M1〜M3・L1〜L6 を反映。L7 は参考）= v0.2 → Codex 敵対的 needs-attention（4 件）をユーザー判断（推奨どおり）で反映（high 2 件 = 受容として明記・medium 2 件 = 反映）・Q1・Q2 を推奨どおり確定 = v0.3・ユーザー確定。

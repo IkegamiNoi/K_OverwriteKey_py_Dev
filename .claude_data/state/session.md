@@ -4,32 +4,30 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-20T14:00:00
-phase: instructions/phase/117_single_instance_per_config_root（暫定 82・decisions 117）。次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100
-直前の完了フェーズ = **phase 116**（2026-12-20・`decisions_archive/116_unrecorded_child_ref_on_skip.md`）
-last_commit_location: worktree `claude/cool-hofstadter-80cda2`（phase 115〜116）。phase 117 の起票は未コミット（`claude/wonderful-franklin-eee513`）。push はユーザー
+last_updated: 2026-12-20T20:00:00
+phase: なし（phase 117 完了・次フェーズ未定）。次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100
+直前の完了フェーズ = **phase 117**（同じ設定のルートでの多重起動を止める・2026-12-20・`decisions_archive/117_single_instance_per_config_root.md`）
+last_commit_location: worktree `claude/wonderful-franklin-eee513`（phase 117）。phase 104〜116 は `claude/cool-hofstadter-80cda2`。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 117（同じ設定のルートでの多重起動を止める）task_01 完了（未コミット）・task_02（締め）未着手
-mode: implementing
+focus: phase 117（同じ設定のルートでの多重起動を止める）まで完了。アクティブなフェーズなし
+mode: completed
 
 ## last_action
-ts: 2026-12-20T14:00:00
+ts: 2026-12-20T20:00:00
 who: main
 summary: |
-  task_01: codex-delegating-implementer（サブエージェント未使用）で実装（os_backend の windows/macos instance_lock.py・contracts・config_paths.resolve_config_root・already_running.py・main.py・locales 3・テスト）。
-  verifier で境界検査 2 件の失敗 → メインが import 2 行を修正（message_box ラッパー・os_backend の公開面）。reviewer「修正して採用」→ test_main_restart の不要な前段を削除・import 順を整理。
-result_files: main.py・keyseq/infrastructure/os_backend/{contracts.py,windows/backend.py,windows/instance_lock.py,macos/app_identity.py,macos/instance_lock.py}・keyseq/presentation/{app.py,config_paths.py,already_running.py}・locales 3・tests/{test_main_restart,test_instance_lock,test_already_running}.py
-verified: tests 2678 OK（skip 37）・compileall OK・smoke OK・修正後の test_main_restart 6 OK。2 重起動は 2 つ目が知らせで止まる状態と整合（画面の目視は未確認）
+  phase 117 task_02（締め）: 正本 architecture §3.6「多重起動を止める」・data_schema / features の受容の行・codebase_map へ反映、暫定 82 凍結。完了判定 deep「完了可（条件あり）」・Codex needs-attention 2 件 → ユーザー判断で A（Export でロックファイルを置き換える）= 受容 / B・L3・C = task_01b で修正（8eb07be5）。
+  refactor_check = 不要（M3 境界: instance_lock.py が OS ごとに同型の 2 つ）。
+verified: 全体（Mac・task_01b 前）tests 2678 OK / tests_ui 112 中 110（2 は既知）/ smoke OK。task_01b 後: tests 2683 OK・起動まわりの tests_ui 2 本・smoke OK
 
 ## next_action
-- task_01 を `/task_commit` でコミット（ユーザー確認の後）。
-- task_02（`instructions/phase/117_single_instance_per_config_root/tasks/task_02_close.md`）: 正本反映・凍結・全体テスト・deep-reviewer と Codex 敵対的・記録・/refactor_check・/save_state → /save_handoff。
-- phase 116 の残件は `decisions_archive/116`「残件」が正。
+- 実機目視（Windows / macOS）をユーザーへ依頼: 起動中にもう 1 つ起動すると知らせが出て 2 つ目の窓が出ない・閉じた後（強制終了の後も）また起動できる・言語の切り替えの再起動で知らせが出ずに起き直る（`decisions_archive/117`「残件」）。phase 115〜116 の目視は `residuals.md`。
+- ローカルの main への取り込みと push はユーザー（phase 104〜117 の分・117 は `claude/wonderful-franklin-eee513`）。取り込みの後、Windows で全体テスト（`tests/test_instance_lock.py` の Windows 側を含む）。次フェーズはユーザーに確認する。
 
 ## blockers
 - なし
 
 ## resume_hints
-- 2 つ目は知らせて終了・ロックが取れないときはロックなしで起動（受容）・言語切替の再起動への割り込みは受容（暫定 82 §2）。
+- なし

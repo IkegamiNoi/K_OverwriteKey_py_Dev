@@ -126,6 +126,7 @@
 | 114_partial_dialog_on_suspend_failure | [114_partial_dialog_on_suspend_failure.md](decisions_archive/114_partial_dialog_on_suspend_failure.md) | 窓を渡した一時停止が失敗したら途中のダイアログの窓を壊し、作りかけでも閉じる処理が落ちないようにする（2026-12-19 完了・直接改訂モード・presentation のみ・idea_98） |
 | 115_implicit_save_deferred_parent_confirm | [115_implicit_save_deferred_parent_confirm.md](decisions_archive/115_implicit_save_deferred_parent_confirm.md) | 暗黙の保存で親の保存を見送ったら未解消として持ち越し、保存確認で「続ける / やめる」を確かめる（2026-12-19 完了・暫定仕様先行〔暫定 80〕・presentation のみ・idea_82・refactor_check 推奨 = 提案書 38・task_03 で実施済） |
 | 116_unrecorded_child_ref_on_skip | [116_unrecorded_child_ref_on_skip.md](decisions_archive/116_unrecorded_child_ref_on_skip.md) | 個別保存・個別読込で子の参照先が変わった親も未解消に加え、保存確認で「続けるか」を確かめる・共有一覧はメンバー全員で判定（2026-12-20 完了・暫定仕様先行〔暫定 81〕・presentation のみ・idea_99・refactor_check 不要（M3 境界: 保存先を比べる式が 4 か所目〔出力シーケンスの読込〕→ deferred_tasks へ）） |
+| 117_single_instance_per_config_root | [117_single_instance_per_config_root.md](decisions_archive/117_single_instance_per_config_root.md) | 同じ設定のルートで 2 つ目を起動したら知らせて終了する（OS の排他ロック・言語切替の再起動の前に解放・入口は main.py だけ）（2026-12-20 完了・暫定仕様先行〔暫定 82〕・os_backend + presentation + main.py・idea_70・refactor_check 不要（M3 境界: `instance_lock.py` が OS ごとに同型の 2 つ・3 個目なし）） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。

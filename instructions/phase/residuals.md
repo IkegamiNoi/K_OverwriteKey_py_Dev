@@ -3,6 +3,7 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
+- phase 115〜116 = 実機目視（Windows / macOS: トリガー一覧を別名保存 → 保存確認で「はい」→ 一覧でキーマップを「保存しない」で確認が出る・新しい文言・既定 / Enter / × / Esc が「やめる」）・Windows での全体テスト・`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認・保留したレビューの指摘（[decisions_archive/115](../../.claude_data/state/decisions_archive/115_implicit_save_deferred_parent_confirm.md)・[116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)「残件」）
 - phase 114 = Windows での全体テスト（[decisions_archive/114](../../.claude_data/state/decisions_archive/114_partial_dialog_on_suspend_failure.md)「残件」）
 - phase 113 = Windows での全体テスト（[decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)「残件」・途中の窓の件は phase 114 で解消）
 - phase 112 = Windows での全体テスト・実機目視（Windows / Mac: 停止 / トグルキーの取得中・キーボードUI の編集中に開始ボタンが灰色で押せず終われば戻る / ヘルプの絞り込み欄からの 1 回目のクリック・[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）
