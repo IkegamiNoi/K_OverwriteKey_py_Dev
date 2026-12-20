@@ -126,6 +126,8 @@
   "action_dialog.system.title": "system-Einstellungen",
   "action_dialog.type.label": "Typ",
   "action_dialog.value.label": "Wert",
+  "app.already_running.body": "K-KeyBridge wird bereits ausgeführt.\nBitte verwenden Sie das bereits geöffnete Fenster.",
+  "app.already_running.title": "Bereits gestartet",
   "app.font_size.changed": "Die Schriftgröße wurde auf {delta} geändert.",
   "app.font_size.reset": "Die Schriftgröße wurde auf den Standard zurückgesetzt.",
   "app.hook.source_key": "Quelltaste",

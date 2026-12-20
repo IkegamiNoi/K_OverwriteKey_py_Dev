@@ -126,6 +126,8 @@
   "action_dialog.system.title": "system settings",
   "action_dialog.type.label": "Type",
   "action_dialog.value.label": "Value",
+  "app.already_running.body": "K-KeyBridge is already running.\nPlease use the window that is already open.",
+  "app.already_running.title": "Already running",
   "app.font_size.changed": "Font size changed to {delta}.",
   "app.font_size.reset": "Font size reset to default.",
   "app.hook.source_key": "Source Key",

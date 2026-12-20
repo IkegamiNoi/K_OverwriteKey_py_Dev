@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 from keyseq.domain.default_profile import WINDOWS_DEFAULT_PROFILE
 
 from keyseq.infrastructure.os_backend.contracts import Capabilities, OsBackend
+from keyseq.infrastructure.os_backend.contracts import InstanceLock
+from keyseq.infrastructure.os_backend.windows.instance_lock import acquire_instance_lock
 from keyseq.infrastructure.os_backend import app_relaunch
 from keyseq.infrastructure.os_backend.windows import ime_control, own_ime_status, tk_key_translator, win32_window
 from keyseq.infrastructure.os_backend.windows.keyboard_backend import WindowsKeyboardBackend
@@ -117,6 +119,9 @@ class WindowsTkKeyTranslator:
 
 
 class WindowsAppIdentity:
+    def acquire_instance_lock(self, lock_path: Path) -> InstanceLock:
+        return acquire_instance_lock(lock_path)
+
     def apply_process_identity(self, app_id: str) -> bool:
         return win32_window.set_app_user_model_id(app_id)
 

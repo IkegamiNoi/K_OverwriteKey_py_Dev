@@ -126,6 +126,8 @@
   "action_dialog.system.title": "system設定",
   "action_dialog.type.label": "種類",
   "action_dialog.value.label": "値",
+  "app.already_running.body": "K-KeyBridge はすでに起動しています。\n起動中のウィンドウを使ってください。",
+  "app.already_running.title": "すでに起動しています",
   "app.font_size.changed": "フォントサイズを{delta}にしました。",
   "app.font_size.reset": "フォントサイズを標準にしました。",
   "app.hook.source_key": "置換元キー",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum, auto
 from pathlib import Path
 from typing import Callable, Protocol, Sequence, TYPE_CHECKING
 
@@ -117,7 +118,25 @@ class TkKeyTranslator(Protocol):
     def modifier_name(self, keysym: str, *, sided: bool) -> str | None: ...
 
 
+class InstanceLockStatus(Enum):
+    ACQUIRED = auto()
+    HELD_ELSEWHERE = auto()
+    UNAVAILABLE = auto()
+
+
+@dataclass
+class InstanceLock:
+    status: InstanceLockStatus
+    _release: Callable[[], None] | None = None
+
+    def release(self) -> None:
+        release, self._release = self._release, None
+        if release is not None:
+            release()
+
+
 class AppIdentity(Protocol):
+    def acquire_instance_lock(self, lock_path: Path) -> InstanceLock: ...
     def apply_process_identity(self, app_id: str) -> bool: ...
     def relaunch(self, startup_cwd: str) -> OSError | None: ...
     def app_data_root(self, dev_root: Path) -> Path: ...

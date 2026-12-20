@@ -4,31 +4,32 @@
 > 通常は SubagentStop / PreCompact の自動セーブと `/save_state` の手動セーブで更新される。
 > 過去の会話履歴は参照せず、このファイルから状態を復元する。
 
-last_updated: 2026-12-20T08:30:00
-phase: なし（phase 116 完了・次フェーズ未定）。次採番 = phase 117 / 暫定 82 / decisions 117 / 提案書 39 / idea 100
-直前の完了フェーズ = **phase 116**（子の新しい保存先をまだ記録していない親も未解消として確かめる・2026-12-20・`decisions_archive/116_unrecorded_child_ref_on_skip.md`）
-last_commit_location: worktree `claude/cool-hofstadter-80cda2`（phase 115〜116）。push はユーザー
+last_updated: 2026-12-20T14:00:00
+phase: instructions/phase/117_single_instance_per_config_root（暫定 82・decisions 117）。次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100
+直前の完了フェーズ = **phase 116**（2026-12-20・`decisions_archive/116_unrecorded_child_ref_on_skip.md`）
+last_commit_location: worktree `claude/cool-hofstadter-80cda2`（phase 115〜116）。phase 117 の起票は未コミット（`claude/wonderful-franklin-eee513`）。push はユーザー
 ※現在地・SHA はセッション開始時の git 実測値が正
 
 ## current
-focus: phase 116（子の新しい保存先をまだ記録していない親も未解消として確かめる）まで完了。アクティブなフェーズなし
-mode: completed
+focus: phase 117（同じ設定のルートでの多重起動を止める）task_01 完了（未コミット）・task_02（締め）未着手
+mode: implementing
 
 ## last_action
-ts: 2026-12-20T08:30:00
+ts: 2026-12-20T14:00:00
 who: main
 summary: |
-  phase 116 task_02（締め）: 正本 5_08_06 / 5_08_07 へ昇格・暫定 81 凍結。完了判定 deep「完了可」・Codex needs-attention → ユーザー判断で task_01b（共有に加わるメンバー・順序の守り・結合テスト）。
-  結合テストは ask_choice を丸ごと差し替えて保存先の確認でも中止され見かけだけ通っていた → 答え分け・一覧の戻り値の形を直して本物の保存を通す形に。refactor_check = 不要（M3 境界は deferred_tasks へ）。
-verified: 全体（Mac・task_01b 前）tests 2669 OK / tests_ui 111 モジュール = 既知 + test_minimize_grab_custody 2（画面ロック中）/ smoke OK。task_01b 後: 特性 63・確認と新規 31・tests 2669 OK
+  task_01: codex-delegating-implementer（サブエージェント未使用）で実装（os_backend の windows/macos instance_lock.py・contracts・config_paths.resolve_config_root・already_running.py・main.py・locales 3・テスト）。
+  verifier で境界検査 2 件の失敗 → メインが import 2 行を修正（message_box ラッパー・os_backend の公開面）。reviewer「修正して採用」→ test_main_restart の不要な前段を削除・import 順を整理。
+result_files: main.py・keyseq/infrastructure/os_backend/{contracts.py,windows/backend.py,windows/instance_lock.py,macos/app_identity.py,macos/instance_lock.py}・keyseq/presentation/{app.py,config_paths.py,already_running.py}・locales 3・tests/{test_main_restart,test_instance_lock,test_already_running}.py
+verified: tests 2678 OK（skip 37）・compileall OK・smoke OK・修正後の test_main_restart 6 OK。2 重起動は 2 つ目が知らせで止まる状態と整合（画面の目視は未確認）
 
 ## next_action
-- 実機目視（Windows / macOS）をユーザーへ依頼: phase 115〜116 = トリガー一覧を別名保存 → 保存確認で「はい」→ 一覧でキーマップを「保存しない」で確認が出る・新しい文言・既定 / Enter / × / Esc が「やめる」（`decisions_archive/116`「残件」）。
-- test_minimize_grab_custody の 2 件を画面のロックを解いて再確認。
-- ローカルの main への取り込みと push はユーザー（phase 104〜116 の分）。取り込みの後、Windows で全体テスト。次フェーズはユーザーに確認する。
+- task_01 を `/task_commit` でコミット（ユーザー確認の後）。
+- task_02（`instructions/phase/117_single_instance_per_config_root/tasks/task_02_close.md`）: 正本反映・凍結・全体テスト・deep-reviewer と Codex 敵対的・記録・/refactor_check・/save_state → /save_handoff。
+- phase 116 の残件は `decisions_archive/116`「残件」が正。
 
 ## blockers
 - なし
 
 ## resume_hints
-- なし
+- 2 つ目は知らせて終了・ロックが取れないときはロックなしで起動（受容）・言語切替の再起動への割り込みは受容（暫定 82 §2）。

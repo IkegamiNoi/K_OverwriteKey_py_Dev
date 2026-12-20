@@ -3,9 +3,17 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from datetime import datetime
 
 from keyseq.application.config_service import ConfigService
+from keyseq.infrastructure.os_backend import AppIdentity
+from keyseq.presentation.bundled_paths import bundled_root
+
+
+def resolve_config_root(identity: AppIdentity) -> Path:
+    return identity.app_data_root(bundled_root()) / "config"
+
 
 FOLDER_KIND_KEYMAP_SET = "keymap_set"
 FOLDER_KIND_KEYMAP = "keymap"

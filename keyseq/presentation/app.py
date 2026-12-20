@@ -30,7 +30,7 @@ from keyseq.presentation.controllers.config_io.reference_cleanup_io import Refer
 from keyseq.presentation.controllers.config_io.orphan_sweep_io import OrphanSweepIo
 from keyseq.presentation.controllers.config_io.keymap_set_history_io import KeymapSetHistoryIo
 from keyseq.presentation.controllers.config_io.quarantine_manage_io import QuarantineManageIo
-from keyseq.presentation.config_paths import ConfigPaths
+from keyseq.presentation.config_paths import ConfigPaths, resolve_config_root
 from keyseq.presentation.welcome import (
     external_layout_entries, is_first_launch, run_first_launch_welcome,
 )
@@ -72,7 +72,7 @@ from keyseq.presentation import modal
 from keyseq.presentation.modal import install_minimize_grab_custody
 from keyseq.presentation.status_text import one_line
 from keyseq.presentation.status_icon import StatusIcon
-from keyseq.presentation.bundled_paths import bundled_keylayout_dir, bundled_root, status_icon_dir
+from keyseq.presentation.bundled_paths import bundled_keylayout_dir, status_icon_dir
 from keyseq.infrastructure.bundled_layouts import install_bundled_layouts
 from keyseq.presentation.screen_grid import ScreenGridController
 from keyseq.presentation.key_capture_hook import KeyCaptureHook
@@ -139,8 +139,8 @@ class App(tk.Tk):
         self.repository = JsonRepository()
         self.config_service = ConfigService(self.repository, default_profile=backend.default_profile)
 
-        self.base_dir = str(backend.app.app_data_root(bundled_root()))
-        self.config_root = os.path.join(self.base_dir, "config")
+        self.config_root = str(resolve_config_root(backend.app))
+        self.base_dir = str(Path(self.config_root).parent)
         self.user_root = os.path.join(self.config_root, "user")
         self.config_service.ensure_split_config_dirs(self.config_root)
         try:
