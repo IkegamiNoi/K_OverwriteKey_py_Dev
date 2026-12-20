@@ -127,6 +127,7 @@
 | 115_implicit_save_deferred_parent_confirm | [115_implicit_save_deferred_parent_confirm.md](decisions_archive/115_implicit_save_deferred_parent_confirm.md) | 暗黙の保存で親の保存を見送ったら未解消として持ち越し、保存確認で「続ける / やめる」を確かめる（2026-12-19 完了・暫定仕様先行〔暫定 80〕・presentation のみ・idea_82・refactor_check 推奨 = 提案書 38・task_03 で実施済） |
 | 116_unrecorded_child_ref_on_skip | [116_unrecorded_child_ref_on_skip.md](decisions_archive/116_unrecorded_child_ref_on_skip.md) | 個別保存・個別読込で子の参照先が変わった親も未解消に加え、保存確認で「続けるか」を確かめる・共有一覧はメンバー全員で判定（2026-12-20 完了・暫定仕様先行〔暫定 81〕・presentation のみ・idea_99・refactor_check 不要（M3 境界: 保存先を比べる式が 4 か所目〔出力シーケンスの読込〕→ deferred_tasks へ）） |
 | 117_single_instance_per_config_root | [117_single_instance_per_config_root.md](decisions_archive/117_single_instance_per_config_root.md) | 同じ設定のルートで 2 つ目を起動したら知らせて終了する（OS の排他ロック・言語切替の再起動の前に解放・入口は main.py だけ）（2026-12-20 完了・暫定仕様先行〔暫定 82〕・os_backend + presentation + main.py・idea_70・refactor_check 不要（M3 境界: `instance_lock.py` が OS ごとに同型の 2 つ・3 個目なし）） |
+| 118_windows_key_names_locale_independent | [118_windows_key_names_locale_independent.md](decisions_archive/118_windows_key_names_locale_independent.md) | Windows のフックの特殊キー・修飾キーの名前を入力配列の言語に依らず揃え、Scroll Lock 等の記録の名前をフックに合わせる（2026-12-21 完了・暫定仕様先行〔暫定 83〕・os_backend + presentation・idea_45 の Windows 側・refactor_check 不要（M3・M6 境界: `_HOOK_KEY_NAMES` と送信の `_EXTENDED_KEYS` の VK が重なる 2 表・別タスク化候補に記録）） |
 
 ※ 下記「2026-07-15〜07-17 (計画04)」はフェーズではなくリファクタ計画
 （`instructions/modified_proposal/04_widget_split_plan.md`）の記録のため、本ファイルに残置している。

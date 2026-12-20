@@ -1,7 +1,6 @@
 # 暫定仕様 83: Windows のキー名を入力配列の言語に依らず揃える（windows_key_names_locale_independent）
 
-> 状態: **未凍結・v0.4・ユーザー確定済（2026-12-21）・実装着手可・主入力**（v0.1 → deep-reviewer「修正要」→ v0.2 → Codex 敵対的レビュー needs-attention〔high 2・medium 1〕→ v0.3 → ユーザー確定 v0.4）。本書がこのフェーズの確定設計（フェーズ中は正本を直接改訂しない）。
-> フェーズ末タスクで正本 `instructions/common/spec_detail/` へ昇格し本書を凍結する。
+> 状態: **凍結（2026-12-21・正本反映済）**。正本 `instructions/common/spec_detail/key_input.md` §7.1・§7.4 が最新。本書は経緯記録として凍結（最終 v0.4。完了判定レビューを受けた Print Screen の走査コード・走査コード 0 の項・表を 1 回だけ作る変更は正本と decisions_archive/118 にだけある）。
 > 起票元: idea_45 の Windows 側（ユーザー 2026-12-21「両方を直す」）。番号対応: phase 118 / 暫定 83 / decisions 118。
 
 ---

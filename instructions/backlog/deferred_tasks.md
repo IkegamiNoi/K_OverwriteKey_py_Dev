@@ -232,3 +232,7 @@ idea へ昇格したものはここに残さない〔2026-09-22 に idea_27〜32
 ### macOS の入力ソースの切替（phase 106 由来）
 
 - テストの不足（完了前レビューの指摘・低）: `input_source.py` の `_bind_functions` を実物で通す Mac 限定の 1 件（読み込めて `has_pending()` が偽）/ `KeyCaptureImeTracker` と `MacImeBackend` をつないだ入れ子・手動変更のテスト / 同期の `select` が終了時の口だけで呼ばれることの自動の検査。
+
+### Windows のキー名の表（phase 118 由来）
+
+- `windows/keyboard_backend.py` の `_HOOK_KEY_NAMES`（受信の名前の言語を揃える・VK, 拡張, 名前）と `_EXTENDED_KEYS`（送信・名前 → VK, 走査コード）は矢印・Insert 等の VK が重なる別の表（用途が違うため refactor_check では不要と判定・2026-12-21）。キーを足すときは両方を見る。3 つ目の同種の表が増えたら統合を検討する。

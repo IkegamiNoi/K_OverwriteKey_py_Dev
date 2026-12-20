@@ -3,15 +3,15 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 118（Windows のキー名を入力配列の言語に依らず揃える）task_03 の締めの途中。task_01・02 はコミット済み、正本反映（`key_input.md`・`codebase_map.md`）は未コミット。
+phase 118（Windows のキー名を入力配列の言語に依らず揃える）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- **【ユーザー確認】完了判定レビューの指摘 5 件の採否**（選択肢・推奨は `session.md` の next_action）。修正なら task_03a を起票して実装 → 検証 → task_03 の残り（`instructions/phase/118_windows_key_names_locale_independent/phase.md`）。
-- 実機目視の依頼（Scroll Lock のトリガー・ドイツ語 / フランス語配列で ←・Insert・右 Ctrl・Print Screen）と phase 108〜116 の目視（`residuals.md`）。
-- push はユーザーが行う。
+- 実機目視をユーザーへ依頼（phase 118 = `decisions_archive/118`「残件」・phase 108〜116 = `residuals.md`）。
+- 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
+- push はユーザーが行う（phase 104〜118 の分）。
 
 ## blockers
-- 上の確認の回答待ち。
+- なし
 
 ## 常に守ること
 - ユーザーへの提示（応答・報告・文書）は日本語で行う。

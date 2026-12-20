@@ -8,11 +8,26 @@
 * `suppress=True` を使用する（元入力を抑制して置換する）
 * suppress の副作用を常に考慮する
 
-* **左右の修飾キーの名前**（phase 59・keyboard ライブラリの名前の表と正規化による）: 左 = `ctrl` / `shift` / `alt` / `left windows`、右 = `right ctrl` / `right shift` / `right alt` / `right windows`。レイアウトの修飾キーの行に `scan_code` を書かない限り（`features.md` §4.6）、修飾キーの名前は走査コードでの解決では決まらず `event.name` で決まる。キーマップ・トリガーの照合は名前の完全一致（左右・別名を同一視しない）。macOS の Command / Option は `command` / `option` 系の別の名前（§7.9）
+* **左右の修飾キーの名前**（phase 59・keyboard ライブラリの名前の表と正規化による）: 左 = `ctrl` / `shift` / `alt` / `left windows`、右 = `right ctrl` / `right shift` / `right alt` / `right windows`。レイアウトの修飾キーの行に `scan_code` を書かない限り（`features.md` §4.6）、修飾キーの名前は走査コードでの解決では決まらず `event.name` で決まる。キーマップ・トリガーの照合は名前の完全一致（左右・別名を同一視しない）。macOS の Command / Option は `command` / `option` 系の別の名前（§7.9）。Windows はドイツ語等の入力配列でもこの名前になる（§7.1「入力配列の言語に依らない名前」・phase 118）
 * **AltGr 配列の右 Alt**（phase 59）: Windows は偽の左 Ctrl（走査コード 541）と右 Alt の 2 つを送り、keyboard ライブラリは偽の左 Ctrl を `alt gr` としてアプリへ届け、**押下では続く右 Alt をアプリへ見せずに OS へ通す**（アプリは抑止できない・解放の順は未確認）。このため `alt gr` は割り当て禁止（`features.md` §4.3）。押下状態の記録は `alt gr` を `alt` にまとめる（既存）
 * **フックの実行時のキー名の出どころ**（phase 62・63）: 順に テンキー（§7.8）→ **選んでいるレイアウトの `scan_code` と `extra_scan_codes` だけで引く**（`features.md` §4.6。行の順に見て、行ごとに `scan_code` → `extra_scan_codes` の順に照合し、最初に一致した行の `id`。名前がテンキーのキー名なら採らない）→ keyboard の `event.name`。
   レイアウトは `LayoutController` の**レイアウトの写し**（§7.7・phase 65）を 1 回の参照で引き、フックのスレッドでファイルを読み直さず Tk も操作しない。キーの記録時に使うフック（§7.4・phase 66）も同じ解決で名前を付ける。
-  コードに直書きした特殊キーの表は持たない（phase 62 で削除）。トリガー・直接置換の元・切替 / 停止 / トグルキー・押下状態・重なり判定と、カーソルグリッドの編集の窓が同じ名前を使う
+  レイアウトの代わりになる特殊キーの表は持たない（phase 62 で削除。下の「入力配列の言語に依らない名前」の表は `event.name` の言語を揃えるだけで、レイアウトの解決を代わりにしない）。トリガー・直接置換の元・切替 / 停止 / トグルキー・押下状態・重なり判定と、カーソルグリッドの編集の窓が同じ名前を使う
+* **入力配列の言語に依らない名前**（phase 118・Windows）: keyboard は文字を出さないキーの名前を入力配列の言語のキー名（`GetKeyNameText`）から付けるため、ドイツ語では Insert = `einfg`・← = `nach-links`・Shift = `umschalt` 等になる。Windows の backend は、下の表のキーの `event.name` を**今の JIS / US の名前**に置き換えてからアプリへ渡す（`windows/keyboard_backend.py`）。
+  | キー | 名前 | キー | 名前 |
+  |---|---|---|---|
+  | 左 Shift | `shift` | 右 Shift | `right shift` |
+  | 左 Ctrl | `ctrl` | 右 Ctrl | `right ctrl` |
+  | 右 Alt | `right alt` | Caps Lock | `caps lock` |
+  | Page Up / Down | `page up` / `page down` | End / Home | `end` / `home` |
+  | ←↑→↓ | `left` / `up` / `right` / `down` | Print Screen | `print screen` |
+  | Insert / Delete | `insert` / `delete` | 左 / 右 Windows | `left windows` / `right windows` |
+  | アプリケーション | `menu` | Scroll Lock | `scroll lock` |
+  * 引き方: **最初の**フックを登録する前に 1 回だけ、表の各キーの VK・走査コード（`MapVirtualKeyExW(vk, MAPVK_VK_TO_VSC_EX)` の下位 8 ビット。Print Screen は物理キーの `0x37` も・`MapVirtualKeyExW` の `0x54` は Alt との同時押し）・実際のイベントの拡張ビットから、keyboard がそのイベントに付ける名前（`get_event_names` の先頭を `normalize_name`）を求め、**(走査コード, その名前) → 表の名前** の逆引きの表を作り、backend が保持して以後の登録で使い回す（keyboard の名前の解決は共有のバッファを使い、受信中に重ねて呼ぶと名前が混ざり得るため）。2 キーが同じ組になればその組は入れない。走査コードが 0 の行（JIS の Caps Lock 等）は組を作らない。作れなければ空の表（置き換えない・ログに 1 回）。走査コード 0 のイベント（keyboard では `scan_code = -vk`）は VK で引く
+  * 置き換えるときは `name` だけ違う複製を渡す（元のイベントは keyboard の押下の表・ほかのハンドラーが使うので変えない）。名前が既に表の名前なら元のまま。`alt gr`（走査コード 541）・表に無いキー（文字・テンキー・F キー・Enter・Num Lock・Pause・IME のキー 等）は置き換えない
+  * 順序はテンキー → レイアウトの `scan_code` → 置き換えを済ませた `event.name`（レイアウトの行に `scan_code` があればそちらが先）。ドイツ語・フランス語等でも修飾キーが `shift` / `ctrl` になり、名前で修飾を見る照合（上の「左右の修飾キーの名前」・押下状態）が JIS / US と同じに働く
+  * 受容: 走査コード 0 のイベント（ほかのアプリの合成の入力等）は VK で引くため、JIS / US でも表の名前になる（例 keyboard の `left shift` 相当 → `shift`）/ 起動の後に別の言語の入力配列へ切り替えたとき（keyboard の名前と逆引きの表は作った時点の入力配列のもの）は扱わない（未確認）/ JSON に手で書いた言語の名前（`einfg` 等）は読み替えない（記録ではこの名前にならない）
+  * 送信は変えない（矢印・Insert 等は送信の拡張キーの表が英語の名前から VK を直接引くので、入力配列の言語に依らない）
   * 受容: 特殊キーを書いていないレイアウト（既定の US TKL 等）では、JIS の特殊キーは `event.name`（keyboard が OS から得た名前。JIS の Windows では `半角/全角` 等）になり、`muhenkan` 等にならない / US 入力配列の「`」（走査コード 41）は `event.name`（「`」の見込み・未確認）になり、`zenkaku_hankaku` にはならない（キーボードUIでキーを記録したときの `grave`〔§7.4〕とは一致しない）
 * **押下だけが届くキー**（phase 63・2026-10-18 実測・Windows 11・JIS）: キーボードによっては、無変換・変換が **押下（`VK_IME_OFF` / `VK_IME_ON`・走査コード 241 / 242）だけで**届き、離しが届かない（MS-IME のキーの割り当てをオフにしても起きる・キーボード本体が LANG2 / LANG1 で送る見込み）。
   届き方: 1 回押して離す = 押した瞬間に 1 回 → 離したときに約 11〜13 ms 間隔の 2 回組 / 押し続ける = 約 0.5 秒後から OS のキーリピート（約 33 ms ごと）→ 離したときに 2 回組。
@@ -154,12 +169,13 @@
   Tk の keysym の正規化だけでは記号キーが `period` / `comma` 等になりフックの名前と一致しないため。Tk の名前が `??` のキーは、修飾なしの文字では決めない（下の「判別できないキー」）
   * **トリガー・停止 / トグル・切替キーの記録も同じ方法で名前を決める**（phase 105）。Shift を押しながら記録しても、Shift なしの名前になる。配列を引いた名前がテンキーのキー名なら採らない（フックの実行時と同じ・§7.8）。
     以前の記録で保存された `period` 等は読み替えない（記録し直すと直る・受容）。出力側の記録（置換先・hotkey・key_hold）は変えない（idea_45）
+  * **Windows の Lock キー等**（phase 118）: 上の解決で文字を出さないキーが Tk の keysym の正規化に落ちるとき、`Scroll_Lock` → `scroll lock`・`Num_Lock` → `num lock`・`App` → `menu`（フックの名前・§7.1）にする（`TkKeyTranslator.input_key_name`。macOS は何もしない）。`keycode` が無い・0 の経路には効かない。出力側の記録（Tk の keysym の正規化そのもの）は変えない。以前の記録で保存された `scroll_lock` 等は読み替えない（記録し直すと直る）
   * 停止 / トグルキーは単キーだけを記録する。`+` 1 文字は `+` のキーそのものとして記録できる（`ctrl+a` のような組み合わせは断る）
   * macOS の走査コードと修飾なしの文字は §7.9 の表で引く（フックの名前と同じ表）。`keycode` が無い・0 のイベントは Tk の keysym の正規化だけで決める
-  * **確認の範囲と、名前が揃わないまま残るもの**（受容・idea_45）: 実機で確かめたのは macOS の記号キー（phase 105）。Windows のトリガー・停止 / トグル・切替キーの記録は実機で未確認。
-    揃わない = macOS の JIS キーボードで `yen` / `ro` の行が無い配列を選んでいるときの `¥` / `ろ` / Windows の Scroll Lock・Num Lock（見込み・未確認）/
+  * **確認の範囲と、名前が揃わないまま残るもの**（受容・idea_45）: 実機で確かめたのは macOS の記号キー（phase 105）。Windows は合成のキー入力で JIS の入力配列の記号・英数字・F キー・矢印・テンキーの一致を確かめた（phase 118。Scroll Lock・Num Lock の不一致と入力配列の言語の件は phase 118 で解消）。
+    揃わない = macOS の JIS キーボードで `yen` / `ro` の行が無い配列を選んでいるときの `¥` / `ろ` / 左右の Windows キー（記録は `windows`・フックは `left windows` / `right windows`）/
     修飾で文字が変わる打鍵の Windows の `event.name`（AltGr など。記録は修飾なしの文字）と、英字の VK に別の文字を割り当てる入力配列（見込み・未確認）/ macOS の Option のデッドキー（記録に届かない見込み・未確認）
-* **キーボードUI の編集のキーの名前**（phase 61）: 順に テンキー（`numpad_name_from_tk_event`）→ Tk の keysym の表（`TK_KEYSYM_TO_KEYBOARD_NAME`）→ **VK を `MapVirtualKeyW` で走査コードへ変換し、選んでいるレイアウトの `scan_code` と `extra_scan_codes` だけで引く**（照合の順はフックの実行時と同じ・phase 63。フックの実行時と同じく、コードに直書きした特殊キーの表は無い・§7.1）→ Tk の keysym の小文字。
+* **キーボードUI の編集のキーの名前**（phase 61）: 順に テンキー（`numpad_name_from_tk_event`）→ Tk の keysym の表（`TK_KEYSYM_TO_KEYBOARD_NAME`）→ **VK を `MapVirtualKeyW` で走査コードへ変換し、選んでいるレイアウトの `scan_code` と `extra_scan_codes` だけで引く**（照合の順はフックの実行時と同じ・phase 63。フックの実行時と同じく、レイアウトの代わりになる特殊キーの表は無い・§7.1）→ Tk の keysym の小文字。
   変換できない（走査コード 0）ときはレイアウトを引かず keysym へ（macOS は VK → 互換の走査コードを §7.9 の表で引く）。Tk の `keycode`（VK）をそのまま走査コードとして引くと F1 / F10 / F12 が `kana` / `henkan` / `muhenkan` になるため（phase 61 で修正）
   * 受容: JIS キーボードで jis.json 以外のレイアウトを選んでいると、キーボードUI では特殊キーが名前にならない（フックの実行時と同じ・§7.1）/ US 入力配列の「`」はキーボードUI では `grave`、フックの実行時は `event.name`（「`」の見込み・未確認）で、名前は揃っていない（idea_45 の領域）
   * レイアウトを引いた名前がテンキーのキー名なら採らず keysym へ落とす（フックの実行時と同じ・§7.8。外部レイアウトにテンキーの id と `scan_code` を書いても、拡張キー〔Insert 等〕がテンキーの名前に化けない。テンキーは先頭の判定が拡張ビットで決める）
