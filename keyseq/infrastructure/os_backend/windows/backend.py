@@ -105,6 +105,9 @@ class WindowsWindowBackend:
 
 
 class WindowsTkKeyTranslator:
+    def input_key_name(self, keysym: str) -> str | None:
+        return tk_key_translator.input_key_name(keysym)
+
     def numpad_name(self, keycode: object, state: object) -> str:
         return tk_key_translator.numpad_name_from_tk_event(keycode, state)
 

@@ -38,6 +38,9 @@ def resolve_input_key_name(event: object, owner: object) -> str:
         name = normalize_key_name(resolve_name(scan_code))
         if name and not is_numpad_key_name(name):
             return name
+    input_name = tk_keys.input_key_name(getattr(event, "keysym", ""))
+    if input_name is not None:
+        return input_name
     fallback = normalize_tk_key_event(event)
     if is_unresolved_capture_key(fallback):
         return fallback

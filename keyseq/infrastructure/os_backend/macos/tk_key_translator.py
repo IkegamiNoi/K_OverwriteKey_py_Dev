@@ -25,6 +25,9 @@ class MacTkKeyTranslator:
         key = self._key(keycode)
         return key.name if key is not None and key.is_keypad else ""
 
+    def input_key_name(self, keysym: str) -> str | None:
+        return None
+
     def vk_to_scan_code(self, vk: int) -> int | None:
         key = self._key(vk)
         return key.scan_code if key is not None else None

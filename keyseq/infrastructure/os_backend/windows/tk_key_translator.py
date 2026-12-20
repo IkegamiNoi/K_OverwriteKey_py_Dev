@@ -39,6 +39,15 @@ _MODIFIER_NAMES = {
 }
 
 
+def input_key_name(keysym: str) -> str | None:
+    """入力側の記録でフックに揃える Tk keysym の名前を返す。"""
+    return {
+        "scroll_lock": "scroll lock",
+        "num_lock": "num lock",
+        "app": "menu",
+    }.get((keysym or "").lower())
+
+
 def modifier_name(keysym: str, *, sided: bool) -> str | None:
     """Return the Windows key name for a Tk modifier keysym."""
     result = _MODIFIER_NAMES.get((keysym or "").lower())

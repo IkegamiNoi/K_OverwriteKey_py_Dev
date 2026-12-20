@@ -84,6 +84,15 @@ class MacTkKeyTranslatorTests(unittest.TestCase):
         self.assertEqual(translator.modifier_name("Super_L", sided=False), "??")
         self.assertIsNone(translator.modifier_name("Other", sided=False))
 
+    def test_input_key_name_does_not_override_tk_names(self):
+        translator = MacTkKeyTranslator(MacKeyboardBackend())
+        for keysym in (
+            "Scroll_Lock", "Num_Lock", "App", "SCROLL_LOCK", "NUM_LOCK", "APP",
+            "Return", "Caps_Lock", "Print", "Super_L", "a", "??", "",
+        ):
+            with self.subTest(keysym=keysym):
+                self.assertIsNone(translator.input_key_name(keysym))
+
 
 if __name__ == "__main__":
     unittest.main()

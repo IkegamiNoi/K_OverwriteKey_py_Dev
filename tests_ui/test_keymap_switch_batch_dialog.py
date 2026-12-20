@@ -110,6 +110,7 @@ class KeymapSwitchBatchDialogTest(unittest.TestCase):
 
         tk_keys = SimpleNamespace(
             numpad_name=lambda keycode, state: "",
+            input_key_name=lambda keysym: None,
             vk_to_scan_code=lambda keycode: 0x4F,
             vk_to_char=lambda keycode: "",
             modifier_name=lambda keysym, *, sided: None,

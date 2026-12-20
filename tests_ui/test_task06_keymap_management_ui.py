@@ -549,6 +549,7 @@ class Task06KeymapManagementUiTest(unittest.TestCase):
         event = SimpleNamespace(keycode=190, state=0, keysym="period")
         to_scan_code = Mock(return_value=0x34)
         tk_keys = SimpleNamespace(
+            input_key_name=lambda keysym: None,
             vk_to_scan_code=to_scan_code, vk_to_char=Mock(),
             numpad_name=lambda keycode, state: "",
             modifier_name=lambda keysym, *, sided: None,

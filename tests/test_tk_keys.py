@@ -28,6 +28,7 @@ def _mac_tk_keys_backend():
         return key_for_vk((int(keycode) >> 24) & 0xFF, jis=False)
 
     return SimpleNamespace(tk_keys=SimpleNamespace(
+        input_key_name=lambda keysym: None,
         modifier_name=MacTkKeyTranslator(SimpleNamespace(_jis=False)).modifier_name,
         numpad_name=lambda keycode, state: "",
         vk_to_scan_code=lambda kc: key(kc).scan_code if key(kc) else None,
@@ -50,6 +51,7 @@ class TkKeysTest(unittest.TestCase):
 
     def test_resolve_modified_char_key_name_skips_ascii_and_modifiers(self):
         backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
             modifier_name=lambda keysym, *, sided: None,
             numpad_name=lambda keycode, state: "",
             vk_to_scan_code=Mock(),
@@ -72,6 +74,7 @@ class TkKeysTest(unittest.TestCase):
 
     def test_resolve_event_key_name_uses_physical_layout_key(self):
         backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
             numpad_name=lambda keycode, state: "",
             vk_to_scan_code=lambda vk: 30 if vk == 0x00000061 else None,
         ))
@@ -85,6 +88,7 @@ class TkKeysTest(unittest.TestCase):
 
     def test_resolve_event_key_name_returns_empty_when_scan_code_missing(self):
         backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
             numpad_name=lambda keycode, state: "", vk_to_scan_code=lambda vk: None,
         ))
         with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
@@ -94,6 +98,7 @@ class TkKeysTest(unittest.TestCase):
 
     def test_resolve_event_key_name_defers_known_keysyms_without_scanning(self):
         backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
             numpad_name=lambda keycode, state: "",
             vk_to_scan_code=lambda vk: self.fail("known keysym must not scan"),
         ))
@@ -106,6 +111,7 @@ class TkKeysTest(unittest.TestCase):
 
     def test_resolve_event_key_name_preserves_numpad_name(self):
         backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
             numpad_name=lambda keycode, state: "num 1",
         ))
         with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
@@ -228,7 +234,9 @@ class TkKeysTest(unittest.TestCase):
         from keyseq.infrastructure.os_backend.windows.tk_key_translator import modifier_name
 
         widget = object()
-        backend = SimpleNamespace(tk_keys=SimpleNamespace(modifier_name=modifier_name))
+        backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None, modifier_name=modifier_name,
+        ))
         with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
             self.assertEqual(normalize_tk_keysym("Super_L", widget=widget), "windows")
             self.assertEqual(normalize_key_hold_tk_keysym("Super_L", widget=widget), "left windows")
@@ -243,10 +251,29 @@ class TkKeysTest(unittest.TestCase):
             "right windows",
         )
 
+    def test_windows_special_key_normalizers_keep_existing_names(self):
+        from keyseq.infrastructure.os_backend.windows.tk_key_translator import modifier_name
+
+        backend = SimpleNamespace(tk_keys=SimpleNamespace(
+            input_key_name=lambda keysym: None,
+            modifier_name=modifier_name,
+            numpad_name=lambda keycode, state: "",
+        ))
+        with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
+            for keysym, expected in (
+                ("Scroll_Lock", "scroll_lock"), ("Num_Lock", "num_lock"), ("App", "app"),
+            ):
+                with self.subTest(keysym=keysym):
+                    self.assertEqual(normalize_tk_keysym(keysym), expected)
+                    self.assertEqual(normalize_tk_key_event(
+                        SimpleNamespace(keysym=keysym, keycode=42, state=0)
+                    ), expected)
+
 
 class ResolveInputKeyNameTest(unittest.TestCase):
     def setUp(self):
         self.tk_keys = SimpleNamespace(
+            input_key_name=Mock(return_value=None),
             numpad_name=Mock(return_value=""),
             modifier_name=Mock(return_value=None),
             vk_to_scan_code=Mock(return_value=0x34),
@@ -362,6 +389,57 @@ class ResolveInputKeyNameTest(unittest.TestCase):
         event = SimpleNamespace(keysym="period", keycode=190, state=0)
         self.assertEqual(resolve_input_key_name(event, self._owner(lambda sc: "")), "period")
         self.tk_keys.vk_to_char.assert_called_once_with(190)
+
+    def test_windows_input_names_match_hook_names(self):
+        from keyseq.infrastructure.os_backend.windows.tk_key_translator import input_key_name
+
+        self.tk_keys.input_key_name.side_effect = input_key_name
+        self.tk_keys.vk_to_char.return_value = ""
+        for keysym, keycode, expected in (
+            ("Scroll_Lock", 145, "scroll lock"),
+            ("Num_Lock", 144, "num lock"), ("App", 93, "menu"),
+        ):
+            with self.subTest(keysym=keysym):
+                self.tk_keys.input_key_name.reset_mock()
+                event = SimpleNamespace(keysym=keysym, keycode=keycode, state=0)
+                self.assertEqual(resolve_input_key_name(event, None), expected)
+                self.tk_keys.input_key_name.assert_called_once_with(keysym)
+        self.tk_keys.vk_to_scan_code.assert_called()
+        self.tk_keys.vk_to_char.assert_not_called()
+
+    def test_numpad_and_layout_resolve_before_input_name(self):
+        self.tk_keys.input_key_name.return_value = "scroll lock"
+        event = SimpleNamespace(keysym="Scroll_Lock", keycode=145, state=0)
+        self.assertEqual(resolve_input_key_name(event, None), "scroll lock")
+        self.tk_keys.input_key_name.assert_called_once_with("Scroll_Lock")
+        self.tk_keys.input_key_name.reset_mock()
+        self.tk_keys.numpad_name.reset_mock()
+        self.tk_keys.vk_to_scan_code.reset_mock()
+
+        self.tk_keys.numpad_name.return_value = "num 1"
+        self.assertEqual(resolve_input_key_name(event, None), "num 1")
+        self.tk_keys.numpad_name.assert_called_once_with(145, 0)
+        self.tk_keys.vk_to_scan_code.assert_not_called()
+        self.tk_keys.input_key_name.assert_not_called()
+
+        self.tk_keys.numpad_name.return_value = ""
+        resolve = Mock(return_value="layout-key")
+        self.assertEqual(resolve_input_key_name(event, self._owner(resolve)), "layout-key")
+        self.tk_keys.vk_to_scan_code.assert_called_once_with(145)
+        resolve.assert_called_once_with(0x34)
+        self.tk_keys.input_key_name.assert_not_called()
+
+    def test_macos_input_names_keep_tk_normalization(self):
+        from keyseq.infrastructure.os_backend.macos.tk_key_translator import MacTkKeyTranslator
+
+        backend = SimpleNamespace(tk_keys=MacTkKeyTranslator(SimpleNamespace(_jis=False)))
+        with patch("keyseq.presentation.tk_keys.get_backend", return_value=backend):
+            for keysym, expected in (
+                ("Scroll_Lock", "scroll_lock"), ("Num_Lock", "num_lock"), ("App", "app"),
+            ):
+                with self.subTest(keysym=keysym):
+                    event = SimpleNamespace(keysym=keysym, keycode=0xFF << 24, state=0)
+                    self.assertEqual(resolve_input_key_name(event, None), expected)
 
 
 if __name__ == "__main__":

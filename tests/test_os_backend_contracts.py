@@ -394,6 +394,47 @@ class OsBackendContractTests(unittest.TestCase):
             self.assertEqual(control.mock_calls, [])
             self.assertEqual(status.mock_calls, [])
 
+    def test_input_key_name_contract(self) -> None:
+        from keyseq.infrastructure.os_backend.macos.tk_key_translator import MacTkKeyTranslator
+
+        expected = inspect.signature(TkKeyTranslator.input_key_name)
+        self.assertEqual(list(expected.parameters), ["self", "keysym"])
+        self.assertEqual(inspect.signature(MacTkKeyTranslator.input_key_name), expected)
+        if sys.platform == "win32":
+            from keyseq.infrastructure.os_backend.windows.backend import WindowsTkKeyTranslator
+
+            self.assertEqual(inspect.signature(WindowsTkKeyTranslator.input_key_name), expected)
+
+    def test_windows_input_key_names_are_case_insensitive_and_limited(self) -> None:
+        from keyseq.infrastructure.os_backend.windows.tk_key_translator import input_key_name
+
+        for keysym, expected in (
+            ("Scroll_Lock", "scroll lock"), ("Num_Lock", "num lock"), ("App", "menu"),
+        ):
+            for spelling in (keysym, keysym.lower(), keysym.upper()):
+                with self.subTest(keysym=spelling):
+                    self.assertEqual(input_key_name(spelling), expected)
+        for keysym in (
+            "Caps_Lock", "Print", "Super_L", "Super_R", "Win_L", "Win_R",
+            "Return", "a", "??", "", "scroll lock", "num lock", "menu",
+        ):
+            with self.subTest(keysym=keysym):
+                self.assertIsNone(input_key_name(keysym))
+
+    def test_windows_input_key_name_delegates_through_module(self) -> None:
+        if sys.platform != "win32":
+            self.skipTest("Windows implementation")
+        from keyseq.infrastructure.os_backend.windows.backend import WindowsTkKeyTranslator
+
+        translator = WindowsTkKeyTranslator()
+        with patch(
+            "keyseq.infrastructure.os_backend.windows.backend.tk_key_translator.input_key_name",
+            side_effect=("scroll lock", None),
+        ) as translate:
+            self.assertEqual(translator.input_key_name("Scroll_Lock"), "scroll lock")
+            self.assertIsNone(translator.input_key_name("Return"))
+        self.assertEqual(translate.call_args_list, [call("Scroll_Lock"), call("Return")])
+
 
 if __name__ == "__main__":
     unittest.main()

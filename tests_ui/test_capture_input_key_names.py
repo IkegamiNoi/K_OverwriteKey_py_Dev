@@ -56,6 +56,7 @@ class CaptureInputKeyNamesUiTest(unittest.TestCase):
         tk_keys = SimpleNamespace(
             numpad_name=lambda keycode, state: "",
             modifier_name=lambda keysym, *, sided: None,
+            input_key_name=lambda keysym: None,
             vk_to_scan_code=lambda keycode: 0x34,
             vk_to_char=lambda keycode: "." if keycode == 190 else "+" if keycode == 187 else "",
         )
