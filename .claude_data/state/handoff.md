@@ -3,16 +3,15 @@
 過去の会話履歴は参照しない。**作業に必要になったファイルだけを読む**（探し方は `CLAUDE.md`「必要になったら読む索引」）。
 
 ## 現在の作業の 1 行サマリ
-phase 117（同じ設定のルートでの多重起動を止める）まで完了。アクティブなフェーズなし。
+phase 118（Windows のキー名を入力配列の言語に依らず揃える）task_03 の締めの途中。task_01・02 はコミット済み、正本反映（`key_input.md`・`codebase_map.md`）は未コミット。
 
 ## 次アクション
-- 実機目視をユーザーへ依頼（phase 115〜116 ほか = `residuals.md`。phase 117 は 2026-12-20 に Windows / macOS とも OK）。`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認。
-- 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
-- ローカルの main への取り込みと push はユーザーが行う（phase 104〜117 の分・117 は `claude/wonderful-franklin-eee513`）。
-- 取り込みの後、Windows で全体テスト（`tests/test_instance_lock.py` の Windows 側を含む・`decisions_archive/117`「残件」）と目視（`instructions/phase/residuals.md`）。
+- **【ユーザー確認】完了判定レビューの指摘 5 件の採否**（選択肢・推奨は `session.md` の next_action）。修正なら task_03a を起票して実装 → 検証 → task_03 の残り（`instructions/phase/118_windows_key_names_locale_independent/phase.md`）。
+- 実機目視の依頼（Scroll Lock のトリガー・ドイツ語 / フランス語配列で ←・Insert・右 Ctrl・Print Screen）と phase 108〜116 の目視（`residuals.md`）。
+- push はユーザーが行う。
 
 ## blockers
-- なし
+- 上の確認の回答待ち。
 
 ## 常に守ること
 - ユーザーへの提示（応答・報告・文書）は日本語で行う。
