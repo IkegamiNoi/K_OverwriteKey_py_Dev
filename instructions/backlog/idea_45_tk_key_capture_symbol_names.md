@@ -52,3 +52,11 @@
 - **済み（入力側）**: トリガー・停止 / トグル・切替キーの記録は、フックと同じ名前（`.` 等）になった（`tk_keys.resolve_input_key_name`・正本 `key_input.md` §7.4）。以前の記録で保存された `period` 等は読み替えない（ユーザー決定。記録し直す。一覧では `.` と表示され区別できない）。
 - **残り（出力側）**: 置換先・hotkey・key_hold の名前の整理（上の 2 つの追記）と、キーボードUI の置換先の「`」が `grave` になること（§7.4 の受容）。両 OS の実測と設計が要る。
 - **残り（入力側の一部・phase 105 の完了判定前レビュー）**: 正本 §7.4「確認の範囲と、名前が揃わないまま残るもの」の各項。どれも phase 105 の前からあり、悪くはなっていない。Windows の実機で、US / JIS / ドイツ語の記号・デッドキー・AltGr・Scroll Lock / Num Lock を確かめてから範囲を決める。
+
+## 追記（2026-12-21・Windows の実測〔合成のキー入力・記録側 `resolve_input_key_name` とフック側 `_extract_key_name` を比較〕）
+
+- **確定（全配列）**: Scroll Lock / Num Lock は記録が `scroll_lock` / `num_lock`、フックが `scroll lock` / `num lock` で一致しない（停止 / トグル・トリガーに記録しても反応しない見込み）。他の記号・英数字・F キー・矢印等は JIS の入力配列で一致。
+- **新しく見つかった（ドイツ語の入力配列）**: フック側の名前が keyboard ライブラリの `GetKeyNameText` でドイツ語になる（Insert = `einfg`・Delete = `entf`・Home = `pos1`・End = `ende`・PageUp = `bild-nach-oben`・矢印 = `nach-links` 等・Scroll Lock = `rollen-feststell`）。記録は `insert` / `left` 等なので一致しない見込み。アプリの `de.json` はこれらの行に `scan_code` を持たず、配列の経路でも救えない。
+- Shift を押したままのフックの名前は Shift 付きの文字（`8` → `(`）。記録は Shift なしの名前なので、Shift を押しながらトリガーを押すと一致しない（§7.4 の設計どおり・参考）。
+- 測れなかった: AltGr とデッドキー（合成の入力では Tk・フックとも届かなかった）・US / ドイツ語の入力配列での記録側（Tk 側が入力配列の切替に追従せず、合成の測り方の限界）。実機での確認が要る。
+- 実測のスクリプトは使い捨て（リポジトリには置いていない）。

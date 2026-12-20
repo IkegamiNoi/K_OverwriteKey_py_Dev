@@ -7,9 +7,9 @@
 
 ## 現在の参照先
 
-- **アクティブなフェーズ = なし**（phase 117 完了・2026-12-20）。次フェーズはユーザーに確認する。
+- **アクティブなフェーズ = [phase 118](118_windows_key_names_locale_independent/phase.md)**（Windows のキー名を入力配列の言語に依らず揃える・2026-12-21 起票）。主入力 = [暫定 83](../history/83_windows_key_names_locale_independent.md)（v0.4・ユーザー確定済）・暫定仕様先行モード・起票元 [idea_45](../backlog/idea_45_tk_key_capture_symbol_names.md) の Windows 側。確定 = Scroll Lock / Num Lock 等の記録の名前と、入力配列の言語で変わるフックの名前の両方を直す・暫定 83 §6 は推奨どおり。番号対応: phase 118 / 暫定 83 / decisions 118。
 - 直近の一連の作業の領域（phase 117）= 同じ設定のルートでの多重起動を止める（`main.py`・`keyseq/infrastructure/os_backend/contracts.py` の `InstanceLock`・`{windows,macos}/instance_lock.py`・`keyseq/presentation/already_running.py`・`config_paths.py` の `resolve_config_root` / `ConfigPaths.for_config_root`・`startup_settings.py` の `load_startup_language`・正本 `architecture.md` §3.6「多重起動を止める」）。残件 = Windows の全体テスト（実機目視は 2026-12-20 に Windows / macOS とも OK）（[decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)「残件」）。
-  **次採番 = phase 118 / 暫定 83 / decisions 118 / 提案書 39 / idea 100**（暫定 47 は idea_53 で保留中の番号）。
+  **次採番 = phase 119 / 暫定 84 / decisions 119 / 提案書 39 / idea 100**（暫定 47 は idea_53 で保留中の番号）。
   それ以前の領域の残件 = [residuals.md](residuals.md)（その領域に触るときだけ読む。phase 104〜116 の残件もここ）。
 - 直前の完了フェーズ = [phase 117](117_single_instance_per_config_root/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 82〕・判断は [decisions_archive/117](../../.claude_data/state/decisions_archive/117_single_instance_per_config_root.md)・refactor_check 不要（M3 境界: `instance_lock.py` が OS ごとに同型の 2 つ・3 個目なし））。
 - その前の完了フェーズ = [phase 116](116_unrecorded_child_ref_on_skip/phase.md)（2026-12-20・暫定仕様先行モード〔暫定 81〕・判断は [decisions_archive/116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)・refactor_check 不要（M3 境界: 保存先を比べる式が 4 か所目〔出力シーケンスの読込〕→ deferred_tasks へ））。
@@ -20,8 +20,8 @@
 
 ## 次採番
 
-- **phase**: 次は **`118_<topic>`**・decisions も **118**（欠番が出た場合はここに明記し、再利用しない）。
-- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`83_<topic>`**（82 = 同じ設定のルートでの多重起動を止める・idea_70）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
+- **phase**: 次は **`119_<topic>`**・decisions も **119**（欠番が出た場合はここに明記し、再利用しない）。
+- **暫定仕様**（`instructions/history/NN_<topic>.md`・フェーズと独立採番）: 次は **`84_<topic>`**（83 = Windows のキー名を入力配列の言語に依らず揃える・idea_45）。**47 は idea_53 で保留中の番号**（再利用しない）。一覧と状態は [history/README.md](../history/README.md)。
 - **リファクタ提案書**（`instructions/modified_proposal/NN_*.md`・独立採番）: 次は **`39_<topic>`**。**「計画09」は提案書を持たない**（`/spec_split` による正本の分割・規範は `.claude/skills/spec_split/SKILL.md`。提案書 09 とは別物）。提案書由来の計画はフェーズ番号を消費しない。一覧は [modified_proposal/INDEX.md](../modified_proposal/INDEX.md)。
 - **idea**: 次は **`idea_100`**（`instructions/backlog/` のフォルダ実体が正・`/idea`）。
 
