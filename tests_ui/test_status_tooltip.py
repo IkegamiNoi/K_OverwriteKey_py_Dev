@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.shared.i18n import fix_language
 
@@ -21,7 +22,7 @@ class StatusTooltipTest(unittest.TestCase):
         # App の破棄・遅延保存まで実 config/ への書き込みを遮断する。
         stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
-        stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         stack.enter_context(patch.object(StartupIo, "load_startup_and_config"))
         stack.enter_context(patch.object(StartupIo, "write_startup", return_value=True))
         stack.enter_context(patch.object(

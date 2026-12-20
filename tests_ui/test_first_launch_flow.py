@@ -9,6 +9,7 @@ from keyseq.application.config_service import ConfigService, contracts
 from keyseq.application.config_service.sample_install import SampleInstallResult
 from keyseq.domain.keymap_triggers import get_active_triggers
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.controllers.config_io.keymap_set_io import KeymapSetIo
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.welcome import JIS_LAYOUT_PATH, WelcomeResult
@@ -32,7 +33,7 @@ class FirstLaunchFlowUiTest(unittest.TestCase):
         self.stack.enter_context(patch.object(ConfigService, "save_keymap_set_history"))
         self._patch(catalog, "_fixed", False)
         self._patch(catalog, "_language", "en")
-        self._patch(app_module, "load_startup_settings", return_value={})
+        self._patch(startup_settings_module, "load_startup_settings", return_value={})
         self.install_sample = self._patch(
             ConfigService, "install_sample",
             return_value=SampleInstallResult("written", "unused"),

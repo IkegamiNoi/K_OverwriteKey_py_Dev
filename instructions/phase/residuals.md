@@ -3,14 +3,13 @@
 > その領域に触るとき・次フェーズの候補を探すときだけ読む。詳細は各 `decisions_archive/<phase>.md`。
 > 新しいものを上に足し、解消したら行を消す。
 
-- phase 115〜116 = 実機目視（Windows / macOS: トリガー一覧を別名保存 → 保存確認で「はい」→ 一覧でキーマップを「保存しない」で確認が出る・新しい文言・既定 / Enter / × / Esc が「やめる」）・Windows での全体テスト・`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認・保留したレビューの指摘（[decisions_archive/115](../../.claude_data/state/decisions_archive/115_implicit_save_deferred_parent_confirm.md)・[116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)「残件」）
-- phase 114 = Windows での全体テスト（[decisions_archive/114](../../.claude_data/state/decisions_archive/114_partial_dialog_on_suspend_failure.md)「残件」）
-- phase 113 = Windows での全体テスト（[decisions_archive/113](../../.claude_data/state/decisions_archive/113_suspend_rollback_on_stop_failure.md)「残件」・途中の窓の件は phase 114 で解消）
-- phase 112 = Windows での全体テスト・実機目視（Windows / Mac: 停止 / トグルキーの取得中・キーボードUI の編集中に開始ボタンが灰色で押せず終われば戻る / ヘルプの絞り込み欄からの 1 回目のクリック・[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）
-- phase 111 = Windows での全体テスト（tests_ui の `test_action_dialog_labels` を含む）・Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）
-- phase 110 = Windows での目視と全体テスト（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）
-- phase 109 = Mac の実機目視（3 言語でダイアログの種類「カウンター」とヘルプ）・Windows の目視と全体テスト（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）・[idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)
-- phase 104〜108 = Windows での全体テストと記号キーの記録の目視・再起動 / システム終了の実機・操作パネルの見た目と追加の画面のボタンの位置（`decisions_archive/104`〜`108`「残件」）
+- Windows での全体テスト（phase 104〜117 の分）は 2026-12-21 に実施済み（phase 117 の退行 2 件は task_03 で修正・`pitfalls/test_baseline.md`）。
+- phase 115〜116 = 実機目視（Windows / macOS: トリガー一覧を別名保存 → 保存確認で「はい」→ 一覧でキーマップを「保存しない」で確認が出る・新しい文言・既定 / Enter / × / Esc が「やめる」）・`test_minimize_grab_custody` の 2 件を画面のロックを解いて再確認・保留したレビューの指摘（[decisions_archive/115](../../.claude_data/state/decisions_archive/115_implicit_save_deferred_parent_confirm.md)・[116](../../.claude_data/state/decisions_archive/116_unrecorded_child_ref_on_skip.md)「残件」）
+- phase 112 = 実機目視（Windows / Mac: 停止 / トグルキーの取得中・キーボードUI の編集中に開始ボタンが灰色で押せず終われば戻る / ヘルプの絞り込み欄からの 1 回目のクリック・[decisions_archive/112](../../.claude_data/state/decisions_archive/112_hook_start_during_capture.md)「残件」）
+- phase 111 = Mac の `test_compact_keymap_height` 2 件の既存の失敗（原因未調査・[decisions_archive/111](../../.claude_data/state/decisions_archive/111_unknown_action_round_trip.md)「残件」）
+- phase 110 = Windows での目視（Mac の実機目視は OK・[decisions_archive/110](../../.claude_data/state/decisions_archive/110_split_license_window.md)「残件」）
+- phase 109 = Mac の実機目視（3 言語でダイアログの種類「カウンター」とヘルプ）・Windows の目視（[decisions_archive/109](../../.claude_data/state/decisions_archive/109_counter_action_group.md)「残件」）・[idea_95](../backlog/idea_95_unknown_action_type_round_trip.md)
+- phase 104〜108 = 記号キーの記録の Windows での目視〔idea_45〕・再起動 / システム終了の実機・操作パネルの見た目と追加の画面のボタンの位置（`decisions_archive/104`〜`108`「残件」）
 - phase 103 = 訳の質（読める人の確認）・QWERTZ 配列（[idea_56](../backlog/idea_56_more_ui_languages.md)）
 - phase 102 = 言語の追加（idea_56）
 - phase 101 = 残件なし

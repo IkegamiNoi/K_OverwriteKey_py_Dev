@@ -13,6 +13,7 @@ fix_language("ja")
 
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.config_paths import ConfigPaths
 from keyseq.presentation.controllers import layout_controller
 from keyseq.presentation.controllers.config_io import startup_io, keymap_set_io
@@ -36,7 +37,7 @@ class EnvironmentSettingsWriteTest(unittest.TestCase):
                                         return_value=({"recent": [], "categories": []}, contracts.HISTORY_OK)))
         stack.enter_context(patch.object(ConfigService, "save_keymap_set_history",
                                         side_effect=AssertionError("unpatched history save")))
-        stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         stack.enter_context(patch.object(startup_io.StartupIo, "load_startup_and_config"))
         cls.app = app_module.App()
         cls.app.update_idletasks()

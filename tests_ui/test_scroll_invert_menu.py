@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from keyseq.domain.mouse_scroll import ScrollInvert
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.tk_platform import is_aqua
 from keyseq.shared.i18n import fix_language
@@ -36,7 +37,7 @@ class ScrollInvertMenuTests(unittest.TestCase):
         cls.app.destroy()
 
     def _make_app_with_startup_settings(self, settings):
-        load_startup_patch = patch.object(app_module, "load_startup_settings", return_value=settings)
+        load_startup_patch = patch.object(startup_settings_module, "load_startup_settings", return_value=settings)
         load_config_patch = patch.object(app_module.ConfigService, "load_startup", return_value={})
         ensure_dirs_patch = patch.object(app_module.ConfigService, "ensure_split_config_dirs")
         startup_io_patch = patch.object(StartupIo, "load_startup_and_config")

@@ -28,5 +28,5 @@
 ## 残件
 
 - 実機目視（Windows / macOS）: **2026-12-20 ユーザー確認済み（OK）**。確認した項目 = 起動中にもう 1 つ起動すると知らせが出て 2 つ目の窓が出ない・閉じた後（強制終了の後も）また起動できる・言語の切り替えの再起動で知らせが出ずに起き直る。macOS のビルド版（`.app`）での見え方。
-- Windows での全体テスト（特に `tests/test_instance_lock.py` の Windows 側と、実際の競合が `EACCES` になること。ならないと 2 つ目が黙ってロックなしで起動する）。
+- **済み（2026-12-21）**: Windows での全体テスト（`test_instance_lock` は Windows 側も skip なしで通過）。退行 2 件〔macOS の `instance_lock` の先頭の `import fcntl` で Windows の tests が errors 5・`app.py` が `load_startup_language` に変わり tests_ui の 17 ファイルの差し替えが errors 45〕を task_03 で修正（`codex-delegating-implementer`・Sol medium・サブエージェントなし / reviewer = 指摘なし / tests 2749・failures 既知 39 / tests_ui 1775・failures 既知 2 / smoke OK）。元の残件の記載: Windows での全体テスト（特に `tests/test_instance_lock.py` の Windows 側と、実際の競合が `EACCES` になること。ならないと 2 つ目が黙ってロックなしで起動する）。
 - 受容した場面（ロックが取れない・旧版が起動中・言語切替の再起動への割り込み・Export でロックファイルを置き換える）は正本に記載。

@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.app import App
 from keyseq.presentation.compact_keymap_view import (
     COMPACT_KEYMAP_VIEW_KEY,
@@ -36,7 +37,7 @@ class CompactKeymapHeightTest(unittest.TestCase):
         cls.addClassCleanup(stack.close)
         stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
-        stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         stack.enter_context(patch.object(StartupIo, "load_startup_and_config"))
         stack.enter_context(patch.object(StartupIo, "write_startup", return_value=True))
         stack.enter_context(patch.object(
@@ -270,7 +271,7 @@ class CompactKeymapHeightTest(unittest.TestCase):
             "compact_header_view": {"hook": True, "display": True, "keymap": True},
             COMPACT_KEYMAP_VIEW_KEY: {"height": saved_height},
         }
-        with patch.object(app_module, "load_startup_settings", return_value=startup):
+        with patch.object(startup_settings_module, "load_startup_settings", return_value=startup):
             app = App()
         try:
             self.assertEqual(app.compact_keymap_layout.desired_height, saved_height)

@@ -16,7 +16,7 @@ Mac では `../../../.venv/bin/python` に読み替え、**tests_ui は通しで
 
 ## 最新の実測（各 OS 1 件だけ。更新時は上書きし、履歴を積まない）
 
-- **Windows（phase 103 完了時・2026-12-11）**: compile clean / tests 2670・skip 21・failures は既知の 39 件のみ / tests_ui 1666・skip 1・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ / smoke OK。
+- **Windows（phase 117 task_03 の後・2026-12-21）**: compile clean / tests 2749・skip 21・failures は既知の 39 件のみ / tests_ui 1775・skip 1・failures は既知の 2 件（`test_save_nearby_relocation_rows`・パス区切り）のみ / smoke OK。
 - **Mac（phase 92 完了時・2026-12-06）**: compile clean / tests 2446・skip 35 / tests_ui 96 モジュール 1480 件・失敗 0（task_04 の統合時・除外 4 本を除く）/ smoke pass。
   （その後 phase 105 完了時・2026-12-13 に tests 2621・skip 35・失敗 0 / smoke pass。tests_ui は関係するモジュールだけ）
 - **件数が減ったら退行を疑う**。過去の件数は `decisions_archive/<phase>.md`。

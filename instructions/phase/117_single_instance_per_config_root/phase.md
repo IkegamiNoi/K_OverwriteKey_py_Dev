@@ -52,6 +52,7 @@
 
 - task_01: 実装とテスト（暫定 82 §3・§4）。両 OS の backend にまたがるため `codex-delegating-implementer`（`agent_selection.md` の量の目安）
 - task_01b: 完了判定のレビューでユーザーが直すと決めた 3 点（B = `app.py` の直接起動の入口を消す・L3 = 例外時の解放のテスト・C = 知らせの言語の解決を `App` と共通の関数にする）。`codex-implementer`
+- task_03（完了後の追加・2026-12-20）: Windows の全体テストで見つかった退行 2 件（`fcntl` の読み込み・tests_ui の差し替え先）を直す。テスト 17 ファイルのため `codex-delegating-implementer`
 - task_02: 締め（正本反映: 暫定 82 を `architecture.md` §3.6・`ui_terms.md` へ昇格し、`data_schema.md:175`・`features.md:1065` の受容の行を書き換えて凍結・全体テスト・deep-reviewer と Codex 敵対的レビュー・`decisions_archive/117_single_instance_per_config_root.md`・`decisions.md`「アーカイブ索引」・`current.md`・`history/README.md`・idea_70 を `INDEX_done.md` へ・`/refactor_check`・`/save_state` → `/save_handoff`。実機目視〔Windows / macOS で 2 つ目の知らせ・閉じた後の再起動・言語切替の再起動〕はユーザーへ依頼する）
 
 ## レビュー方針

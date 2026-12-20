@@ -12,6 +12,7 @@ from unittest.mock import patch
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.application.save_plan import SavePlan
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.controllers.config_io import keymap_set_io, startup_io
 from keyseq.shared.i18n import fix_language
 
@@ -26,7 +27,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
         self.stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         self.stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
         self.stack.enter_context(patch.object(app_module, "install_bundled_layouts"))
-        self.stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        self.stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         self.stack.enter_context(patch.object(
             ConfigService, "load_keymap_set_history",
             return_value=({"recent": [], "categories": []}, contracts.HISTORY_OK),
@@ -83,7 +84,7 @@ class EnvironmentSettingsApplyUiTest(unittest.TestCase):
 
     def test_initial_runtime_is_environment_applied_before_ui_vars(self):
         settings = self._settings()
-        with patch.object(app_module, "load_startup_settings", return_value=settings), \
+        with patch.object(startup_settings_module, "load_startup_settings", return_value=settings), \
                 patch.object(startup_io.StartupIo, "load_startup_and_config"):
             app = app_module.App()
         try:

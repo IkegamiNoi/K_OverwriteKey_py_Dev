@@ -10,6 +10,7 @@ from keyseq.presentation.status_icon import status_icon as status_icon_module
 from keyseq.presentation.status_icon.status_icon import StatusIcon
 from keyseq.presentation.status_icon.badge_shapes import BADGE_COLORS
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.status_text import HOOK_STATE_LABELS
@@ -160,7 +161,7 @@ class StatusIconControllerWiringTest(unittest.TestCase):
         cls.addClassCleanup(stack.close)
         stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
-        stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         stack.enter_context(patch.object(StartupIo, "load_startup_and_config"))
         stack.enter_context(patch.object(StartupIo, "write_startup", return_value=True))
         stack.enter_context(patch.object(ConfigService, "load_keymap_set_history", return_value=({"recent": [], "categories": []}, contracts.HISTORY_OK)))

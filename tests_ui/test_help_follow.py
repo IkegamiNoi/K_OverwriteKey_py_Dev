@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from keyseq.application.config_service import ConfigService, contracts
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation import modal, tk_platform
 from keyseq.infrastructure.os_backend import get_backend
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
@@ -44,7 +45,7 @@ class HelpFollowTest(unittest.TestCase):
         cls.addClassCleanup(stack.close)
         stack.enter_context(patch.object(app_module.JsonRepository, "save_json"))
         stack.enter_context(patch.object(ConfigService, "ensure_split_config_dirs"))
-        stack.enter_context(patch.object(app_module, "load_startup_settings", return_value={}))
+        stack.enter_context(patch.object(startup_settings_module, "load_startup_settings", return_value={}))
         stack.enter_context(patch.object(StartupIo, "load_startup_and_config"))
         stack.enter_context(patch.object(StartupIo, "write_startup", return_value=True))
         stack.enter_context(patch.object(

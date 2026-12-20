@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from keyseq.application.call_view import CallViewSummary
 from keyseq.application.sequence_steps import LoopFrame
-from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.app import App
 from keyseq.presentation.call_view_heights import (
     CALL_VIEW_HEIGHTS_KEY,
@@ -29,7 +29,7 @@ class CallViewFrameTest(unittest.TestCase):
     def setUpClass(cls):
         cls._patchers = []
         for target, name, value in (
-            (app_module, "load_startup_settings", {CALL_VIEW_HEIGHTS_KEY: dict(SAVED_HEIGHTS)}),
+            (startup_settings_module, "load_startup_settings", {CALL_VIEW_HEIGHTS_KEY: dict(SAVED_HEIGHTS)}),
             (StartupIo, "load_startup_and_config", None),
         ):
             patcher = patch.object(target, name, return_value=value)

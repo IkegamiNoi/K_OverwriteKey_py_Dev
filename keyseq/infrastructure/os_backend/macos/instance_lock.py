@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import fcntl
 import logging
 from pathlib import Path
 from typing import BinaryIO
@@ -13,6 +12,8 @@ _LOG = logging.getLogger(__name__)
 def _close(handle: BinaryIO, *, unlock: bool = False) -> None:
     try:
         if unlock:
+            import fcntl
+
             fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
     except OSError:
         _LOG.exception("Could not release instance lock")
@@ -24,6 +25,8 @@ def _close(handle: BinaryIO, *, unlock: bool = False) -> None:
 
 
 def acquire_instance_lock(lock_path: Path) -> InstanceLock:
+    import fcntl
+
     handle = None
     try:
         lock_path.parent.mkdir(parents=True, exist_ok=True)

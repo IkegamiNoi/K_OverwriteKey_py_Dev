@@ -4,6 +4,7 @@ from contextlib import ExitStack
 from unittest.mock import patch
 
 from keyseq.presentation import app as app_module
+from keyseq.presentation import startup_settings as startup_settings_module
 from keyseq.presentation.controllers.config_io.startup_io import StartupIo
 from keyseq.presentation.ui_vars import UiVars
 from keyseq.shared.i18n import available_languages, current_language, fix_language, tr_in
@@ -19,7 +20,7 @@ class UiLanguageTest(unittest.TestCase):
         showwarning = stack.enter_context(patch.object(app_module.messagebox, "showwarning"))
         events.attach_mock(set_language, "set_language")
         events.attach_mock(showwarning, "showwarning")
-        loader_mock = stack.enter_context(patch.object(app_module, "load_startup_settings"))
+        loader_mock = stack.enter_context(patch.object(startup_settings_module, "load_startup_settings"))
         if on_read_error:
             loader_mock.side_effect = lambda _service, _path, on_read_error: (
                 on_read_error(RuntimeError("startup read failed")) or settings
