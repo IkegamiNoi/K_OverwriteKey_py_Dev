@@ -196,14 +196,18 @@ class OsBackendContractTests(unittest.TestCase):
         callback = Mock()
         self.assertTrue(keyboard.input_permission_granted())
         self.assertFalse(keyboard.open_input_permission_settings())
+        event = Mock(scan_code=999, name="unmapped")
         with patch.object(module.keyboard, "hook", side_effect=("without-listener", "with-listener")) as hook:
             self.assertEqual(keyboard.register_global_hook(callback, suppress=True), "without-listener")
             keyboard.set_hook_failure_listener(listener)
             self.assertEqual(keyboard.register_global_hook(callback, suppress=True), "with-listener")
-        self.assertEqual(hook.call_args_list, [
-            call(callback, suppress=True),
-            call(callback, suppress=True),
-        ])
+        self.assertEqual(hook.call_count, 2)
+        for call_args in hook.call_args_list:
+            self.assertTrue(callable(call_args.args[0]))
+            self.assertIsNot(call_args.args[0], callback)
+            self.assertEqual(call_args.kwargs, {"suppress": True})
+        hook.call_args_list[0].args[0](event)
+        callback.assert_called_once_with(event)
         listener.assert_not_called()
 
     def test_capabilities_require_all_values(self) -> None:

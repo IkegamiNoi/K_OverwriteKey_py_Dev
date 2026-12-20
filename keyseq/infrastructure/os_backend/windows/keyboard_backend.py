@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import ctypes
+import copy
+import logging
 from ctypes import wintypes
 from typing import Callable, Sequence
 
@@ -40,6 +42,43 @@ _SPI_GETKEYBOARDSPEED = 0x000A
 _SPI_GETKEYBOARDDELAY = 0x0016
 _DEFAULT_REPEAT_DELAY_MS = 500
 _DEFAULT_REPEAT_INTERVAL_MS = 33
+_MAPVK_VK_TO_VSC_EX = 4
+_HOOK_KEY_NAMES = (
+    (0xA0, 0, "shift"), (0xA1, 0, "right shift"),
+    (0xA2, 0, "ctrl"), (0xA3, 1, "right ctrl"), (0xA5, 1, "right alt"),
+    (0x14, 0, "caps lock"), (0x21, 1, "page up"), (0x22, 1, "page down"),
+    (0x23, 1, "end"), (0x24, 1, "home"), (0x25, 1, "left"),
+    (0x26, 1, "up"), (0x27, 1, "right"), (0x28, 1, "down"),
+    (0x2C, 1, "print screen"), (0x2D, 1, "insert"), (0x2E, 1, "delete"),
+    (0x5B, 1, "left windows"), (0x5C, 1, "right windows"),
+    (0x5D, 1, "menu"), (0x91, 0, "scroll lock"),
+)
+
+
+def _build_hook_name_map() -> dict[tuple[int, str], str]:
+    try:
+        winkeyboard = keyboard._winkeyboard
+        normalize = keyboard._canonical_names.normalize_name
+        map_scan = winkeyboard.user32.MapVirtualKeyExW
+        result: dict[tuple[int, str], str] = {}
+        duplicates: set[tuple[int, str]] = set()
+        for vk, extended, target in _HOOK_KEY_NAMES:
+            scan = int(map_scan(vk, _MAPVK_VK_TO_VSC_EX, 0)) & 0xFF
+            result[(-vk, None)] = target
+            names = list(winkeyboard.get_event_names(scan, vk, extended, ()))
+            if not names:
+                continue
+            key = (scan, normalize(names[0]))
+            if key in result:
+                duplicates.add(key)
+            else:
+                result[key] = target
+        for key in duplicates:
+            result.pop(key, None)
+        return result
+    except Exception:
+        logging.getLogger(__name__).exception("Windows hook key name map creation failed")
+        return {}
 
 
 def _keyboard_name(send: KeySend) -> str:
@@ -163,7 +202,26 @@ class WindowsKeyboardBackend:
         *,
         suppress: bool = False,
     ) -> object:
-        return keyboard.hook(callback, suppress=suppress)
+        name_map = _build_hook_name_map()
+
+        def translated(event: object) -> bool | None:
+            scan = getattr(event, "scan_code", None)
+            if scan == 541:
+                return callback(event)
+            target = None
+            if isinstance(scan, int) and scan < 0:
+                target = name_map.get((scan, None))
+            elif isinstance(scan, int):
+                target = name_map.get((scan, getattr(event, "name", None)))
+            if target is None:
+                return callback(event)
+            if target == getattr(event, "name", None):
+                return callback(event)
+            cloned = copy.copy(event)
+            cloned.name = target
+            return callback(cloned)
+
+        return keyboard.hook(translated, suppress=suppress)
 
     def unregister_hook(self, handle: object) -> None:
         keyboard.unhook(handle)
