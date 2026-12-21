@@ -173,7 +173,7 @@
   * 停止 / トグルキーは単キーだけを記録する。`+` 1 文字は `+` のキーそのものとして記録できる（`ctrl+a` のような組み合わせは断る）
   * macOS の走査コードと修飾なしの文字は §7.9 の表で引く（フックの名前と同じ表）。`keycode` が無い・0 のイベントは Tk の keysym の正規化だけで決める
   * **確認の範囲と、名前が揃わないまま残るもの**（受容・idea_45）: 実機で確かめたのは macOS の記号キー（phase 105）。Windows は合成のキー入力で JIS の入力配列の記号・英数字・F キー・矢印・テンキーの一致を確かめた（phase 118。Scroll Lock・Num Lock の不一致と入力配列の言語の件は phase 118 で解消）。
-    揃わない = macOS の JIS キーボードで `yen` / `ro` の行が無い配列を選んでいるときの `¥` / `ろ` / 左右の Windows キー（記録は `windows`・フックは `left windows` / `right windows`）/
+    揃わない = macOS の JIS キーボードで `yen` / `ro` の行が無い配列を選んでいるときの `¥` / `ろ` /
     修飾で文字が変わる打鍵の Windows の `event.name`（AltGr など。記録は修飾なしの文字）と、英字の VK に別の文字を割り当てる入力配列（見込み・未確認）/ macOS の Option のデッドキー（記録に届かない見込み・未確認）
 * **キーボードUI の編集のキーの名前**（phase 61）: 順に テンキー（`numpad_name_from_tk_event`）→ Tk の keysym の表（`TK_KEYSYM_TO_KEYBOARD_NAME`）→ **VK を `MapVirtualKeyW` で走査コードへ変換し、選んでいるレイアウトの `scan_code` と `extra_scan_codes` だけで引く**（照合の順はフックの実行時と同じ・phase 63。フックの実行時と同じく、レイアウトの代わりになる特殊キーの表は無い・§7.1）→ Tk の keysym の小文字。
   変換できない（走査コード 0）ときはレイアウトを引かず keysym へ（macOS は VK → 互換の走査コードを §7.9 の表で引く）。Tk の `keycode`（VK）をそのまま走査コードとして引くと F1 / F10 / F12 が `kana` / `henkan` / `muhenkan` になるため（phase 61 で修正）
