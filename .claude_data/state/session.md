@@ -23,8 +23,8 @@ result_files: decisions_archive/118・key_input.md
 verified: フック側の右 Ctrl はドイツ語の配列で right ctrl に置き換わる（メイン実測）
 
 ## next_action
-- ユーザーへ確認中: phase 119（「右の修飾キーの記録を直す」）の起票の取り下げ（原因が仕様どおりと分かったため）。
-- 実機目視の残り = phase 108〜116（residuals.md）。次フェーズはユーザーに確認する。push はユーザーが行う（phase 104〜118 の分）。
+- 実機目視の残り = phase 108〜116（residuals.md）。phase 118 の Print Screen は未確認（Windows の画面キャプチャの設定を切れば確かめられる）。
+- 次フェーズはユーザーに確認する（候補 = instructions/phase/current.md・instructions/backlog/INDEX.md）。push はユーザーが行う（phase 104〜118 の分）。
 
 ## blockers
 - なし

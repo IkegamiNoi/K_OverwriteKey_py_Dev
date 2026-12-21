@@ -6,7 +6,7 @@
 phase 118（Windows のキー名を入力配列の言語に依らず揃える）まで完了。アクティブなフェーズなし。
 
 ## 次アクション
-- 実機目視をユーザーへ依頼（phase 118 = `decisions_archive/118`「残件」・phase 108〜116 = `residuals.md`）。
+- 実機目視をユーザーへ依頼（phase 108〜116 = `residuals.md`。phase 118 は済み・Print Screen だけ未確認）。
 - 次フェーズはユーザーに確認する（候補 = `instructions/phase/current.md`・`instructions/backlog/INDEX.md`）。
 - push はユーザーが行う（phase 104〜118 の分）。
 

@@ -30,5 +30,5 @@
 ## 残件
 
 - 実機目視（Windows・ユーザー 2026-12-21）: **Scroll Lock のトリガー = OK** / ドイツ語の入力配列で **← と Insert = OK** / **右 Ctrl = 反応しない** / Print Screen = Windows の画面キャプチャに先に取られて記録できず未確認。
-  - 右 Ctrl: **仕様どおり**（目視の依頼が誤り）。単キーの記録の入口 5 か所は修飾キー単独を記録しない（`trigger_dialog.py:133-138` 等の `is_modifier_key`・修飾キーの集合 `domain/key_hold.py:15` は `right ctrl` を含む）。フック側はドイツ語の配列でも `right ctrl` に置き換わることをメインが実測（ドイツ語の配列をスレッドに読み込み `get_event_names(0x1D, 0xA3, 1)` = `strg-rechts` → 逆引きの表 `(29, 'strg-rechts') → right ctrl`）。ユーザー判断「phase 119 で直す」は、この訂正を受けて取り下げを確認中。
+  - 右 Ctrl: **仕様どおり**（目視の依頼が誤り）。単キーの記録の入口 5 か所は修飾キー単独を記録しない（`trigger_dialog.py:133-138` 等の `is_modifier_key`・修飾キーの集合 `domain/key_hold.py:15` は `right ctrl` を含む）。フック側はドイツ語の配列でも `right ctrl` に置き換わることをメインが実測（ドイツ語の配列をスレッドに読み込み `get_event_names(0x1D, 0xA3, 1)` = `strg-rechts` → 逆引きの表 `(29, 'strg-rechts') → right ctrl`）。ユーザー判断「phase 119 で直す」は、この訂正を受けて**取り下げ**（2026-12-21・phase 119 は未使用のまま次の採番に使う）。
 - 受容: 起動後の入力配列の言語の切り替え・JSON に手で書いた言語の名前・走査コード 0 の合成入力・左右の Windows キー（記録は `windows`）・AltGr / デッドキー（測れていない）。
